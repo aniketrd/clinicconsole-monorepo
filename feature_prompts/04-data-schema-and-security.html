@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ArogyaSetu Data Schema</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Noto+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#FFFAF4;--card:#FFFFFF;--fg:#2B1A10;--muted:#6B5A4C;--line:#F3E2D4;--strong:#A8481A;--peach:#FFEBDC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110C;--card:#221A13;--fg:#FAF1E7;--muted:#C4B3A3;--line:#3A2D22;--strong:#FFB27A;--peach:#3A2415;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17110C;--card:#221A13;--fg:#FAF1E7;--muted:#C4B3A3;--line:#3A2D22;--strong:#FFB27A;--peach:#3A2415;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.65 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 72px}
+main{max-width:960px;margin:0 auto}
+h1,h2,h3{font-family:"Bricolage Grotesque","Noto Sans",system-ui,sans-serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(28px,4.5vw,40px);margin:8px 0 6px}
+h2{font-size:24px;margin:48px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:26px 0 8px;color:var(--strong)}
+p,li{max-width:76ch} li{margin:4px 0}
+code{font:13.5px "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--peach);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto}
+pre code{background:none;padding:0}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;overflow-x:auto}
+.diagram pre{border:0;margin:0}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.eyebrow{font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--strong)}
+</style>
+</head>
+<body>
+
+<main>
+<span class="eyebrow">ArogyaSetu Merchant · Plan 04 · Draft</span>
+<h1>04 · Data schema and security (Supabase)</h1>
+<p>Status: draft</p>
+<h2>Goal</h2>
+<p>Every flow in plan 03 has a database behind it: tables, the rules for who can read what, server functions for every change, live updates, file storage and tests. It runs on a local Supabase first and deploys to a cloud project unchanged. This plan builds the backend only; wiring screens to it is the next plan.</p>
+<h2>Decisions</h2>
+<h3>Answers from the user (2026-10-31)</h3>
+<ul>
+<li><strong>Supabase is the only backend.</strong> Sign-in (Supabase Auth), data (Postgres), business rules (Postgres functions), live updates (Realtime), files (Storage), and Edge Functions only for jobs Postgres can't do. No other server, no Clerk.</li>
+<li><strong>Local first.</strong> Supabase CLI + Docker on the Mac; migrations live at the repo root under <code>supabase/</code> (monorepo, plan 04a), shared by the merchant app now and the patient app later. The cloud project is created when testing on phones.</li>
+<li><strong>Invites are shared from the app</strong> (WhatsApp/SMS share sheet) as a join link + 8-character code. No email service in v1. The invite table already holds everything an email needs, so email via an Edge Function + provider can be added later without schema changes.</li>
+<li><strong>Hospital access = active membership.</strong> The database lets a person see any hospital where they have an active staff record; the app shows only the hospital chosen at sign-in. Removing someone takes effect on their next request.</li>
+</ul>
+<h3>From the current Supabase docs (checked 2026-10-31)</h3>
+<ul>
+<li><strong>New tables are not exposed to the app automatically</strong> (hosted projects since 30 Oct 2026, CLI v2.106+ locally). Every table and function gets explicit <code>grant</code>s, separate from row rules. Source: Supabase changelog 45329.</li>
+<li><strong>Live updates use Realtime Broadcast from database triggers on private channels</strong>, which Supabase recommends over Postgres Changes for scale and security. Channel access is checked by row rules on <code>realtime.messages</code>.</li>
+<li><strong>Authorization never reads <code>user_metadata</code></strong> (users can edit it). Names given at sign-up are display data only; roles live in our tables.</li>
+<li><strong>Views are created <code>with (security_invoker = true)</code></strong> or not at all; <code>security definer</code> functions live in a <code>private</code> schema that the app can't call directly, always check <code>auth.uid()</code>, and set <code>search_path = ''</code>.</li>
+<li><strong>Versioned migrations</strong> (<code>supabase migration new</code>), not the declarative-schema engine, which is still marked experimental (pg-delta).</li>
+</ul>
+<h3>Design defaults picked</h3>
+<ul>
+<li><strong>All writes go through server functions (RPC).</strong> The app gets <code>select</code> on tables (filtered by row rules) and <code>execute</code> on functions; it gets no <code>insert</code>/<code>update</code>/<code>delete</code> on any table. One function per action (book, check in, call next…), so the rules in plan 03 hold for every app, including the future patient app, and every change is logged.</li>
+<li><strong>IDs:</strong> <code>uuid</code> primary keys (<code>gen_random_uuid()</code>), safe to expose to the app. Audit tables use <code>bigint</code> identity. (Switch to UUIDv7 when Supabase moves to Postgres 18.)</li>
+<li><strong>Times:</strong> <code>timestamptz</code> for moments; <code>date</code> + <code>time</code> for session schedules, read in the hospital's time zone (default <code>Asia/Kolkata</code>).</li>
+<li><strong>Text</strong> columns are <code>text</code> with <code>check</code> constraints, not <code>varchar(n)</code>. Fixed value sets are Postgres enums.</li>
+<li><strong>Every foreign key is indexed.</strong> Every column used in a row rule is indexed.</li>
+<li><strong>Row rules call <code>auth.uid()</code> as <code>(select auth.uid())</code></strong> and use one cached helper, <code>private.my_hospital_ids()</code>, so they stay fast.</li>
+<li><strong>Dated sessions are generated</strong> from weekly blocks for the booking window: when a block changes, and nightly by <code>pg_cron</code>.</li>
+<li><strong>Patient ID:</strong> 8 characters from <code>0123456789ABCDEFGHJKMNPQRSTVWXYZ</code> (Crockford base32, no I/L/O/U), random, unique per hospital, stored uppercase without the hyphen; the app shows <code>K7M2-X9QA</code> and accepts any case, with or without the hyphen.</li>
+<li><strong>Queue order</strong> (plan 03): priority patients first, in the order they were marked; then everyone else by <code>queue_key</code>. <code>queue_key</code> = token at check-in; a late arrival gets a key between the Xth and (X+1)th waiting patient (X = doctor's gap, else hospital default 2).</li>
+<li><strong>Token</strong> = <code>sessions.next_token</code>, taken inside the booking function while the session row is locked, so two phones can never get the same number. Tokens are never reused.</li>
+<li><strong>Idempotent booking:</strong> the app sends a <code>client_request_id</code>; a retried request returns the first booking instead of making a second.</li>
+<li><strong>Live update payloads carry IDs and status only</strong>, never names. Screens refetch what they show.</li>
+<li><strong>Consultation notes</strong> live in their own table, so staff can read and only doctors write, and owners/admins can't see them.</li>
+<li><strong>Audit:</strong> <code>appointment_events</code> for every status change; <code>audit_log</code> (trigger-based) for edits to patients, staff records, doctors and hospital settings.</li>
+<li><strong>Email confirmation is off</strong> in v1 (verify email is v1.5). Anonymous sign-ins stay off. Minimum password length 8.</li>
+</ul>
+<h3>Ready for local caching (user, 2026-10-31)</h3>
+<p>Caching itself is designed in the app-wiring plan (TanStack Query cache saved on the phone). This schema prepares for it:</p>
+<ul>
+<li>Every row that changes has <code>updated_at</code>, so the app can fetch only what changed since its last sync.</li>
+<li>Bookings carry <code>client_request_id</code>, so a request retried after a dropped connection never creates a second booking.</li>
+<li>Tokens, check-in and queue actions need the server. v1 shows cached data offline (read-only, with the offline banner) and doesn't allow booking or queue actions until the connection is back.</li>
+</ul>
+<h2>Out of scope</h2>
+<p>App screens and the Supabase client in the app (next plan). Email invites, email verification, priority approval (v1.5). Billing, patient app accounts, exact time slots. Platform-admin console: verification and suspension are set from the Supabase dashboard in v1.</p>
+<h2>Schema</h2>
+<h3>Diagram</h3>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  hospitals ||--o{ hospital_members : "staff records"
+  hospitals ||--o{ invites : ""
+  hospitals ||--o{ doctors : ""
+  hospitals ||--o{ patients : ""
+  auth_users ||--o{ hospital_members : "one login, many hospitals"
+  hospital_members |o--o| doctors : "doctor profile"
+  invites |o--o| doctors : "pre-created doctor"
+  doctors ||--o{ schedule_blocks : "weekly"
+  doctors ||--o{ sessions : "dated"
+  schedule_blocks |o--o{ sessions : "generated from"
+  sessions ||--o{ appointments : "tokens"
+  patients ||--o{ appointments : ""
+  appointments ||--o{ appointment_events : "status history"
+  appointments ||--o| consultation_notes : ""
+</pre></div>
+<h3>Schemas</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Schema</th>
+<th>Exposed to app</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>public</code></td>
+<td>yes</td>
+<td>tables (read via row rules) and RPC functions (the only way to write)</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>no</td>
+<td>helper functions used by row rules and RPCs (<code>security definer</code>)</td>
+</tr>
+<tr>
+<td><code>auth</code>, <code>storage</code>, <code>realtime</code></td>
+<td>Supabase-managed</td>
+<td>users; files; channel access rules</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Enums</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>member_role</code></td>
+<td><code>owner</code>, <code>admin</code>, <code>doctor</code>, <code>staff</code></td>
+</tr>
+<tr>
+<td><code>member_status</code></td>
+<td><code>active</code>, <code>deactivated</code></td>
+</tr>
+<tr>
+<td><code>hospital_type</code></td>
+<td><code>clinic</code>, <code>hospital</code>, <code>nursing_home</code></td>
+</tr>
+<tr>
+<td><code>hospital_status</code></td>
+<td><code>active</code>, <code>suspended</code></td>
+</tr>
+<tr>
+<td><code>verification_status</code></td>
+<td><code>unverified</code>, <code>pending</code>, <code>verified</code>, <code>rejected</code></td>
+</tr>
+<tr>
+<td><code>invite_status</code></td>
+<td><code>pending</code>, <code>accepted</code>, <code>revoked</code> (expiry is <code>expires_at &lt; now()</code>)</td>
+</tr>
+<tr>
+<td><code>session_status</code></td>
+<td><code>scheduled</code>, <code>live</code>, <code>paused</code>, <code>ended</code>, <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>appointment_status</code></td>
+<td><code>booked</code>, <code>checked_in</code>, <code>in_consultation</code>, <code>completed</code>, <code>cancelled</code>, <code>no_show</code>, <code>skipped</code>, <code>rescheduled</code></td>
+</tr>
+<tr>
+<td><code>gender</code></td>
+<td><code>male</code>, <code>female</code>, <code>other</code></td>
+</tr>
+<tr>
+<td><code>cancel_reason</code></td>
+<td><code>patient_request</code>, <code>doctor_unavailable</code>, <code>duplicate</code>, <code>other</code></td>
+</tr>
+<tr>
+<td><code>priority_reason</code></td>
+<td><code>emergency</code>, <code>elderly</code>, <code>other</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tables</h3>
+<p>All tables: <code>id uuid primary key default gen_random_uuid()</code> unless noted, <code>created_at timestamptz not null default now()</code>, and <code>updated_at</code> (trigger-maintained) where rows change. Every table except <code>hospitals</code> has <code>hospital_id uuid not null references hospitals</code> and an index on it, so every row rule is a single indexed check.</p>
+<p><strong>hospitals</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>name</td>
+<td>text not null</td>
+<td>2–120 chars</td>
+</tr>
+<tr>
+<td>city</td>
+<td>text not null</td>
+<td></td>
+</tr>
+<tr>
+<td>phone</td>
+<td>text not null</td>
+<td>10 digits</td>
+</tr>
+<tr>
+<td>type</td>
+<td>hospital_type</td>
+<td>null until set in Hospital settings</td>
+</tr>
+<tr>
+<td>address_line, state, pin</td>
+<td>text</td>
+<td><code>pin</code> 6 digits</td>
+</tr>
+<tr>
+<td>logo_path</td>
+<td>text</td>
+<td>Storage path</td>
+</tr>
+<tr>
+<td>time_zone</td>
+<td>text not null default <code>'Asia/Kolkata'</code></td>
+<td></td>
+</tr>
+<tr>
+<td>languages</td>
+<td>text[] not null default <code>{en}</code></td>
+<td><code>en</code>, <code>hi</code>, <code>mr</code></td>
+</tr>
+<tr>
+<td>booking_window_days</td>
+<td>smallint not null default 14</td>
+<td>1–90</td>
+</tr>
+<tr>
+<td>late_arrival_gap</td>
+<td>smallint not null default 2</td>
+<td>0–20</td>
+</tr>
+<tr>
+<td>verification_status</td>
+<td>verification_status not null default <code>unverified</code></td>
+<td>set by platform admin</td>
+</tr>
+<tr>
+<td>verification_doc_path</td>
+<td>text</td>
+<td>Storage path</td>
+</tr>
+<tr>
+<td>status</td>
+<td>hospital_status not null default <code>active</code></td>
+<td></td>
+</tr>
+<tr>
+<td>created_by</td>
+<td>uuid not null → auth.users</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>hospital_members</strong> (one staff record per person per hospital)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>uuid not null → auth.users</td>
+<td></td>
+</tr>
+<tr>
+<td>role</td>
+<td>member_role not null</td>
+<td></td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>text not null</td>
+<td>per hospital; nothing shared across hospitals</td>
+</tr>
+<tr>
+<td>status</td>
+<td>member_status not null default <code>active</code></td>
+<td></td>
+</tr>
+<tr>
+<td>deactivated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+<tr>
+<td>last_seen_at</td>
+<td>timestamptz</td>
+<td>used to pick the last hospital</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>unique <code>(hospital_id, user_id)</code>; index <code>(user_id, status)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Rule: at least one active <code>owner</code> per hospital, enforced by a trigger that rejects removing, demoting or deactivating the last owner.</p>
+<p><strong>doctors</strong> (a bookable doctor; exists before the person joins)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>member_id</td>
+<td>uuid → hospital_members</td>
+<td>null until the invite is accepted; unique</td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>text not null</td>
+<td></td>
+</tr>
+<tr>
+<td>specialty, qualification, registration_no</td>
+<td>text</td>
+<td>filled in later</td>
+</tr>
+<tr>
+<td>late_arrival_gap</td>
+<td>smallint</td>
+<td>null = hospital default</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>boolean not null default true</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The owner/admin "I'm also a doctor here" switch creates or deactivates their <code>doctors</code> row.</p>
+<p><strong>invites</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td>text not null unique</td>
+<td>8 chars, same alphabet as Patient ID</td>
+</tr>
+<tr>
+<td>full_name, email</td>
+<td>text not null</td>
+<td>email stored lowercase</td>
+</tr>
+<tr>
+<td>role</td>
+<td>member_role not null</td>
+<td>not <code>owner</code></td>
+</tr>
+<tr>
+<td>doctor_id</td>
+<td>uuid → doctors</td>
+<td>created with the invite when role = doctor</td>
+</tr>
+<tr>
+<td>status</td>
+<td>invite_status not null default <code>pending</code></td>
+<td></td>
+</tr>
+<tr>
+<td>expires_at</td>
+<td>timestamptz not null default now() + 7 days</td>
+<td></td>
+</tr>
+<tr>
+<td>invited_by</td>
+<td>uuid not null → hospital_members</td>
+<td></td>
+</tr>
+<tr>
+<td>accepted_by</td>
+<td>uuid → auth.users</td>
+<td></td>
+</tr>
+<tr>
+<td>accepted_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>partial unique <code>(hospital_id, email) where status = 'pending'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The join link is <code>arogyasetumerchantapp://invite/&lt;code&gt;</code> (and a web URL later); the code alone also works.</p>
+<p><strong>schedule_blocks</strong> (weekly pattern)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doctor_id</td>
+<td>uuid not null → doctors</td>
+<td></td>
+</tr>
+<tr>
+<td>weekdays</td>
+<td>smallint[] not null</td>
+<td>ISO 1 (Mon)–7 (Sun), non-empty</td>
+</tr>
+<tr>
+<td>start_time, end_time</td>
+<td>time not null</td>
+<td><code>end_time &gt; start_time</code></td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>null = auto from time (Morning / Afternoon / Evening)</td>
+</tr>
+<tr>
+<td>token_limit</td>
+<td>smallint</td>
+<td>null = no limit</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>boolean not null default true</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>sessions</strong> (one doctor, one date, one block)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doctor_id</td>
+<td>uuid not null → doctors</td>
+<td></td>
+</tr>
+<tr>
+<td>block_id</td>
+<td>uuid → schedule_blocks</td>
+<td>null for one-off sessions</td>
+</tr>
+<tr>
+<td>session_date</td>
+<td>date not null</td>
+<td>hospital-local</td>
+</tr>
+<tr>
+<td>start_time, end_time</td>
+<td>time not null</td>
+<td>can differ from the block (Change one day)</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td>token_limit</td>
+<td>smallint</td>
+<td></td>
+</tr>
+<tr>
+<td>status</td>
+<td>session_status not null default <code>scheduled</code></td>
+<td></td>
+</tr>
+<tr>
+<td>next_token</td>
+<td>integer not null default 1</td>
+<td></td>
+</tr>
+<tr>
+<td>started_at, ended_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+<tr>
+<td>cancel_note</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>unique <code>(doctor_id, session_date, start_time)</code>; index <code>(hospital_id, session_date)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>patients</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>patient_code</td>
+<td>text not null</td>
+<td>Patient ID; unique <code>(hospital_id, patient_code)</code></td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>text not null</td>
+<td></td>
+</tr>
+<tr>
+<td>name_key</td>
+<td>text generated</td>
+<td><code>lower(regexp_replace(trim(full_name), '\s+', ' ', 'g'))</code></td>
+</tr>
+<tr>
+<td>phone</td>
+<td>text not null</td>
+<td>10 digits; index <code>(hospital_id, phone)</code></td>
+</tr>
+<tr>
+<td>gender</td>
+<td>gender not null</td>
+<td></td>
+</tr>
+<tr>
+<td>dob</td>
+<td>date</td>
+<td>either <code>dob</code> or <code>age_years</code> required (check)</td>
+</tr>
+<tr>
+<td>age_years</td>
+<td>smallint</td>
+<td>0–130; with <code>age_recorded_on date</code> so age stays correct over time</td>
+</tr>
+<tr>
+<td>address_line, city, pin</td>
+<td>text not null</td>
+<td></td>
+</tr>
+<tr>
+<td>guardian_name, guardian_relation</td>
+<td>text</td>
+<td>required when under 18 (checked in the function)</td>
+</tr>
+<tr>
+<td>alt_phone, email, blood_group, allergies</td>
+<td>text</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>emergency_name, emergency_phone</td>
+<td>text</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>created_by</td>
+<td>uuid not null → hospital_members</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>unique <code>(hospital_id, phone, name_key)</code>: same name on the same number can't be added twice</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>appointments</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>session_id</td>
+<td>uuid not null → sessions</td>
+<td></td>
+</tr>
+<tr>
+<td>doctor_id</td>
+<td>uuid not null → doctors</td>
+<td>copied from the session for simple filters</td>
+</tr>
+<tr>
+<td>patient_id</td>
+<td>uuid not null → patients</td>
+<td></td>
+</tr>
+<tr>
+<td>token</td>
+<td>integer not null</td>
+<td>unique <code>(session_id, token)</code></td>
+</tr>
+<tr>
+<td>status</td>
+<td>appointment_status not null default <code>booked</code></td>
+<td></td>
+</tr>
+<tr>
+<td>visit_reason</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td>queue_key</td>
+<td>numeric</td>
+<td>set at check-in</td>
+</tr>
+<tr>
+<td>is_late</td>
+<td>boolean not null default false</td>
+<td></td>
+</tr>
+<tr>
+<td>priority_reason</td>
+<td>priority_reason</td>
+<td></td>
+</tr>
+<tr>
+<td>priority_note</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td>priority_at</td>
+<td>timestamptz</td>
+<td>order among priority patients</td>
+</tr>
+<tr>
+<td>checked_in_at, called_at, completed_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+<tr>
+<td>cancel_reason</td>
+<td>cancel_reason</td>
+<td></td>
+</tr>
+<tr>
+<td>cancel_note</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td>rescheduled_to_id, follow_up_of_id</td>
+<td>uuid → appointments</td>
+<td></td>
+</tr>
+<tr>
+<td>booked_by</td>
+<td>uuid not null → hospital_members</td>
+<td></td>
+</tr>
+<tr>
+<td>client_request_id</td>
+<td>uuid not null</td>
+<td>unique: makes booking retries safe</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>partial unique <code>(session_id, patient_id) where status in ('booked','checked_in','in_consultation','skipped')</code>; partial unique <code>(session_id) where status = 'in_consultation'</code>; index <code>(session_id, status)</code>; index <code>(patient_id)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>appointment_events</strong> (<code>id bigint</code> identity)
+<code>appointment_id</code>, <code>from_status</code>, <code>to_status</code>, <code>action</code> text (<code>book</code>, <code>check_in</code>, <code>call_next</code>, <code>done</code>, …), <code>reason</code> text, <code>actor_member_id</code> → hospital_members, <code>at</code> timestamptz. Index <code>(appointment_id, at)</code>.</p>
+<p><strong>consultation_notes</strong>
+<code>appointment_id uuid primary key</code> → appointments, <code>body text not null</code>, <code>author_member_id</code>, <code>updated_at</code>.</p>
+<p><strong>audit_log</strong> (<code>id bigint</code> identity)
+<code>table_name</code>, <code>row_id uuid</code>, <code>action</code> (<code>insert</code>/<code>update</code>/<code>delete</code>), <code>changes jsonb</code> (changed columns, old → new), <code>actor_user_id</code>, <code>at</code>. Written by triggers on <code>patients</code>, <code>hospital_members</code>, <code>doctors</code>, <code>hospitals</code>, <code>schedule_blocks</code>. Index <code>(hospital_id, table_name, row_id)</code>.</p>
+<h2>Who can read what (row rules)</h2>
+<p>Helpers in <code>private</code> (security definer, <code>search_path = ''</code>, <code>stable</code>, <code>execute</code> revoked from <code>anon</code>/<code>authenticated</code>/<code>public</code>):</p>
+<ul>
+<li><code>private.my_hospital_ids()</code> → hospital ids where <code>user_id = auth.uid()</code> and the record is active and the hospital isn't suspended.</li>
+<li><code>private.my_role(hospital_id)</code> → the caller's role there, or null.</li>
+<li><code>private.require_role(hospital_id, roles member_role[])</code> → returns the caller's <code>hospital_members.id</code> or raises <code>42501</code> ("not allowed"). Every RPC calls it first.</li>
+</ul>
+<p>Read rules (<code>select</code>, <code>to authenticated</code>):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Who can read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hospitals</td>
+<td>members of that hospital</td>
+</tr>
+<tr>
+<td>hospital_members</td>
+<td>members of that hospital; plus your own records in every hospital (for Choose hospital)</td>
+</tr>
+<tr>
+<td>doctors, schedule_blocks, sessions, patients, appointments, appointment_events</td>
+<td>members of that hospital</td>
+</tr>
+<tr>
+<td>invites</td>
+<td>owner, admin of that hospital</td>
+</tr>
+<tr>
+<td>consultation_notes</td>
+<td>doctors and staff of that hospital (not owner/admin unless they are also a doctor)</td>
+</tr>
+<tr>
+<td>audit_log</td>
+<td>owner, admin of that hospital</td>
+</tr>
+</tbody>
+</table></div>
+<p>Grants: <code>authenticated</code> gets <code>select</code> on these tables and <code>execute</code> on the public RPCs; <code>anon</code> gets <code>execute</code> on <code>invite_preview</code> only; <code>service_role</code> gets everything. Default privileges in <code>public</code> are revoked so nothing new is exposed by accident.</p>
+<h2>Server functions (RPC)</h2>
+<p>All <code>security definer</code>, <code>set search_path = ''</code>, in <code>public</code> with <code>execute</code> granted to <code>authenticated</code> only (except <code>invite_preview</code>). Each one: checks the caller with <code>private.require_role</code>, validates input, makes the change in one short transaction, writes <code>appointment_events</code> / <code>audit_log</code>, and returns the changed row. Errors use clear codes the app maps to messages (e.g. <code>session_full</code>, <code>duplicate_booking</code>, <code>last_owner</code>).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Function</th>
+<th>Who</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Onboarding</td>
+<td><code>create_hospital(name, city, phone, i_am_doctor)</code></td>
+<td>signed-in user</td>
+<td>Creates hospital, owner record, and doctor row if ticked</td>
+</tr>
+<tr>
+<td>Invites</td>
+<td><code>invite_create(hospital, full_name, email, role)</code></td>
+<td>owner, admin</td>
+<td>Creates invite (+ doctor row for doctors); returns code and link</td>
+</tr>
+<tr>
+<td></td>
+<td><code>invite_revoke(invite)</code>, <code>invite_renew(invite)</code></td>
+<td>owner, admin</td>
+<td>Revoke; new code and 7 more days</td>
+</tr>
+<tr>
+<td></td>
+<td><code>invite_preview(code)</code></td>
+<td>anyone</td>
+<td>Hospital name and role only, for the Join screen; rate-limited by attempts per code</td>
+</tr>
+<tr>
+<td></td>
+<td><code>invite_accept(code)</code></td>
+<td>signed-in user whose email matches</td>
+<td>Creates the staff record, links the doctor row, marks accepted</td>
+</tr>
+<tr>
+<td>Staff</td>
+<td><code>member_set_role</code>, <code>member_deactivate</code>, <code>member_make_owner</code></td>
+<td>owner (owners), owner/admin (others)</td>
+<td>Last-owner rule enforced</td>
+</tr>
+<tr>
+<td></td>
+<td><code>set_i_am_doctor(hospital, on)</code></td>
+<td>owner, admin (self)</td>
+<td>Creates/deactivates own doctor row</td>
+</tr>
+<tr>
+<td>Hospital</td>
+<td><code>hospital_update(hospital, fields…)</code></td>
+<td>owner, admin</td>
+<td>Settings incl. booking window, late-arrival default</td>
+</tr>
+<tr>
+<td>Doctors</td>
+<td><code>doctor_update(doctor, fields…)</code></td>
+<td>owner, admin, that doctor</td>
+<td>Profile and late-arrival gap</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td><code>block_save(…)</code>, <code>block_delete(block)</code></td>
+<td>owner, admin, that doctor</td>
+<td>Saves pattern; regenerates future sessions that have no bookings</td>
+</tr>
+<tr>
+<td></td>
+<td><code>session_change_day(session, start, end, limit)</code></td>
+<td>owner, admin, that doctor</td>
+<td>Edit one date</td>
+</tr>
+<tr>
+<td></td>
+<td><code>session_cancel_day(session, note, move_to_session)</code></td>
+<td>owner, admin, that doctor</td>
+<td>Cancel a date; reschedules or cancels its bookings</td>
+</tr>
+<tr>
+<td>Patients</td>
+<td><code>patient_create(hospital, fields…)</code></td>
+<td>any member</td>
+<td>Creates with a new Patient ID; returns the existing patient if the same name is already on that number</td>
+</tr>
+<tr>
+<td></td>
+<td><code>patient_update(patient, fields…)</code></td>
+<td>any member</td>
+<td>Edits; logged</td>
+</tr>
+<tr>
+<td>Booking</td>
+<td><code>book_appointment(session, patient, visit_reason, client_request_id, follow_up_of)</code></td>
+<td>any member</td>
+<td>Locks session, checks open/limit/window/duplicate, takes <code>next_token</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>reschedule_appointment(appointment, new_session, client_request_id)</code></td>
+<td>any member</td>
+<td>Old → <code>rescheduled</code>, new booking linked</td>
+</tr>
+<tr>
+<td></td>
+<td><code>cancel_appointment(appointment, reason, note)</code></td>
+<td>any member</td>
+<td>From booked/checked_in/skipped</td>
+</tr>
+<tr>
+<td>Front desk</td>
+<td><code>check_in(appointment)</code>, <code>undo_check_in(appointment)</code></td>
+<td>any member</td>
+<td>Sets <code>queue_key</code>, <code>is_late</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>mark_priority(appointment, reason, note)</code></td>
+<td>any member</td>
+<td>Sets <code>priority_at</code>; goes next</td>
+</tr>
+<tr>
+<td></td>
+<td><code>return_to_queue(appointment)</code></td>
+<td>any member</td>
+<td>skipped → checked_in</td>
+</tr>
+<tr>
+<td>Doctor's room</td>
+<td><code>session_start</code>, <code>session_pause</code>, <code>session_resume</code></td>
+<td>that doctor, staff (assist)</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td><code>call_next(session)</code></td>
+<td>that doctor, staff (assist)</td>
+<td>Picks the next waiting patient by queue order; one in consultation at a time</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mark_done(appointment)</code></td>
+<td>that doctor, staff</td>
+<td>→ completed</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mark_not_here(appointment)</code></td>
+<td>that doctor, staff (assist)</td>
+<td>→ skipped</td>
+</tr>
+<tr>
+<td></td>
+<td><code>session_end(session, waiting_action, move_to_session)</code></td>
+<td>that doctor, staff (assist)</td>
+<td>Waiting → moved or not seen; booked → no_show</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td><code>note_save(appointment, body)</code></td>
+<td>that doctor</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reads (lists, search, Today, session board, patient history) are plain <code>select</code>s through row rules, plus two read helpers: <code>find_patients(hospital, phone_or_code)</code> (normalizes the Patient ID and phone input) and <code>session_queue(session)</code> (returns the board in queue order with patients ahead).</p>
+<h2>Scheduled jobs (<code>pg_cron</code>)</h2>
+<ul>
+<li><code>generate-sessions</code> daily 00:10 IST: creates sessions for the last day of each hospital's booking window.</li>
+<li><code>close-stale-sessions</code> daily 23:55 IST: sessions never ended that day → <code>ended</code>; <code>booked</code> → <code>no_show</code>; waiting → <code>no_show</code> (<code>reason = 'session not ended'</code>).</li>
+<li><code>expire-invites</code> daily: nothing to change (expiry is computed), kept out.</li>
+</ul>
+<h2>Live updates</h2>
+<ul>
+<li>Triggers on <code>appointments</code> and <code>sessions</code> call <code>realtime.send(...)</code> (checked against current docs in step 6) with <code>{ id, session_id, status, token }</code>, on private topics:</li>
+<li><code>h:&lt;hospital_id&gt;:session:&lt;session_id&gt;</code> (session board, My queue)</li>
+<li><code>h:&lt;hospital_id&gt;:today</code> (Today, Public display, Bookings)</li>
+<li>Row rule on <code>realtime.messages</code> (<code>select</code>, <code>to authenticated</code>): the hospital id in <code>realtime.topic()</code> must be in <code>private.my_hospital_ids()</code>. No <code>insert</code> rule, so apps can't send fake updates.</li>
+<li>Project setting: Realtime "Allow public access" off.</li>
+<li>App side (next plan): <code>supabase.realtime.setAuth()</code>, channel with <code>{ private: true }</code>, refetch on message.</li>
+</ul>
+<h2>Files (Storage)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Bucket</th>
+<th>Public</th>
+<th>Path</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hospital-logos</code></td>
+<td>no (signed URLs)</td>
+<td><code>&lt;hospital_id&gt;/logo.&lt;ext&gt;</code></td>
+<td>members read; owner/admin write</td>
+</tr>
+<tr>
+<td><code>verification-docs</code></td>
+<td>no</td>
+<td><code>&lt;hospital_id&gt;/&lt;file&gt;</code></td>
+<td>owner/admin read and write</td>
+</tr>
+</tbody>
+</table></div>
+<p>Policies check <code>(storage.foldername(name))[1]::uuid</code> against <code>private.my_hospital_ids()</code> and role; upload/replace gets <code>insert</code>, <code>select</code> and <code>update</code>. Max 5 MB; images and PDF only.</p>
+<h2>Auth settings (<code>supabase/config.toml</code>, mirrored in the dashboard)</h2>
+<p>Email + password on; confirm email off (v1); anonymous sign-ins off; minimum password length 8; JWT expiry 3600 s; site URL and redirect URLs include <code>arogyasetumerchantapp://</code>. Password reset by 6-digit email code (Supabase's built-in reset email with <code>{{ .Token }}</code> in the template). Local emails land in Mailpit.</p>
+<h2>Steps</h2>
+<h3>1. Set up Supabase locally</h3>
+<p>Requires plan 04a (monorepo) done. Ask before installing anything. Install the Supabase CLI (Homebrew) and check Docker Desktop is running. At the repo root: <code>supabase init</code>, then set the auth settings above in <code>supabase/config.toml</code>. Add <code>apps/merchant/.env.example</code> with <code>EXPO_PUBLIC_SUPABASE_URL</code> and <code>EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (names only); <code>.env</code> stays ignored. Done when <code>supabase start</code> runs and Studio opens.</p>
+<h3>2. Foundations migration</h3>
+<p><code>supabase migration new foundations</code>: extensions (<code>pg_cron</code>), <code>private</code> schema, enums, <code>updated_at</code> and <code>audit_log</code> trigger functions, code generator <code>private.new_code()</code>, revoke default privileges in <code>public</code>. Done when <code>supabase db reset</code> applies cleanly.</p>
+<h3>3. Hospitals, staff, doctors, invites</h3>
+<p>Migration <code>tenancy</code>: the four tables, last-owner trigger, helpers (<code>my_hospital_ids</code>, <code>my_role</code>, <code>require_role</code>), row rules, grants, and the onboarding, invite, staff, hospital and doctor RPCs.</p>
+<h3>4. Schedules and sessions</h3>
+<p>Migration <code>scheduling</code>: <code>schedule_blocks</code>, <code>sessions</code>, session generator, schedule RPCs, <code>pg_cron</code> jobs.</p>
+<h3>5. Patients and appointments</h3>
+<p>Migration <code>appointments</code>: <code>patients</code>, <code>appointments</code>, <code>appointment_events</code>, <code>consultation_notes</code>, row rules, grants, and the patient, booking, front-desk, doctor's-room and notes RPCs, plus <code>find_patients</code> and <code>session_queue</code>.</p>
+<h3>6. Live updates</h3>
+<p>Re-check the Realtime docs for the current <code>realtime.send</code> signature. Migration <code>realtime</code>: broadcast triggers and the <code>realtime.messages</code> row rule.</p>
+<h3>7. Storage</h3>
+<p>Migration <code>storage</code>: buckets and policies.</p>
+<h3>8. Tests, seed and checks</h3>
+<ul>
+<li><code>supabase/seed.sql</code>: one demo hospital (owner, admin, 2 doctors, 1 staff), weekly blocks, 20 patients with Hindi and Marathi names, today's bookings. Demo passwords documented in the seed file only.</li>
+<li>pgTAP tests in <code>supabase/tests/</code> run by <code>supabase test db</code>: one per rule below under Verification.</li>
+<li><code>supabase db advisors</code> (security + performance) with no errors.</li>
+<li>Create <code>packages/db-types</code> (<code>@arogyasetu/db-types</code>) and generate into it: <code>supabase gen types typescript --local &gt; packages/db-types/src/database.types.ts</code>. Apps import types from <code>@arogyasetu/db-types</code>.</li>
+</ul>
+<h2>Verification</h2>
+<ol>
+<li><code>supabase db reset</code> applies all migrations and the seed with no errors.</li>
+<li><code>supabase test db</code> passes, covering at least:
+   - A member of hospital A sees none of hospital B's rows in any table, file or live channel.
+   - A deactivated member sees nothing on the next request.
+   - Staff can't read invites or audit_log; owners/admins can't read consultation notes.
+   - Direct <code>insert</code>/<code>update</code>/<code>delete</code> on any table from <code>authenticated</code> fails.
+   - Last owner can't be removed, demoted or deactivated.
+   - Two parallel bookings into a session with 1 token left: one succeeds, one gets <code>session_full</code>; tokens never repeat.
+   - Same <code>client_request_id</code> twice returns one booking.
+   - Same patient twice in one session → <code>duplicate_booking</code>.
+   - Same name + phone → existing patient returned; Patient ID lookup works in any case, with or without the hyphen.
+   - Queue order: tokens 1–5 checked in, priority on 4 → 4 called next; late token 2 after 3 is called with gap 2 → placed after the next 2 waiting.
+   - Only one patient in consultation per session.
+   - Session generation respects the booking window and skips dates that already have bookings.
+   - <code>invite_accept</code> works for a new and an existing login; fails for a wrong email, revoked or expired code.</li>
+<li><code>supabase db advisors</code>: no security or performance errors.</li>
+<li>End to end in SQL as the seeded receptionist: book → check in → doctor calls next → done → follow-up booked; a second session listening on the channel receives each change.</li>
+</ol>
+<h2>AGENTS.md updates</h2>
+<ul>
+<li>Who owns what → Database: "All writes go through Postgres functions (RPC); the app only reads tables. New tables need explicit grants and row rules. Migrations live in <code>supabase/migrations</code> (versioned, made with <code>supabase migration new</code>)."</li>
+<li>Rules: "Never use <code>user_metadata</code> for authorization. <code>security definer</code> helpers live in <code>private</code> with <code>search_path = ''</code>."</li>
+<li>Commands (repo root): <code>supabase start</code>, <code>supabase db reset</code>, <code>supabase test db</code>, <code>supabase db advisors</code>, <code>supabase gen types typescript --local &gt; packages/db-types/src/database.types.ts</code>.</li>
+</ul>
+<p style="color:var(--muted);font-size:13px;margin-top:48px">Source: feature_prompts/04-data-schema-and-security.md</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>(function(){var d=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;if(window.mermaid)mermaid.initialize({startOnLoad:true,theme:d?"dark":"neutral",securityLevel:"strict"});})();</script>
+</body>
+</html>
