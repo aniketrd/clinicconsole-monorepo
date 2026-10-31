@@ -1,0 +1,75 @@
+'use client';
+import { createProgress } from '@gluestack-ui/core/progress/creator';
+import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { tva, useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
+import React from 'react';
+import { View } from 'react-native';
+
+const SCOPE = 'PROGRESS';
+export const UIProgress = createProgress({
+  Root: withStyleContext(View, SCOPE),
+  FilledTrack: View,
+});
+
+const progressStyle = tva({
+  base: 'relative h-[7px] w-full overflow-hidden rounded-full bg-border',
+  variants: {
+    orientation: {
+      horizontal: 'h-[7px] w-full',
+      vertical: 'h-full w-2 justify-end',
+    },
+  },
+});
+
+const progressFilledTrackStyle = tva({
+  base: 'rounded-full bg-strong transition-all',
+  variants: {
+    orientation: {
+      horizontal: 'h-full',
+      vertical: 'w-full',
+    },
+  },
+});
+
+type IProgressProps = VariantProps<typeof progressStyle> &
+  React.ComponentProps<typeof UIProgress>;
+type IProgressFilledTrackProps = VariantProps<typeof progressFilledTrackStyle> &
+  React.ComponentProps<typeof UIProgress.FilledTrack>;
+
+const Progress = React.forwardRef<
+  React.ComponentRef<typeof UIProgress>,
+  IProgressProps
+>(function Progress(
+  { className, orientation = 'horizontal', ...props },
+  ref
+) {
+  return (
+    <UIProgress
+      ref={ref}
+      {...props}
+      className={progressStyle({ orientation, class: className })}
+      context={{ orientation }}
+      orientation={orientation}
+    />
+  );
+});
+
+const ProgressFilledTrack = React.forwardRef<
+  React.ComponentRef<typeof UIProgress.FilledTrack>,
+  IProgressFilledTrackProps
+>(function ProgressFilledTrack({ className, ...props }, ref) {
+  const { orientation: parentOrientation } = useStyleContext(SCOPE);
+
+  return (
+    <UIProgress.FilledTrack
+      ref={ref}
+      className={progressFilledTrackStyle({
+        orientation: parentOrientation,
+        class: className,
+      })}
+      {...props}
+    />
+  );
+});
+
+export { Progress, ProgressFilledTrack };

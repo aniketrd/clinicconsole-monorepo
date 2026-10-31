@@ -15,7 +15,8 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **App and screens:** React Native with Expo (SDK 58).
 - **Navigation:** Expo Router.
 - **UI components:** gluestack UI. Use its components before building your own. They live in `src/components/ui`; import them from `@/components/ui/...`.
-- **Styling:** UniWind (Tailwind CSS v4) classes. Design tokens live as CSS variables in the root `global.css`, imported from `src/app/_layout.tsx`. Keep theme blocks at the top level of `@layer theme`. Skip NativeWind and `tailwind.config.js`.
+- **Styling:** UniWind (Tailwind CSS v4) classes. Design tokens (colors, radii, fonts, `.type-*` text styles) live in the root `global.css`, imported from `src/app/_layout.tsx`. Keep theme blocks at the top level of `@layer theme`. Skip NativeWind and `tailwind.config.js`.
+- **Icons:** `lucide-react-native`, passed to gluestack's `Icon` with `as`.
 - **Light and dark mode:** follow the device. `src/app/_layout.tsx` sets both `GluestackUIProvider` (`mode="system"`) and Expo Router's `ThemeProvider`; screens need both to stay in step.
 - **App state:** Zustand.
 - **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers.
@@ -54,6 +55,23 @@ Run lint and typecheck before declaring any task done.
 - `ios/` and `android/` are generated. Never create or edit them by hand; configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, switch to a development build (`npx expo run:ios`).
 - Use the Expo MCP connector, when it's available, to search Expo docs and run builds.
+
+## Design system
+
+The visual reference is `design/option-i-grocery-pastel.png`. `src/app/index.tsx` is a gallery of the system until the first real feature replaces it.
+
+- **Text:** use `Text` and `Heading` with a `variant`, never raw font sizes. Heading's `size` only sets the heading level.
+- **Color:** text on pastel orange (`primary`) is always ink. Use `strong` for links, focus and on states, because pastel orange is too faint on its own.
+- **Clinical warnings:** priority, allergy and errors always keep a word and an icon, never color alone.
+- **Token colors in JS:** use `useTokenColors`, not `useCSSVariable`, so web hydrates correctly.
+- **Composites:** the action hero, token timeline, department tiles, queue row and listing card are on the sheet. Build each when its first screen needs it.
+- **New designs:** list any value with no token in the plan instead of hardcoding it.
+
+## Languages
+
+- `Text`, `Heading`, Button, Badge and Alert pick the font from the string through `src/lib/script.ts`, so typed names work on any screen. To add a script, add its range and class map there, plus its fonts and `.type-*-<script>` classes in `global.css`.
+- Devanagari line height is at least 1.4, with no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on.
+- Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. MRNs and phone numbers stay Latin.
 
 ## UI docs
 
