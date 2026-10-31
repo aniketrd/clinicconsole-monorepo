@@ -1,4 +1,15 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.staging)",
+      "Read(**/.env.production)",
+      "Read(**/.env.test)",
+      "Read(**/.env.*.local)"
+    ]
+  },
   "enabledPlugins": {
     "expo@claude-plugins-official": true
   }
