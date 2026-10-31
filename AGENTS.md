@@ -14,6 +14,9 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 
 - **App and screens:** React Native with Expo (SDK 58).
 - **Navigation:** Expo Router.
+- **UI components:** gluestack UI. Use its components before building your own. They live in `src/components/ui`; import them from `@/components/ui/...`.
+- **Styling:** UniWind (Tailwind CSS v4) classes. Design tokens live as CSS variables in the root `global.css`, imported from `src/app/_layout.tsx`. Keep theme blocks at the top level of `@layer theme`. Skip NativeWind and `tailwind.config.js`.
+- **Light and dark mode:** follow the device. `src/app/_layout.tsx` sets both `GluestackUIProvider` (`mode="system"`) and Expo Router's `ThemeProvider`; screens need both to stay in step.
 - **App state:** Zustand.
 - **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers.
 - **Database, sign-in, data rules, live updates and server functions:** Supabase.
@@ -21,6 +24,9 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Long lists:** FlashList.
 - **Animation and gestures:** Reanimated and Gesture Handler.
 - **Languages:** react-i18next.
+- **Builds and store releases:** EAS Build and EAS Submit.
+
+`package.json` is the source of truth for versions. Most of this stack isn't installed yet; add each piece when the first feature needs it.
 
 ## Commands
 
@@ -34,7 +40,10 @@ npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 npx eas-cli@latest <cmd>    # EAS builds, submits, and updates (use instead of bare `eas`)
+npx gluestack-ui@latest add <component> --path src/components/ui  # add a gluestack component; never copy one in by hand. Always pass --path: the CLI default is outside src/
 ```
+
+`.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it unless a gluestack upgrade proves it unnecessary.
 
 Run lint and typecheck before declaring any task done.
 
@@ -44,6 +53,11 @@ Run lint and typecheck before declaring any task done.
 - Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. API routes are `src/app/api/*+api.ts`. Keep components, hooks, and utils outside `src/app/`.
 - `ios/` and `android/` are generated. Never create or edit them by hand; configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, switch to a development build (`npx expo run:ios`).
+- Use the Expo MCP connector, when it's available, to search Expo docs and run builds.
+
+## UI docs
+
+gluestack, UniWind and Tailwind v4 have changed recently, so don't write their APIs from memory. Start from https://gluestack.io/llms.txt and https://docs.uniwind.dev/llms.txt.
 
 ## Navigation & Routing
 
@@ -64,7 +78,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## How we build features
 
-For a new feature or a change across several files. Small fixes and questions skip this.
+**Always run every step below, in order, for each new feature or change across several files, including setting up a library or service.** Only small fixes and questions skip this, or the user explicitly saying to skip it. A direct request like "set up X" still starts at step 1. Don't try out the work, even in a scratch copy, before the plan is approved, unless the user agrees to it.
 
 1. **Understand.** Read the code involved. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills). Don't write version-specific APIs from memory.
 2. **Ask.** If a real decision is unclear (scope, visible behavior, data shape), ask in the question panel, batching questions into one round and following up only if the answers raise new ones. Pick defaults for the rest and list them. If a decision in this file looks wrong, raise it instead of changing it.
