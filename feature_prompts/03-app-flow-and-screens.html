@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plan 03 · App flow and screens</title><style>:root{--bg:#FFFAF4;--card:#fff;--fg:#2B1A10;--muted:#6B5A4C;--line:#F3E2D4;--strong:#A8481A;--peach:#FFEBDC}
+@media (prefers-color-scheme:dark){:root{--bg:#17110C;--card:#221A13;--fg:#FAF1E7;--muted:#C4B3A3;--line:#3A2D22;--strong:#FFB27A;--peach:#3A2415;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;padding:40px max(16px,env(safe-area-inset-left))}
+main{max-width:860px;margin:0 auto}h1,h2,h3{line-height:1.2}h1{font-size:34px;margin:0 0 8px}h2{font-size:24px;margin:44px 0 12px;padding-top:16px;border-top:1px solid var(--line)}h3{font-size:18px;margin:28px 0 8px;color:var(--strong)}
+p,li{max-width:72ch}code{font:14px ui-monospace,Menlo,monospace;background:var(--peach);padding:1px 5px;border-radius:5px}pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0;display:block;overflow-x:auto}th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{color:var(--muted)}</style></head><body><main><h1>03 · App flow and screens</h1>
+<p>Status: approved</p>
+<h2>Goal</h2>
+<p>One agreed map of every flow in the merchant (hospital-side) app for v1, from hospital sign-up to a patient leaving the doctor's room, plus the list of screens to design. The data schema (plan 04) is written from this plan after it is approved. This plan writes no app code.</p>
+<h2>Decisions</h2>
+<h3>Answers from the user (2026-10-31)</h3>
+<ul>
+<li>Any staff member of a hospital can book. A patient app will book into the same queue later, so booking is a server function, not screen logic.</li>
+<li>Staff sign in with email and password (Supabase Auth). No SMS provider in v1.</li>
+<li>Email verification after sign-up moves to v1.5. Invited staff are already proven by the invite email. Risk accepted: an owner who mistypes their email can't reset their password until it's fixed by support.</li>
+<li>A new hospital can use the app at once. Verification happens later; a platform admin can verify or suspend.</li>
+<li>No fees or billing in v1. Checkout is the end of the visit, and billing plugs in there later.</li>
+</ul>
+<h3>Design principle: minimum flow, configure later (user, 2026-10-31)</h3>
+<p>Every flow asks only for what the next step can't work without (exception: patient registration, see F5). Everything else has a sensible default and is set later in a profile or settings, prompted by the Today checklist where it matters. New screens and fields follow this rule.</p>
+<h3>Defaults picked</h3>
+<ul>
+<li><strong>Roles per hospital (v1):</strong> <code>owner</code>, <code>admin</code>, <code>doctor</code>, <code>staff</code>. Reception and nurse are one role, <strong>Staff</strong>, in v1 (user, 2026-10-31), with the permissions of both. Splitting it into <code>reception</code> and <code>nurse</code> later only narrows permissions (e.g. consultation notes); flows don't change. One role per person per hospital.</li>
+<li><strong>One login, several hospitals, nothing shared</strong> (user, 2026-10-31). The same email and password can belong to several hospitals (e.g. a visiting doctor). Each hospital gives the person a separate staff record with its own ID, role, profile, schedule and data. Hospitals share nothing about the person except the login itself.</li>
+<li><strong>Signed into one hospital at a time.</strong> After the password, a person with more than one hospital picks one. To work at another hospital they sign out and sign in again. There is no in-app switcher.</li>
+<li><strong>Platform admin</strong> is our own team, works from the Supabase dashboard or a later web console, not this app.</li>
+<li><strong>Session</strong> = one doctor, one date, one block (e.g. Morning 10:00–13:00) with an optional token limit (none by default; "Full" only applies when a limit is set). Weekly templates generate dated sessions.</li>
+<li><strong>Token</strong> = number in a session, starting at 1, given by the server in one transaction so two phones never get the same number. Tokens are never reused, even after a cancel.</li>
+<li><strong>Queue order</strong> (user, 2026-10-31): checked-in patients are called in token order.</li>
+<li><strong>Late arrival</strong> (their token was already passed): placed after the next <strong>X</strong> waiting patients. X is set per doctor; a doctor without their own value uses the hospital default (default 2; 0 means next). If fewer than X are waiting, they go last.</li>
+<li><strong>Priority</strong> (emergency, elderly, other): goes next, right after the patient now with the doctor. Several priority patients go in the order they were marked. The reason is required and logged.</li>
+<li><strong>v1: no approval.</strong> Marking priority (with a reason) puts the patient next at once (user, 2026-10-31).</li>
+<li><strong>v1.5: doctor approval</strong> (configurable): when "Priority needs doctor's approval" is on, marking priority sends a request instead. The doctor's My queue shows "Priority asked for #23 Ramesh Patil · Emergency" with <strong>Approve</strong> / <strong>Decline</strong>. Approved → goes next; declined → stays in normal order, and the staff member who asked sees the answer. Until answered the patient keeps their normal place, marked "Priority asked". A priority marked by the doctor needs no approval. A nurse running the queue in assist mode can answer for the doctor.</li>
+<li>The setting is per doctor; a doctor without their own value uses the hospital default (default: approval on).</li>
+<li><strong>Walk-in</strong> is the same booking flow with "today, current session" pre-picked and check-in done at once.</li>
+<li><strong>Duplicate rule:</strong> one active appointment per patient per session.</li>
+<li><strong>Booking window:</strong> today up to 14 days ahead (hospital setting). No booking into a session that has ended or is full.</li>
+<li><strong>Patients belong to a hospital.</strong> The same person at two hospitals is two patient records (privacy by default).</li>
+<li><strong>Patient identity = phone number + name</strong> (user, 2026-10-31). Within a hospital, one phone number can hold several patients (a family), but not two with the same name. Names are compared ignoring case and extra spaces.</li>
+<li><strong>Search never depends on spelling</strong> (user, 2026-10-31). <strong>One search pattern everywhere</strong> (booking, session board, Patients tab): type a <strong>phone number</strong>, then <strong>tap a name</strong> from the people on that number. Names are selected, never typed. Or type a <strong>Patient ID</strong>. There is no typed-name or token-number search (user, 2026-10-31).</li>
+<li><strong>Patient ID</strong> (user, 2026-10-31): every patient gets an 8-character letters-and-digits code, unique within the hospital, case-insensitive (<code>k7m2x9qa</code> = <code>K7M2X9QA</code>), shown in capitals as <code>K7M2-X9QA</code>. It replaces the MRN. Letters that look like digits (I, L, O, U) are never used, so it's easy to read out on the phone. A patient is found either by <strong>phone + name</strong> or by <strong>Patient ID</strong>.</li>
+<li><strong>Time zone:</strong> each hospital stores its own (default Asia/Kolkata). All dates on screen are hospital-local.</li>
+<li><strong>Who closes a visit:</strong> the doctor or reception can mark it done (user, 2026-10-31).</li>
+<li><strong>Live updates:</strong> Supabase Realtime on the session's appointments. Every screen showing a queue updates without refresh.</li>
+<li><strong>Patient communication in v1:</strong> a token slip shared from the phone's share sheet (WhatsApp, SMS). Automatic SMS/WhatsApp is later.</li>
+<li><strong>Audit:</strong> every status change records who and when (needed for clinical trust and for the future HMS).</li>
+</ul>
+<h2>Roles and what they can do</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Owner</th>
+<th>Admin</th>
+<th>Doctor</th>
+<th>Staff (reception / nurse)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edit hospital profile, verification</td>
+<td>✅</td>
+<td>✅</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Invite / remove staff, change roles</td>
+<td>✅</td>
+<td>✅</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Edit any doctor's schedule</td>
+<td>✅</td>
+<td>✅</td>
+<td>own only</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Cancel a day's session (leave)</td>
+<td>✅</td>
+<td>✅</td>
+<td>own only</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Register patients, edit full profile</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Book, reschedule, cancel</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Check in, mark priority</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Call next, not here</td>
+<td>–</td>
+<td>–</td>
+<td>own queue</td>
+<td>assist</td>
+</tr>
+<tr>
+<td>Mark visit done</td>
+<td>–</td>
+<td>–</td>
+<td>own queue</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Consultation notes</td>
+<td>–</td>
+<td>–</td>
+<td>✅</td>
+<td>read</td>
+</tr>
+<tr>
+<td>Transfer ownership, delete hospital</td>
+<td>✅</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>Only an owner can make another owner. <strong>Minimum one owner</strong> (user, 2026-10-31): a hospital can have several owners but never zero, so the last owner can't be removed, demoted or leave until another owner exists.</p>
+<h2>Flows</h2>
+<h3>F1 · Hospital registration (owner)</h3>
+<ol>
+<li><strong>Welcome</strong> → "Register your hospital" or "Sign in" or "I have an invite".</li>
+<li><strong>Owner account:</strong> owner's full name, email, password (min 8). Helper line: "You'll be the owner of this hospital's account. You can add staff and transfer ownership later." (user, 2026-10-31) Language picker in the header (EN / हिं / मरा) on every auth screen.</li>
+<li><strong>Verify email: v1.5</strong> (user, 2026-10-31). In v1, Supabase "Confirm email" is off and sign-up goes straight to step 4. In v1.5: 6-digit code, resend after 60 s, and a "Verify your email" banner for accounts made before it.</li>
+<li><strong>Hospital details (minimum):</strong> hospital name, city, phone. Type, full address, state, PIN, logo, time zone (default Asia/Kolkata), languages and the late-arrival default are set later in Hospital profile.</li>
+<li><strong>Checkbox on the same screen: "I'm also a doctor here"</strong> (user, 2026-10-31). Ticking it asks for nothing more (minimum details, user 2026-10-31): it just gives the owner a doctor profile on top of the owner role. Specialty, qualification and schedule are filled in later on their doctor profile, prompted by the Today checklist. Many clinics are run by a doctor-owner, and one person has one role, so this is how they become bookable. The same switch is in the Account screen and on a staff member's detail (for admins) to turn on later.</li>
+<li><strong>Invite your team</strong> (optional step 3, see F1a).</li>
+<li><strong>You're ready:</strong> checklist on Today screen until done — add a doctor, set a schedule, make the first booking.
+- A banner "Verification pending" stays in Account screen → Hospital settings until a platform admin verifies. Unverified hospitals work fully; this is the hook for limits later (e.g. patient app listing only verified hospitals).</li>
+</ol>
+<h3>F1a · Adding doctors and staff during registration (when not skipped)</h3>
+<p><strong>Register step 3 · Invite your team (doctors and staff in one list)</strong>
+1. One list for the whole team. If the owner ticked "I'm also a doctor here", they're first: "You · General Physician".
+2. <strong>+ Add person</strong> opens the Add person screen with the minimum only (user, 2026-10-31): <strong>full name, email, role</strong> (Doctor · Staff · Admin). <strong>Save</strong> adds a row marked "Not sent yet".
+3. Each row: edit or remove. Specialty, registration number, late-arrival gap and schedule are filled in later on the doctor's profile, by the doctor after joining or by an admin. The doctor can't be booked until a schedule exists; the Today checklist says so.
+4. <strong>Send invites &amp; finish</strong> emails everyone on the list (F2); <strong>Skip</strong> finishes without inviting. Rows now say "Invite sent".
+5. Row errors are shown inline before sending: invalid email, email listed twice, already on this hospital's staff. Someone who works at another hospital can be invited normally.</p>
+<p><strong>Ready (end of step 3)</strong>
+Summary: "3 doctors invited, 2 staff invited", then the Today checklist (complete doctor profiles and schedules, make the first booking). <strong>Go to Today</strong>.</p>
+<p><strong>Until an invite is accepted</strong>
+- An admin can complete a doctor's profile and schedule before they join; from then they can be booked. They show "Not joined yet" in lists, and reception or a nurse runs their queue (assist mode) until they join.
+- Invited staff can do nothing until they join. Pending invites are under Staff → Pending (resend, edit, revoke).
+- Skipping loses nothing: the same Add person screen is reached from Staff → + Invite, and the checklist reminds.</p>
+<h3>F2 · Staff invitation and joining</h3>
+<ol>
+<li>Admin: <strong>Staff → Invite:</strong> name, email, role. Doctor role adds specialty and registration number (optional).</li>
+<li>Server function creates the invite and emails a link + 8-character code. Expires in 7 days. Resend and revoke from <strong>Staff → Pending</strong>.</li>
+<li>Invitee taps link (opens app, or store page if not installed) or enters the code on <strong>Welcome → I have an invite</strong>.</li>
+<li><strong>Accept invite</strong> screen shows hospital name, logo, role, who invited.
+   - New to the app → set name + password → joined.
+   - Already has an account (at this or another hospital) → sign in with the same password → joined. The new hospital gets its own staff record; nothing is copied from the other hospital.
+   - Signed in as a different email → "This invite is for a@b.com" → sign out option.</li>
+<li>Doctor lands on <strong>My schedule</strong> empty state ("Set your weekly sessions" or "Ask your admin").
+- Removing staff deactivates the membership; history stays. Their next request shows "You no longer have access to <Hospital>".</li>
+</ol>
+<h3>F3 · Sign in, session and app start</h3>
+<ol>
+<li><strong>Splash</strong> (fonts load) → stored Supabase session?
+   - No → Welcome.
+   - Yes → load memberships.<ul>
+<li>None active (user, 2026-10-31: no generic screen, each case handled):</li>
+<li>Registration not finished (account made, no hospital yet) → resumes at <strong>Hospital details</strong>.</li>
+<li>Removed from every hospital → no screen of its own (user, 2026-10-31): Sign in shows "You don't have access to any hospital. Ask your hospital for an invite." with an <strong>I have an invite code</strong> link to Join. Someone signed in when access is removed is signed out to Welcome with the same message.</li>
+<li>One → that hospital.</li>
+<li>Several → <strong>Choose hospital</strong> (name, city, your role there). The choice holds until sign out.</li>
+<li><strong>Direct sign-in from the app</strong> (no link): email + password are checked first, then <strong>Choose hospital</strong> lists only that login's active hospitals (user, 2026-10-31). With just one, it's skipped.</li>
+<li><strong>Sign-in from an invite link or code:</strong> the hospital comes from the invite, so there is no picker.</li>
+</ul>
+</li>
+<li>Role decides the tab bar (see Navigation).</li>
+<li><strong>Forgot password:</strong> email → 6-digit code → new password → signed in.</li>
+<li><strong>Sign out</strong> in the Account screen. Clears the session and cached data (patient data must not stay on a shared reception phone).</li>
+<li>Suspended hospital → read-only screen with contact info.</li>
+</ol>
+<h3>F4 · Doctor schedule (prerequisite for booking)</h3>
+<ol>
+<li><strong>Doctor profile → Weekly schedule:</strong> add a session block with the minimum: days (chips Mon–Sun), start, end. Name is automatic from the time (Morning / Afternoon / Evening, editable later); token limit defaults to no limit and can be set later.</li>
+<li>Dated sessions are created from the template for the booking window.</li>
+<li><strong>Change a single day:</strong> open a date → edit times or limit, or <strong>Cancel this session</strong> (leave).
+   - If bookings exist: "12 patients are booked" → list with phone numbers, <strong>Reschedule all to…</strong> (pick another session) or <strong>Cancel all</strong>. Each change is logged.</li>
+<li>Template edits apply to future dates without bookings; dates that already have bookings keep their times and show a notice.</li>
+</ol>
+<h3>F5 · Booking an appointment (any staff)</h3>
+<p>Entry points: <strong>+ New booking</strong> (FAB on Today and Bookings), <strong>Book</strong> on a patient profile, <strong>Book follow-up</strong> at checkout, <strong>Walk-in</strong> on a session.</p>
+<ol>
+<li><strong>Patient:</strong> one search box, phone keypad open by default.
+   - 10 digits → everyone on that number as tappable cards ("Ramesh Patil, 54 M · last visit 12 Oct", "Sunita Patil, 49 F") and <strong>+ Add someone else on this number</strong>, always the last card (opens New patient with the number filled in). Age, gender and last visit let staff pick the right person without checking the spelling.
+   - 8 letters/digits → that <strong>Patient ID</strong> directly (switch to the letter keyboard with one tap).
+   - Results show name, age/gender, phone, Patient ID, last visit.
+   - No match → <strong>New patient</strong> with the phone pre-filled. Full details on first registration (user, 2026-10-31; an exception to "minimum flow" because there is no patient app to complete them later):<ul>
+<li>Required: full name, phone, gender, date of birth <strong>or</strong> age in years (DOB unknown is common), address (line, city, PIN).</li>
+<li>Required if under 18: guardian name and relation.</li>
+<li>Optional: alternate phone, email, blood group, known allergies, emergency contact (name + phone).</li>
+<li>One scrolling form in sections (Basic · Address · Guardian · Medical · Emergency); city and PIN prefill from the hospital's city.</li>
+<li>Before saving, the new name is compared with everyone on that number. Same or similar name ("Rmesh Patil" vs "Ramesh Patil") → <strong>"Is this Ramesh Patil, 54 M?"</strong> with <strong>Yes, use this patient</strong> or <strong>No, add new</strong>. An exact match (ignoring case and spaces) always uses the existing patient.</li>
+</ul>
+</li>
+<li><strong>Doctor:</strong> list with specialty and today's status ("Morning · 18/30 · now #7"). Pre-picked if entered from a doctor or a single-doctor clinic (step is skipped).</li>
+<li><strong>Day and session:</strong> date chips for the window; session cards show time, booked/limit, next token number, state (Open / Full / Ended / Cancelled). Full or ended cards are disabled with a reason, and the next open session is suggested.</li>
+<li><strong>Confirm:</strong> summary + optional visit reason. <strong>Book</strong>.</li>
+<li><strong>Booked</strong> screen: large token number (<code>formatToken</code>, locale digits), doctor, date, session time, "Patients ahead: 12", Patient ID (also on the token slip, so the patient can quote it next time). Actions: <strong>Share slip</strong>, <strong>Check in now</strong> (if today), <strong>Done</strong>.
+- Errors handled: session just filled by another phone ("Session is now full — next open: Evening"), duplicate booking (link to the existing one), network lost (retry; the server call is idempotent with a client request id).</li>
+</ol>
+<h3>F6 · Managing appointments</h3>
+<ul>
+<li><strong>Bookings tab:</strong> date strip + filter by doctor and status. Rows grouped by session in token order.</li>
+<li><strong>Appointment detail:</strong> patient, doctor, session, token, status timeline (booked → checked in → called → done, with time and staff name). Actions depend on status:</li>
+<li>Booked: <strong>Check in</strong>, <strong>Reschedule</strong>, <strong>Cancel</strong> (reason: patient request / doctor unavailable / duplicate / other).</li>
+<li>Checked in: <strong>Mark priority</strong>, <strong>Undo check-in</strong>, <strong>Cancel</strong>.</li>
+<li>Skipped: <strong>Return to queue</strong>.</li>
+<li>Done / Cancelled / No-show: read-only, <strong>Book again</strong>.</li>
+<li><strong>Reschedule</strong> = pick a new session (F5 steps 2–4 with patient fixed). Old appointment becomes <code>rescheduled</code> and links to the new one; the patient gets a new token.</li>
+</ul>
+<h3>Appointment lifecycle (one state machine for everyone)</h3>
+<pre><code>booked ──check in──▶ checked_in ──call next──▶ in_consultation ──done──▶ completed
+  │                     │  ▲                         │
+  │cancel               │  └──── return to queue ────┤ not here / skip
+  ▼                     ▼                            ▼
+cancelled            cancelled                    skipped ──(session ends)──▶ no_show
+  │
+  └ reschedule ▶ rescheduled (links to the new appointment)
+booked ──(session ends, never arrived)──▶ no_show
+</code></pre>
+<ul>
+<li>Only the server changes status (one function per transition), so the rules hold for the future patient app too.</li>
+<li>A doctor has at most one <code>in_consultation</code> patient per session.</li>
+</ul>
+<h3>F7 · Check-in (reception / nurse)</h3>
+<ol>
+<li><strong>Today</strong> → session card → <strong>Session board</strong>: tabs Waiting · Booked (not arrived) · Done.</li>
+<li>On a booked row: <strong>Check in</strong> (button, or swipe right). Records arrival time.</li>
+<li>Search at the top uses the same pattern: phone number → tap the name from the people on that number who are in this session, or Patient ID. The tapped row opens with <strong>Check in</strong> ready.</li>
+<li>Walk-in from the board: patient → confirm → booked and checked in at once.</li>
+<li>Late arrival (token already passed) is checked in and placed after the next X waiting patients (the doctor's setting, else the hospital default), with a "Late" chip showing their place.
+- Future hook: nurse <strong>Vitals</strong> step between check-in and call (BP, weight, temp).</li>
+</ol>
+<h3>F8 · Doctor consultation queue</h3>
+<ol>
+<li><strong>My queue</strong> (doctor home) shows the current/next session. <strong>Start session</strong> (sets session <code>live</code>, all phones show "Now serving –").</li>
+<li>Big <strong>Call next</strong> → first waiting patient by queue order becomes <code>in_consultation</code>; everyone sees "Now serving #12".</li>
+<li><strong>Now seeing card:</strong> name, age/gender, token, visit reason, past visits count, <strong>Notes</strong> (short free text in v1).</li>
+<li><strong>Done</strong> → completed → screen offers <strong>Call next</strong> immediately (one tap per patient in the common case).</li>
+<li><strong>Not here</strong> → skipped; patient can be returned to the queue by reception.</li>
+<li><strong>Pause</strong> (break, shows "Doctor on break" on all screens) / <strong>Resume</strong>.</li>
+<li><strong>End session:</strong> if patients still wait → "5 patients waiting: Move to next session / Mark not seen". Booked-but-never-arrived become <code>no_show</code>.
+- Nurse can run the queue on behalf of the doctor (assistant mode) when the doctor isn't using a phone.
+- Reception can also mark the patient now with the doctor as <strong>Done</strong> from the session board (F9). The doctor's screen updates live and offers <strong>Call next</strong>.</li>
+</ol>
+<h3>F9 · Checkout (end of visit)</h3>
+<p>v1 has no billing, so checkout is light and fast:</p>
+<ol>
+<li>The doctor taps <strong>Done</strong>, or reception marks the patient done from the session board when the doctor doesn't (user, 2026-10-31). The timeline records who did it.</li>
+<li>Reception sees it in <strong>Done</strong> with <strong>Follow-up?</strong> chip. Tapping offers: <strong>Book follow-up</strong> (F5 with patient and doctor fixed, date suggested from the doctor's note, e.g. "+7 days") or <strong>Close</strong>.
+- Future hooks at this exact step: bill and payment, prescription print, lab/pharmacy orders, discharge.</li>
+</ol>
+<h3>F10 · The patient's experience (while staff-only)</h3>
+<ul>
+<li>Gets a token slip on WhatsApp/SMS from the share sheet: hospital, doctor, date, session time, token, "please arrive by 10:00".</li>
+<li>In the waiting area, the <strong>Public display</strong> (v1, user 2026-10-31) on a TV or tablet: per doctor "Now serving #12 · Dr. Patil", the next 3 tokens, and "On break" / "Starts 10:00". Live, in the hospital's language. Tokens only, never patient names.</li>
+<li>Later (patient app): book themselves, live token tracking ("8 patients ahead, ~25 min"), push when 3 ahead, cancel/reschedule.</li>
+</ul>
+<h3>F11 · Staff and hospital settings (owner, admin)</h3>
+<ul>
+<li>Staff list (Active / Pending), member detail: change role, deactivate.</li>
+<li>Hospital profile, verification upload (registration certificate), booking window, default late-arrival gap (X; each doctor can override it in their profile), languages.</li>
+<li>Only an owner can add another owner or transfer ownership; a hospital always keeps one owner.</li>
+</ul>
+<h2>Navigation</h2>
+<p>Expo Router groups:</p>
+<pre><code>src/app/
+  _layout.tsx                 providers, splash, auth gate
+  (auth)/welcome, sign-in, forgot-password, register, join   (verify-email in v1.5)
+  invite/[code].tsx           deep link target → join
+  (app)/_layout.tsx           hospital context + role
+  (app)/(tabs)/today, bookings, queue, schedule, patients, staff   (3–4 shown per role)
+  (app)/booking/new, confirm, booked   modal stack
+  (app)/appointment/[id]/cancel, priority, follow-up
+  (app)/session/[id]/end
+  (app)/doctor/[id]/block, doctor/[id]/day/[date]
+  (app)/staff/add, staff/[id]
+  (app)/account
+  (app)/patient/[id]           new | view | edit
+  (app)/session/[id]          session board (also used by the Bookings tab)
+  (app)/appointment/[id]
+  (display)/[hospital]        public display (full screen, read-only)
+  (app)/doctor/[id]           profile + weekly schedule
+  (app)/settings/hospital     Hospital settings (incl. verification)
+</code></pre>
+<p>Tabs by role (no Settings tab; user 2026-10-31):</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Tab 1</th>
+<th>Tab 2</th>
+<th>Tab 3</th>
+<th>Tab 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staff (reception / nurse)</td>
+<td>Today</td>
+<td>Bookings</td>
+<td>Patients</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Doctor</td>
+<td>My queue</td>
+<td>Schedule</td>
+<td>Patients</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Owner, Admin</td>
+<td>Today</td>
+<td>Bookings</td>
+<td>Staff</td>
+<td>Patients</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Account screen:</strong> tapping your avatar in the header (every screen) opens it: name and role, My account (name, email, password), Language, "I'm also a doctor here", Public display, Hospital settings (owners/admins), Sign out. The hospital's name is shown next to the avatar.</p>
+<p>Owner/Admin who is also a doctor gets <strong>My queue</strong> as a segment on Today.</p>
+<p>Several hospitals per person: chosen at sign-in; to change, sign out (Account screen → Sign out). The current hospital's name is always shown in the header so staff know where they are.</p>
+<h2>Screens to design (v1)</h2>
+<p>27 screens (user, 2026-10-31: consolidated from 41 by merging screens that share a layout; then every former sheet became its own screen, no separate sheet components). Each screen needs default, loading (skeleton), empty and error states, checked with long Hindi and Marathi text. ★ = core loop, design first.</p>
+<p><strong>Auth &amp; onboarding (5)</strong>
+1. <strong>Welcome</strong>: Register your hospital · Sign in · I have an invite · language switch.
+2. <strong>Sign in</strong>: email, password → Choose hospital step (only for logins in several hospitals). Also shows the "no access to any hospital" message with an invite-code link.
+3. <strong>Forgot password</strong>: email → code + new password (two steps, one screen).
+4. <strong>Register</strong>: step 1 Owner account (owner's name, email, password) → step 2 Hospital details (name, city, phone, "I'm also a doctor here") → step 3 Invite your team, optional (one list; <strong>+ Add person</strong> opens screen 24; <strong>Send invites &amp; finish</strong> or <strong>Skip</strong>). Finishing shows the Ready summary inline. Unfinished registrations resume at the step they left.
+5. <strong>Join</strong>: accept invite from link or code (hospital, role, set password or sign in).</p>
+<p><strong>Daily work (6, role-specific homes)</strong>
+6. ★ <strong>Today · Staff home</strong> (reception / nurse): session cards per doctor (live, now serving, waiting, booked), + New booking, quick check-in. Owners and admins get the same screen with an overview card on top (today's totals, setup checklist, verification banner); owner-doctors also get a My queue segment.
+7. ★ <strong>Session board</strong>: Waiting · Booked · Done for one doctor's session, check-in, walk-in, mark done, search (phone → name, or Patient ID). The <strong>Bookings</strong> tab is this screen with a date and doctor picker on top. Used by staff, owners and admins; doctors use My queue instead. In a single-doctor clinic, Today opens straight to this board.
+8. ★ <strong>My queue · Doctor home</strong>: Start, Call next, Now seeing card with notes, Done, Not here, Pause, End.
+9. <strong>Public display</strong> (waiting area, TV or tablet): every doctor's now-serving token, next 3 tokens and status, live, large type, landscape. Tokens only, no names. Opened from Account → Public display on a staff device; it stays read-only, and leaving it needs that staff member's password. Data comes from a read-only view of today's sessions.
+10. <strong>Appointment detail</strong>: status timeline and the actions for its status.
+11. <strong>Patients</strong>: phone → pick name, or Patient ID; recent patients below. Same search component as booking.</p>
+<p><strong>Booking (3)</strong>
+12. ★ <strong>New booking</strong>: one screen, top to bottom. Patient search (phone → tap a name, or Patient ID; + Add someone else on this number); once picked, the patient collapses to a chip ("Ramesh Patil · 54 M · change"). Below it: doctor chips (skipped for single-doctor clinics), date strip, session cards with capacity. Tapping a session opens Confirm booking. A new patient opens the Patient screen and returns filled in.
+13. ★ <strong>Confirm booking</strong>: patient, doctor, date, session, next token, optional visit reason → <strong>Book</strong>.
+14. ★ <strong>Booked</strong>: token hero, patients ahead, Patient ID, Share slip, Check in now, Done.</p>
+<p><strong>Visit actions (4)</strong>
+15. <strong>Cancel appointment</strong>: reason (patient request / doctor unavailable / duplicate / other) → Cancel.
+16. <strong>Mark priority</strong>: reason (emergency / elderly / other, note) → patient goes next. (v1.5 adds the doctor's approval.)
+17. <strong>Follow-up</strong>: Book follow-up (date suggested, e.g. +7 days, opens New booking pre-filled) or Close.
+18. <strong>End session</strong>: patients still waiting → Move to next session / Mark not seen; never-arrived bookings become no-show.</p>
+<p><strong>Records &amp; admin (9)</strong>
+19. ★ <strong>Patient</strong>: <strong>New</strong> (empty form in sections; phone pre-filled from search), <strong>View</strong> (all details, upcoming and past visits, Book, others on this number, + Add family member) and <strong>Edit</strong> (the same sections become fields; Save / Cancel; changes logged).
+20. <strong>Doctor profile</strong>: details, late-arrival gap, weekly schedule (blocks listed; tap to edit, + Add opens screen 21); tapping a date opens screen 22.
+21. <strong>Session block</strong>: days (Mon–Sun chips), start, end; optional name and token limit.
+22. <strong>Change one day</strong>: one date for one doctor: edit times or limit, or cancel the session; lists patients already booked with Reschedule all / Cancel all.
+23. <strong>Staff</strong>: Active / Pending; tap a person → screen 25; + Invite → screen 24.
+24. <strong>Add person</strong>: full name, email, role (Doctor · Staff · Admin) → Save / Send invite. Used by Register step 3 and Staff.
+25. <strong>Staff member</strong>: role, make owner, resend or revoke invite, deactivate; owner rule enforced.
+26. <strong>Account</strong> (avatar in the header): name and role, My account (name, email, password), Language, "I'm also a doctor here", Public display, Hospital settings (owners/admins), Sign out.
+27. <strong>Hospital settings</strong> (owners and admins): details (name, city, phone, type, address, logo, time zone), booking window, late-arrival default, languages, verification (status + certificate upload). Room for departments, branches and billing later.</p>
+<p><strong>System states (shared components)</strong>
+Offline banner, access removed, hospital suspended, update required, error with retry.</p>
+<p><strong>Later</strong>
+Verify email (v1.5) · Priority approval on My queue (v1.5).</p>
+<h2>Growing into a full HMS</h2>
+<p>The appointment is the anchor ("encounter") that later modules attach to, so v1 doesn't need to change when they arrive:</p>
+<ul>
+<li>Exact time slots: a session gains slot length; booking picks a slot instead of the next token.</li>
+<li>Patient app: same booking and status functions, plus patient accounts linked to hospital patient records by consent.</li>
+<li>Billing: invoice per appointment at checkout.</li>
+<li>EMR: vitals, diagnosis, prescriptions on the encounter.</li>
+<li>Lab, pharmacy, IPD/beds, departments, multi-branch hospitals, reports.</li>
+</ul>
+<h2>Out of scope</h2>
+<p>Email verification (v1.5). Priority approval by the doctor (v1.5). Sharing anything between hospitals, in-app hospital switcher, data schema and RLS (plan 04), fees and billing, SMS/WhatsApp automation, exact time slots, patient app, vitals/prescriptions, platform-admin console, reports. Visual designs of the screens (separate step using the approved design system).</p>
+<h2>Steps</h2>
+<h3>1. Approve this flow</h3>
+<p>Review flows F1–F11, the appointment lifecycle, roles, navigation and the screen list. Change anything here before plan 04.</p>
+<h3>2. Write plan 04 · Data schema and security</h3>
+<p>From this plan: tables, enums, the appointment state machine as Postgres functions, token assignment, RLS per role, Realtime, invites via edge function. Uses the Supabase skills if installed.</p>
+<h3>3. Design the screens</h3>
+<p>Design the 27 v1 screens in the approved design system (Option I), starting with the ★ core loop: 6, 7, 8, 12, 13, 14, 19.</p>
+<h2>Verification</h2>
+<ul>
+<li>Walk each flow (F1–F11) on paper with one example: a 2-doctor clinic, receptionist books 3 patients, one cancels, one arrives late, doctor runs the session, one follow-up booked.</li>
+<li>Every action in the role table maps to a screen; every screen maps to at least one flow.</li>
+</ul>
+<h2>AGENTS.md updates</h2>
+<p>On approval, add to "What the app does": roles (owner, admin, doctor, staff; staff = reception + nurse in v1), the appointment states, tokens are server-assigned and never reused, and staff sign in with email + password.</p><p style="color:var(--muted);font-size:13px;margin-top:48px">Generated from 03-app-flow-and-screens.md, which is the source of truth.</p></main></body></html>

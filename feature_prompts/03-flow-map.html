@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ArogyaSetu Merchant Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: single reading column, wide map blocks; palette taken from the app's Option I tokens (global.css) */
+:root{
+  --bg:#FFFAF4; --card:#FFFFFF; --fg:#2B1A10; --muted:#6B5A4C; --line:#F3E2D4;
+  --primary:#FFB27A; --strong:#A8481A; --peach:#FFEBDC;
+  --mint:#CFF0E0; --mint-fg:#1C5A41; --sky:#CFE6FA; --sky-fg:#1E4A78;
+  --lilac:#E4DCFA; --lilac-fg:#48338C; --butter:#FFF0BF; --butter-fg:#6B4E00;
+  --rose:#FBD9DF; --rose-fg:#8C2540;
+  --display:"Bricolage Grotesque","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17110C; --card:#221A13; --fg:#FAF1E7; --muted:#C4B3A3; --line:#3A2D22;
+  --primary:#FFB27A; --strong:#FFB27A; --peach:#3A2415;
+  --mint:#1E3A30; --mint-fg:#B6E8D2; --sky:#1F3448; --sky-fg:#BFDDF6;
+  --lilac:#2E2850; --lilac-fg:#D3C8F8; --butter:#3D3213; --butter-fg:#FFE7A0;
+  --rose:#47222C; --rose-fg:#F8C6D0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17110C; --card:#221A13; --fg:#FAF1E7; --muted:#C4B3A3; --line:#3A2D22;
+  --primary:#FFB27A; --strong:#FFB27A; --peach:#3A2415;
+  --mint:#1E3A30; --mint-fg:#B6E8D2; --sky:#1F3448; --sky-fg:#BFDDF6;
+  --lilac:#2E2850; --lilac-fg:#D3C8F8; --butter:#3D3213; --butter-fg:#FFE7A0;
+  --rose:#47222C; --rose-fg:#F8C6D0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h2{font-size:26px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--strong)}
+section{display:flex;flex-direction:column;gap:18px}
+.lede{color:var(--muted);font-size:16px}
+header{display:flex;flex-direction:column;gap:14px}
+.deva{font-family:"Noto Sans Devanagari",var(--body)}
+
+/* decision chips */
+.decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.dec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.dec b{font-family:var(--display);font-size:15px}
+.dec span{color:var(--muted);font-size:13.5px}
+
+/* core loop */
+.loop{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow:hidden}
+.stage{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px;position:relative}
+.stage+.stage{border-left:1px dashed var(--line)}
+.stage .who{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.stage strong{font-family:var(--display);font-size:18px}
+.stage small{color:var(--muted);font-size:13px;line-height:1.45}
+.who.r{color:var(--sky-fg)} .who.d{color:var(--lilac-fg)} .who.a{color:var(--strong)}
+.token{font:800 44px/1 var(--display);color:var(--strong)}
+@media (max-width:640px){.stage+.stage{border-left:0;border-top:1px dashed var(--line)}.stage{flex-basis:100%}}
+
+/* flows */
+.flows{display:flex;flex-direction:column;gap:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px}
+summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--strong);outline-offset:2px;border-radius:16px}
+summary .id{font:500 13px/1 var(--mono);color:var(--strong);min-width:30px}
+summary h3{flex:1;min-width:0}
+summary .roles{display:flex;gap:6px;flex-wrap:wrap}
+summary::after{content:"+";font:600 20px/1 var(--display);color:var(--muted)}
+details[open] summary::after{content:"–"}
+.fbody{padding:0 18px 18px 62px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:640px){.fbody{padding-left:18px}}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+ol.steps li::marker{font-family:var(--mono);color:var(--strong);font-size:13px}
+.note{font-size:13.5px;color:var(--muted);border-left:3px solid var(--primary);padding-left:12px;max-width:72ch}
+.chip{display:inline-flex;align-items:center;font:500 11.5px/1 var(--mono);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.c-own{background:var(--peach);color:var(--strong)}
+.c-doc{background:var(--lilac);color:var(--lilac-fg)}
+.c-rec{background:var(--sky);color:var(--sky-fg)}
+.c-nur{background:var(--mint);color:var(--mint-fg)}
+.c-all{background:var(--butter);color:var(--butter-fg)}
+.c-later{background:var(--rose);color:var(--rose-fg)}
+
+/* state machine */
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.st{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.st code{font:500 13px var(--mono)}
+.st span{font-size:13px}
+
+/* tables */
+.tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.y{color:var(--mint-fg);font-weight:600} td.n{color:var(--muted)}
+
+/* screens */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:500 13px var(--body);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:36px}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.groups{display:flex;flex-direction:column;gap:26px}
+.group h3{margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.group h3 small{font:500 12px var(--mono);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.scr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.scr.core{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.scr .top{display:flex;gap:8px;align-items:baseline}
+.scr .n{font:500 12px var(--mono);color:var(--muted);min-width:22px}
+.scr b{font-family:var(--display);font-weight:600;font-size:15px;flex:1;min-width:0}
+.scr p{font-size:13px;color:var(--muted)}
+.scr code{font:500 11.5px var(--mono);color:var(--strong);overflow-wrap:anywhere}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid var(--primary)}
+
+.later{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.later div{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.later b{display:block;font-family:var(--display);font-size:15px}
+footer{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">ArogyaSetu Merchant · Plan 03 · Approved</span>
+  <h1>From hospital sign-up to “Now serving #12”</h1>
+  <p class="lede">The complete v1 flow for the hospital-side app: who does what, how a token moves through the day, and every screen to design. The data schema (plan 04) is written from this once it's approved.</p>
+</header>
+
+<section>
+  <span class="eyebrow">Decided</span>
+  <div class="decisions">
+    <div class="dec" style="border-color:var(--primary)"><b>Minimum flow, configure later</b><span>Each flow asks only what the next step needs; the rest is set later. Exception: patient registration takes full details.</span></div>
+    <div class="dec"><b>Staff book for now</b><span>Any staff member books. A patient app books into the same queue later, so booking lives on the server.</span></div>
+    <div class="dec"><b>Email + password</b><span>Supabase Auth. Password reset by 6-digit email code. Email verification after sign-up comes in v1.5.</span></div>
+    <div class="dec"><b>Use now, verify later</b><span>New hospitals work at once. A platform admin verifies or suspends afterwards.</span></div>
+    <div class="dec"><b>No fees in v1</b><span>Checkout ends the visit. Billing plugs into that exact step later.</span></div>
+    <div class="dec"><b>Tokens from the server</b><span>Given in one transaction, never reused, one active booking per patient per session.</span></div>
+    <div class="dec"><b>Patients: phone + name, or Patient ID</b><span>One number can hold a family, never two with the same name. Each patient also gets an 8-character ID like K7M2-X9QA, not case-sensitive.</span></div>
+    <div class="dec"><b>Four roles in v1</b><span>Owner, Admin, Doctor, Staff (reception and nurses share one role for now). One login can belong to several hospitals, each with its own staff ID and nothing shared. Signed into one hospital at a time.</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The core loop</span>
+  <h2>One patient, one day</h2>
+  <div class="loop" role="list">
+    <div class="stage" role="listitem"><span class="who r">Reception</span><strong>Book</strong><small>Find or add patient → doctor → day &amp; session → confirm.</small></div>
+    <div class="stage" role="listitem"><span class="who r">Reception</span><span class="token">#13</span><small>Token slip shared on WhatsApp/SMS. “12 patients ahead.”</small></div>
+    <div class="stage" role="listitem"><span class="who r">Reception · Nurse</span><strong>Check in</strong><small>Patient arrives. Swipe on the session board. Joins the waiting queue.</small></div>
+    <div class="stage" role="listitem"><span class="who d">Doctor</span><strong>Call next</strong><small>Every staff phone shows “Now serving #13” live.</small></div>
+    <div class="stage" role="listitem"><span class="who d">Doctor or reception</span><strong>Done</strong><small>Visit complete. One tap later, the next patient is called.</small></div>
+    <div class="stage" role="listitem"><span class="who r">Reception</span><strong>Checkout</strong><small>Book a follow-up or close. Billing and prescriptions attach here later.</small></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Appointment states</span>
+  <h2>One state machine for every app</h2>
+  <p>Only server functions change status, so the same rules hold when the patient app arrives. Every change records who did it and when.</p>
+  <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> booked: book
+  booked --> checked_in: check in
+  booked --> cancelled: cancel
+  booked --> rescheduled: reschedule
+  booked --> no_show: session ends
+  checked_in --> in_consultation: call next
+  checked_in --> cancelled: cancel
+  checked_in --> booked: undo check-in
+  in_consultation --> completed: done
+  in_consultation --> skipped: not here
+  skipped --> checked_in: return to queue
+  skipped --> no_show: session ends
+  completed --> [*]
+</pre>
+  </div>
+  <div class="states">
+    <div class="st" style="background:var(--sky);color:var(--sky-fg)"><code>booked</code><span>Has a token, not yet arrived.</span></div>
+    <div class="st" style="background:var(--butter);color:var(--butter-fg)"><code>checked_in</code><span>Waiting. Called in token order. Late arrivals go after the next X waiting (set per doctor, else the hospital default of 2). Priority (with reason) goes next; doctor approval comes in v1.5.</span></div>
+    <div class="st" style="background:var(--lilac);color:var(--lilac-fg)"><code>in_consultation</code><span>With the doctor. At most one per session.</span></div>
+    <div class="st" style="background:var(--mint);color:var(--mint-fg)"><code>completed</code><span>Visit over. Follow-up can be booked.</span></div>
+    <div class="st" style="background:var(--rose);color:var(--rose-fg)"><code>cancelled · no_show · skipped</code><span>Cancel needs a reason. Skipped can return to the queue until the session ends.</span></div>
+    <div class="st" style="background:var(--peach);color:var(--strong)"><code>rescheduled</code><span>Links to the new appointment, which gets a new token.</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Flows</span>
+  <h2>Eleven flows, step by step</h2>
+  <div class="flows">
+
+  <details open>
+    <summary><span class="id">F1</span><h3>Hospital registration</h3><span class="roles"><span class="chip c-own">Owner</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Welcome</b>: Register your hospital · Sign in · I have an invite. Language switch (EN / <span class="deva">हिं / मरा</span>) on every auth screen.</li>
+        <li><b>Owner account</b>: owner's full name, email, password (8+). “You'll be the owner of this hospital's account. You can add staff and transfer ownership later.”</li>
+        <li><b>Verify email</b> <span class="chip c-later">v1.5</span>: 6-digit code, resend after 60 s. In v1, sign-up goes straight to hospital details.</li>
+        <li><b>Hospital details</b>: hospital name, city, phone. Type, address, logo and languages are set later in Hospital profile.</li>
+        <li>On the same screen, a checkbox: <b>“I'm also a doctor here”</b>. Ticking it asks for nothing more; the owner simply becomes a doctor too. Specialty and schedule are added later on their doctor profile (the Today checklist reminds). The same switch is in the Account screen.</li>
+        <li><b>Invite your team</b>, step 3 of Register and optional: one list for doctors and staff. <b>+ Add person</b> screen with the minimum: full name, email, role chips Doctor · Staff · Admin. <b>Send invites &amp; finish</b> or <b>Skip</b>. Invalid emails, duplicates and people already on this hospital's staff are flagged before sending.</li>
+        <li><b>Ready</b>, shown at the end of Register: “3 doctors invited, 2 staff invited” → Go to Today, where the checklist asks for doctor profiles and schedules.</li>
+        <li><b>Ready</b>: a setup checklist stays on Today until a doctor, a schedule and the first booking exist.</li>
+      </ol>
+      <p class="note">Until invites are accepted: an admin can complete a doctor's profile and schedule, and from then they can be booked (“Not joined yet”; reception or a nurse runs the queue). Invited staff can't do anything until they join. A skipped invite step lives on in Staff → + Invite.</p>
+      <p class="note">“Verification pending” banner in Account screen → Hospital settings until a platform admin verifies. The hospital works fully meanwhile.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F2</span><h3>Staff invitation and joining</h3><span class="roles"><span class="chip c-own">Owner · Admin</span><span class="chip c-all">Invitee</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Staff → Invite</b>: name, email, role. Doctors add specialty and registration number.</li>
+        <li>A server function emails a link and an 8-character code. Valid 7 days. Resend or revoke under Pending.</li>
+        <li>Invitee taps the link, or enters the code on Welcome → I have an invite.</li>
+        <li><b>Accept invite</b> shows hospital, role, and who invited. New user sets name + password; an existing user (even one at another hospital) signs in with the same password and gets a separate staff record here; wrong account is told which email the invite is for.</li>
+        <li>Doctors land on an empty <b>My schedule</b>.</li>
+      </ol>
+      <p class="note">Removing staff deactivates the membership; their history stays. They see “You no longer have access to &lt;Hospital&gt;”.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F3</span><h3>Sign in and app start</h3><span class="roles"><span class="chip c-all">Everyone</span></span></summary>
+    <div class="fbody">
+<pre class="mermaid">
+flowchart LR
+  S[Splash] --> Q{Signed in?}
+  Q -- no --> W[Welcome]
+  Q -- yes --> M{Hospitals for this login}
+  M -- none, registration unfinished --> R[Resume at Hospital details]
+  M -- none, removed --> N[Message on Sign in:<br/>no access, invite-code link]
+  M -- one --> H[Role home]
+  M -- several --> P[Choose hospital] --> H
+  H -. sign out .-> W
+</pre>
+      <ol class="steps">
+        <li><b>Forgot password</b>: email → 6-digit code → new password → signed in.</li>
+        <li><b>Sign out</b> clears the session and cached patient data, since reception phones are shared. It's also how to move to another hospital: there's no in-app switcher.</li>
+        <li><b>Direct sign-in</b>: email and password are checked first, then <b>Choose hospital</b> lists that login's hospitals (skipped when there's only one). <b>From an invite</b>: the invite sets the hospital, so there's no picker.</li>
+        <li>The current hospital's name is always in the header.</li>
+        <li>A suspended hospital opens read-only with contact details.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F4</span><h3>Doctor schedule</h3><span class="roles"><span class="chip c-doc">Doctor (own)</span><span class="chip c-own">Owner · Admin</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Weekly schedule</b>: add blocks with days (Mon–Sun chips), start and end. The name comes from the time (Morning / Evening); the token limit defaults to none. Both can be changed later.</li>
+        <li>Dated sessions are created from the template across the booking window (default 14 days).</li>
+        <li><b>Change one day</b>: edit times or limit, or cancel the session (leave).</li>
+        <li>If patients are booked: “12 patients are booked” with phone numbers → Reschedule all to another session, or Cancel all.</li>
+      </ol>
+      <p class="note">Template edits apply only to future dates without bookings. Dates with bookings keep their times and show a notice.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary><span class="id">F5</span><h3>Booking an appointment</h3><span class="roles"><span class="chip c-all">Any staff</span></span></summary>
+    <div class="fbody">
+<pre class="mermaid">
+flowchart LR
+  subgraph N[New booking: one screen]
+  A[Phone → tap name<br/>or Patient ID] --> C[Doctor and session<br/>18/30 · next #19]
+  end
+  A -->|not listed| B[Patient form] --> C
+  C -->|full or ended| C
+  C --> E[Confirm booking]
+  E --> F[Booked #19<br/>Share slip · Check in now]
+</pre>
+      <ol class="steps">
+        <li><b>Entry points</b>: + New booking (Today, Bookings), Book on a patient, Book follow-up at checkout, Walk-in on a session (today + current session, checked in at once).</li>
+        <li><b>Find patient without spelling</b>: one box, phone keypad first. 10 digits list everyone on that number as cards (“Ramesh Patil, 54 M · last visit 12 Oct”); staff tap the right person by age and gender. The last card is always <b>+ Add someone else on this number</b>. An 8-character code opens that <b>Patient ID</b> (K7M2-X9QA). Names are always selected, never typed. The same search is used on the session board and the Patients tab.</li>
+        <li><b>New patient</b> with the phone pre-filled, full details on first registration since there's no patient app yet. Required: full name, phone, gender, date of birth or age, address (line, city, PIN); guardian name and relation if under 18. Optional: alternate phone, email, blood group, allergies, emergency contact. Any staff can edit it all later from the patient profile. A similar name on the same number asks “Is this Ramesh Patil, 54 M?” (Yes, use this patient / No, add new), so typos don't create duplicates.</li>
+        <li><b>Doctor</b> step is skipped for single-doctor clinics or when entered from a doctor.</li>
+        <li><b>Session cards</b> show time, booked/limit, next token and state (Open / Full / Ended / Cancelled). Disabled cards say why and suggest the next open session.</li>
+        <li><b>Booked</b> screen: large token in the screen's digits (<span class="deva">#१९</span> in Hindi/Marathi), patients ahead, Patient ID, Share slip.</li>
+      </ol>
+      <p class="note">Handled errors: session filled by another phone, duplicate booking (links to the existing one), lost network (retry is safe; each request carries an id).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F6</span><h3>Managing appointments</h3><span class="roles"><span class="chip c-all">Any staff</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Bookings</b>: date strip, filter by doctor and status, rows grouped by session in token order.</li>
+        <li><b>Appointment detail</b>: patient, doctor, token, status timeline with time and staff name.</li>
+        <li>Actions by status. Booked: Check in, Reschedule, Cancel (reason). Checked in: Priority, Undo, Cancel. Skipped: Return to queue. Closed: Book again.</li>
+        <li><b>Reschedule</b> reuses booking steps 2–4 with the patient fixed.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F7</span><h3>Check-in</h3><span class="roles"><span class="chip c-rec">Reception</span><span class="chip c-nur">Nurse</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Today</b> → session card → <b>Session board</b> with tabs Waiting · Booked · Done.</li>
+        <li>Check in with a button or swipe; arrival time is saved.</li>
+        <li>Search at the top: type the <b>phone number</b>, then <b>tap the name</b> from the people on it in this session, or type the <b>Patient ID</b>. The row opens with Check in ready.</li>
+        <li>Walk-in from the board books and checks in in one go.</li>
+        <li>Late arrivals (token already passed) go after the next X waiting patients. X is set per doctor; without one, the hospital default applies (2; 0 = next). A “Late” chip shows their place.</li>
+        <li><b>Priority</b> (emergency, elderly, other, reason required) puts a patient next, right after the one with the doctor. Several priority patients go in the order marked.</li>
+        <li><b>Doctor approval</b> <span class="chip c-later">v1.5</span>: in v1, priority applies at once. In v1.5 (setting per doctor, else the hospital default, which is on), marking priority sends a request. The doctor's My queue shows “Priority asked for #23 Ramesh Patil · Emergency” with Approve or Decline. Until answered, the patient keeps their normal place. A doctor's own priority needs no approval; a nurse in assist mode can answer.</li>
+      </ol>
+      <p class="note">Later: a nurse Vitals step between check-in and call.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary><span class="id">F8</span><h3>Doctor consultation queue</h3><span class="roles"><span class="chip c-doc">Doctor</span><span class="chip c-nur">Nurse (assist)</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li><b>Start session</b>. All phones show the session as live.</li>
+        <li><b>Call next</b> picks the first waiting patient by queue order. Every screen shows “Now serving #12”.</li>
+        <li><b>Now seeing</b> card: name, age, gender, token, visit reason, number of past visits, short notes.</li>
+        <li><b>Done</b>, then Call next straight away: one tap per patient in the usual case.</li>
+        <li><b>Not here</b> marks skipped; reception can return them to the queue.</li>
+        <li><b>Pause</b> shows “Doctor on break” everywhere. <b>Resume</b>.</li>
+        <li><b>End session</b>: if 5 still wait, choose Move to next session or Mark not seen. Never-arrived bookings become no-show.</li>
+      </ol>
+      <p class="note">A nurse can run the queue for a doctor who isn't using a phone. Reception can mark the current patient Done from the session board; the doctor's screen updates and offers Call next.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F9</span><h3>Checkout</h3><span class="roles"><span class="chip c-doc">Doctor</span><span class="chip c-rec">Reception</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li>The doctor taps Done, or reception marks the patient done from the session board. The timeline records who did it.</li>
+        <li>Reception sees it under Done with a <b>Follow-up?</b> chip: Book follow-up (date suggested, e.g. +7 days) or Close.</li>
+      </ol>
+      <p class="note">Billing, prescription print, lab and pharmacy orders attach to this step later.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F10</span><h3>The patient's experience</h3><span class="roles"><span class="chip c-all">Patient</span><span class="chip c-later">Later: patient app</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li>Receives the token slip: hospital, doctor, date, session time, token, “please arrive by 10:00”.</li>
+        <li>In the waiting area, the <b>Public display</b> on a TV or tablet shows each doctor's Now serving, the next three tokens and status (On break / Starts 10:00), live, in the hospital's language. Tokens only, never names. Opened from the Account screen on a staff device; leaving it needs that person's password.</li>
+        <li>Later in the patient app: self-booking, “8 ahead · about 25 min”, a push when 3 are ahead, cancel and reschedule.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="id">F11</span><h3>Staff and hospital settings</h3><span class="roles"><span class="chip c-own">Owner · Admin</span></span></summary>
+    <div class="fbody">
+      <ol class="steps">
+        <li>Staff list (Active / Pending), member detail: change role, deactivate.</li>
+        <li>Hospital profile, verification upload (registration certificate), booking window, default late-arrival gap (X, each doctor can override), languages.</li>
+        <li>Only an owner can add another owner. Minimum one owner: several are allowed, but the last owner can't be removed, demoted or leave until another owner exists.</li>
+      </ol>
+    </div>
+  </details>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Navigation</span>
+  <h2>Tabs chosen by role, settings behind your avatar</h2>
+  <div class="tablebox"><table>
+    <thead><tr><th>Role</th><th>Tab 1</th><th>Tab 2</th><th>Tab 3</th><th>Tab 4</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip c-rec">Staff (reception / nurse)</span></td><td>Today</td><td>Bookings</td><td>Patients</td><td>–</td></tr>
+      <tr><td><span class="chip c-doc">Doctor</span></td><td>My queue</td><td>Schedule</td><td>Patients</td><td>–</td></tr>
+      <tr><td><span class="chip c-own">Owner · Admin</span></td><td>Today (all doctors)</td><td>Bookings</td><td>Staff</td><td>Patients</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No Settings tab. Tapping your avatar in the header opens the Account screen: name and role, My account, Language, “I'm also a doctor here”, Public display, Hospital settings (owners/admins), Sign out.</p>
+  <p class="note">An owner who is also a doctor gets My queue as a segment on Today. + New booking is a floating button on Today and Bookings for every role.</p>
+
+  <h3 style="margin-top:12px">Permissions</h3>
+  <div class="tablebox"><table>
+    <thead><tr><th>Action</th><th>Owner</th><th>Admin</th><th>Doctor</th><th>Staff (reception / nurse)</th></tr></thead>
+    <tbody>
+      <tr><td>Hospital profile, verification</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">–</td><td class="n">–</td></tr>
+      <tr><td>Invite, remove, change roles</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">–</td><td class="n">–</td></tr>
+      <tr><td>Edit schedules, cancel a day</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Own</td><td class="n">–</td></tr>
+      <tr><td>Patients: register, edit</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Book, reschedule, cancel, check in, priority</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Call next, not here</td><td class="n">–</td><td class="n">–</td><td class="y">Own queue</td><td class="y">Assist</td></tr>
+      <tr><td>Mark visit done</td><td class="n">–</td><td class="n">–</td><td class="y">Own queue</td><td class="y">Yes</td></tr>
+      <tr><td>Consultation notes</td><td class="n">–</td><td class="n">–</td><td class="y">Write</td><td class="y">Read</td></tr>
+      <tr><td>Transfer ownership, delete hospital</td><td class="y">Yes</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Screens to design</span>
+  <h2>27 screens for v1</h2>
+  <p>Screens that share a layout are merged (the Bookings tab reuses the session board; one Patient screen for new, view and edit). Every action has its own screen; there are no separate sheet components. Each needs default, loading, empty and error states, checked with long Hindi and Marathi text.</p>
+  <div class="legend"><span><i class="sw"></i>Core loop: design these first</span></div>
+  <div class="filters" role="group" aria-label="Filter screens">
+    <button type="button" id="f-all" data-f="all" aria-pressed="true">All</button>
+    <button type="button" id="f-core" data-f="core" aria-pressed="false">Core loop only</button>
+  </div>
+  <div class="groups" id="groups"></div>
+</section>
+
+<section>
+  <span class="eyebrow">Room to grow</span>
+  <h2>What attaches to this later</h2>
+  <p>The appointment is the visit record that later modules hang off, so v1 doesn't change when they arrive.</p>
+  <div class="later">
+    <div><b>Exact time slots</b>Sessions gain a slot length; booking picks a slot.</div>
+    <div><b>Patient app</b>Same booking and status functions; patients link to hospital records by consent.</div>
+    <div><b>Billing</b>Invoice per visit at checkout.</div>
+    <div><b>Clinical records</b>Vitals, diagnosis, prescriptions on the visit.</div>
+    <div><b>Lab · Pharmacy · Beds</b>Orders from the visit; admissions for in-patients.</div>
+    <div><b>Branches · Reports</b>Hospital groups with branches; daily and doctor reports.</div>
+  </div>
+</section>
+
+<footer>Source of truth: <code>feature_prompts/03-app-flow-and-screens.md</code> in the repo. Next: plan 04 · Data schema and security (Supabase).</footer>
+</div>
+
+<script>
+const S=[
+ ["Auth & onboarding","",[
+  [1,"Welcome","Register your hospital · Sign in · I have an invite · language.","(auth)/welcome",0],
+  [2,"Sign in","Email, password → Choose hospital if several. Shows the no-access message with an invite-code link.","(auth)/sign-in",0],
+  [3,"Forgot password","Email → code + new password, two steps on one screen.","(auth)/forgot-password",0],
+  [4,"Register","1 Owner account · 2 Hospital details + “I'm also a doctor here” · 3 Invite your team (optional) → Ready.","(auth)/register",0],
+  [5,"Join","Accept invite from link or code: hospital, role, set password or sign in.","(auth)/join",0]]],
+ ["Daily work","role-specific homes",[
+  [6,"Today · Staff home","Reception / nurse: session cards per doctor, + New booking, quick check-in. Owners and admins add an overview card.","(tabs)/today",1],
+  [7,"Session board","Waiting · Booked · Done, check in, walk-in, mark done. Bookings tab = this + date and doctor picker.","session/[id]",1],
+  [8,"My queue · Doctor home","Start, Call next, Now seeing + notes, Done, Not here, Pause, End.","(tabs)/queue",1],
+  [9,"Public display","Waiting-area TV: each doctor's now serving + next 3 tokens, live. Tokens only, no names.","(display)/[hospital]",0],
+  [10,"Appointment detail","Status timeline and the actions for its status.","appointment/[id]",0],
+  [11,"Patients","Phone → pick name, or Patient ID; recent below.","(tabs)/patients",0]]],
+ ["Booking","",[
+  [12,"New booking","One screen: patient search → chip, then doctor chips, date strip, sessions.","booking/new",1],
+  [13,"Confirm booking","Patient, doctor, date, session, next token, visit reason → Book.","booking/confirm",1],
+  [14,"Booked","Token hero, patients ahead, Patient ID, Share slip, Check in now.","booking/booked",1]]],
+ ["Visit actions","",[
+  [15,"Cancel appointment","Reason → Cancel.","appointment/[id]/cancel",0],
+  [16,"Mark priority","Reason → patient goes next.","appointment/[id]/priority",0],
+  [17,"Follow-up","Book follow-up (pre-filled) or Close.","appointment/[id]/follow-up",0],
+  [18,"End session","Patients still waiting: move to next session or mark not seen.","session/[id]/end",0]]],
+ ["Records & admin","",[
+  [19,"Patient","One screen, three modes: New (form), View (details, visits, Book, family), Edit (fields).","patient/[id]",1],
+  [20,"Doctor profile","Details, late-arrival gap, weekly schedule.","doctor/[id]",0],
+  [21,"Session block","Days, start, end; optional name and token limit.","doctor/[id]/block",0],
+  [22,"Change one day","Edit times or limit, or cancel a date; affected patients.","doctor/[id]/day/[date]",0],
+  [23,"Staff","Active / Pending; + Invite.","(tabs)/staff",0],
+  [24,"Add person","Full name, email, role. Used by Register and Staff.","staff/add",0],
+  [25,"Staff member","Role, make owner, resend/revoke, deactivate.","staff/[id]",0],
+  [26,"Account","From the avatar: My account, Language, I'm a doctor, Public display, Hospital settings, Sign out.","account",0],
+  [27,"Hospital settings","Owners/admins: details, booking window, late-arrival default, languages, verification.","settings/hospital",0]]],
+ ["Later (v1.5)","",[
+  ["–","Verify email","6-digit code after sign-up.","(auth)/verify-email",0],
+  ["–","Priority approval","Approve / Decline on My queue.","banner",0]]]
+];
+const box=document.getElementById("groups");
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function render(f){
+  box.innerHTML=S.map(([g,sub,items])=>{
+    const list=items.filter(i=>f==="all"||i[4]);
+    if(!list.length)return"";
+    return `<div class="group"><h3>${esc(g)} <small>${list.length}</small></h3><div class="grid">${list.map(([n,t,d,r,c])=>`<div class="scr${c?" core":""}"><div class="top"><span class="n">${n}</span><b>${esc(t)}</b></div><p>${esc(d)}</p><code>${esc(r)}</code></div>`).join("")}</div></div>`;
+  }).join("");
+}
+let f="all";try{f=localStorage.getItem("scrf")||"all"}catch(e){}
+document.querySelectorAll(".filters button").forEach(b=>{
+  b.setAttribute("aria-pressed",b.dataset.f===f);
+  b.addEventListener("click",()=>{f=b.dataset.f;try{localStorage.setItem("scrf",f)}catch(e){}
+    document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));render(f)});
+});
+render(f);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>(function(){var d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;if(window.mermaid)mermaid.initialize({startOnLoad:true,theme:d?'dark':'neutral',securityLevel:'strict'});})();</script>
+</body>
+</html>
