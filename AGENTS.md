@@ -7,11 +7,11 @@ Booking a doctor is the main feature. Patients book a particular doctor for a se
 It works in English, Hindi and Marathi, with more Indian languages planned.
 
 Flow decisions (plan 03, `feature_prompts/product/merchant/03-app-flow-and-screens.md` has the full flow and the 27 v1 screens):
-- Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1). Minimum one owner. One email and password can belong to several hospitals; each hospital has its own staff record and nothing is shared. Staff sign in with email + password and pick a hospital after the password; they sign out to change hospital.
+- Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1), and display (waiting-room screen login; tokens and status only). Minimum one owner. One email and password can belong to several hospitals; each hospital has its own staff record and nothing is shared. Staff sign in with email + password and pick a hospital after the password; they sign out to change hospital.
 - Minimum flow, configure later: ask only what the next step needs. Exception: patient registration takes full details.
 - Patients belong to one hospital. Identity is phone + name, plus an 8-character Patient ID (case-insensitive, no I/L/O/U). Search is phone → tap a name, or Patient ID; names are never typed to search.
-- Appointment states: booked, checked_in, in_consultation, completed, cancelled, no_show, skipped, rescheduled. Only server functions change them, and every change records who and when.
-- Tokens are server-assigned per session, never reused. Queue: token order; late arrivals go after the next X waiting (per doctor, else hospital default 2); priority (with a reason) goes next. Doctor or staff can mark a visit done.
+- Appointment states: booked, checked_in, in_consultation, completed, cancelled, no_show (never came), not_seen (came, session ended), skipped, rescheduled. Only server functions change them, and every change records who and when.
+- Tokens are server-assigned per session, never reused. Queue: token order; late arrivals and patients returned after "Not here" go after the next X waiting (per doctor, else hospital default 2); priority (with a reason) goes next. Doctor or staff can mark a visit done.
 
 This file is the project's memory: it holds every decision that is still true. Plans in `feature_prompts/` are history.
 
@@ -93,7 +93,7 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 
 - `Text`, `Heading`, Button, Badge and Alert pick the font from the string through `src/lib/script.ts`, so typed names work on any screen. To add a script, add its range and class map there, plus its fonts and `.type-*-<script>` classes in `global.css`.
 - Devanagari line height is at least 1.4, with no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on.
-- Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. MRNs and phone numbers stay Latin.
+- Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. Patient IDs and phone numbers stay Latin; Devanagari digits typed into them are converted on input.
 
 ## UI docs
 

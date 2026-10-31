@@ -147,7 +147,7 @@ footer{color:var(--muted);font-size:13px}
     <div class="dec"><b>No fees in v1</b><span>Checkout ends the visit. Billing plugs into that exact step later.</span></div>
     <div class="dec"><b>Tokens from the server</b><span>Given in one transaction, never reused, one active booking per patient per session.</span></div>
     <div class="dec"><b>Patients: phone + name, or Patient ID</b><span>One number can hold a family, never two with the same name. Each patient also gets an 8-character ID like K7M2-X9QA, not case-sensitive.</span></div>
-    <div class="dec"><b>Four roles in v1</b><span>Owner, Admin, Doctor, Staff (reception and nurses share one role for now). One login can belong to several hospitals, each with its own staff ID and nothing shared. Signed into one hospital at a time.</span></div>
+    <div class="dec"><b>Four roles + Display</b><span>Owner, Admin, Doctor, Staff (reception and nurses share one role for now), plus a Display login for the waiting-room screen that sees tokens only. One login can belong to several hospitals, each with its own staff ID and nothing shared. Signed into one hospital at a time.</span></div>
   </div>
 </section>
 
@@ -180,10 +180,12 @@ stateDiagram-v2
   checked_in --> in_consultation: call next
   checked_in --> cancelled: cancel
   checked_in --> booked: undo check-in
-  in_consultation --> completed: done
+  in_consultation --> completed: done or session ends
   in_consultation --> skipped: not here
   skipped --> checked_in: return to queue
   skipped --> no_show: session ends
+  checked_in --> not_seen: session ends
+  checked_in --> rescheduled: moved to next session
   completed --> [*]
 </pre>
   </div>
@@ -192,7 +194,7 @@ stateDiagram-v2
     <div class="st" style="background:var(--butter);color:var(--butter-fg)"><code>checked_in</code><span>Waiting. Called in token order. Late arrivals go after the next X waiting (set per doctor, else the hospital default of 2). Priority (with reason) goes next; doctor approval comes in v1.5.</span></div>
     <div class="st" style="background:var(--lilac);color:var(--lilac-fg)"><code>in_consultation</code><span>With the doctor. At most one per session.</span></div>
     <div class="st" style="background:var(--mint);color:var(--mint-fg)"><code>completed</code><span>Visit over. Follow-up can be booked.</span></div>
-    <div class="st" style="background:var(--rose);color:var(--rose-fg)"><code>cancelled · no_show · skipped</code><span>Cancel needs a reason. Skipped can return to the queue until the session ends.</span></div>
+    <div class="st" style="background:var(--rose);color:var(--rose-fg)"><code>cancelled · no_show · not_seen · skipped</code><span>Cancel needs a reason. No-show: never came. Not seen: came, but the session ended first. Skipped can return to the queue until the session ends.</span></div>
     <div class="st" style="background:var(--peach);color:var(--strong)"><code>rescheduled</code><span>Links to the new appointment, which gets a new token.</span></div>
   </div>
 </section>
@@ -211,7 +213,7 @@ stateDiagram-v2
         <li><b>Verify email</b> <span class="chip c-later">v1.5</span>: 6-digit code, resend after 60 s. In v1, sign-up goes straight to hospital details.</li>
         <li><b>Hospital details</b>: hospital name, city, phone. Type, address, logo and languages are set later in Hospital profile.</li>
         <li>On the same screen, a checkbox: <b>“I'm also a doctor here”</b>. Ticking it asks for nothing more; the owner simply becomes a doctor too. Specialty and schedule are added later on their doctor profile (the Today checklist reminds). The same switch is in the Account screen.</li>
-        <li><b>Invite your team</b>, step 3 of Register and optional: one list for doctors and staff. <b>+ Add person</b> screen with the minimum: full name, email, role chips Doctor · Staff · Admin. <b>Send invites &amp; finish</b> or <b>Skip</b>. Invalid emails, duplicates and people already on this hospital's staff are flagged before sending.</li>
+        <li><b>Invite your team</b>, step 3 of Register and optional: one list for doctors and staff. <b>+ Add person</b> screen with the minimum: full name, email, role chips Doctor · Staff · Admin · Display. <b>Send invites &amp; finish</b> or <b>Skip</b>. Invalid emails, duplicates and people already on this hospital's staff are flagged before sending.</li>
         <li><b>Ready</b>, shown at the end of Register: “3 doctors invited, 2 staff invited” → Go to Today, where the checklist asks for doctor profiles and schedules.</li>
         <li><b>Ready</b>: a setup checklist stays on Today until a doctor, a schedule and the first booking exist.</li>
       </ol>
@@ -225,8 +227,8 @@ stateDiagram-v2
     <div class="fbody">
       <ol class="steps">
         <li><b>Staff → Invite</b>: name, email, role. Doctors add specialty and registration number.</li>
-        <li>A server function emails a link and an 8-character code. Valid 7 days. Resend or revoke under Pending.</li>
-        <li>Invitee taps the link, or enters the code on Welcome → I have an invite.</li>
+        <li>A server function creates a join link and an 8-character code; the admin shares them from the app (WhatsApp/SMS). Valid 7 days. Resend or revoke under Pending.</li>
+        <li>Invitee taps the link, or on Welcome → I have an invite signs in (or creates an account) with the invited email and then enters the code.</li>
         <li><b>Accept invite</b> shows hospital, role, and who invited. New user sets name + password; an existing user (even one at another hospital) signs in with the same password and gets a separate staff record here; wrong account is told which email the invite is for.</li>
         <li>Doctors land on an empty <b>My schedule</b>.</li>
       </ol>
@@ -332,9 +334,9 @@ flowchart LR
         <li><b>Call next</b> picks the first waiting patient by queue order. Every screen shows “Now serving #12”.</li>
         <li><b>Now seeing</b> card: name, age, gender, token, visit reason, number of past visits, short notes.</li>
         <li><b>Done</b>, then Call next straight away: one tap per patient in the usual case.</li>
-        <li><b>Not here</b> marks skipped; reception can return them to the queue.</li>
+        <li><b>Not here</b> marks skipped; reception can return them to the queue, placed like a late arrival (after the next X waiting).</li>
         <li><b>Pause</b> shows “Doctor on break” everywhere. <b>Resume</b>.</li>
-        <li><b>End session</b>: if 5 still wait, choose Move to next session or Mark not seen. Never-arrived bookings become no-show.</li>
+        <li><b>End session</b>: if 5 still wait, choose Move to next session (they arrive checked in and go first, in their original order) or Mark not seen. Never-arrived bookings become no-show; a patient still with the doctor is marked done.</li>
       </ol>
       <p class="note">A nurse can run the queue for a doctor who isn't using a phone. Reception can mark the current patient Done from the session board; the doctor's screen updates and offers Call next.</p>
     </div>
@@ -356,7 +358,7 @@ flowchart LR
     <div class="fbody">
       <ol class="steps">
         <li>Receives the token slip: hospital, doctor, date, session time, token, “please arrive by 10:00”.</li>
-        <li>In the waiting area, the <b>Public display</b> on a TV or tablet shows each doctor's Now serving, the next three tokens and status (On break / Starts 10:00), live, in the hospital's language. Tokens only, never names. Opened from the Account screen on a staff device; leaving it needs that person's password.</li>
+        <li>In the waiting area, the <b>Public display</b> on a TV or tablet shows each doctor's Now serving, the next three tokens and status (On break / Starts 10:00), live, in the hospital's language. Tokens only, never names. The TV signs in with the hospital's <b>Display</b> login (added under Staff), which can see nothing else; staff can preview it from the Account screen.</li>
         <li>Later in the patient app: self-booking, “8 ahead · about 25 min”, a push when 3 are ahead, cancel and reschedule.</li>
       </ol>
     </div>
@@ -401,7 +403,7 @@ flowchart LR
       <tr><td>Call next, not here</td><td class="n">–</td><td class="n">–</td><td class="y">Own queue</td><td class="y">Assist</td></tr>
       <tr><td>Mark visit done</td><td class="n">–</td><td class="n">–</td><td class="y">Own queue</td><td class="y">Yes</td></tr>
       <tr><td>Consultation notes</td><td class="n">–</td><td class="n">–</td><td class="y">Write</td><td class="y">Read</td></tr>
-      <tr><td>Transfer ownership, delete hospital</td><td class="y">Yes</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+      <tr><td>Transfer ownership, close hospital (data kept)</td><td class="y">Yes</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -442,12 +444,12 @@ const S=[
   [2,"Sign in","Email, password → Choose hospital if several. Shows the no-access message with an invite-code link.","(auth)/sign-in",0],
   [3,"Forgot password","Email → code + new password, two steps on one screen.","(auth)/forgot-password",0],
   [4,"Register","1 Owner account · 2 Hospital details + “I'm also a doctor here” · 3 Invite your team (optional) → Ready.","(auth)/register",0],
-  [5,"Join","Accept invite from link or code: hospital, role, set password or sign in.","(auth)/join",0]]],
+  [5,"Join","From the link: hospital, role, set password or sign in. From a code: sign in first, then enter it.","(auth)/join",0]]],
  ["Daily work","role-specific homes",[
   [6,"Today · Staff home","Reception / nurse: session cards per doctor, + New booking, quick check-in. Owners and admins add an overview card.","(tabs)/today",1],
   [7,"Session board","Waiting · Booked · Done, check in, walk-in, mark done. Bookings tab = this + date and doctor picker.","session/[id]",1],
   [8,"My queue · Doctor home","Start, Call next, Now seeing + notes, Done, Not here, Pause, End.","(tabs)/queue",1],
-  [9,"Public display","Waiting-area TV: each doctor's now serving + next 3 tokens, live. Tokens only, no names.","(display)/[hospital]",0],
+  [9,"Public display","Waiting-area TV signed in with the Display login: now serving + next 3 tokens, live. Tokens only.","(display)/[hospital]",0],
   [10,"Appointment detail","Status timeline and the actions for its status.","appointment/[id]",0],
   [11,"Patients","Phone → pick name, or Patient ID; recent below.","(tabs)/patients",0]]],
  ["Booking","",[
@@ -458,7 +460,7 @@ const S=[
   [15,"Cancel appointment","Reason → Cancel.","appointment/[id]/cancel",0],
   [16,"Mark priority","Reason → patient goes next.","appointment/[id]/priority",0],
   [17,"Follow-up","Book follow-up (pre-filled) or Close.","appointment/[id]/follow-up",0],
-  [18,"End session","Patients still waiting: move to next session or mark not seen.","session/[id]/end",0]]],
+  [18,"End session","Patients still waiting: move to next session (go first) or mark not seen.","session/[id]/end",0]]],
  ["Records & admin","",[
   [19,"Patient","One screen, three modes: New (form), View (details, visits, Book, family), Edit (fields).","patient/[id]",1],
   [20,"Doctor profile","Details, late-arrival gap, weekly schedule.","doctor/[id]",0],

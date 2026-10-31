@@ -23,7 +23,7 @@ Every flow asks only for what the next step can't work without (exception: patie
 
 ### Defaults picked
 
-- **Roles per hospital (v1):** `owner`, `admin`, `doctor`, `staff`. Reception and nurse are one role, **Staff**, in v1 (user, 2026-10-31), with the permissions of both. Splitting it into `reception` and `nurse` later only narrows permissions (e.g. consultation notes); flows don't change. One role per person per hospital.
+- **Roles per hospital (v1):** `owner`, `admin`, `doctor`, `staff`, plus `display`: a login only for the waiting-room screen, which sees today's tokens and status and nothing else (user, 2026-10-31). Reception and nurse are one role, **Staff**, in v1 (user, 2026-10-31), with the permissions of both. Splitting it into `reception` and `nurse` later only narrows permissions (e.g. consultation notes); flows don't change. One role per person per hospital.
 - **One login, several hospitals, nothing shared** (user, 2026-10-31). The same email and password can belong to several hospitals (e.g. a visiting doctor). Each hospital gives the person a separate staff record with its own ID, role, profile, schedule and data. Hospitals share nothing about the person except the login itself.
 - **Signed into one hospital at a time.** After the password, a person with more than one hospital picks one. To work at another hospital they sign out and sign in again. There is no in-app switcher.
 - **Platform admin** is our own team, works from the Supabase dashboard or a later web console, not this app.
@@ -62,7 +62,7 @@ Every flow asks only for what the next step can't work without (exception: patie
 | Call next, not here | – | – | own queue | assist |
 | Mark visit done | – | – | own queue | ✅ |
 | Consultation notes | – | – | ✅ | read |
-| Transfer ownership, delete hospital | ✅ | – | – | – |
+| Transfer ownership, close hospital (soft: data kept; see plan 04) | ✅ | – | – | – |
 
 Only an owner can make another owner. **Minimum one owner** (user, 2026-10-31): a hospital can have several owners but never zero, so the last owner can't be removed, demoted or leave until another owner exists.
 
@@ -99,8 +99,8 @@ Summary: "3 doctors invited, 2 staff invited", then the Today checklist (complet
 ### F2 · Staff invitation and joining
 
 1. Admin: **Staff → Invite:** name, email, role. Doctor role adds specialty and registration number (optional).
-2. Server function creates the invite and emails a link + 8-character code. Expires in 7 days. Resend and revoke from **Staff → Pending**.
-3. Invitee taps link (opens app, or store page if not installed) or enters the code on **Welcome → I have an invite**.
+2. Server function creates the invite with a join link and an 8-character code; the admin shares them from the app (WhatsApp/SMS share sheet; email invites later, plan 04). Expires in 7 days. Resend and revoke from **Staff → Pending**.
+3. Invitee taps the link (opens app, or store page if not installed), which shows the hospital and role straight away. Or, on **Welcome → I have an invite**, they first create an account or sign in with the invited email, then type the code (for security the code only works when signed in; plan 04).
 4. **Accept invite** screen shows hospital name, logo, role, who invited.
    - New to the app → set name + password → joined.
    - Already has an account (at this or another hospital) → sign in with the same password → joined. The new hospital gets its own staff record; nothing is copied from the other hospital.
@@ -146,7 +146,7 @@ Entry points: **+ New booking** (FAB on Today and Bookings), **Book** on a patie
      - Required if under 18: guardian name and relation.
      - Optional: alternate phone, email, blood group, known allergies, emergency contact (name + phone).
      - One scrolling form in sections (Basic · Address · Guardian · Medical · Emergency); city and PIN prefill from the hospital's city.
-   - Before saving, the new name is compared with everyone on that number. Same or similar name ("Rmesh Patil" vs "Ramesh Patil") → **"Is this Ramesh Patil, 54 M?"** with **Yes, use this patient** or **No, add new**. An exact match (ignoring case and spaces) always uses the existing patient.
+   - Before saving, the new name is compared with everyone on that number. Same or similar name, in either script ("Rmesh Patil" vs "Ramesh Patil", "रमेश पाटील" vs "Ramesh Patil"; same gender, age within 3 years; plan 04) → **"Is this Ramesh Patil, 54 M?"** with **Yes, use this patient** or **No, add new**. An exact match (ignoring case and spaces) always uses the existing patient.
 2. **Doctor:** list with specialty and today's status ("Morning · 18/30 · now #7"). Pre-picked if entered from a doctor or a single-doctor clinic (step is skipped).
 3. **Day and session:** date chips for the window; session cards show time, booked/limit, next token number, state (Open / Full / Ended / Cancelled). Full or ended cards are disabled with a reason, and the next open session is suggested.
 4. **Confirm:** summary + optional visit reason. **Book**.
@@ -174,6 +174,9 @@ cancelled            cancelled                    skipped ──(session ends)�
   │
   └ reschedule ▶ rescheduled (links to the new appointment)
 booked ──(session ends, never arrived)──▶ no_show
+checked_in ──(session ends, came but not seen)──▶ not_seen
+           └─(moved to next session)──▶ rescheduled → new appointment, already checked in, goes first
+in_consultation ──(session ends)──▶ completed
 ```
 
 - Only the server changes status (one function per transition), so the rules hold for the future patient app too.
@@ -194,9 +197,9 @@ booked ──(session ends, never arrived)──▶ no_show
 2. Big **Call next** → first waiting patient by queue order becomes `in_consultation`; everyone sees "Now serving #12".
 3. **Now seeing card:** name, age/gender, token, visit reason, past visits count, **Notes** (short free text in v1).
 4. **Done** → completed → screen offers **Call next** immediately (one tap per patient in the common case).
-5. **Not here** → skipped; patient can be returned to the queue by reception.
+5. **Not here** → skipped; reception can return them to the queue, where they are placed like a late arrival (after the next X waiting).
 6. **Pause** (break, shows "Doctor on break" on all screens) / **Resume**.
-7. **End session:** if patients still wait → "5 patients waiting: Move to next session / Mark not seen". Booked-but-never-arrived become `no_show`.
+7. **End session:** if patients still wait → "5 patients waiting: Move to next session / Mark not seen". Moved patients arrive already checked in and go first in the next session, in their original order; "not seen" is recorded as `not_seen` (they came), not `no_show`. Booked-but-never-arrived become `no_show`; a patient still with the doctor is marked done (user, 2026-10-31).
 - Nurse can run the queue on behalf of the doctor (assistant mode) when the doctor isn't using a phone.
 - Reception can also mark the patient now with the doctor as **Done** from the session board (F9). The doctor's screen updates live and offers **Call next**.
 
@@ -211,7 +214,7 @@ v1 has no billing, so checkout is light and fast:
 ### F10 · The patient's experience (while staff-only)
 
 - Gets a token slip on WhatsApp/SMS from the share sheet: hospital, doctor, date, session time, token, "please arrive by 10:00".
-- In the waiting area, the **Public display** (v1, user 2026-10-31) on a TV or tablet: per doctor "Now serving #12 · Dr. Patil", the next 3 tokens, and "On break" / "Starts 10:00". Live, in the hospital's language. Tokens only, never patient names.
+- In the waiting area, the **Public display** (v1, user 2026-10-31) on a TV or tablet signed in with the hospital's **Display** login (added by an owner/admin under Staff, role Display), which can see nothing but this: per doctor "Now serving #12 · Dr. Patil", the next 3 tokens, and "On break" / "Starts 10:00". Live, in the hospital's language. Tokens only, never patient names.
 - Later (patient app): book themselves, live token tracking ("8 patients ahead, ~25 min"), push when 3 ahead, cancel/reschedule.
 
 ### F11 · Staff and hospital settings (owner, admin)
@@ -228,7 +231,7 @@ Expo Router groups:
 src/app/
   _layout.tsx                 providers, splash, auth gate
   (auth)/welcome, sign-in, forgot-password, register, join   (verify-email in v1.5)
-  invite/[code].tsx           deep link target → join
+  invite/[token].tsx          deep link target (link token) → join
   (app)/_layout.tsx           hospital context + role
   (app)/(tabs)/today, bookings, queue, schedule, patients, staff   (3–4 shown per role)
   (app)/booking/new, confirm, booked   modal stack
@@ -252,6 +255,7 @@ Tabs by role (no Settings tab; user 2026-10-31):
 | Staff (reception / nurse) | Today | Bookings | Patients | – |
 | Doctor | My queue | Schedule | Patients | – |
 | Owner, Admin | Today | Bookings | Staff | Patients |
+| Display | (no tabs: Public display only) | | | |
 
 **Account screen:** tapping your avatar in the header (every screen) opens it: name and role, My account (name, email, password), Language, "I'm also a doctor here", Public display, Hospital settings (owners/admins), Sign out. The hospital's name is shown next to the avatar.
 
@@ -268,13 +272,13 @@ Several hospitals per person: chosen at sign-in; to change, sign out (Account sc
 2. **Sign in**: email, password → Choose hospital step (only for logins in several hospitals). Also shows the "no access to any hospital" message with an invite-code link.
 3. **Forgot password**: email → code + new password (two steps, one screen).
 4. **Register**: step 1 Owner account (owner's name, email, password) → step 2 Hospital details (name, city, phone, "I'm also a doctor here") → step 3 Invite your team, optional (one list; **+ Add person** opens screen 24; **Send invites & finish** or **Skip**). Finishing shows the Ready summary inline. Unfinished registrations resume at the step they left.
-5. **Join**: accept invite from link or code (hospital, role, set password or sign in).
+5. **Join**: from the link: shows hospital and role, then set password or sign in; from "I have an invite": sign in or create account with the invited email, then enter the code.
 
 **Daily work (6, role-specific homes)**
 6. ★ **Today · Staff home** (reception / nurse): session cards per doctor (live, now serving, waiting, booked), + New booking, quick check-in. Owners and admins get the same screen with an overview card on top (today's totals, setup checklist, verification banner); owner-doctors also get a My queue segment.
 7. ★ **Session board**: Waiting · Booked · Done for one doctor's session, check-in, walk-in, mark done, search (phone → name, or Patient ID). The **Bookings** tab is this screen with a date and doctor picker on top. Used by staff, owners and admins; doctors use My queue instead. In a single-doctor clinic, Today opens straight to this board.
 8. ★ **My queue · Doctor home**: Start, Call next, Now seeing card with notes, Done, Not here, Pause, End.
-9. **Public display** (waiting area, TV or tablet): every doctor's now-serving token, next 3 tokens and status, live, large type, landscape. Tokens only, no names. Opened from Account → Public display on a staff device; it stays read-only, and leaving it needs that staff member's password. Data comes from a read-only view of today's sessions.
+9. **Public display** (waiting area, TV or tablet): every doctor's now-serving token, next 3 tokens and status, live, large type, landscape. Tokens only, no names. Shown on a TV or tablet signed in with the hospital's Display login (role Display, added from Staff); that login opens straight into this screen and can read nothing else. Staff can also preview it from Account → Public display.
 10. **Appointment detail**: status timeline and the actions for its status.
 11. **Patients**: phone → pick name, or Patient ID; recent patients below. Same search component as booking.
 
@@ -287,7 +291,7 @@ Several hospitals per person: chosen at sign-in; to change, sign out (Account sc
 15. **Cancel appointment**: reason (patient request / doctor unavailable / duplicate / other) → Cancel.
 16. **Mark priority**: reason (emergency / elderly / other, note) → patient goes next. (v1.5 adds the doctor's approval.)
 17. **Follow-up**: Book follow-up (date suggested, e.g. +7 days, opens New booking pre-filled) or Close.
-18. **End session**: patients still waiting → Move to next session / Mark not seen; never-arrived bookings become no-show.
+18. **End session**: patients still waiting → Move to next session (they go first there) / Mark not seen; never-arrived bookings become no-show.
 
 **Records & admin (9)**
 19. ★ **Patient**: **New** (empty form in sections; phone pre-filled from search), **View** (all details, upcoming and past visits, Book, others on this number, + Add family member) and **Edit** (the same sections become fields; Save / Cancel; changes logged).
@@ -295,7 +299,7 @@ Several hospitals per person: chosen at sign-in; to change, sign out (Account sc
 21. **Session block**: days (Mon–Sun chips), start, end; optional name and token limit.
 22. **Change one day**: one date for one doctor: edit times or limit, or cancel the session; lists patients already booked with Reschedule all / Cancel all.
 23. **Staff**: Active / Pending; tap a person → screen 25; + Invite → screen 24.
-24. **Add person**: full name, email, role (Doctor · Staff · Admin) → Save / Send invite. Used by Register step 3 and Staff.
+24. **Add person**: full name, email, role (Doctor · Staff · Admin · Display) → Save / Send invite. Used by Register step 3 and Staff.
 25. **Staff member**: role, make owner, resend or revoke invite, deactivate; owner rule enforced.
 26. **Account** (avatar in the header): name and role, My account (name, email, password), Language, "I'm also a doctor here", Public display, Hospital settings (owners/admins), Sign out.
 27. **Hospital settings** (owners and admins): details (name, city, phone, type, address, logo, time zone), booking window, late-arrival default, languages, verification (status + certificate upload). Room for departments, branches and billing later.
