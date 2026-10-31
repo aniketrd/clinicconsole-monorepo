@@ -1,6 +1,6 @@
 # 04 · Data schema and security (Supabase)
 
-Status: approved
+Status: done
 Scope: backend (shared by all apps)
 
 ## Goal
@@ -578,3 +578,24 @@ Migration `storage`: buckets and policies.
 - Rules: "Never use `user_metadata` for authorization. `security definer` helpers live in `private` with `search_path = ''`."
 - Commands (repo root): `supabase migration new <name>`, `supabase db push`, `supabase db reset --linked` (dev only), `scripts/db-test.sh`, `supabase gen types typescript --linked > packages/db-types/src/database.types.ts`.
 - Rules: "Never paste database passwords, service keys or connection strings into chat. Never run `db reset` against production."
+
+## Build notes
+
+- **Password reset by code is blocked for now:** free projects on the built-in email sender can't change email templates, so the `{{ .Token }}` template is commented out in `config.toml`. Reset emails use Supabase's default text until the custom SMTP provider is added. `supabase/templates/recovery.html` is ready for that.
+
+Changes from this plan, each needed to make it work:
+
+- **Row rule helpers:** row rules run as the caller, so `authenticated` has `usage` on `private` and `execute` on the read-only helpers the rules use. `private` isn't exposed by the Data API, so the app still can't call them. `require_role`, `hit` and all write helpers stay revoked.
+- **Note history:** note edits are in `audit_log` with the old text, but owners and admins read `audit_log` and must not read notes, so the `audit_log` row rule hides `consultation_notes` rows from them.
+- **`invite_accept(code)`** takes the code or the link token (plan 03: the join link needs no typed code). It returns `{ ok, error }` instead of raising, because a raised error would roll back the wrong-code counter.
+- **`sessions` gained `is_custom` and `auto_cancelled`:** a date changed by hand keeps its change, and a day cancelled on purpose isn't revived by a later block change.
+- **Row hospital ids:** `appointment_events` and `consultation_notes` have `hospital_id`, as the "every table" rule requires. `appointments.client_request_id` is unique per hospital, so another hospital can't probe it.
+- **`display_board(hospital)`:** the hospital is optional, because a display login can't read any table to learn its id.
+- **`session_end`:** skipped patients count as waiting. Moved patients skip the token limit. The last-owner race loser gets `not_allowed` rather than `last_owner`, because their own ownership was just removed.
+- **Late arrivals:** a token is late once a higher token was called (the rule above and plan 03's "already passed"). The worked example under Queue mechanics doesn't fit that rule: with only 1 and 2 called, token 3 isn't passed. Tests cover the rule, with 4 called first.
+
+## Result
+
+Built and verified on the cloud dev project `arogyasetu-dev` (Mumbai, Postgres 17), 2026-10-31. Six migrations, the seed, the config and generated types are applied. `scripts/db-test.sh` passes: 427 pgTAP checks and 16 race checks. `scripts/realtime-check.mjs` passes 16 of 16 with real clients. Advisors show no errors.
+
+Not checked: `db reset --linked` (the first `db push` built the empty project from all migrations and the seed instead), file upload through the Storage API (row rules are tested in SQL), and the 200-row cap with more than 200 rows (`max_rows = 200` is applied). Left for later: password reset by code needs a custom SMTP provider, because free projects on the built-in sender can't change email templates.

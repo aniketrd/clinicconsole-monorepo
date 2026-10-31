@@ -1,0 +1,20 @@
+-- Removes the race fixtures. Tests only: the app never deletes rows.
+set session_replication_role = replica;
+create temp table doomed as select id from tests.fx where key in ('a', 'b');
+insert into doomed select id from public.hospitals where created_by in (select id from tests.fx where key in ('owner', 'admin'));
+create temp table doomed_users as select user_id as id from public.hospital_members where hospital_id in (select id from doomed);
+delete from public.consultation_notes where hospital_id in (select id from doomed);
+delete from public.appointment_events where hospital_id in (select id from doomed);
+delete from public.appointments where hospital_id in (select id from doomed);
+delete from public.patients where hospital_id in (select id from doomed);
+delete from public.sessions where hospital_id in (select id from doomed);
+delete from public.schedule_blocks where hospital_id in (select id from doomed);
+delete from public.invites where hospital_id in (select id from doomed);
+delete from public.doctors where hospital_id in (select id from doomed);
+delete from public.hospital_members where hospital_id in (select id from doomed);
+delete from public.audit_log where hospital_id in (select id from doomed);
+delete from public.hospitals where id in (select id from doomed);
+delete from private.rate_limits where user_id in (select id from doomed_users);
+delete from auth.users where id in (select id from doomed_users);
+set session_replication_role = origin;
+drop schema tests cascade;

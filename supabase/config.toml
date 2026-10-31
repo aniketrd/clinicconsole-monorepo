@@ -1,0 +1,36 @@
+# Applied to the dev project with `supabase config push`. Anything not set here
+# keeps the CLI default. Mirror changes in the dashboard for production.
+project_id = "arogyasetu"
+
+[api]
+schemas = ["public"]
+max_rows = 200
+
+[db]
+major_version = 17
+
+[realtime]
+enabled = true
+
+[storage]
+file_size_limit = "5MiB"
+
+[auth]
+site_url = "arogyasetumerchantapp://"
+additional_redirect_urls = ["arogyasetumerchantapp://**"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+
+# Free projects on the built-in email sender can't change templates. Turn this on
+# with the custom SMTP provider; until then reset emails use Supabase's default text.
+# [auth.email.template.recovery]
+# subject = "Your ArogyaSetu password reset code"
+# content_path = "./supabase/templates/recovery.html"

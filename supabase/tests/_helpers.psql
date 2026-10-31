@@ -1,0 +1,124 @@
+-- Shared test helpers. Everything is created inside the file's transaction and rolled back.
+set client_min_messages = warning;
+set search_path = public, extensions;
+do $$ begin
+  if not exists (select 1 from pg_proc where proname = 'plan') then
+    create extension pgtap with schema extensions;
+  end if;
+end $$;
+create schema tests;
+
+create table tests.fx (key text primary key, id uuid not null);
+
+create function tests.id(p_key text) returns uuid language sql stable as
+  $$ select id from tests.fx where key = p_key $$;
+
+create function tests.put(p_key text, p_id uuid) returns uuid language sql as
+  $$ insert into tests.fx values (p_key, p_id) on conflict (key) do update set id = excluded.id returning id $$;
+
+-- Runs one statement as a signed-in user (or anon when null). Returns the first
+-- column as text, or the error message, so a refusal is an ordinary value to compare.
+create function tests.as_user(p_user uuid, p_sql text) returns text language plpgsql as $$
+declare
+  v_result text;
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user)::text, true);
+  perform set_config('role', case when p_user is null then 'anon' else 'authenticated' end, true);
+  execute p_sql into v_result;
+  perform set_config('role', 'none', true);
+  return coalesce(v_result, '(null)');
+exception when others then
+  return sqlerrm;
+end $$;
+
+create function tests.as_key(p_key text, p_sql text) returns text language sql as
+  $$ select tests.as_user(tests.id(p_key), p_sql) $$;
+
+create function tests.new_user(p_key text, p_full_name text default 'Test User') returns uuid language sql as $$
+  insert into auth.users (id, email, raw_user_meta_data)
+  values (gen_random_uuid(), p_key || '.' || left(gen_random_uuid()::text, 8) || '@test.invalid',
+          jsonb_build_object('full_name', p_full_name))
+  returning tests.put(p_key, id)
+$$;
+
+create function tests.email(p_key text) returns text language sql stable as
+  $$ select email from auth.users where id = tests.id(p_key) $$;
+
+create function tests.join_as(p_key text, p_hospital_key text, p_role public.member_role) returns uuid language sql as $$
+  select tests.new_user(p_key);
+  insert into public.hospital_members (hospital_id, user_id, role, full_name)
+  values (tests.id(p_hospital_key), tests.id(p_key), p_role, initcap(p_key))
+  returning tests.put('m_' || p_key, id)
+$$;
+
+create function tests.new_session(p_key text, p_doctor_key text, p_offset integer default 0, p_limit smallint default null)
+returns uuid language sql as $$
+  insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, token_limit)
+  select d.hospital_id, d.id, private.hospital_today(d.hospital_id) + p_offset,
+         time '09:00' + (select count(*) from tests.fx) * interval '1 minute', time '13:00', p_limit
+    from public.doctors d where d.id = tests.id(p_doctor_key)
+  returning tests.put(p_key, id)
+$$;
+
+-- Hospital A: owner, admin, doctor, doctor2, staff, display. Hospital B: its own owner and doctor.
+create function tests.setup() returns void language plpgsql as $$
+declare
+  v_id uuid;
+begin
+  perform tests.new_user('owner', 'Owner A');
+  v_id := tests.as_key('owner', format(
+    $q$select (public.create_hospital('Asha Clinic', 'Pune', '9876543210', false, %L)).id$q$, gen_random_uuid()))::uuid;
+  perform tests.put('a', v_id);
+  perform tests.put('m_owner', (select id from public.hospital_members where hospital_id = v_id));
+  perform tests.join_as('admin', 'a', 'admin');
+  perform tests.join_as('doctor', 'a', 'doctor');
+  perform tests.join_as('doctor2', 'a', 'doctor');
+  perform tests.join_as('staff', 'a', 'staff');
+  perform tests.join_as('display', 'a', 'display');
+  insert into public.doctors (hospital_id, member_id, full_name) values (v_id, tests.id('m_doctor'), 'Dr Meera')
+    returning tests.put('d1', id) into v_id;
+  insert into public.doctors (hospital_id, member_id, full_name)
+    select hospital_id, tests.id('m_doctor2'), 'Dr Ravi' from public.doctors where id = v_id
+    returning tests.put('d2', id) into v_id;
+
+  perform tests.new_user('owner_b', 'Owner B');
+  v_id := tests.as_key('owner_b', format(
+    $q$select (public.create_hospital('Beta Hospital', 'Nagpur', '9876500000', true, %L)).id$q$, gen_random_uuid()))::uuid;
+  perform tests.put('b', v_id);
+  perform tests.put('m_owner_b', (select id from public.hospital_members where hospital_id = v_id));
+  perform tests.put('d_b', (select id from public.doctors where hospital_id = v_id));
+end $$;
+
+-- Registers a patient as staff and stores its id.
+create function tests.patient(
+  p_key text, p_name text, p_phone text default '9811111111', p_gender text default 'male', p_age integer default 40,
+  p_as text default 'staff', p_hospital text default 'a', p_confirm boolean default true
+) returns uuid language sql as $$
+  select tests.put(p_key, (tests.as_key(p_as, format(
+    $q$select public.patient_create(%L, %L::jsonb, %L)->'patient'->>'id'$q$,
+    tests.id(p_hospital),
+    jsonb_build_object('full_name', p_name, 'phone', p_phone, 'gender', p_gender, 'age_years', p_age,
+                       'address_line', '1 Main Road', 'city', 'Pune', 'pin', '411001', 'preferred_language', 'hi'),
+    p_confirm
+  )))::uuid)
+$$;
+
+-- Books a patient and stores the appointment id.
+create function tests.book(p_key text, p_session text, p_patient text, p_as text default 'staff') returns uuid language sql as $$
+  select tests.put(p_key, (tests.as_key(p_as, format(
+    $q$select (public.book_appointment(%L, %L, %L)).id$q$, tests.id(p_session), tests.id(p_patient), gen_random_uuid()
+  )))::uuid)
+$$;
+
+create function tests.do_as(p_as text, p_function text, p_key text) returns text language sql as $$
+  select tests.as_key(p_as, format('select (public.%I(%L)).status', p_function, tests.id(p_key)))
+$$;
+
+create function tests.status(p_key text) returns text language sql stable as
+  $$ select status::text from public.appointments where id = tests.id(p_key) $$;
+
+-- Tokens waiting, in queue order, as a comma list.
+create function tests.queue(p_session text) returns text language sql stable as $$
+  select string_agg(token::text, ',' order by priority_at is null, priority_at, queue_key)
+    from public.appointments where session_id = tests.id(p_session) and status = 'checked_in'
+$$;

@@ -1,7 +1,6 @@
 # ArogyaSetu monorepo
 
 Hospital management for many hospitals: the Expo merchant (hospital-side) app in `apps/merchant`, the Supabase backend in `supabase/`, and later a patient app.
-What the app does
 Each hospital is its own workspace. A hospital signs up, then invites its doctors, nurses and reception staff, each with a role. Staff only ever see their own hospital’s patients, and the database enforces that.
 Booking a doctor is the main feature. Patients book a particular doctor for a session on a chosen day and get a token number, instead of an exact time slot. Reception checks them in, and the doctor taps “call next” to see patients in token order. Every phone updates live. Exact time slots come later.
 It works in English, Hindi and Marathi, with more Indian languages planned.
@@ -46,7 +45,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Long lists:** FlashList.
 - **Animation and gestures:** Reanimated and Gesture Handler.
 - **Languages:** react-i18next.
-- **Builds and store releases:** EAS Build and EAS Submit.
+- **Builds and store releases:** EAS Build and EAS Submit, run with `npx eas-cli@latest` from `apps/merchant`. Docs: https://docs.expo.dev/eas/index.md
 
 `package.json` is the source of truth for versions. Most of this stack isn't installed yet; add each piece when the first feature needs it.
 
@@ -63,19 +62,20 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 npx eas-cli@latest <cmd>    # EAS builds, submits, and updates (use instead of bare `eas`)
 npx gluestack-ui@latest add <component> --path src/components/ui  # add a gluestack component; never copy one in by hand. Always pass --path: the CLI default is outside src/
+# From the repo root. Dev project only; never run db reset against production:
+supabase migration new <name> && supabase db push        # or: supabase db reset --linked
+scripts/db-test.sh; node scripts/realtime-check.mjs       # tests; needs the root .env and the seeded demo hospital
+supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 ```
 
 The root `.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it unless a gluestack upgrade proves it unnecessary.
 
-Run lint and typecheck before declaring any task done.
-
 ## Expo
 
 - Expo ships breaking changes every SDK release, so don't trust memory. Before touching an Expo, EAS, or React Native API, check the `expo` major version in `package.json` and read `https://docs.expo.dev/versions/v<major>.0.0/`. For anything else, start from https://docs.expo.dev/llms.txt and follow its links.
-- Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. API routes are `src/app/api/*+api.ts`. Keep components, hooks, and utils outside `src/app/`.
+- Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. API routes are `src/app/api/*+api.ts`. Keep components, hooks, and utils outside `src/app/`. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - `ios/` and `android/` are generated. Never create or edit them by hand; configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, switch to a development build (`npx expo run:ios`).
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Use the Expo MCP connector, when it's available, to search Expo docs and run builds.
 
 ## Design system
@@ -88,6 +88,7 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 - **Token colors in JS:** use `useTokenColors`, not `useCSSVariable`, so web hydrates correctly.
 - **Composites:** the action hero, token timeline, department tiles, queue row and listing card are on the sheet. Build each when its first screen needs it.
 - **New designs:** list any value with no token in the plan instead of hardcoding it.
+- **Docs:** gluestack, UniWind and Tailwind v4 change often, so start from https://gluestack.io/llms.txt and https://docs.uniwind.dev/llms.txt.
 
 ## Languages
 
@@ -95,18 +96,17 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 - Devanagari line height is at least 1.4, with no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on.
 - Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. Patient IDs and phone numbers stay Latin; Devanagari digits typed into them are converted on input.
 
-## UI docs
+## Backend
 
-gluestack, UniWind and Tailwind v4 have changed recently, so don't write their APIs from memory. Start from https://gluestack.io/llms.txt and https://docs.uniwind.dev/llms.txt.
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `npx eas-cli@latest <command>` from `apps/merchant` (where `eas.json` lives); substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- **Writes:** all go through Postgres functions (RPC); the app only reads tables. Every `public` RPC starts with `private.require_role` (plus a rate-limit check for writes). New tables need explicit grants and row rules. Migrations are versioned, in `supabase/migrations`. Row rules run as the caller, so their `private` helpers are the only ones `authenticated` may execute.
+- **No hard deletes:** every delete is a status change (deactivate, cancel, archive, close) with who and when; foreign keys are `on delete restrict`. Permanent erasure is a platform-admin job outside the app.
+- **Concurrency:** lock before checking (hospital → session → patient → appointment), change status only `where status = <expected>`, treat unique constraints as the final guard. Retryable writes carry a `client_request_id`.
+- **Security:** never use `user_metadata` for authorization. `security definer` helpers live in `private` with `search_path = ''`. Text columns have length limits; inputs are validated in the database; errors return codes, never data; no patient data in logs or live updates. Never paste passwords, service keys or connection strings into chat.
+- **Roles and data:** `display` reads only `display_board` and the today channel. Suspended hospitals are read-only; closed ones are hidden. The queue is derived from appointments: priority by time marked, then `queue_key`; a token is late once a higher token was called. The database stores codes and typed text; the app translates codes.
 
 ## Rules
 
-- Secret keys (Supabase service role key, other tokens) never reach the app bundle. Use them only in Supabase server functions, API routes, and local scripts such as seeding. Never put them behind `EXPO_PUBLIC_`, which is bundled into the app. Never commit `.env`. Keep variable names, without values, in `.env.example`.
+- Secret keys (Supabase service role key, other tokens) never reach the app bundle. Use them only in Supabase server functions, API routes, and local scripts such as seeding. Never put them behind `EXPO_PUBLIC_`, which is bundled into the app. Never commit or read any `.env*` file, examples included; all are git-ignored and denied to Claude. The root `.env` holds `SUPABASE_DB_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - Ask before adding a dependency or service, changing the schema once content exists, or deleting data. Prefer Expo modules over third-party libraries.
 - Whenever you need input from the user, ask through your tool's built-in question panel so they pick from options instead of typing. Give two to four clear options with the recommended one first. Fall back to plain text only if no such panel exists.
 

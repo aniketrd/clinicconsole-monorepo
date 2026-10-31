@@ -1,0 +1,156 @@
+begin;
+\i supabase/tests/_helpers.psql
+select no_plan();
+select tests.setup();
+
+create function tests.many(p_prefix text, p_count int, p_session text, p_as text default 'staff') returns void language plpgsql as $$
+begin
+  for n in 1..p_count loop
+    perform tests.patient(p_prefix || 'p' || n, p_prefix || ' Person ' || chr(96 + n) || chr(96 + n) || chr(96 + n), '98' || lpad(n::text, 8, '7'), 'male', 40, p_as);
+    perform tests.book(p_prefix || n, p_session, p_prefix || 'p' || n, p_as);
+  end loop;
+end $$;
+create function tests.check_in(p_key text) returns text language sql as $$ select tests.do_as('staff', 'check_in', p_key) $$;
+create function tests.token(p_key text) returns int language sql stable as $$ select token from public.appointments where id = tests.id(p_key) $$;
+
+-- Limit counts active bookings; tokens never reused
+select tests.new_session('lim', 'd1', 0, 2::smallint);
+select tests.many('l', 2, 'lim');
+select tests.patient('lx', 'Late Comer', '9811112222');
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('lim'), tests.id('lx'))), 'session_full', 'a full session refuses');
+select tests.as_key('staff', format($$select public.cancel_appointment(%L, 'patient_request')$$, tests.id('l1')));
+select tests.book('l3', 'lim', 'lx');
+select is(tests.token('l3'), 3, 'a cancellation frees a place, token 3');
+
+-- Idempotency and duplicates
+select tests.new_session('s1', 'd1');
+select tests.patient('p', 'Geeta Joshi', '9811113333');
+select is(tests.as_key('staff', format($$select (public.book_appointment(%1$L, %2$L, '00000000-0000-4000-8000-0000000000aa')).id = (public.book_appointment(%1$L, %2$L, '00000000-0000-4000-8000-0000000000aa')).id$$, tests.id('s1'), tests.id('p'))), 'true', 'same client_request_id returns one booking');
+select is((select count(*)::int from public.appointments where session_id = tests.id('s1')), 1, 'one row');
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('s1'), tests.id('p'))), 'duplicate_booking', 'same patient twice is refused');
+
+-- Window and tenant
+select tests.new_session('far', 'd1', 30);
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('far'), tests.id('p'))), 'outside_booking_window', 'beyond the window is refused');
+select tests.new_session('past', 'd1', -1);
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('past'), tests.id('p'))), 'outside_booking_window', 'the past is refused');
+select tests.new_session('sb', 'd_b');
+select is(tests.as_key('owner_b', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('sb'), tests.id('p'))), 'not_allowed', 'a patient of another hospital can''t be booked');
+
+-- Walk-in
+select tests.new_session('w', 'd1');
+select tests.patient('pw', 'Walk In', '9811114444');
+select is(tests.as_key('staff', format('select (public.book_appointment(%L, %L, gen_random_uuid(), null, null, true)).status', tests.id('w'), tests.id('pw'))), 'checked_in', 'a walk-in books and checks in at once');
+select is((select string_agg(action, ',' order by e.id) from public.appointment_events e join public.appointments a on a.id = e.appointment_id where a.session_id = tests.id('w')), 'book,check_in', 'both steps are logged');
+select tests.new_session('tom', 'd1', 1);
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid(), null, null, true)', tests.id('tom'), tests.id('pw'))), 'not_today', 'no walk-in into a future day');
+select is((select count(*)::int from public.appointments where session_id = tests.id('tom')), 0, 'and nothing is left behind');
+
+-- Queue order: tokens 1-5, priority on 4
+select tests.new_session('q', 'd1');
+select tests.many('q', 5, 'q');
+select tests.check_in('q' || n) from generate_series(1, 5) n;
+select is(tests.queue('q'), '1,2,3,4,5', 'token order');
+select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('q4')));
+select is(tests.queue('q'), '4,1,2,3,5', 'priority goes next');
+select is(tests.as_key('doctor', format('select (public.call_next(%L)).token', tests.id('q'))), '4', 'priority is called next');
+select is((select status::text from public.sessions where id = tests.id('q')), 'live', 'call_next starts a scheduled session');
+select is(tests.as_key('doctor', format('select public.call_next(%L)', tests.id('q'))), 'consultation_active', 'one patient in consultation per session');
+select is(tests.as_key('staff', format('select public.session_queue(%L)->%L->>%L', tests.id('q'), 'summary', 'now_serving')), '4', 'now serving');
+select tests.do_as('doctor', 'mark_done', 'q4');
+select is(tests.do_as('owner', 'mark_done', 'q1'), 'not_allowed', 'owners who aren''t the doctor can''t close visits');
+select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('q'))), 'not_allowed', 'another doctor can''t call');
+
+-- Late with gap 2: token 3's turn is passed once token 4 has been called.
+select tests.new_session('ex', 'd1');
+select tests.many('ex', 8, 'ex');
+select tests.check_in('ex' || n) from generate_series(1, 2) n;
+select tests.check_in('ex' || n) from generate_series(4, 8) n;
+select tests.as_key('staff', format('select public.call_next(%L)', tests.id('ex')));
+select tests.do_as('staff', 'mark_done', 'ex1');
+select tests.as_key('staff', format('select public.call_next(%L)', tests.id('ex')));
+select tests.do_as('staff', 'mark_done', 'ex2');
+select is(tests.as_key('staff', format('select (public.call_next(%L)).token', tests.id('ex'))), '4', 'token 4 is called while 3 is away');
+select tests.do_as('staff', 'mark_done', 'ex4');
+select is(tests.check_in('ex3'), 'checked_in', 'token 3 arrives');
+select is((select queue_key from public.appointments where id = tests.id('ex3')), 6.5, 'keys never tie: halfway');
+select is(tests.queue('ex'), '5,6,3,7,8', 'late token 3 goes after the next two waiting');
+select ok((select is_late from public.appointments where id = tests.id('ex3')), 'and is marked late');
+select tests.as_key('staff', format($$select public.mark_priority(%L, 'elderly')$$, tests.id('ex8')));
+select is(tests.queue('ex'), '8,5,6,3,7', 'priority goes ahead of the late arrival');
+
+-- An arrival whose token hasn't been passed keeps its place.
+select tests.new_session('ot', 'd2');
+select tests.many('ot', 3, 'ot');
+select tests.check_in('ot1');
+select tests.check_in('ot3');
+select tests.as_key('staff', format('select public.call_next(%L)', tests.id('ot')));
+select is(tests.check_in('ot2'), 'checked_in', 'token 2 arrives while token 1 is in the room');
+select is(tests.queue('ot'), '2,3', 'on time keeps token order');
+select ok(not (select is_late from public.appointments where id = tests.id('ot2')), 'and isn''t late');
+
+-- Not here, return, undo
+select tests.as_key('doctor', format('select public.call_next(%L)', tests.id('ex')));
+select is(tests.do_as('doctor', 'mark_not_here', 'ex8'), 'skipped', 'not here skips');
+select is(tests.do_as('staff', 'return_to_queue', 'ex8'), 'checked_in', 'return to queue');
+select ok((select is_late from public.appointments where id = tests.id('ex8')), 'placed like a late arrival');
+select is(tests.do_as('staff', 'undo_check_in', 'ex3'), 'booked', 'undo check-in');
+select is((select queue_key is null and not is_late and priority_at is null from public.appointments where id = tests.id('ex3')), true, 'undo removes the place');
+select is(tests.do_as('staff', 'check_in', 'ex8'), 'status_changed', 'stale phones get status_changed');
+
+-- Gap of 0 and doctor override
+select tests.new_session('g0', 'd2');
+select tests.as_key('owner', format($$select public.doctor_update(%L, '{"late_arrival_gap": 0}')$$, tests.id('d2')));
+select tests.many('g', 4, 'g0');
+select tests.check_in('g' || n) from generate_series(2, 4) n;
+select tests.as_key('staff', format('select public.call_next(%L)', tests.id('g0')));
+select is(tests.check_in('g1'), 'checked_in', 'gap 0 arrival');
+select is(tests.queue('g0'), '1,3,4', 'gap 0 means next');
+
+-- Pause
+select tests.new_session('pa', 'd2');
+select tests.as_key('staff', format('select public.session_start(%L)', tests.id('pa')));
+select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
+select is(tests.as_key('staff', format('select public.call_next(%L)', tests.id('pa'))), 'session_paused', 'call_next on a paused session is refused');
+select is(tests.as_key('staff', format('select (public.session_resume(%L)).status', tests.id('pa'))), 'live', 'resume');
+select is(tests.as_key('staff', format('select public.call_next(%L)', tests.id('pa'))), '(null)', 'nobody waiting returns nothing');
+
+-- Reschedule
+select tests.new_session('r1', 'd1');
+select tests.new_session('r2', 'd1', 1);
+select tests.patient('rp', 'Rekha Shah', '9811115555');
+select tests.book('ra', 'r1', 'rp');
+select tests.check_in('ra');
+select is(tests.as_key('staff', format('select public.reschedule_appointment(%L, %L, gen_random_uuid())', tests.id('ra'), tests.id('r2'))), 'status_changed', 'reschedule from checked_in is refused');
+select tests.do_as('staff', 'undo_check_in', 'ra');
+select tests.put('ra2', tests.as_key('staff', format('select (public.reschedule_appointment(%L, %L, gen_random_uuid())).id', tests.id('ra'), tests.id('r2')))::uuid);
+select is(tests.status('ra'), 'rescheduled', 'the old booking is rescheduled');
+select is((select rescheduled_to_id from public.appointments where id = tests.id('ra')), tests.id('ra2'), 'and linked to the new one');
+
+-- Follow-up, reads, summary
+select tests.new_session('f', 'd1', 1);
+select is(tests.as_key('staff', format('select (public.book_appointment(%L, %L, gen_random_uuid(), null, %L)).follow_up_of_id', tests.id('f'), tests.id('qp1'), tests.id('q1'))), tests.id('q1')::text, 'a follow-up links to the visit');
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid(), null, %L)', tests.id('f'), tests.id('qp2'), tests.id('q1'))), 'invalid_follow_up', 'a follow-up must be the same patient''s');
+select is(tests.as_key('staff', format('select public.session_queue(%L)->%L->0->>%L', tests.id('q'), 'queue', 'position')), '1', 'the board comes in order');
+select is(tests.as_key('staff', format('select public.session_queue(%L)->%L->1->>%L', tests.id('q'), 'queue', 'patients_ahead')), '1', 'with patients ahead');
+select is(tests.as_key('owner_b', format('select public.session_queue(%L)', tests.id('q'))), 'not_allowed', 'another hospital is refused');
+select is(tests.as_key('owner', format('select jsonb_array_length(public.today_summary(%L))', tests.id('a'))), (select count(*)::text from public.sessions where hospital_id = tests.id('a') and session_date = private.hospital_today(tests.id('a'))), 'today_summary returns every session of the day');
+
+-- Notes
+select is(tests.as_key('doctor', format($$select (public.note_save(%L, 'First')).body$$, tests.id('q1'))), 'First', 'the doctor saves a note');
+select tests.as_key('doctor', format($$select public.note_save(%L, 'Second')$$, tests.id('q1')));
+select is((select count(*)::int from public.audit_log where table_name = 'consultation_notes' and row_id = tests.id('q1')), 2, 'every note edit is in audit_log');
+select ok((select changes ? 'body' from public.audit_log where table_name = 'consultation_notes' and row_id = tests.id('q1') and action = 'update'), 'the old text is kept');
+select is(tests.as_key('staff', format($$select public.note_save(%L, 'x')$$, tests.id('q1'))), 'not_allowed', 'staff can''t write notes');
+select is(tests.as_key('doctor2', format($$select public.note_save(%L, 'x')$$, tests.id('q1'))), 'not_allowed', 'another doctor can''t');
+
+-- Rate limit
+select tests.new_session('rl', 'd2');
+select tests.patient('rlp', 'Rate Limit', '9811116666');
+insert into private.rate_limits select tests.id('admin'), 'book_appointment', private.window_start('1 minute'), 60, now() + interval '1 minute';
+select is(tests.as_key('admin', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('rl'), tests.id('rlp'))), 'rate_limited', 'the 61st booking in a minute is refused');
+
+-- History only grows
+select ok((select count(*) from public.appointment_events) >= (select count(*) from public.appointments), 'every appointment has history');
+select * from finish();
+rollback;

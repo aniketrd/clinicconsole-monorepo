@@ -1,0 +1,100 @@
+begin;
+\i supabase/tests/_helpers.psql
+select no_plan();
+select tests.setup();
+
+create function tests.invite(p_key text, p_email text, p_role text, p_as text default 'owner') returns uuid language sql as $$
+  select tests.put(p_key, (tests.as_key(p_as, format('select (public.invite_create(%L, %L, %L, %L)).id', tests.id('a'), 'Invited ' || p_key, p_email, p_role)))::uuid)
+$$;
+create function tests.code(p_key text) returns text language sql stable as $$ select code from public.invites where id = tests.id(p_key) $$;
+create function tests.token(p_key text) returns text language sql stable as $$ select link_token from public.invites where id = tests.id(p_key) $$;
+
+-- Preview
+select tests.new_user('newbie');
+select tests.invite('i1', tests.email('newbie'), 'staff');
+select is(tests.as_user(null, format('select hospital_name from public.invite_preview(%L)', tests.token('i1'))), 'Asha Clinic', 'anon previews with the link token');
+select is(tests.as_user(null, format('select count(*) from public.invite_preview(%L)', tests.code('i1'))), '0', 'the code alone previews nothing');
+select is(tests.as_key('owner', format('select (public.invite_create(%L, %L, %L, %L)).id', tests.id('a'), 'X', 'x@test.invalid', 'owner')), 'invalid_role', 'nobody is invited as owner');
+select is(tests.as_key('staff', format('select public.invite_create(%L, %L, %L, %L)', tests.id('a'), 'X', 'x@test.invalid', 'staff')), 'not_allowed', 'staff can''t invite');
+select is(tests.as_key('owner', format('select public.invite_create(%L, %L, %L, %L)', tests.id('a'), 'X', tests.email('newbie'), 'staff')), 'invite_exists', 'one pending invite per email');
+
+-- Accept
+select is(tests.as_key('staff', format('select public.invite_accept(%L)->>%L', tests.code('i1'), 'error')), 'invite_invalid', 'wrong email fails');
+select is(tests.as_key('newbie', format('select public.invite_accept(%L)->>%L', lower(tests.code('i1')), 'ok')), 'true', 'a new login accepts with the code, any case');
+select is((select role::text from public.hospital_members where user_id = tests.id('newbie')), 'staff', 'the staff record exists');
+select is(tests.as_key('newbie', 'select count(*) from public.hospitals'), '1', 'the new member sees the hospital');
+
+select tests.invite('i2', tests.email('owner_b'), 'doctor');
+select is(tests.as_key('owner_b', format('select public.invite_accept(%L)->>%L', tests.token('i2'), 'ok')), 'true', 'an existing login accepts with the link token');
+select is((select member_id is not null from public.doctors d join public.invites i on i.doctor_id = d.id where i.id = tests.id('i2')), true, 'the doctor row is linked');
+select is(tests.as_key('owner_b', 'select count(*) from public.hospitals'), '2', 'one login, two hospitals');
+
+select tests.new_user('late');
+select tests.invite('i3', tests.email('late'), 'staff');
+select tests.as_key('owner', format('select public.invite_revoke(%L)', tests.id('i3')));
+select is(tests.as_key('late', format('select public.invite_accept(%L)->>%L', tests.code('i3'), 'error')), 'invite_invalid', 'a revoked code fails');
+select tests.new_user('slow');
+select tests.invite('i4', tests.email('slow'), 'staff');
+update public.invites set expires_at = now() - interval '1 minute' where id = tests.id('i4');
+select is(tests.as_key('slow', format('select public.invite_accept(%L)->>%L', tests.code('i4'), 'error')), 'invite_invalid', 'an expired code fails');
+select tests.as_key('owner', format('select public.invite_renew(%L)', tests.id('i4')));
+select is(tests.as_key('slow', format('select public.invite_accept(%L)->>%L', tests.code('i4'), 'ok')), 'true', 'a renewed code works');
+
+-- Wrong codes lock
+select tests.new_user('guesser');
+select is(tests.as_key('guesser', format($$select public.invite_accept('AAAAAAA%s')->>'error'$$, n % 10)), 'invite_invalid', 'wrong code ' || n)
+  from generate_series(1, 10) n;
+select is(tests.as_key('guesser', $$select public.invite_accept('AAAAAAAA')$$), 'rate_limited', 'the 11th wrong code is locked');
+
+-- Last owner
+select is(tests.as_key('owner', format($$select public.member_set_role(%L, 'staff')$$, tests.id('m_owner'))), 'last_owner', 'the last owner can''t be demoted');
+select is(tests.as_key('owner', format('select public.member_deactivate(%L)', tests.id('m_owner'))), 'last_owner', 'the last owner can''t be deactivated');
+select is(tests.as_key('admin', format('select public.member_deactivate(%L)', tests.id('m_owner'))), 'not_allowed', 'admins can''t touch owners');
+select is(tests.as_key('admin', format('select public.member_make_owner(%L)', tests.id('m_staff'))), 'not_allowed', 'admins can''t make owners');
+select is(tests.as_key('owner', format('select (public.member_make_owner(%L)).role', tests.id('m_admin'))), 'owner', 'owners make owners');
+select is(tests.as_key('owner', format($$select (public.member_set_role(%L, 'staff')).role$$, tests.id('m_owner'))), 'staff', 'with two owners one can step down');
+
+-- Doctor exit
+select tests.new_session('s', 'd1', 1);
+select tests.patient('p', 'Sita Rao');
+select tests.book('ap', 's', 'p');
+select is(tests.as_key('admin', format('select public.member_deactivate(%L)', tests.id('m_doctor'))), 'doctor_has_bookings', 'deactivating a booked doctor is refused');
+select is(tests.as_key('admin', format($$select public.member_set_role(%L, 'staff')$$, tests.id('m_doctor'))), 'doctor_has_bookings', 'changing a booked doctor''s role is refused');
+select is(tests.as_key('admin', format($$select public.doctor_update(%L, '{"is_active": false}')$$, tests.id('d1'))), 'doctor_has_bookings', 'deactivating a booked doctor row is refused');
+update public.doctors set member_id = tests.id('m_admin') where id = tests.id('d1');
+select is(tests.as_key('admin', format('select public.set_i_am_doctor(%L, false)', tests.id('a'))), 'doctor_has_bookings', 'turning off I''m also a doctor is refused while booked');
+update public.doctors set member_id = tests.id('m_doctor') where id = tests.id('d1');
+select is(tests.as_key('admin', format($$select public.doctor_cancel_future(%L, 'Away')->'patients'->0->>'full_name'$$, tests.id('d1'))), 'Sita Rao', 'doctor_cancel_future returns the patients to contact');
+select is(tests.status('ap'), 'cancelled', 'the booking is cancelled');
+select is((select cancel_reason::text from public.appointments where id = tests.id('ap')), 'doctor_unavailable', 'with reason doctor_unavailable');
+select is(tests.as_key('admin', format('select (public.member_deactivate(%L)).status', tests.id('m_doctor'))), 'deactivated', 'then the doctor can leave');
+select is((select is_active from public.doctors where id = tests.id('d1')), false, 'and the doctor row is inactive');
+
+-- Specialty
+select is(tests.as_key('admin', format($$select public.doctor_update(%L, '{"specialty_code": "other"}')$$, tests.id('d2'))), 'invalid_specialty', 'other needs specialty_other');
+select is(tests.as_key('admin', format($$select public.doctor_update(%L, '{"specialty_code": "ent", "specialty_other": "x"}')$$, tests.id('d2'))), 'invalid_specialty', 'any other code rejects specialty_other');
+select is(tests.as_key('admin', format($$select (public.doctor_update(%L, '{"specialty_code": "other", "specialty_other": "Ayurveda"}')).specialty_other$$, tests.id('d2'))), 'Ayurveda', 'other with text is accepted');
+
+-- Registration
+select tests.new_user('founder', 'Founder');
+select is(tests.as_key('founder', $$select (public.create_hospital('Idem Clinic', 'Pune', '9876543210', false, '00000000-0000-4000-8000-000000000001')).id = (public.create_hospital('Idem Clinic', 'Pune', '9876543210', false, '00000000-0000-4000-8000-000000000001')).id$$), 'true', 'a repeated request returns the first hospital');
+select is((select count(*)::int from public.hospitals where created_by = tests.id('founder')), 1, 'one hospital created');
+select is((select full_name from public.hospital_members where user_id = tests.id('founder')), 'Founder', 'the owner takes the sign-up name');
+select is((select role::text from public.hospital_members where user_id = tests.id('founder')), 'owner', 'the caller is always the owner');
+
+select tests.new_user('spammer');
+select ok(tests.as_key('spammer', format($$select (public.create_hospital('Clinic %s', 'Pune', '9876543210', false, gen_random_uuid())).id$$, n)) ~ '^[0-9a-f-]{36}$', 'hospital ' || n)
+  from generate_series(1, 3) n;
+select is(tests.as_key('spammer', $$select public.create_hospital('Clinic 4', 'Pune', '9876543210', false, gen_random_uuid())$$), 'too_many_unverified_hospitals', 'a 4th unverified hospital is refused');
+
+select tests.new_user('busy');
+delete from private.rate_limits where user_id = tests.id('busy');
+insert into private.rate_limits select tests.id('busy'), 'create_hospital', private.window_start('1 day'), 3, now() + interval '1 day';
+select is(tests.as_key('busy', $$select public.create_hospital('Clinic', 'Pune', '9876543210', false, gen_random_uuid())$$), 'rate_limited', 'a 4th hospital in a day is rate limited');
+
+-- Own record and suspended-free basics
+select is(tests.as_key('staff', format($$select (public.member_update_self(%L, 'Asha S')).full_name$$, tests.id('a'))), 'Asha S', 'members edit their own name');
+select is(tests.as_key('staff', format('select public.member_touch(%L)', tests.id('a'))), '', 'member_touch runs');
+select ok((select last_seen_at is not null from public.hospital_members where id = tests.id('m_staff')), 'last_seen_at recorded');
+select * from finish();
+rollback;
