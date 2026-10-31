@@ -1,6 +1,7 @@
 # 01 · gluestack UI and UniWind setup
 
 Status: done
+Scope: frontend (merchant app)
 
 ## Goal
 

@@ -1,6 +1,7 @@
 # 04 · Data schema and security (Supabase)
 
 Status: approved
+Scope: backend (shared by all apps)
 
 ## Goal
 

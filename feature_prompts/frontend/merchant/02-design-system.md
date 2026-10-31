@@ -1,6 +1,7 @@
 # 02 · Design system
 
 Status: done
+Scope: frontend (merchant app)
 
 ## Goal
 

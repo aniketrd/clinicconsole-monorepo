@@ -1,6 +1,7 @@
 # NN · Feature name
 
 Status: draft
+Scope: product | frontend (<app>) | backend | architecture
 
 ## Goal
 

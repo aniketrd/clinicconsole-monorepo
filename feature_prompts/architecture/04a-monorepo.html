@@ -34,9 +34,10 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
 <body>
 
 <main>
-<span class="eyebrow">ArogyaSetu Merchant · Plan 04a · Draft</span>
+<span class="eyebrow">ArogyaSetu Merchant · Plan 04a · Approved</span>
 <h1>04a · Monorepo: one repo for the apps and the backend (arogyasetu-monorepo)</h1>
-<p>Status: draft</p>
+<p>Status: approved
+Scope: architecture (repo; affects merchant app and backend)</p>
 <h2>Goal</h2>
 <p>The repo holds the merchant app, the Supabase backend (plan 04), and later the patient app, side by side. Claude Code sees the database and the app in one session, a change that touches both is one commit, and both apps share generated database types. The merchant app runs exactly as before after the move.</p>
 <h2>Decisions</h2>
@@ -52,7 +53,15 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
   .npmrc                  legacy-peer-deps=true (moved from the app)
   AGENTS.md  CLAUDE.md  README.md  LICENSE  .gitignore
   .claude/  .agents/  .vscode/          agent settings and skills stay at the root
-  feature_prompts/  design/             plans and design references stay at the root
+  feature_prompts/                      plans, at the root: by type of work, then app
+    TEMPLATE.md  NewFeaturePromptApproach.md
+    product/merchant/                   03 app flow and screens (+ flow map)
+    frontend/merchant/                  01 gluestack + UniWind, 02 design system
+    backend/                            04 data schema and security (shared by all apps)
+    architecture/                       04a monorepo
+                                        (product/patient/, frontend/patient/ later)
+  design/                               design references, at the root, split by app
+    merchant/                           (patient/, shared/ later)
   apps/
     merchant/             the current Expo app, unchanged inside
       app.json  package.json (&quot;name&quot;: &quot;@arogyasetu/merchant&quot;)
@@ -62,6 +71,7 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
   supabase/               added by plan 04 (migrations, tests, seed, functions)
 </code></pre>
 <ul>
+<li><strong>Plans are split by type of work, then app; designs by app; all at the root</strong> (user, 2026-10-31). Types: <code>product/</code> (flows, screens, behaviour), <code>frontend/</code> (app code), <code>backend/</code> (database, rules, functions; shared by all apps, so no app subfolder), <code>architecture/</code> (repo, infra, cross-cutting). <code>product/</code> and <code>frontend/</code> have an app subfolder (<code>merchant/</code>, later <code>patient/</code>). Designs: <code>design/merchant/</code> (later <code>design/patient/</code>, <code>design/shared/</code>). Nothing plan- or design-related lives inside <code>apps/</code>. Plan numbers stay unique across all folders (next is 05). A plan that touches several parts goes where its main work is and lists the rest on a <code>Scope:</code> line under <code>Status:</code>. One AGENTS.md at the root.</li>
 <li><strong><code>supabase/</code> lives at the root</strong>, not inside an app, because both apps use it.</li>
 <li><strong>Commands run from <code>apps/merchant</code></strong> for Expo (<code>npx expo start</code>, <code>npx expo install</code>, gluestack CLI with <code>--path src/components/ui</code>), or from the root through workspace scripts (<code>npm run start</code>, <code>npm run lint</code>, <code>npm run typecheck</code>).</li>
 <li><strong>App config files that use relative paths</strong> (<code>metro.config.js</code> → <code>./global.css</code>, <code>./src/uniwind-types.d.ts</code>; <code>tsconfig.json</code> paths; <code>app.json</code> assets) move with the app, so they stay correct without edits.</li>
@@ -92,6 +102,7 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
 <p>Working tree clean except the plan files; <code>git status</code> shows nothing else. Record <code>npx expo-doctor</code>, lint and typecheck results from the current app so the move can be compared against them.</p>
 <h3>2. Move the app</h3>
 <p><code>git mv</code> into <code>apps/merchant/</code>: <code>app.json</code>, <code>package.json</code>, <code>metro.config.js</code>, <code>tsconfig.json</code>, <code>eslint.config.js</code>, <code>global.css</code>, <code>expo-env.d.ts</code>, <code>src/</code>, <code>assets/</code>. Move <code>example/</code> (ignored) with plain <code>mv</code>. Delete the app's <code>node_modules/</code> (ask first; it is reinstalled in step 4). <code>.expo/</code> is regenerated.</p>
+<p>Then reorganise plans and designs with <code>git mv</code>: 01, 02 → <code>feature_prompts/frontend/merchant/</code>; 03 + its HTML copy + flow map → <code>feature_prompts/product/merchant/</code>; 04 + HTML → <code>feature_prompts/backend/</code>; this plan + HTML → <code>feature_prompts/architecture/</code>; all <code>design/*.png</code> → <code>design/merchant/</code>. Add a <code>Scope:</code> line to each moved plan and update file paths written in AGENTS.md and inside the plans.</p>
 <h3>3. Create the root workspace</h3>
 <p>Root <code>package.json</code>: <code>"private": true</code>, <code>"workspaces": ["apps/*", "packages/*"]</code>, scripts <code>start</code>, <code>ios</code>, <code>android</code>, <code>web</code>, <code>lint</code>, <code>typecheck</code> forwarding with <code>npm run &lt;x&gt; -w @arogyasetu/merchant</code>. Rename the app package to <code>@arogyasetu/merchant</code>. Move <code>.npmrc</code> to the root. Update <code>.gitignore</code> paths. Add an empty <code>packages/.gitkeep</code>.</p>
 <h3>4. Install and run</h3>
@@ -115,6 +126,7 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
 <li>New "Repo layout" section with the tree above. Replaces the assumption that the repo root is the app.</li>
 <li>Commands: Expo and gluestack commands run from <code>apps/merchant</code>; root scripts listed.</li>
 <li>"Who owns what": backend lives in <code>supabase/</code> at the root; shared code in <code>packages/</code>.</li>
+<li>"How we build features" step 3: plans go to <code>feature_prompts/&lt;type&gt;/[&lt;app&gt;/]NN-name.md</code> (type = product, frontend, backend, architecture; app subfolder for product and frontend; NN unique across the repo) with a <code>Scope:</code> line. "Building from designs": references live in <code>design/&lt;app&gt;/</code>.</li>
 <li>New "Monorepo rules" section: the Do / Don't list above, in short form.</li>
 </ul>
 <p style="color:var(--muted);font-size:13px;margin-top:48px">Source: feature_prompts/04a-monorepo.md</p>

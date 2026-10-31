@@ -1,6 +1,7 @@
 # 03 · App flow and screens
 
 Status: approved
+Scope: product (merchant app; drives backend plan 04)
 
 ## Goal
 

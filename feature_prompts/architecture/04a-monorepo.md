@@ -1,6 +1,6 @@
 # 04a · Monorepo: one repo for the apps and the backend (arogyasetu-monorepo)
 
-Status: approved
+Status: done
 Scope: architecture (repo; affects merchant app and backend)
 
 ## Goal
@@ -116,3 +116,17 @@ AGENTS.md: new "Repo layout" section (the tree above), commands rewritten for th
 - "Who owns what": backend lives in `supabase/` at the root; shared code in `packages/`.
 - "How we build features" step 3: plans go to `feature_prompts/<type>/[<app>/]NN-name.md` (type = product, frontend, backend, architecture; app subfolder for product and frontend; NN unique across the repo) with a `Scope:` line. "Building from designs": references live in `design/<app>/`.
 - New "Monorepo rules" section: the Do / Don't list above, in short form.
+
+## Result
+
+Done 2026-10-31. The repo is a monorepo: the merchant app lives in `apps/merchant` (moved with `git mv`, history kept), the root is an npm workspace (`arogyasetu-monorepo`), `packages/` is ready, and plans and designs are split by type and app at the root. The GitHub repo was renamed to `arogyasetu-monorepo` (private) and the local remote points to it.
+
+- Verified on the Mac: `npm install` (one lockfile, `@arogyasetu/merchant` linked), one `react-native` 0.88.1, lint 0 errors (22 existing gluestack duplicate-import warnings), typecheck passes, and the app opens in the iOS Simulator (iPhone 15 Pro, iOS 17.5) showing the design-system gallery.
+- `node_modules` didn't need deleting: the root folder is where npm workspaces keep shared packages.
+- Expo patch updates applied in the same change (`expo` 58.0.22, `expo-router` 58.0.29, `@expo/ui` 58.0.26) after expo-doctor flagged them.
+- Expo CLI adds `apps/merchant/.gitignore` (ignores `expo-env.d.ts`); kept.
+- Lint can't run from Claude's Linux shell on the Mac (the import resolver's native binary is macOS-only); run lint on the Mac.
+- Neither Claude's workspace nor the Mac shell it uses can reach the npm registry, so installs run in the user's terminal.
+- Xcode is installed as `Xcode_26.3.app`; `xcode-select -s` must point at it for the Simulator to open from Expo.
+- Left for later: 25 `npm audit` findings from existing Expo/gluestack dependencies (not caused by the move; don't use `--force`).
+

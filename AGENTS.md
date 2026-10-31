@@ -1,12 +1,12 @@
-# ArogyaSetuMerchant App
+# ArogyaSetu monorepo
 
-Expo React Native Hospital Management Merchant app. This is a hospital management app for many hospitals.
+Hospital management for many hospitals: the Expo merchant (hospital-side) app in `apps/merchant`, the Supabase backend in `supabase/`, and later a patient app.
 What the app does
 Each hospital is its own workspace. A hospital signs up, then invites its doctors, nurses and reception staff, each with a role. Staff only ever see their own hospital’s patients, and the database enforces that.
 Booking a doctor is the main feature. Patients book a particular doctor for a session on a chosen day and get a token number, instead of an exact time slot. Reception checks them in, and the doctor taps “call next” to see patients in token order. Every phone updates live. Exact time slots come later.
 It works in English, Hindi and Marathi, with more Indian languages planned.
 
-Flow decisions (plan 03, `feature_prompts/03-app-flow-and-screens.md` has the full flow and the 27 v1 screens):
+Flow decisions (plan 03, `feature_prompts/product/merchant/03-app-flow-and-screens.md` has the full flow and the 27 v1 screens):
 - Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1). Minimum one owner. One email and password can belong to several hospitals; each hospital has its own staff record and nothing is shared. Staff sign in with email + password and pick a hospital after the password; they sign out to change hospital.
 - Minimum flow, configure later: ask only what the next step needs. Exception: patient registration takes full details.
 - Patients belong to one hospital. Identity is phone + name, plus an 8-character Patient ID (case-insensitive, no I/L/O/U). Search is phone → tap a name, or Patient ID; names are never typed to search.
@@ -14,6 +14,20 @@ Flow decisions (plan 03, `feature_prompts/03-app-flow-and-screens.md` has the fu
 - Tokens are server-assigned per session, never reused. Queue: token order; late arrivals go after the next X waiting (per doctor, else hospital default 2); priority (with a reason) goes next. Doctor or staff can mark a visit done.
 
 This file is the project's memory: it holds every decision that is still true. Plans in `feature_prompts/` are history.
+
+## Repo layout
+
+```
+apps/merchant/        Expo app (app.json, package.json, metro/tsconfig/eslint config, global.css, src/, assets/)
+packages/             shared code, TypeScript source, referenced as "@arogyasetu/<name>": "*"
+supabase/             backend: config, migrations, tests, seed, functions (plan 04)
+feature_prompts/      plans: product/<app>/, frontend/<app>/, backend/, architecture/; numbers unique repo-wide
+design/<app>/         design references
+```
+
+Paths below that start with `src/`, `assets/`, `global.css` or `app.json` are inside `apps/merchant/`.
+
+Monorepo rules: npm workspaces, one root `package-lock.json`, no app dependencies in the root `package.json`. One React, React Native and Expo version repo-wide (`npm why react-native`). Install app packages from `apps/merchant` with `npx expo install`. Never hand-configure Metro for the monorepo. Env vars live in `apps/merchant/.env` (`EXPO_PUBLIC_*` only for public values). EAS runs from `apps/merchant`. Shared UI packages need `@source` in `global.css`.
 
 ## Who owns what
 
@@ -38,7 +52,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck`) from the repo root.
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
@@ -51,7 +65,7 @@ npx eas-cli@latest <cmd>    # EAS builds, submits, and updates (use instead of b
 npx gluestack-ui@latest add <component> --path src/components/ui  # add a gluestack component; never copy one in by hand. Always pass --path: the CLI default is outside src/
 ```
 
-`.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it unless a gluestack upgrade proves it unnecessary.
+The root `.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it unless a gluestack upgrade proves it unnecessary.
 
 Run lint and typecheck before declaring any task done.
 
@@ -61,11 +75,12 @@ Run lint and typecheck before declaring any task done.
 - Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. API routes are `src/app/api/*+api.ts`. Keep components, hooks, and utils outside `src/app/`.
 - `ios/` and `android/` are generated. Never create or edit them by hand; configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, switch to a development build (`npx expo run:ios`).
+- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Use the Expo MCP connector, when it's available, to search Expo docs and run builds.
 
 ## Design system
 
-The visual reference is `design/option-i-grocery-pastel.png`. `src/app/index.tsx` is a gallery of the system until the first real feature replaces it.
+The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/index.tsx` is a gallery of the system until the first real feature replaces it.
 
 - **Text:** use `Text` and `Heading` with a `variant`, never raw font sizes. Heading's `size` only sets the heading level.
 - **Color:** text on pastel orange (`primary`) is always ink. Use `strong` for links, focus and on states, because pastel orange is too faint on its own.
@@ -84,15 +99,9 @@ The visual reference is `design/option-i-grocery-pastel.png`. `src/app/index.tsx
 
 gluestack, UniWind and Tailwind v4 have changed recently, so don't write their APIs from memory. Start from https://gluestack.io/llms.txt and https://docs.uniwind.dev/llms.txt.
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `npx eas-cli@latest <command>` from `apps/merchant` (where `eas.json` lives); substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
@@ -107,7 +116,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 1. **Understand.** Read the code involved. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills). Don't write version-specific APIs from memory.
 2. **Ask.** If a real decision is unclear (scope, visible behavior, data shape), ask in the question panel, batching questions into one round and following up only if the answers raise new ones. Pick defaults for the rest and list them. If a decision in this file looks wrong, raise it instead of changing it.
-3. **Plan.** Copy `feature_prompts/TEMPLATE.md` to `feature_prompts/NN-feature-name.md` (next number) and fill it in. The plan must be self-contained, so a fresh session can build it from this file plus the plan alone.
+3. **Plan.** Copy `feature_prompts/TEMPLATE.md` to `feature_prompts/<type>/[<app>/]NN-feature-name.md` (type: product, frontend, backend, architecture; app subfolder for product and frontend; next number repo-wide) and fill it in, including the `Scope:` line. The plan must be self-contained, so a fresh session can build it from this file plus the plan alone.
 4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. Ask for approval in the question panel (approve, or request changes). If they request changes, update the plan and ask again. On approval, set `Status: approved`.
 5. **Build** step by step, checking each one. If a step turns out wrong, stop and explain instead of redesigning.
 6. **Close out.**
@@ -117,7 +126,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Building from designs
 
-Designs are attached in the chat. Screens must match them exactly: layout, spacing, sizes, colors, type, radii, icons, and copy.
+Designs are attached in the chat; keep references in `design/<app>/`. Screens must match them exactly: layout, spacing, sizes, colors, type, radii, icons, and copy.
 
 - Icons, fonts, and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. Sample photos may be remote placeholder images. If an asset is missing, use a marked placeholder and list it.
 - Map every color, font, spacing value, and radius to a design-system token. List values with no token in the plan as proposed new tokens instead of hardcoding them. When creating the design system itself, derive the tokens from the designs.
