@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 588" width="760" height="588" role="img" aria-label="Every change reaches every screen as a message, then a refetch">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="588" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">Every change reaches every screen as a message, then a refetch</text>
+<rect x="24.0" y="48" width="92" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="70" x2="70" y1="80" y2="568" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="70" y="69" class="name mid">Reception</text>
+<rect x="144.0" y="48" width="92" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="190" x2="190" y1="80" y2="568" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="190" y="69" class="name mid">Doctor</text>
+<rect x="320.0" y="48" width="100" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="370" x2="370" y1="80" y2="568" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="370" y="69" class="name mid">Postgres</text>
+<rect x="494.0" y="48" width="92" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="540" x2="540" y1="80" y2="568" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="540" y="69" class="name mid">Realtime</text>
+<rect x="624.0" y="48" width="112" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="680" x2="680" y1="80" y2="568" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="680" y="69" class="name mid">Other screens</text>
+<path d="M70 110H370" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="280" y="104" class="ink mid">check_in</text>
+<rect x="262" y="124" width="216" height="36" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="370.0" y="146.0" class="ink mid">Sets queue_key, logs the event</text>
+<path d="M370 182H540" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="455.0" y="176" class="ink mid">trigger sends</text>
+<path d="M540 214H680" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="610.0" y="208" class="ink mid">id, status, token</text>
+<path d="M680 246H370" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="610" y="240" class="ink mid">refetch</text>
+<path d="M190 286H370" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="280" y="280" class="ink mid">call_next</text>
+<rect x="262" y="300" width="216" height="52" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="370.0" y="322.0" class="ink mid">First waiting patient in queue</text>
+<text x="370.0" y="338.0" class="ink mid">order moves to in_consultation</text>
+<path d="M370 374H540" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="455.0" y="368" class="ink mid">trigger sends</text>
+<path d="M540 406H680" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="610.0" y="400" class="ink mid">Now serving changes</text>
+<path d="M190 446H370" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="280" y="440" class="ink mid">mark_done</text>
+<rect x="262" y="460" width="216" height="36" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="370.0" y="482.0" class="ink mid">Status moves to completed</text>
+<path d="M370 518H540" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="455.0" y="512" class="ink mid">trigger sends</text>
+<path d="M540 550H680" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="610.0" y="544" class="ink mid">Doctor sees Call next</text>
+</svg>

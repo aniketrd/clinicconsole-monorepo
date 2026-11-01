@@ -1,0 +1,36 @@
+# Feature ideas
+
+- Email verification
+- Priority approval by the doctor
+- CAPTCHA on sign-up, sign-in and password reset
+- Two-factor sign-in for owners and admins
+- Instant sign-out of removed staff
+- Log of who viewed which patient
+- Patient app
+- Exact time slots
+- Billing
+- Automatic SMS and WhatsApp
+- Email invites
+- Vitals, diagnosis and prescriptions
+- Lab and pharmacy orders
+- Beds, departments and branches
+- Reports
+- Platform-admin console
+- Merge two patient records
+- ABHA integration
+- More Indian languages
+- Estimated wait time on the token slip and display
+- Voice token announcements in Hindi and Marathi
+- QR code check-in at reception
+- Print token slips on a thermal printer
+- Reminders when a patient's turn is near
+- Follow-up reminders for patients
+- UPI fee collection at checkout
+- Share prescriptions on WhatsApp
+- Doctor leave calendar
+- Average consultation time per doctor
+- No-show and daily footfall reports
+- Video consultations
+- Ayushman Bharat and insurance claims
+- Find a hospital listing in the patient app
+- Usage analytics

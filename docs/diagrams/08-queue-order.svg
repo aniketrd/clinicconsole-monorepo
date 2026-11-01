@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="760" height="322" role="img" aria-label="Token 3 waits behind two patients, then priority token 7 goes first">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="322" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="28" class="title">Token 3 waits behind two patients, then priority token 7 goes first</text>
+<text x="24" y="46" class="line">Example with X = 2. Tokens 1, 2 and 4 have already been called.</text>
+<text x="300" y="72" class="line">Called next</text>
+<path d="M366 68H436" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="24" y="112" class="name">Before token 3 arrives</text>
+<text x="24" y="130" class="line">On-time keys equal the token</text>
+<rect x="300" y="84" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="342" y="108" class="big mid">5</text>
+<text x="342" y="128" class="line mid">key 5</text>
+<rect x="396" y="84" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="438" y="108" class="big mid">6</text>
+<text x="438" y="128" class="line mid">key 6</text>
+<rect x="492" y="84" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="534" y="108" class="big mid">7</text>
+<text x="534" y="128" class="line mid">key 7</text>
+<text x="24" y="184" class="name">Token 3 checks in late</text>
+<text x="24" y="202" class="line">Key is halfway between 6 and 7</text>
+<rect x="300" y="156" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="342" y="180" class="big mid">5</text>
+<text x="342" y="200" class="line mid">key 5</text>
+<rect x="396" y="156" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="438" y="180" class="big mid">6</text>
+<text x="438" y="200" class="line mid">key 6</text>
+<rect x="492" y="156" width="84" height="56" rx="8" style="fill:var(--warn);fill-opacity:.12;stroke:var(--warn);stroke-width:2"/>
+<text x="534" y="180" class="big mid">3</text>
+<text x="534" y="200" class="ink mid">Late, key 6.5</text>
+<rect x="588" y="156" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="630" y="180" class="big mid">7</text>
+<text x="630" y="200" class="line mid">key 7</text>
+<text x="24" y="256" class="name">Token 7 marked priority</text>
+<text x="24" y="274" class="line">Keys stay, priority_at sorts first</text>
+<rect x="300" y="228" width="84" height="56" rx="8" style="fill:var(--crit);fill-opacity:.12;stroke:var(--crit);stroke-width:2"/>
+<text x="342" y="252" class="big mid">7</text>
+<text x="342" y="272" class="ink mid">Priority</text>
+<rect x="396" y="228" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="438" y="252" class="big mid">5</text>
+<text x="438" y="272" class="line mid">key 5</text>
+<rect x="492" y="228" width="84" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="534" y="252" class="big mid">6</text>
+<text x="534" y="272" class="line mid">key 6</text>
+<rect x="588" y="228" width="84" height="56" rx="8" style="fill:var(--warn);fill-opacity:.12;stroke:var(--warn);stroke-width:2"/>
+<text x="630" y="252" class="big mid">3</text>
+<text x="630" y="272" class="ink mid">Late, key 6.5</text>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 584" width="760" height="584" role="img" aria-label="Everything hangs off a hospital, and the appointment ties it together">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="584" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="28" class="title">Everything hangs off a hospital, and the appointment ties it together</text>
+<text x="24" y="46" class="line">Arrows run from one to many. Every hospital-owned table has hospital_id.</text>
+<rect x="24" y="60" width="712" height="180" rx="8" style="fill:var(--tint);stroke:none"/>
+<rect x="24" y="256" width="712" height="104" rx="8" style="fill:var(--tint);stroke:none"/>
+<rect x="24" y="376" width="712" height="184" rx="8" style="fill:var(--tint);stroke:none"/>
+<text x="40" y="82" class="zone">Tenancy</text>
+<text x="40" y="278" class="zone">Scheduling</text>
+<text x="40" y="398" class="zone">Clinical records</text>
+<path d="M190 118H216" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M392 118H366" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M542 118H568" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M291 144V172" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M190 198H216" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M467 144V172" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M291 224V272" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M366 298H392" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M467 324V408" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M366 434H392" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M542 434H568" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M467 460V514H568" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="475" y="506" class="line">one per visit</text>
+<rect x="40" y="92" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="115" y="116" class="name mid">auth.users</text>
+<text x="115" y="134" class="line mid">one login</text>
+<rect x="216" y="92" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="291" y="116" class="name mid">hospital_members</text>
+<text x="291" y="134" class="line mid">role, status</text>
+<rect x="392" y="92" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="467" y="116" class="name mid">hospitals</text>
+<text x="467" y="134" class="line mid">status, time_zone</text>
+<rect x="568" y="92" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="643" y="116" class="name mid">invites</text>
+<text x="643" y="134" class="line mid">code, link_token</text>
+<rect x="40" y="172" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="115" y="196" class="name mid">specialties</text>
+<text x="115" y="214" class="line mid">shared code list</text>
+<rect x="216" y="172" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="291" y="196" class="name mid">doctors</text>
+<text x="291" y="214" class="line mid">late_arrival_gap</text>
+<rect x="392" y="172" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="467" y="196" class="name mid">audit_log</text>
+<text x="467" y="214" class="line mid">old and new values</text>
+<rect x="216" y="272" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="291" y="296" class="name mid">schedule_blocks</text>
+<text x="291" y="314" class="line mid">weekdays, times</text>
+<rect x="392" y="272" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="467" y="296" class="name mid">sessions</text>
+<text x="467" y="314" class="line mid">next_token, status</text>
+<rect x="216" y="408" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="291" y="432" class="name mid">patients</text>
+<text x="291" y="450" class="line mid">patient_code, phone</text>
+<rect x="392" y="408" width="150" height="52" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="467" y="432" class="name mid">appointments</text>
+<text x="467" y="450" class="ink mid">token, status, queue_key</text>
+<rect x="568" y="408" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="643" y="432" class="name mid">appointment_events</text>
+<text x="643" y="450" class="line mid">from, to, actor</text>
+<rect x="568" y="488" width="150" height="52" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="643" y="512" class="name mid">consultation_notes</text>
+<text x="643" y="530" class="line mid">body, author</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 536" width="760" height="536" role="img" aria-label="Reads pass row rules; writes pass one function per action">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="536" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">Reads pass row rules; writes pass one function per action</text>
+<path d="M200 96V112" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 96V112" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M200 152V192" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 152V192" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M200 232V248" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M200 288V304" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 232V248" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 288V304" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 344V360" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 400V416" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M560 456V472" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M32 152V436H40" style="fill:none;stroke:var(--crit);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#stop)"/>
+<text x="208" y="176" class="line">select</text>
+<text x="568" y="176" class="line">rpc</text>
+<rect x="24" y="56" width="712" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="380.0" y="81" class="mid">App with publishable key and the user&#x27;s JWT</text>
+<rect x="24" y="112" width="712" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="380.0" y="137" class="mid">Data API</text>
+<rect x="40" y="192" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="200.0" y="217" class="mid">select grant on the table</text>
+<rect x="40" y="248" width="320" height="40" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="200.0" y="273" class="mid">Row rule: hospital in my_hospital_ids()</text>
+<rect x="40" y="304" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="200.0" y="329" class="mid">Your hospital&#x27;s rows, 200 at most</text>
+<rect x="40" y="416" width="320" height="40" rx="8" style="fill:var(--crit);fill-opacity:.12;stroke:var(--crit);stroke-width:2"/>
+<text x="200.0" y="441" class="mid">Direct insert, update, delete: refused</text>
+<text x="200" y="476" class="line mid">authenticated has no write grant on any table</text>
+<rect x="400" y="192" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="560.0" y="217" class="mid">execute grant on the function</text>
+<rect x="400" y="248" width="320" height="40" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="560.0" y="273" class="mid">require_role: member, role, hospital active</text>
+<rect x="400" y="304" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="560.0" y="329" class="mid">Rate limit per user and action</text>
+<rect x="400" y="360" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="560.0" y="385" class="mid">Lock rows, then re-check</text>
+<rect x="400" y="416" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="560.0" y="441" class="mid">Update where status = expected</text>
+<rect x="400" y="472" width="320" height="40" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="560.0" y="497" class="mid">Log event, audit, send live message</text>
+</svg>

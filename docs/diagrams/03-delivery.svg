@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-label="One set of migrations builds every environment">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="392" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">One set of migrations builds every environment</text>
+<path d="M224 96H280" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M480 96H536" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M380 124V188" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M124 188V156H320V124" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M480 216H536" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M636 244V308" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="252" y="84" class="line mid">db push</text>
+<text x="508" y="84" class="line mid">db push</text>
+<text x="388" y="160" class="line">gen types</text>
+<text x="220" y="150" class="line mid">run against</text>
+<text x="508" y="204" class="line mid">import</text>
+<text x="644" y="280" class="line">build</text>
+<rect x="24" y="68" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="124" y="92" class="name mid">supabase/migrations</text>
+<text x="124" y="110" class="line mid">6 versioned SQL files</text>
+<rect x="280" y="68" width="200" height="56" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="380" y="92" class="name mid">arogyasetu-dev</text>
+<text x="380" y="110" class="ink mid">Cloud project in Mumbai</text>
+<rect x="536" y="68" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4"/>
+<text x="636" y="92" class="name mid">Production project</text>
+<text x="636" y="110" class="line mid">Later, on the Pro plan</text>
+<rect x="24" y="188" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="124" y="212" class="name mid">Test scripts</text>
+<text x="124" y="230" class="line mid">db-test.sh, realtime-check</text>
+<rect x="280" y="188" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="380" y="212" class="name mid">packages/db-types</text>
+<text x="380" y="230" class="line mid">Generated TypeScript types</text>
+<rect x="536" y="188" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4"/>
+<text x="636" y="212" class="name mid">apps/merchant</text>
+<text x="636" y="230" class="line mid">Does not import them yet</text>
+<rect x="536" y="308" width="200" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4"/>
+<text x="636" y="332" class="name mid">EAS Build and Submit</text>
+<text x="636" y="350" class="line mid">Store releases</text>
+</svg>

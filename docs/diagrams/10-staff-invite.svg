@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 482" width="760" height="482" role="img" aria-label="Anyone with the link can preview; only the invited email can join">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="482" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">Anyone with the link can preview; only the invited email can join</text>
+<rect x="12.0" y="48" width="144" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="84" x2="84" y1="80" y2="462" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="84" y="69" class="name mid">Admin&#x27;s app</text>
+<rect x="198.0" y="48" width="144" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="270" x2="270" y1="80" y2="462" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="270" y="69" class="name mid">Invitee&#x27;s app</text>
+<rect x="378.0" y="48" width="144" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="450" x2="450" y1="80" y2="462" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="450" y="69" class="name mid">Supabase Auth</text>
+<rect x="568.0" y="48" width="144" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="640" x2="640" y1="80" y2="462" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="640" y="69" class="name mid">Postgres</text>
+<path d="M84 110H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="545" y="104" class="ink mid">invite_create</text>
+<path d="M640 142H84" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="545" y="136" class="ink mid">code and link</text>
+<path d="M84 174H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="177.0" y="168" class="ink mid">share link, WhatsApp or SMS</text>
+<path d="M270 206H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="545" y="200" class="ink mid">invite_preview(link_token)</text>
+<path d="M640 238H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="545" y="232" class="ink mid">hospital name, role</text>
+<path d="M270 270H450" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="360.0" y="264" class="ink mid">sign up or sign in</text>
+<path d="M450 302H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="360.0" y="296" class="ink mid">session</text>
+<path d="M270 334H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="545" y="328" class="ink mid">invite_accept(token or code)</text>
+<rect x="508" y="348" width="228" height="84" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="622.0" y="370.0" class="ink mid">Email matches the invite?</text>
+<text x="622.0" y="386.0" class="ink mid">Lock the hospital, add staff record,</text>
+<text x="622.0" y="402.0" class="ink mid">link the doctor row, mark accepted</text>
+<text x="622.0" y="418.0" class="ink mid">Wrong code: counted, 10 an hour</text>
+<path d="M640 446H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="400" y="440" class="ink mid">ok, hospital_id</text>
+</svg>

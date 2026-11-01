@@ -1,0 +1,401 @@
+# ArogyaSetu architecture
+
+Status: living document
+Last checked against: commit `3ddbb0b` (2026-10-31)
+
+Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
+
+## Overview
+
+ArogyaSetu's backend is built and tested, but the merchant app is not connected to it yet. The next plan wires the 27 screens to Supabase, so every client-side part of this document is still a design.
+
+ArogyaSetu is hospital management for many hospitals. Each hospital is its own workspace. Patients book a doctor's session and receive a token number. Reception checks them in, the doctor calls the next patient, and every phone updates live in English, Hindi or Marathi.
+
+This document is for engineers joining the project and anyone reviewing its design. Migrations and app source were read directly; plans 03 and 04 supplied intent. Where they disagree, the code wins and the difference is listed under Risks.
+
+| Part | What exists today | Evidence | Status |
+| --- | --- | --- | --- |
+| Database and rules | 6 migrations: 13 tables, 44 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
+| Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients | Built and tested |
+| Sign-in | Email and password | Password reset by 6-digit code waits for custom SMTP | Partly built |
+| File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
+| App shell | Expo SDK 58, gluestack, UniWind, design tokens, one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
+| 27 merchant screens | Flows and routes defined in plan 03 | None yet | Planned |
+| Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
+
+## Goals and constraints
+
+The design puts correct queues and tenant isolation ahead of everything else, because a wrong token or a leaked patient record is worse than a slow screen.
+
+**Constraints**
+
+- Supabase is the only backend: no other server and no second auth provider.
+- Work happens on a cloud development project in Mumbai. The Mac has no container runtime, so there is no local Supabase.
+- Staff sign in with email and password. There is no SMS provider in v1.
+- The app supports English, Hindi and Marathi from the start, and more Indian languages later.
+- A future patient app must book into the same queues, so business rules cannot live in screens.
+
+| Quality | What it means here | How the design delivers it |
+| --- | --- | --- |
+| Tenant isolation | Staff only see their own hospital's data | Every hospital-owned table carries `hospital_id` and a row rule; the database enforces it, not the app |
+| Queue correctness | Tokens never repeat; one patient with the doctor per session | Session row lock, unique indexes, server-assigned tokens |
+| Live updates | Every phone follows the queue without refreshing | Database triggers broadcast small messages; screens refetch |
+| Auditability | Every change records who and when | `appointment_events`, trigger-written `audit_log`, no hard deletes |
+| Privacy | No patient data leaks through side channels | No names in live messages or on the waiting-room display; errors return codes |
+| Resilience | Retries and dropped connections do no harm | `client_request_id`, refetch on reconnect, 5 s statement and 2 s lock timeouts |
+| Language support | Changing language never changes data | Database stores codes and typed text; the app translates codes |
+
+## High-level design
+
+One Expo app talks directly to Supabase, and Postgres holds all business rules. There is no application server between them, so the database is the only place a rule can be enforced or bypassed.
+
+![System context: staff and the waiting-room screen all reach one system](diagrams/01-system-context.svg)
+
+In these diagrams a dashed border or arrow means planned.
+
+![Containers: reads, writes and live messages take separate paths to Postgres](diagrams/02-containers.svg)
+
+The app talks to four Supabase services. The arrow from Postgres to Realtime is the one that keeps every phone in step.
+
+| Component | Responsibility | Notes |
+| --- | --- | --- |
+| Merchant app | Screens for owners, admins, doctors, staff; full-screen waiting-room display | Holds no secret keys; publishable key only |
+| Supabase Auth | Email and password sign-in, sessions | JWT expiry 3,600 s; email confirmation off in v1 |
+| Data API | Exposes the `public` schema over HTTPS | Max 200 rows per read |
+| Postgres 17 | Tables, row rules, RPCs, triggers, scheduled jobs | Region Mumbai (ap-south-1) |
+| Realtime | Delivers broadcast messages to subscribed phones | Private channels only; public access off |
+| Storage | Hospital logos and verification documents | Private buckets, signed URLs valid 1 hour |
+| Edge Functions | Reserved for jobs Postgres cannot do | None exist yet |
+
+## Repository, delivery and environments
+
+The repository is an npm-workspaces monorepo with one lockfile, and the same migrations will build every environment.
+
+| Path | Holds |
+| --- | --- |
+| `apps/merchant` | Expo app: routes, components, design tokens, assets |
+| `packages/db-types` | `@arogyasetu/db-types`, TypeScript types generated from the schema |
+| `supabase/` | Config, 6 migrations, seed, pgTAP tests |
+| `scripts/` | `db-test.sh` (pgTAP and races), `realtime-check.mjs` (real-client checks) |
+| `feature_prompts/` | Plans by type, which are history |
+| `docs/` | This document, its diagrams, and `feature-ideas.md` for upcoming ideas |
+| `design/merchant` | Visual references; `option-i-grocery-pastel.png` is the chosen one |
+| `AGENTS.md` | Every decision that is still true |
+
+![Delivery: one set of migrations builds every environment](diagrams/03-delivery.svg)
+
+Only the development project `arogyasetu-dev` exists. A separate production project comes later from the same migrations, on the Pro plan with backups and point-in-time restore. Nothing is changed by hand in the dashboard, except settings the CLI cannot apply, such as turning off Realtime public access. App builds and store releases will use EAS Build and EAS Submit from `apps/merchant`; `eas.json` does not exist yet.
+
+**Monorepo rules.** The repo keeps one React, React Native and Expo version and one lockfile. The root `package.json` holds no app dependencies. Shared packages ship TypeScript source with no build step. Expo configures Metro itself, so it is never configured by hand.
+
+## Frontend architecture
+
+The app shell exists, but the data layer does not. `package.json` has no Supabase client, TanStack Query, Zustand, react-i18next, react-hook-form, zod or FlashList yet, and each is added when its first feature needs it.
+
+![Frontend layers: the shell and design system exist; the data layer comes next](diagrams/04-frontend-layers.svg)
+
+**Data rule.** Screens read with `select` or read functions, and write only through RPCs. On any live message, reconnect or return to the foreground, they refetch what they show.
+
+**Offline.** v1 shows cached data read-only with an offline banner. Booking and queue actions wait for the connection, because tokens must come from the server. Sign-out clears the session and cached data, since reception phones are shared.
+
+**Languages.** `src/lib/script.ts` picks the font from the string, so typed names render on any screen. `formatToken` shows Devanagari digits in Hindi and Marathi. Patient IDs and phone numbers stay Latin.
+
+**Design system.** Tokens for colour, radii and `.type-*` text styles live only in `global.css`, in light and dark, with one palette for all hospitals. English uses the system font and Hindi and Marathi use bundled Noto Sans Devanagari. Text on pastel orange is always ink, and links, focus and on states use `strong`. Composites such as the queue row are built when their first screen needs them.
+
+### Planned routes
+
+| Route group | Screens |
+| --- | --- |
+| `(auth)/` | Welcome, sign-in, forgot password, register, join |
+| `invite/[token]` | Deep-link target for a join link |
+| `(app)/(tabs)/` | Today, bookings, queue, schedule, patients, staff |
+| `(app)/booking/` | New, confirm, booked |
+| `(app)/appointment/[id]/` | Detail, cancel, priority, follow-up |
+| `(app)/session/[id]` | Session board, end session |
+| `(app)/patient/[id]`, `doctor/[id]`, `staff/` | Records and profiles |
+| `(app)/account`, `settings/hospital` | Account and hospital settings |
+| `(display)/[hospital]` | Public display, full screen and read-only |
+
+### Tabs by role
+
+| Role | Tab 1 | Tab 2 | Tab 3 | Tab 4 |
+| --- | --- | --- | --- | --- |
+| Staff | Today | Bookings | Patients | |
+| Doctor | My queue | Schedule | Patients | |
+| Owner, admin | Today | Bookings | Staff | Patients |
+| Display | Public display only | | | |
+
+An owner or admin who is also a doctor gets My queue as a segment on Today. People choose one hospital at sign-in and must sign out to change it.
+
+## Backend architecture
+
+Postgres is the application server: 44 functions in `public` are the whole API, and the app cannot write to any table directly.
+
+| Schema | Exposed to the app | Holds |
+| --- | --- | --- |
+| `public` | Yes | 12 tables, readable through row rules, and the 44 functions |
+| `private` | No | Permission checks, locks, queue logic, rate limits, job functions |
+| `auth`, `storage`, `realtime` | Managed by Supabase | Users, files, channel access rules |
+
+### Public functions
+
+| Area | Count | Functions |
+| --- | --- | --- |
+| Onboarding and invites | 6 | `create_hospital`, `invite_create`, `invite_revoke`, `invite_renew`, `invite_preview`, `invite_accept` |
+| Staff | 6 | `member_set_role`, `member_deactivate`, `member_make_owner`, `member_update_self`, `member_touch`, `set_i_am_doctor` |
+| Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
+| Doctors | 2 | `doctor_update`, `doctor_cancel_future` |
+| Schedule | 4 | `block_save`, `block_archive`, `session_change_day`, `session_cancel_day` |
+| Patients | 4 | `patient_create`, `patient_update`, `patient_archive`, `patient_unarchive` |
+| Booking | 3 | `book_appointment`, `reschedule_appointment`, `cancel_appointment` |
+| Front desk | 4 | `check_in`, `undo_check_in`, `mark_priority`, `return_to_queue` |
+| Doctor's room | 7 | `session_start`, `session_pause`, `session_resume`, `call_next`, `mark_done`, `mark_not_here`, `session_end` |
+| Notes | 1 | `note_save` |
+| Read helpers | 4 | `find_patients`, `session_queue`, `today_summary`, `display_board` |
+
+Write functions follow the same order: check the role, count the rate limit, lock, re-check under the lock, change the row, log the event. Functions that edit only the caller's own record take no lock, and `member_touch` also has no rate limit (see Risks). Errors return codes such as `session_full`, and the app translates them.
+
+Three invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, `invite_accept` matches the invite to the caller's email, and `invite_preview` is the single function open to `anon`. It needs the 32-byte link token.
+
+### Scheduled jobs
+
+All three use `pg_cron` and run hourly. The first two act on each hospital at its own local time.
+
+| Job | Runs at | What it does |
+| --- | --- | --- |
+| `generate-sessions` | :05 | In the hour after local midnight, creates sessions across the booking window |
+| `close-stale-sessions` | :55 | In the last hour of the local day, ends open sessions and closes their appointments; also closes any left from an earlier day |
+| `rate-limit-cleanup` | :20 | Removes expired counters, the only rows the system deletes |
+
+### Rate limits
+
+| Action | Limit per user |
+| --- | --- |
+| `book_appointment` | 60 a minute |
+| `patient_create` | 30 a minute |
+| Check-in and queue actions | 120 a minute |
+| `invite_create` | 50 a day |
+| `create_hospital` | 3 a day, and at most 3 unverified hospitals |
+| Wrong invite codes | 10 an hour |
+
+## Data model
+
+Every row belongs to one hospital, and the appointment is the anchor that later modules attach to. `specialties` is the only shared table, and its reference list holds no hospital data.
+
+![Data model: everything hangs off a hospital, and the appointment ties it together](diagrams/05-data-model.svg)
+
+| Table | Purpose | Rules worth knowing |
+| --- | --- | --- |
+| `hospitals` | The workspace and its settings | Status `active`, `suspended` or `closed`; own time zone, default Asia/Kolkata |
+| `hospital_members` | One staff record per person per hospital | Role per hospital; a trigger keeps at least one active owner |
+| `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then |
+| `invites` | Join link and 8-character code | 7-day expiry; one pending invite per email per hospital |
+| `schedule_blocks` | A doctor's weekly pattern | Generates dated sessions |
+| `sessions` | One doctor, one date, one block | Holds `next_token`; optional token limit |
+| `patients` | A person at one hospital | One name per phone number; 8-character Patient ID, no I, L, O or U |
+| `appointments` | A token in a session | One active booking per patient per session; one `in_consultation` per session |
+| `appointment_events` | Every status change | Add-only; who, when, from, to, why |
+| `consultation_notes` | The doctor's note for a visit | Staff can read, only that doctor can write, owners and admins cannot read |
+| `audit_log` | Edits to patients, staff, doctors, hospital settings, schedules and notes | Trigger-written; rows for notes are hidden from owners and admins |
+| `specialties` | Reference list of codes | Changed by migration only |
+| `private.rate_limits` | Per-user counters | Not reachable from the app |
+
+**Conventions.** Keys are `uuid`, and audit tables use `bigint`. Moments are `timestamptz`, while session schedules are `date` plus `time` read in the hospital's time zone. Text columns have length limits. Foreign keys are `on delete restrict`, and `delete` is never granted to `authenticated`.
+
+**Cross-script duplicates.** `patients.name_phonetic` lets रमेश पाटील match Ramesh Patil on the same phone number. An exact `name_key` match reuses the patient. A close match returns `possible_duplicates`, and staff decide. Nothing merges automatically.
+
+## Domain behaviour
+
+Appointments and sessions are state machines that only server functions can move, and the queue is calculated from them. There is no queue table, so the queue cannot drift out of step with the appointments.
+
+### Appointment states
+
+![Appointment states: only server functions move an appointment](diagrams/06-appointment-states.svg)
+
+Four states count as active bookings: `booked`, `checked_in`, `in_consultation` and `skipped`. Only active bookings use up a session's token limit, so a cancellation frees a place. Token numbers are never reused, so a session limited to 30 can still show token 31. Cancelling a whole day (`session_cancel_day`) moves active bookings to `cancelled`, or to `rescheduled` when a target session is given.
+
+### Session states
+
+![Session states: a session ends by hand or through the end-of-day job](diagrams/07-session-states.svg)
+
+A `live` or `paused` session can be cancelled only when no patient is with the doctor. Only sessions cancelled automatically by a schedule change can be revived, so a day cancelled on purpose stays cancelled.
+
+### Queue order
+
+The order everywhere is `priority_at is null, priority_at, queue_key`. Priority patients come first in the order they were marked, then everyone else by key.
+
+| Case | Place in the queue |
+| --- | --- |
+| On time | `queue_key` = token |
+| Late (a higher token was already called) | After the next X waiting; X is the doctor's gap, else the hospital default of 2 |
+| Returned after Not here | Placed like a late arrival |
+| Moved from an ended session | `queue_key` = −1,000,000 + original token, so ahead of all but priority patients |
+| Priority (reason required) | `priority_at` = now; goes next |
+
+Late keys sit halfway between two neighbours, using `numeric`, so nobody else's key ever changes.
+
+![Queue order worked example: token 3 arrives late, then token 7 is marked priority](diagrams/08-queue-order.svg)
+
+## Sequence diagrams
+
+These five sequences cover the paths where order matters most. The database steps are built and tested. The app side is the planned client behaviour.
+
+### Owner registration
+
+![Owner registration sequence](diagrams/09-owner-registration.svg)
+
+Sign-up and hospital creation are separate calls on purpose. A single function would need the service key in an Edge Function and would duplicate Supabase Auth. If the owner stops after sign-up, the next sign-in resumes at Hospital details.
+
+### Staff invite and join
+
+![Staff invite and join sequence](diagrams/10-staff-invite.svg)
+
+The invite email must match the signed-in account. Failures return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter.
+
+### Booking race
+
+![Booking race sequence](diagrams/11-booking-race.svg)
+
+The session row lock serializes all bookings for one session. A retry with the same `client_request_id` returns the first booking, before or after the lock.
+
+### Queue loop with live updates
+
+![Queue loop sequence](diagrams/12-queue-loop.svg)
+
+Session screens refetch `session_queue`, Today refetches `today_summary`, and the waiting-room screen refetches `display_board`.
+
+Messages carry only `id`, `session_id`, `status` and `token`. Each one tells a screen to refetch, so names never travel over a channel and a missed message cannot leave a screen wrong for long.
+
+### Ending a session
+
+![Session end sequence](diagrams/13-session-end.svg)
+
+The hourly job closes any session left open, with `session not ended` as the reason. Each stale session runs in its own subtransaction, so one failure cannot stop the rest.
+
+## Security and privacy
+
+The database refuses everything by default: new tables and functions are unreachable until a migration grants them, and the app holds only a publishable key.
+
+![Read and write paths through the security layers](diagrams/14-security-paths.svg)
+
+### Who can do what
+
+| Action | Owner | Admin | Doctor | Staff | Display |
+| --- | --- | --- | --- | --- | --- |
+| Hospital profile and verification | Yes | Yes | No | No | No |
+| Invite or remove staff, change roles | Yes | Yes | No | No | No |
+| Edit schedules, cancel a day | Any doctor | Any doctor | Own | No | No |
+| Register patients, book, reschedule, cancel | Yes | Yes | Yes | Yes | No |
+| Check in, mark priority | Yes | Yes | Yes | Yes | No |
+| Call next, Not here | Own queue if also a doctor | Own queue if also a doctor | Own queue | Assist | No |
+| Mark visit done | Own queue if also a doctor | Own queue if also a doctor | Own queue | Yes | No |
+| Read consultation notes | Only if also a doctor | Only if also a doctor | Yes | Yes | No |
+| Write consultation notes | Own patients if also a doctor | Own patients if also a doctor | Own patients | No | No |
+| Cancel all of a doctor's future bookings | Any doctor | Any doctor | Own | No | No |
+| Transfer ownership, close hospital | Yes | No | No | No | No |
+| See today's tokens and status | Yes | Yes | Yes | Yes | Yes |
+
+### Tenant and hospital rules
+
+- **Membership.** One login can belong to several hospitals, and each has its own staff record. Row rules use the active memberships behind `private.my_hospital_ids()`.
+- **Removal.** Deactivating someone takes effect on their next request, and they can no longer read even their own staff record (see Risks).
+- **Suspended hospitals.** They stay readable, but every change is refused with `hospital_suspended`.
+- **Closed hospitals.** They are hidden from all members, and the data stays.
+
+### Live channels
+
+| Topic | Used by | Who may join |
+| --- | --- | --- |
+| `h:<hospital>:session:<session>` | Session board, My queue | Active non-display members |
+| `h:<hospital>:today` | Today, Bookings, Public display | Active members, including `display` |
+
+A row rule on `realtime.messages` checks the hospital in the topic. There is no `insert` rule, so apps cannot send fake updates.
+
+### Privacy
+
+- Live messages and the display carry tokens and status, never patient names.
+- Errors and logs hold no patient data.
+- `audit_log` and `appointment_events` are kept for at least a year.
+- Clinical warnings always keep a word and an icon, never colour alone.
+
+## Concurrency and reliability
+
+Several phones act on one session at once, so every change locks first, checks second, and treats a unique index as the final guard.
+
+1. **Lock before checking.** Any check the change depends on runs after `select … for update`.
+2. **Fixed lock order.** Hospital, then session, then patient, then appointment. Two sessions lock in ascending id order, so A to B and B to A cannot deadlock.
+3. **Conditional updates.** Every single-appointment action is `where status = <expected>`. Zero rows returns `status_changed`, and the app shows "Already updated". Bulk moves (ending, cancelling or regenerating a session) instead re-read their rows under the session lock, which every status change must hold.
+4. **Unique indexes.** They guard tokens, one active booking, one patient with the doctor, one identity per phone, and request ids.
+5. **Short transactions.** There are no network calls inside them. Statements stop at 5 s and locks at 2 s, so a stuck lock returns `busy`.
+6. **Server time only.** The hospital's time zone decides today, late and ended. The phone's clock is never trusted.
+7. **Broadcasts in the transaction.** A rolled-back change never sends a message.
+
+| Failure | What happens |
+| --- | --- |
+| Double tap or retry on booking | Same `client_request_id` returns the first booking |
+| Two people press Done | One succeeds, the other gets `status_changed` |
+| Last token taken by another phone | `session_full`; the app suggests the next open session |
+| Live message missed | Screens refetch on reconnect and on return to the foreground |
+| Lock held too long | `busy`, and the user tries again |
+| Connection lost | Cached data stays read-only; queue actions wait |
+| Session never ended | `close-stale-sessions` closes it at local end of day |
+
+## Key design decisions
+
+Each decision below is recorded in `AGENTS.md` or plan 04 and is still in force.
+
+| Decision | Why | Cost accepted |
+| --- | --- | --- |
+| Supabase is the only backend | One team, one place for rules and auth | Tied to Supabase; logic is in SQL |
+| All writes through RPCs | Rules hold for every app, including the patient app | More SQL to write and test |
+| Queue derived from appointments | It cannot drift out of step | Each read calculates the order |
+| Realtime Broadcast from triggers | Supabase recommends it for scale and security | Screens must refetch after every message |
+| Messages carry ids only | No patient data on the wire | Extra read per update |
+| Session token, not exact time | One numbered queue per session is simpler for v1 | Exact slots come later |
+| No hard deletes | History and audit stay intact | Permanent erasure needs a platform-admin job |
+| One login, many hospitals, nothing shared | Visiting doctors, privacy by default | Same patient is two records across hospitals |
+| Sign out to change hospital | Staff always know where they are | Slower for people at several hospitals |
+| Versioned migrations | The declarative engine is still experimental | Migrations must be written by hand |
+| Cloud-first development | The Mac has no container runtime | Tests need the dev project; `db reset` wipes shared data |
+
+## Risks, gaps and roadmap
+
+The largest risk is integration: the backend has never served a real screen, so wiring the app is the first true test of the API. The hard legal date is 13 May 2027, when core DPDP obligations apply.
+
+### Risks and gaps
+
+| Item | Impact | Action |
+| --- | --- | --- |
+| App not connected | API shape is unproven by real screens | Next plan: Supabase client, TanStack Query, auth gate |
+| Own staff records hidden (open) | After sign-in, no read tells a new owner from someone removed from every hospital, and a display login cannot read its own role. Flow F3 needs both answers. | Decide before wiring sign-in |
+| `member_touch` has no rate limit (open) | The one write that breaks the rule; it only updates the caller's own `last_seen_at` | Add `private.hit` in the next migration |
+| No consent record for patients | Required before the DPDP date; lawyer to confirm | Record who, when and language at registration; guardian consent for under-18s |
+| Built-in email sender | 2 emails an hour; reset-by-code blocked | Add custom SMTP before real users |
+| No email verification in v1 | Someone can register another person's email first; they still need the private code to join | Verification in v1.5 |
+| Removed staff on live channels | Up to 1 hour of ids and tokens until the login token refreshes | Accepted for v1; instant sign-out in v1.5 |
+| Owner mistypes email | Cannot reset password without support | Accepted until v1.5 |
+| Single dev project | No staging; `db reset` wipes shared data | Create production from the same migrations |
+| Checks not yet run | `db reset --linked`, Storage API upload, the 200-row cap with over 200 rows | Run before production |
+
+### Where plans and code differ
+
+Plans are history and stay as written, so differences are recorded here. Checked against plans 01 to 04a and the migrations on 2026-10-31.
+
+| Plan | Plan says | Code does | Result |
+| --- | --- | --- | --- |
+| 03 lifecycle | `skipped` becomes `no_show` at session end | `skipped` counts as waiting, so it becomes `not_seen` or is moved | Code is right |
+| 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
+| 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
+| 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Open, listed above |
+| 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |
+| 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Open, listed above |
+| 04 functions | `doctor_cancel_future` is for owners and admins | That doctor can also run it | Code kept; matches `session_cancel_day` |
+| 04 concurrency | Every transition is `where status = <expected>` | Bulk moves rely on the session lock instead | Code is safe; rule corrected above |
+| 04 jobs | `generate-sessions` creates the last day of the window | It fills the whole window, skipping dates that exist | Code is right |
+| 04 worked example | Token 3 is late with only tokens 1 and 2 called | A higher token must be called first, so this document calls token 4 | Code is right |
+
+### Roadmap
+
+![Roadmap, order of work, not to scale](diagrams/15-roadmap.svg)
+
+The appointment is the encounter that later modules attach to, so v1 should not need to change when they arrive.

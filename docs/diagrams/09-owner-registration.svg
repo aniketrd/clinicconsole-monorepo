@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 386" width="760" height="386" role="img" aria-label="Sign-up and hospital creation are two separate calls">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="386" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">Sign-up and hospital creation are two separate calls</text>
+<rect x="14.0" y="48" width="132" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="80" x2="80" y1="80" y2="366" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="80" y="69" class="name mid">Owner</text>
+<rect x="174.0" y="48" width="132" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="240" x2="240" y1="80" y2="366" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="240" y="69" class="name mid">Merchant app</text>
+<rect x="364.0" y="48" width="132" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="430" x2="430" y1="80" y2="366" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="430" y="69" class="name mid">Supabase Auth</text>
+<rect x="554.0" y="48" width="132" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<line x1="620" x2="620" y1="80" y2="366" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
+<text x="620" y="69" class="name mid">Postgres</text>
+<path d="M80 110H240" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="160.0" y="104" class="ink mid">name, email, password</text>
+<path d="M240 142H430" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="335.0" y="136" class="ink mid">signUp(email, password)</text>
+<path d="M430 174H240" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="335.0" y="168" class="ink mid">session, no email check in v1</text>
+<path d="M80 206H240" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="160.0" y="200" class="ink mid">hospital, city, phone</text>
+<path d="M240 238H620" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="525" y="232" class="ink mid">create_hospital(…, request id)</text>
+<rect x="500" y="250" width="232" height="52" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="616.0" y="272.0" class="ink mid">One transaction: hospital, owner</text>
+<text x="616.0" y="288.0" class="ink mid">record, doctor row if ticked</text>
+<path d="M620 318H240" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="462" y="312" class="ink mid">hospital</text>
+<path d="M240 350H80" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="160.0" y="344" class="ink mid">Invite your team, then Today</text>
+</svg>

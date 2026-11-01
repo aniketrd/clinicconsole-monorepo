@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" width="760" height="452" role="img" aria-label="Reads, writes and live messages take separate paths to Postgres">
+<style>
+svg{--bg:#ffffff;--ink:#1f1e1b;--quiet:#5e5d59;--edge:#c3c3b5;--grid:#e2e2da;--tint:#eeeeeb;--acc:#2a78d6;--good:#16a01e;--warn:#c98a00;--crit:#cf3a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#1c1c1a;--ink:#f2f1ec;--quiet:#b5b4ad;--edge:#6e6d66;--grid:#3a3a36;--tint:#2a2a27;--acc:#6aa8ee;--good:#55c45c;--warn:#e0ab3a;--crit:#ec7b7b}}
+text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;fill:var(--ink);font-size:13px}
+.title{font-size:15px;font-weight:600}.name{font-weight:600}.zone{fill:var(--quiet);font-weight:600}
+.big{font-size:15px;font-weight:600}.line{font-size:11.5px;fill:var(--quiet)}.ink{font-size:11.5px}
+.mid{text-anchor:middle}.end{text-anchor:end}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
+<rect width="760" height="452" rx="12" style="fill:var(--bg)"/>
+<text x="24" y="30" class="title">Reads, writes and live messages take separate paths to Postgres</text>
+<rect x="24" y="48" width="712" height="60" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4"/>
+<text x="380" y="72" class="name mid">Expo merchant app</text>
+<text x="380" y="90" class="line mid">Publishable key plus the user&#x27;s JWT, no service keys. Data layer planned.</text>
+<rect x="24" y="160" width="712" height="268" rx="8" style="fill:var(--tint);stroke:var(--edge);stroke-width:1.25"/>
+<text x="554" y="184" class="name mid">Supabase, Mumbai</text>
+<path d="M119 108V196" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M293 108V196" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M641 108V196" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M467 108V196" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M119 252V296" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M293 252V296" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M467 296V252" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<path d="M641 252V296" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
+<text x="127" y="140" class="line">sign-in</text>
+<text x="301" y="140" class="line">select and rpc, HTTPS</text>
+<text x="475" y="140" class="line">WebSocket</text>
+<text x="649" y="140" class="line">files</text>
+<text x="127" y="278" class="line">auth.users</text>
+<text x="301" y="278" class="line">runs as the caller</text>
+<text x="475" y="278" class="line">realtime.send</text>
+<text x="649" y="278" class="line">file rules</text>
+<rect x="40" y="196" width="158" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="119" y="220" class="name mid">Auth</text>
+<text x="119" y="238" class="line mid">Issues the JWT</text>
+<rect x="214" y="196" width="158" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="293" y="220" class="name mid">Data API</text>
+<text x="293" y="238" class="line mid">At most 200 rows a read</text>
+<rect x="388" y="196" width="158" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="467" y="220" class="name mid">Realtime</text>
+<text x="467" y="238" class="line mid">Private channels</text>
+<rect x="562" y="196" width="158" height="56" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="641" y="220" class="name mid">Storage</text>
+<text x="641" y="238" class="line mid">2 private buckets</text>
+<rect x="40" y="296" width="680" height="116" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="380" y="318" class="name mid">Postgres 17</text>
+<rect x="56" y="332" width="152" height="64" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="132" y="356" class="name mid">12 public tables</text>
+<text x="132" y="374" class="line mid">Read through row rules</text>
+<rect x="224" y="332" width="152" height="64" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
+<text x="300" y="356" class="name mid">44 functions</text>
+<text x="300" y="374" class="ink mid">The only write path</text>
+<rect x="392" y="332" width="152" height="64" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="468" y="356" class="name mid">Triggers</text>
+<text x="468" y="374" class="line mid">Audit and broadcast</text>
+<rect x="560" y="332" width="152" height="64" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
+<text x="636" y="356" class="name mid">pg_cron</text>
+<text x="636" y="374" class="line mid">3 hourly jobs</text>
+</svg>

@@ -12,7 +12,7 @@ Flow decisions (plan 03, `feature_prompts/product/merchant/03-app-flow-and-scree
 - Appointment states: booked, checked_in, in_consultation, completed, cancelled, no_show (never came), not_seen (came, session ended), skipped, rescheduled. Only server functions change them, and every change records who and when.
 - Tokens are server-assigned per session, never reused. Queue: token order; late arrivals and patients returned after "Not here" go after the next X waiting (per doctor, else hospital default 2); priority (with a reason) goes next. Doctor or staff can mark a visit done.
 
-This file is the project's memory: it holds every decision that is still true. Plans in `feature_prompts/` are history.
+This file is the project's memory: it holds every decision that is still true. Plans in `feature_prompts/` are history. The design document, `docs/architecture.md`, is kept current.
 
 ## Repo layout
 
@@ -22,6 +22,7 @@ packages/             shared code, TypeScript source, referenced as "@arogyasetu
 supabase/             backend: config, migrations, tests, seed, functions (plan 04)
 feature_prompts/      plans: product/<app>/, frontend/<app>/, backend/, architecture/; numbers unique repo-wide
 design/<app>/         design references
+docs/                 architecture.md (the design document), diagrams/, feature-ideas.md (add every new idea here)
 ```
 
 Paths below that start with `src/`, `assets/`, `global.css` or `app.json` are inside `apps/merchant/`.
@@ -42,8 +43,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers.
 - **Database, sign-in, data rules, live updates and server functions:** Supabase.
 - **Forms:** react-hook-form and zod.
-- **Long lists:** FlashList.
-- **Animation and gestures:** Reanimated and Gesture Handler.
+- **Long lists, animation and gestures:** FlashList, Reanimated and Gesture Handler.
 - **Languages:** react-i18next.
 - **Builds and store releases:** EAS Build and EAS Submit, run with `npx eas-cli@latest` from `apps/merchant`. Docs: https://docs.expo.dev/eas/index.md
 
@@ -100,7 +100,7 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 
 - **Writes:** all go through Postgres functions (RPC); the app only reads tables. Every `public` RPC starts with `private.require_role` (plus a rate-limit check for writes). New tables need explicit grants and row rules. Migrations are versioned, in `supabase/migrations`. Row rules run as the caller, so their `private` helpers are the only ones `authenticated` may execute.
 - **No hard deletes:** every delete is a status change (deactivate, cancel, archive, close) with who and when; foreign keys are `on delete restrict`. Permanent erasure is a platform-admin job outside the app.
-- **Concurrency:** lock before checking (hospital → session → patient → appointment), change status only `where status = <expected>`, treat unique constraints as the final guard. Retryable writes carry a `client_request_id`.
+- **Concurrency:** lock before checking (hospital → session → patient → appointment), change a single appointment's status only `where status = <expected>` (bulk moves re-read their rows under the session lock), treat unique constraints as the final guard. Retryable writes carry a `client_request_id`.
 - **Security:** never use `user_metadata` for authorization. `security definer` helpers live in `private` with `search_path = ''`. Text columns have length limits; inputs are validated in the database; errors return codes, never data; no patient data in logs or live updates. Never paste passwords, service keys or connection strings into chat.
 - **Roles and data:** `display` reads only `display_board` and the today channel. Suspended hospitals are read-only; closed ones are hidden. The queue is derived from appointments: priority by time marked, then `queue_key`; a token is late once a higher token was called. The database stores codes and typed text; the app translates codes.
 
@@ -108,20 +108,21 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 
 - Secret keys (Supabase service role key, other tokens) never reach the app bundle. Use them only in Supabase server functions, API routes, and local scripts such as seeding. Never put them behind `EXPO_PUBLIC_`, which is bundled into the app. Never commit or read any `.env*` file, examples included; all are git-ignored and denied to Claude. The root `.env` holds `SUPABASE_DB_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - Ask before adding a dependency or service, changing the schema once content exists, or deleting data. Prefer Expo modules over third-party libraries.
+- **Design check:** always compare work with the design document before and while building, small fixes included. Never move away from the core architecture unless it is a blocker: convenience, speed or preference don't count, so find the way that fits the design. If it is a true blocker, stop and warn the user in the question panel: what blocks, what would differ, why it matters. Build the departure only after they approve it, then record it and why in the design document.
 - Whenever you need input from the user, ask through your tool's built-in question panel so they pick from options instead of typing. Give two to four clear options with the recommended one first. Fall back to plain text only if no such panel exists.
 
 ## How we build features
 
 **Always run every step below, in order, for each new feature or change across several files, including setting up a library or service.** Only small fixes and questions skip this, or the user explicitly saying to skip it. A direct request like "set up X" still starts at step 1. Don't try out the work, even in a scratch copy, before the plan is approved, unless the user agrees to it.
 
-1. **Understand.** Read the code involved. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills). Don't write version-specific APIs from memory.
+1. **Understand.** Read the code involved and the matching sections of the design document. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills). Don't write version-specific APIs from memory.
 2. **Ask.** If a real decision is unclear (scope, visible behavior, data shape), ask in the question panel, batching questions into one round and following up only if the answers raise new ones. Pick defaults for the rest and list them. If a decision in this file looks wrong, raise it instead of changing it.
 3. **Plan.** Copy `feature_prompts/TEMPLATE.md` to `feature_prompts/<type>/[<app>/]NN-feature-name.md` (type: product, frontend, backend, architecture; app subfolder for product and frontend; next number repo-wide) and fill it in, including the `Scope:` line. The plan must be self-contained, so a fresh session can build it from this file plus the plan alone.
 4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. Ask for approval in the question panel (approve, or request changes). If they request changes, update the plan and ask again. On approval, set `Status: approved`.
 5. **Build** step by step, checking each one. If a step turns out wrong, stop and explain instead of redesigning.
 6. **Close out.**
-   - Run the plan's Verification and give the report described under Reporting.
-   - Add a short `## Result` to the plan and set `Status: done`.
+   - Run the plan's Verification, give the report described under Reporting, add a short `## Result` to the plan and set `Status: done`.
+   - Update the design document for every feature: diagrams, tables, status and `Last checked against`, removing what is no longer true.
    - Update this file: put each lasting decision in the section it belongs to. Replace or remove rules that are no longer true instead of appending. Keep this file under 150 lines.
 
 ## Building from designs
@@ -145,5 +146,4 @@ End every piece of work that changes code (features and fixes, not answers to qu
 
 ## Checks
 
-- Lint and type check pass before any task is called done.
-- Screens that load data handle loading, error, and empty states.
+- Lint and type check pass before any task is called done. Screens that load data handle loading, error, and empty states.
