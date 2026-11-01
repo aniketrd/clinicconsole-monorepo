@@ -12,6 +12,7 @@
     "android": "npm run android -w @arogyasetu/merchant",
     "web": "npm run web -w @arogyasetu/merchant",
     "lint": "npm run lint -w @arogyasetu/merchant",
-    "typecheck": "npm run typecheck -w @arogyasetu/merchant"
+    "typecheck": "npm run typecheck -w @arogyasetu/merchant",
+    "i18n:check": "node scripts/i18n-check.mjs"
   }
 }

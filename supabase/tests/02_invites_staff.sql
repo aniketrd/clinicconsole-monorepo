@@ -96,5 +96,22 @@ select is(tests.as_key('busy', $$select public.create_hospital('Clinic', 'Pune',
 select is(tests.as_key('staff', format($$select (public.member_update_self(%L, 'Asha S')).full_name$$, tests.id('a'))), 'Asha S', 'members edit their own name');
 select is(tests.as_key('staff', format('select public.member_touch(%L)', tests.id('a'))), '', 'member_touch runs');
 select ok((select last_seen_at is not null from public.hospital_members where id = tests.id('m_staff')), 'last_seen_at recorded');
+-- Own memberships
+select is(tests.as_key('staff', 'select count(*) from public.my_memberships()'), '1', 'a member sees their one membership');
+select is(tests.as_key('staff', format('select count(*) from public.my_memberships() where hospital_id = %L', tests.id('b'))), '0', 'no other hospital appears');
+select is(tests.as_key('display', 'select role from public.my_memberships()'), 'display', 'a display login reads its own role');
+select tests.new_user('nobody');
+select is(tests.as_key('nobody', 'select count(*) from public.my_memberships()'), '0', 'a login with no hospital gets no rows');
+
+insert into private.rate_limits select tests.id('display'), 'write', private.window_start('1 minute'), 120, now() + interval '1 minute';
+select is(tests.as_key('display', format('select public.member_touch(%L)', tests.id('a'))), 'rate_limited', 'the 121st member_touch in a minute is rate limited');
+
+select is(tests.as_key('admin', format('select (public.member_deactivate(%L)).status', tests.id('m_staff'))), 'deactivated', 'the staff member is removed');
+select is(tests.as_key('staff', 'select member_status from public.my_memberships()'), 'deactivated', 'a removed member still reads their own status');
+select is(tests.as_key('staff', 'select count(*) from public.hospital_members'), '0', 'and still reads no staff records');
+
+update public.hospitals set status = 'closed' where id = tests.id('b');
+select is(tests.as_key('owner_b', format('select hospital_status from public.my_memberships() where hospital_id = %L', tests.id('b'))), 'closed', 'a closed hospital shows as closed');
+
 select * from finish();
 rollback;

@@ -1543,6 +1543,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      my_memberships: {
+        Args: never
+        Returns: {
+          hospital_city: string
+          hospital_id: string
+          hospital_name: string
+          hospital_status: Database["public"]["Enums"]["hospital_status"]
+          last_seen_at: string
+          member_id: string
+          member_status: Database["public"]["Enums"]["member_status"]
+          role: Database["public"]["Enums"]["member_role"]
+        }[]
+      }
       note_save: {
         Args: { p_appointment: string; p_body: string }
         Returns: {

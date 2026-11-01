@@ -1,0 +1,194 @@
+{
+  "common": {
+    "retry": "Try again",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "offline": "You're offline. Saved data is shown, and changes are paused.",
+    "comingSoon": "This screen is coming soon.",
+    "somethingWrong": "Something went wrong",
+    "offlineTitle": "You're offline",
+    "offlineNoData": "Connect to the internet to continue."
+  },
+  "tabs": {
+    "today": "Today",
+    "bookings": "Bookings",
+    "queue": "My queue",
+    "schedule": "Schedule",
+    "patients": "Patients",
+    "staff": "Staff"
+  },
+  "system": {
+    "accessRemovedTitle": "No access",
+    "accessRemovedBody": "You don't have access to any hospital. Ask your hospital for an invite.",
+    "suspendedTitle": "Hospital suspended",
+    "suspendedBody": "This hospital is read-only for now. Contact support for help."
+  },
+  "enums": {
+    "appointment_status": {
+      "booked": "Booked",
+      "checked_in": "Checked in",
+      "in_consultation": "With doctor",
+      "completed": "Done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "not_seen": "Not seen",
+      "skipped": "Not here",
+      "rescheduled": "Rescheduled"
+    },
+    "cancel_reason": {
+      "patient_request": "Patient asked",
+      "doctor_unavailable": "Doctor unavailable",
+      "duplicate": "Duplicate",
+      "other": "Other"
+    },
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "hospital_status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "hospital_type": {
+      "clinic": "Clinic",
+      "hospital": "Hospital",
+      "nursing_home": "Nursing home"
+    },
+    "invite_status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "revoked": "Revoked"
+    },
+    "member_role": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "doctor": "Doctor",
+      "staff": "Staff",
+      "display": "Display"
+    },
+    "member_status": {
+      "active": "Active",
+      "deactivated": "Deactivated"
+    },
+    "priority_reason": {
+      "emergency": "Emergency",
+      "elderly": "Elderly",
+      "other": "Other"
+    },
+    "session_status": {
+      "scheduled": "Scheduled",
+      "live": "Live",
+      "paused": "On break",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "verification_status": {
+      "unverified": "Not verified",
+      "pending": "Verification pending",
+      "verified": "Verified",
+      "rejected": "Verification rejected"
+    }
+  },
+  "specialties": {
+    "general_medicine": "General medicine",
+    "pediatrics": "Pediatrics",
+    "gynecology": "Gynecology",
+    "orthopedics": "Orthopedics",
+    "cardiology": "Cardiology",
+    "dermatology": "Dermatology",
+    "ent": "ENT",
+    "ophthalmology": "Ophthalmology",
+    "dentistry": "Dentistry",
+    "psychiatry": "Psychiatry",
+    "general_surgery": "General surgery",
+    "other": "Other"
+  },
+  "fields": {
+    "address_line": "Address",
+    "age": "Age",
+    "allergies": "Allergies",
+    "blood_group": "Blood group",
+    "cancel_note": "Note",
+    "city": "City",
+    "client_request_id": "Request",
+    "doc_path": "Document",
+    "emergency_name": "Emergency contact",
+    "full_name": "Full name",
+    "gender": "Gender",
+    "guardian_name": "Guardian name",
+    "guardian_relation": "Guardian relation",
+    "logo_path": "Logo",
+    "name": "Name",
+    "name_local": "Local name",
+    "note": "Note",
+    "phone": "Phone number",
+    "pin": "PIN code",
+    "priority_note": "Note",
+    "qualification": "Qualification",
+    "reason": "Reason",
+    "registration_no": "Registration number",
+    "specialty_code": "Specialty",
+    "specialty_other": "Specialty",
+    "state": "State",
+    "time_zone": "Time zone",
+    "visit_reason": "Reason for visit"
+  },
+  "errors": {
+    "already_member": "This person is already on your staff.",
+    "busy": "The system is busy. Please try again.",
+    "consultation_active": "A patient is still with the doctor. Finish that visit first.",
+    "doctor_has_bookings": "This doctor has future bookings. Cancel or move them first.",
+    "doctor_inactive": "This doctor isn't active.",
+    "duplicate_booking": "This patient is already booked in this session.",
+    "duplicate_patient": "A patient with this name is already on this number.",
+    "guardian_required": "Guardian details are needed for patients under 18.",
+    "hospital_closed": "This hospital is closed.",
+    "hospital_suspended": "This hospital is read-only for now.",
+    "invalid_age": "Enter an age from 0 to 130.",
+    "invalid_archive_reason": "Choose a reason.",
+    "invalid_booking_window": "Enter a booking window from 1 to 90 days.",
+    "invalid_dob": "Enter a valid date of birth.",
+    "invalid_email": "Enter a valid email address.",
+    "invalid_follow_up": "This follow-up doesn't match the patient.",
+    "invalid_language": "Choose a supported language.",
+    "invalid_languages": "Choose supported languages.",
+    "invalid_late_arrival_gap": "Enter a late-arrival gap from 0 to 20.",
+    "invalid_name_local": "Check the local name.",
+    "invalid_path": "This file can't be used.",
+    "invalid_phone": "Enter a valid 10-digit mobile number.",
+    "invalid_pin": "Enter a valid 6-digit PIN code.",
+    "invalid_role": "Choose a valid role.",
+    "invalid_session": "Choose a different session.",
+    "invalid_specialty": "Choose a specialty from the list.",
+    "invalid_time_zone": "Choose a valid time zone.",
+    "invalid_times": "The end time must be after the start time.",
+    "invalid_token_limit": "Enter a token limit of 1 or more.",
+    "invalid_value": "Check the details you entered.",
+    "invalid_waiting_action": "Choose what happens to waiting patients.",
+    "invalid_weekdays": "Choose at least one day.",
+    "invite_exists": "This email already has a pending invite.",
+    "invite_invalid": "This invite isn't valid. Check the code, or ask for a new invite.",
+    "last_owner": "A hospital needs at least one owner. Add another owner first.",
+    "name_mismatch": "The name doesn't match. Type the hospital's name exactly.",
+    "network": "No connection. Check your internet and try again.",
+    "not_allowed": "You don't have permission to do this.",
+    "not_today": "This can only be done on the day of the session.",
+    "outside_booking_window": "This date is outside the booking window.",
+    "patient_archived": "This patient is archived.",
+    "patient_has_active_appointment": "This patient has an active appointment.",
+    "rate_limited": "Too many attempts. Please wait a moment and try again.",
+    "required": "{{field}} is required.",
+    "session_closed": "This session has ended.",
+    "session_conflict": "This doctor already has a session at that time.",
+    "session_full": "This session is now full.",
+    "session_paused": "The session is on break. Resume it first.",
+    "status_changed": "Already updated. Showing the latest.",
+    "too_long": "{{field}} is too long.",
+    "too_many_unverified_hospitals": "Verify your existing hospitals before adding another.",
+    "too_short": "{{field}} is too short.",
+    "unknown": "Something went wrong. Please try again.",
+    "unknown_field": "Check the details you entered."
+  }
+}

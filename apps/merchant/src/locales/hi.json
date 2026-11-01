@@ -1,0 +1,194 @@
+{
+  "common": {
+    "retry": "फिर से कोशिश करें",
+    "signOut": "साइन आउट",
+    "signIn": "साइन इन",
+    "offline": "आप ऑफ़लाइन हैं। सहेजा गया डेटा दिख रहा है और बदलाव रुके हुए हैं।",
+    "comingSoon": "यह स्क्रीन जल्द आ रही है।",
+    "somethingWrong": "कुछ गड़बड़ हो गई",
+    "offlineTitle": "आप ऑफ़लाइन हैं",
+    "offlineNoData": "जारी रखने के लिए इंटरनेट से जुड़ें।"
+  },
+  "tabs": {
+    "today": "आज",
+    "bookings": "बुकिंग",
+    "queue": "मेरी कतार",
+    "schedule": "समय-सारणी",
+    "patients": "मरीज़",
+    "staff": "स्टाफ़"
+  },
+  "system": {
+    "accessRemovedTitle": "पहुँच नहीं है",
+    "accessRemovedBody": "आपके पास किसी अस्पताल की पहुँच नहीं है। अपने अस्पताल से आमंत्रण माँगें।",
+    "suspendedTitle": "अस्पताल निलंबित है",
+    "suspendedBody": "यह अस्पताल अभी केवल देखने के लिए है। मदद के लिए सहायता टीम से संपर्क करें।"
+  },
+  "enums": {
+    "appointment_status": {
+      "booked": "बुक",
+      "checked_in": "चेक इन",
+      "in_consultation": "डॉक्टर के पास",
+      "completed": "पूरा",
+      "cancelled": "रद्द",
+      "no_show": "नहीं आए",
+      "not_seen": "नहीं देखा गया",
+      "skipped": "यहाँ नहीं",
+      "rescheduled": "समय बदला"
+    },
+    "cancel_reason": {
+      "patient_request": "मरीज़ ने कहा",
+      "doctor_unavailable": "डॉक्टर उपलब्ध नहीं",
+      "duplicate": "दोहराव",
+      "other": "अन्य"
+    },
+    "gender": {
+      "male": "पुरुष",
+      "female": "महिला",
+      "other": "अन्य"
+    },
+    "hospital_status": {
+      "active": "सक्रिय",
+      "suspended": "निलंबित",
+      "closed": "बंद"
+    },
+    "hospital_type": {
+      "clinic": "क्लिनिक",
+      "hospital": "अस्पताल",
+      "nursing_home": "नर्सिंग होम"
+    },
+    "invite_status": {
+      "pending": "लंबित",
+      "accepted": "स्वीकृत",
+      "revoked": "रद्द"
+    },
+    "member_role": {
+      "owner": "मालिक",
+      "admin": "एडमिन",
+      "doctor": "डॉक्टर",
+      "staff": "स्टाफ़",
+      "display": "डिस्प्ले"
+    },
+    "member_status": {
+      "active": "सक्रिय",
+      "deactivated": "निष्क्रिय"
+    },
+    "priority_reason": {
+      "emergency": "आपातकाल",
+      "elderly": "वृद्ध",
+      "other": "अन्य"
+    },
+    "session_status": {
+      "scheduled": "निर्धारित",
+      "live": "चालू",
+      "paused": "विराम पर",
+      "ended": "समाप्त",
+      "cancelled": "रद्द"
+    },
+    "verification_status": {
+      "unverified": "सत्यापित नहीं",
+      "pending": "सत्यापन लंबित",
+      "verified": "सत्यापित",
+      "rejected": "सत्यापन अस्वीकृत"
+    }
+  },
+  "specialties": {
+    "general_medicine": "सामान्य चिकित्सा",
+    "pediatrics": "बाल रोग",
+    "gynecology": "स्त्री रोग",
+    "orthopedics": "हड्डी रोग",
+    "cardiology": "हृदय रोग",
+    "dermatology": "त्वचा रोग",
+    "ent": "नाक, कान, गला",
+    "ophthalmology": "नेत्र रोग",
+    "dentistry": "दंत चिकित्सा",
+    "psychiatry": "मनोचिकित्सा",
+    "general_surgery": "सामान्य शल्य चिकित्सा",
+    "other": "अन्य"
+  },
+  "fields": {
+    "address_line": "पता",
+    "age": "उम्र",
+    "allergies": "एलर्जी",
+    "blood_group": "रक्त समूह",
+    "cancel_note": "टिप्पणी",
+    "city": "शहर",
+    "client_request_id": "अनुरोध",
+    "doc_path": "दस्तावेज़",
+    "emergency_name": "आपातकालीन संपर्क",
+    "full_name": "पूरा नाम",
+    "gender": "लिंग",
+    "guardian_name": "अभिभावक का नाम",
+    "guardian_relation": "अभिभावक से संबंध",
+    "logo_path": "लोगो",
+    "name": "नाम",
+    "name_local": "स्थानीय नाम",
+    "note": "टिप्पणी",
+    "phone": "फ़ोन नंबर",
+    "pin": "पिन कोड",
+    "priority_note": "टिप्पणी",
+    "qualification": "योग्यता",
+    "reason": "कारण",
+    "registration_no": "पंजीकरण संख्या",
+    "specialty_code": "विशेषज्ञता",
+    "specialty_other": "विशेषज्ञता",
+    "state": "राज्य",
+    "time_zone": "समय क्षेत्र",
+    "visit_reason": "आने का कारण"
+  },
+  "errors": {
+    "already_member": "यह व्यक्ति पहले से आपके स्टाफ़ में है।",
+    "busy": "सिस्टम व्यस्त है। कृपया फिर से कोशिश करें।",
+    "consultation_active": "एक मरीज़ अभी डॉक्टर के पास है। पहले वह मुलाक़ात पूरी करें।",
+    "doctor_has_bookings": "इस डॉक्टर की आगे की बुकिंग हैं। पहले उन्हें रद्द करें या बदलें।",
+    "doctor_inactive": "यह डॉक्टर सक्रिय नहीं है।",
+    "duplicate_booking": "यह मरीज़ इस सत्र में पहले से बुक है।",
+    "duplicate_patient": "इस नंबर पर इस नाम का मरीज़ पहले से है।",
+    "guardian_required": "18 से कम उम्र के मरीज़ों के लिए अभिभावक की जानकारी ज़रूरी है।",
+    "hospital_closed": "यह अस्पताल बंद है।",
+    "hospital_suspended": "यह अस्पताल अभी केवल देखने के लिए है।",
+    "invalid_age": "0 से 130 के बीच उम्र लिखें।",
+    "invalid_archive_reason": "एक कारण चुनें।",
+    "invalid_booking_window": "1 से 90 दिन के बीच बुकिंग अवधि लिखें।",
+    "invalid_dob": "सही जन्म तिथि लिखें।",
+    "invalid_email": "सही ईमेल पता लिखें।",
+    "invalid_follow_up": "यह फ़ॉलो-अप इस मरीज़ से मेल नहीं खाता।",
+    "invalid_language": "उपलब्ध भाषा चुनें।",
+    "invalid_languages": "उपलब्ध भाषाएँ चुनें।",
+    "invalid_late_arrival_gap": "0 से 20 के बीच देर से आने का अंतर लिखें।",
+    "invalid_name_local": "स्थानीय नाम जाँचें।",
+    "invalid_path": "यह फ़ाइल इस्तेमाल नहीं हो सकती।",
+    "invalid_phone": "सही 10 अंकों का मोबाइल नंबर लिखें।",
+    "invalid_pin": "सही 6 अंकों का पिन कोड लिखें।",
+    "invalid_role": "सही भूमिका चुनें।",
+    "invalid_session": "कोई दूसरा सत्र चुनें।",
+    "invalid_specialty": "सूची से विशेषज्ञता चुनें।",
+    "invalid_time_zone": "सही समय क्षेत्र चुनें।",
+    "invalid_times": "समाप्ति समय शुरू के समय के बाद होना चाहिए।",
+    "invalid_token_limit": "टोकन सीमा 1 या उससे अधिक लिखें।",
+    "invalid_value": "आपकी लिखी जानकारी जाँचें।",
+    "invalid_waiting_action": "चुनें कि प्रतीक्षा कर रहे मरीज़ों का क्या होगा।",
+    "invalid_weekdays": "कम से कम एक दिन चुनें।",
+    "invite_exists": "इस ईमेल का आमंत्रण पहले से लंबित है।",
+    "invite_invalid": "यह आमंत्रण मान्य नहीं है। कोड जाँचें या नया आमंत्रण माँगें।",
+    "last_owner": "अस्पताल में कम से कम एक मालिक होना चाहिए। पहले दूसरा मालिक जोड़ें।",
+    "name_mismatch": "नाम मेल नहीं खाता। अस्पताल का नाम ठीक वैसा ही लिखें।",
+    "network": "कनेक्शन नहीं है। इंटरनेट जाँचकर फिर से कोशिश करें।",
+    "not_allowed": "आपको यह करने की अनुमति नहीं है।",
+    "not_today": "यह केवल सत्र के दिन ही हो सकता है।",
+    "outside_booking_window": "यह तारीख़ बुकिंग अवधि से बाहर है।",
+    "patient_archived": "यह मरीज़ संग्रहित है।",
+    "patient_has_active_appointment": "इस मरीज़ की एक सक्रिय अपॉइंटमेंट है।",
+    "rate_limited": "बहुत अधिक प्रयास हो गए। थोड़ा रुककर फिर से कोशिश करें।",
+    "required": "{{field}} ज़रूरी है।",
+    "session_closed": "यह सत्र समाप्त हो गया है।",
+    "session_conflict": "इस डॉक्टर का उस समय पहले से सत्र है।",
+    "session_full": "यह सत्र अब भर गया है।",
+    "session_paused": "सत्र विराम पर है। पहले इसे फिर से शुरू करें।",
+    "status_changed": "पहले ही अपडेट हो चुका है। नई जानकारी दिखाई जा रही है।",
+    "too_long": "{{field}} बहुत लंबा है।",
+    "too_many_unverified_hospitals": "नया अस्पताल जोड़ने से पहले मौजूदा अस्पताल सत्यापित करें।",
+    "too_short": "{{field}} बहुत छोटा है।",
+    "unknown": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "unknown_field": "आपकी लिखी जानकारी जाँचें।"
+  }
+}

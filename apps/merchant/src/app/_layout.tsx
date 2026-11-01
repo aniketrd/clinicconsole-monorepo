@@ -1,3 +1,4 @@
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -6,12 +7,16 @@ import { useColorScheme } from "react-native";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { useTokenColors } from "@/hooks/use-token-colors";
+import "@/lib/i18n";
+import { persistOptions, queryClient } from "@/lib/query-client";
+import { useAuthStore } from "@/stores/auth-store";
 import "@/global.css";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const authReady = useAuthStore((state) => state.ready);
   const [loaded, error] = useFonts({
     "NotoSansDevanagari-Regular": require("@/assets/fonts/NotoSansDevanagari-Regular.ttf"),
     "NotoSansDevanagari-Medium": require("@/assets/fonts/NotoSansDevanagari-Medium.ttf"),
@@ -27,13 +32,15 @@ export default function RootLayout() {
     "--color-strong",
   ]);
 
+  const fontsDone = loaded || Boolean(error);
+
   useEffect(() => {
-    if (loaded || error) {
+    if (fontsDone && authReady) {
       SplashScreen.hideAsync();
     }
-  }, [loaded, error]);
+  }, [fontsDone, authReady]);
 
-  if (!loaded && !error) {
+  if (!fontsDone || !authReady) {
     return null;
   }
 
@@ -51,10 +58,12 @@ export default function RootLayout() {
   };
 
   return (
-    <ThemeProvider value={theme}>
-      <GluestackUIProvider mode="system">
-        <Stack />
-      </GluestackUIProvider>
-    </ThemeProvider>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      <ThemeProvider value={theme}>
+        <GluestackUIProvider mode="system">
+          <Stack screenOptions={{ headerShown: false }} />
+        </GluestackUIProvider>
+      </ThemeProvider>
+    </PersistQueryClientProvider>
   );
 }
