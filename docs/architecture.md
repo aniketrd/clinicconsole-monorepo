@@ -366,10 +366,10 @@ The largest risk is integration: the backend has never served a real screen, so 
 
 | Item | Impact | Action |
 | --- | --- | --- |
-| App not connected | API shape is unproven by real screens | Next plan: Supabase client, TanStack Query, auth gate |
-| Own staff records hidden (open) | After sign-in, no read tells a new owner from someone removed from every hospital, and a display login cannot read its own role. Flow F3 needs both answers. | Decide before wiring sign-in |
-| `member_touch` has no rate limit (open) | The one write that breaks the rule; it only updates the caller's own `last_seen_at` | Add `private.hit` in the next migration |
-| No consent record for patients | Required before the DPDP date; lawyer to confirm | Record who, when and language at registration; guardian consent for under-18s |
+| App not connected | API shape is unproven by real screens | Plans 06 and 07: Supabase client, TanStack Query, auth gate (see the roadmap, plan 05) |
+| Own staff records hidden | After sign-in, no read tells a new owner from someone removed from every hospital, and a display login cannot read its own role. Flow F3 needs both answers. | Decided: plan 06 adds `my_memberships()`; row rules and tests stay unchanged |
+| `member_touch` has no rate limit | The one write that breaks the rule; it only updates the caller's own `last_seen_at` | Plan 06 adds `private.hit` |
+| No consent record for patients | Required before the DPDP date; lawyer to confirm | Plan 11: record who, when and language at registration; guardian consent for under-18s |
 | Built-in email sender | 2 emails an hour; reset-by-code blocked | Add custom SMTP before real users |
 | No email verification in v1 | Someone can register another person's email first; they still need the private code to join | Verification in v1.5 |
 | Removed staff on live channels | Up to 1 hour of ids and tokens until the login token refreshes | Accepted for v1; instant sign-out in v1.5 |
@@ -386,9 +386,9 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 lifecycle | `skipped` becomes `no_show` at session end | `skipped` counts as waiting, so it becomes `not_seen` or is moved | Code is right |
 | 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
-| 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Open, listed above |
+| 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |
 | 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |
-| 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Open, listed above |
+| 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Listed above |
 | 04 functions | `doctor_cancel_future` is for owners and admins | That doctor can also run it | Code kept; matches `session_cancel_day` |
 | 04 concurrency | Every transition is `where status = <expected>` | Bulk moves rely on the session lock instead | Code is safe; rule corrected above |
 | 04 jobs | `generate-sessions` creates the last day of the window | It fills the whole window, skipping dates that exist | Code is right |
