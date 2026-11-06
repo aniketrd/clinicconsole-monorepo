@@ -137,6 +137,13 @@ Done when a `check_in` run elsewhere refetches an open screen in under 3 seconds
 
 Done when each role's seeded login sees exactly its tabs, in light and dark, in all 3 languages.
 
+## Remaining
+
+- [ ] **You:** with the app on Developer tools, signed in as `staff@demo.arogyasetu.test`, note the "refreshed" time and run the command below from the repo root. Report the output and whether the time changed.
+  `(set -a; . apps/merchant/.env; set +a; SUPABASE_URL=$EXPO_PUBLIC_SUPABASE_URL SUPABASE_PUBLISHABLE_KEY=$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY node scripts/realtime-check.mjs)`
+- [ ] **Claude:** update `AGENTS.md`, `docs/architecture.md` and this plan's `## Result`, and set `Status: done`.
+- [ ] **Later, with plan 07:** see the removed and suspended states and the offline screen on a device.
+
 ## Verification
 
 1. `npx tsc --noEmit` and `npx expo lint` pass; `npx expo-doctor` reports nothing new.

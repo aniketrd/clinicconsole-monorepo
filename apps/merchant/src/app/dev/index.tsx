@@ -67,7 +67,11 @@ export default function DevTools() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-3 p-5">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="gap-3 p-5"
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Stack.Screen options={{ title: "Developer tools" }} />
       <Text variant="body">
         State: {state}, {online ? "online" : "offline"}
