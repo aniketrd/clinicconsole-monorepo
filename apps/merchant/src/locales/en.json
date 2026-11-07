@@ -5,6 +5,7 @@
     "signIn": "Sign in",
     "offline": "You're offline. Saved data is shown, and changes are paused.",
     "comingSoon": "This screen is coming soon.",
+    "comingSoonTitle": "Coming soon",
     "somethingWrong": "Something went wrong",
     "offlineTitle": "You're offline",
     "offlineNoData": "Connect to the internet to continue.",
@@ -26,6 +27,24 @@
     "accessRemovedBody": "You don't have access to any hospital. Ask your hospital for an invite.",
     "suspendedTitle": "Hospital suspended",
     "suspendedBody": "This hospital is read-only for now. Contact support for help."
+  },
+  "signIn": {
+    "email": "Email",
+    "password": "Password",
+    "quote": "“Every patient is an atithi. Manage their care from arrival to recovery.”",
+    "remember": "Remember this device",
+    "forgot": "Forgot password?",
+    "submit": "Sign In",
+    "newHere": "New to ArogyaSetu?",
+    "registerHospital": "Register Hospital",
+    "joinWithCode": "Join with Invite Code",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "emailRequired": "Enter your email address.",
+    "passwordRequired": "Enter your password.",
+    "invalidCredentials": "Email or password is wrong.",
+    "emailNotConfirmed": "Confirm your email first. Check your inbox for the link.",
+    "failedTitle": "Couldn't sign in"
   },
   "enums": {
     "appointment_status": {

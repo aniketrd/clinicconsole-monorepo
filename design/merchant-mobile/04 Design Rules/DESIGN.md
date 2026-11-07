@@ -90,6 +90,7 @@ This file is the single reference for building the app's UI. If code and this fi
 | `token-label` | 11 / 12 | 700 | +8%, uppercase | TOKEN / NOW / NOW SERVING only |
 | `staff-pill` | 12 / 12 | 800 | +6%, uppercase | The STAFF pill only (24px pill, 26px on the splash); English in every language |
 | `tagline` | 15 / 22 | 400 italic | 0 | Splash tagline, muted |
+| `brand` | 22 / 27 | 700 | −1.5% | "ArogyaSetu" on Sign In (02), `strong` |
 | `dev-body` | 15 / 23 | 500 to 600 | 0 | Devanagari UI text |
 
 **Casing:**
@@ -165,7 +166,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **TokenStub** | `tint` ticket, 12px radius, 5px notches on both sides, with `token-label` above the number. **NOW:** `primary`. Plain numbers; Devanagari digits in Hindi and Marathi. |
 | **Badge** | Pill, `badge` style. Live states add a leading dot. Colour from the status map. |
 | **Chip** | White with `shadow-rest`. **Selected:** white with a 1.5px `strong` border and `strong` text. Optional count pill. Rows scroll sideways. |
-| **SegmentedControl** | `tonal` track. **Selected:** white with an inset 1.5px `strong` ring. Used for language, gender and Active/Pending. |
+| **SegmentedControl** | `tonal` track. **Selected:** white with an inset 1.5px `strong` ring. Used for language, gender and Active/Pending. **Pill shape** (Sign In language switch, made smaller 7 Nov): full-radius track 32px, pills 24px with 10px side padding, `badge` text, unselected labels `muted`; 10px hit slop above and below keeps a 44pt tap. |
+| **Checkbox** | 22px, 6px radius. Off: white with a 2px `switch-off` ring. On: filled `strong` with a white check. Label in `body`. Used for "Remember this device" on Sign In. |
 | **Switch row** | The whole row is tappable. Sentence-case label, optional helper line. **On:** `primary`. **Off:** `switch-off`. |
 | **Input** | Label above. **On the page:** white with `shadow-rest`. **Inside a card:** `field`. Leading icon in `muted`. 44px trailing icon button. |
 | **OptionCard** | Radio card. **Selected:** 2px `strong` border with `selected-fill`. Leading person icon or tile. |
@@ -237,6 +239,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 - **Tab screen:** header, large title (+ date or count), optional search, filter chips or a segmented control, content, round + button, tab bar.
 - **Inner screen:** inner header, a label above each card section, pinned dock, tab bar.
 - **Auth and onboarding screen:** Setu header, title, steps (if any), fields, primary, secondary, "Contact us" at the bottom.
+  - **Sign In (02) fit steps (7 Nov):** the logo stays 104px on every phone. When the full layout is taller than the screen, gaps tighten first (header 8px, brand 12px, fields and Sign In 16px, divider row 14/8, footer 12px). If that is still too tall, the quote is hidden. Anything left scrolls; Sign In stays above the fold on every phone from the iPhone SE up. Steps are chosen by measuring the real layout, never by screen size, so language and text size count.
 - **TV (1280 × 800):**
   - Header: logo, hospital, Live, clock.
   - Three doctor columns: status edges, NOW SERVING stub or status block, a chamber pill aligned across columns, and "Next in queue" as TOKEN stubs.

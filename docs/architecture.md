@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: commit `3ddbb0b` (2026-10-31)
+Last checked against: commit `329c21c` plus plan 07 part 1 (2026-11-07)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -17,7 +17,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | --- | --- | --- | --- |
 | Database and rules | 6 migrations: 13 tables, 44 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients | Built and tested |
-| Sign-in | Email and password | Password reset by 6-digit code waits for custom SMTP | Partly built |
+| Sign-in | Email and password, Sign In screen (02) with Remember this device | Choose Hospital, password reset (waits for custom SMTP) | Partly built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light tokens and components (plan 06a), one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
 | 39 merchant screens | Approved designs in `design/merchant-mobile`; flows and routes from plan 03 | None yet | Planned |
@@ -100,7 +100,9 @@ The app shell exists, but the data layer does not. `package.json` has no Supabas
 
 **Languages.** `src/lib/script.ts` picks the font from the string, so typed names render on any screen. `formatToken` shows Devanagari digits in Hindi and Marathi; dates, times, Patient IDs and phone numbers stay Latin (`format-date.ts` forces Latin digits, which Marathi doesn't default to). Devanagari styles are one step larger, never below 14px, with at least 1.5× line height, because Noto Sans Devanagari's glyphs reach 1.9em.
 
-**Start-up.** The native splash (logo tile on cream) hands over to `AppSplash`, the animated 01b splash, which draws the identical first frame. Routes mount underneath as soon as the session is read. The splash leaves after the two-beat intro (~2.7s) once `useAppReady()` is true: the session is read and, when signed in, the member lookup has settled. Then it fades out in 200ms. On iOS the native image is padded so the logo sits 128pt above centre in both frames; Android 12+ centres it, so the logo glides up. On web the splash waits for hydration, and its loader trace doesn't animate (that crashed Safari).
+**Start-up.** The native splash (logo tile on cream) hands over to `AppSplash`, the animated 01b splash, which draws the identical first frame. Routes mount underneath as soon as the session is read. The splash leaves after the two-beat intro (~2.7s) once `useAppReady()` is true: the session is read and, when signed in, the member lookup has settled. Then it fades out in 200ms. With no session the first route is `/sign-in`. On iOS the native image is padded so the logo sits 128pt above centre in both frames; Android 12+ centres it, so the logo glides up. On web the splash waits for hydration, and its loader trace doesn't animate (that crashed Safari).
+
+**Remember this device.** Sign In's checkbox is ticked by default. Unticked, `session-storage.ts` keeps the Supabase session in memory only, so it ends when the app closes, and a saved marker (`arogyasetu-forget-device`) makes the next start clear the query cache and chosen hospital before routing.
 
 **Design system.** Setu Light, from `design/merchant-mobile` (plan 06a). Tokens for colour, radii, shadows and `.type-*` text styles live only in `global.css`, light only for now (Uniwind's required dark block repeats the light values), with one palette for all hospitals. English uses bundled Plus Jakarta Sans and Hindi and Marathi bundled Noto Sans Devanagari, one font file per weight. One peach primary per screen; selection is a `strong` border; status colours mean status only. The shared components (token stub, queue row, session card, headers, tab bar, dock) are built and shown in the dev gallery. Icons are SVG: Lucide imported one file per icon through `src/components/icons.ts`, plus four Tabler patient figures, so the bundle carries only the icons in use.
 

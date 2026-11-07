@@ -6,6 +6,7 @@ export type TypeVariant =
   | "token-hero"
   | "token"
   | "splash-name"
+  | "brand"
   | "page-title"
   | "inner-title"
   | "section"
@@ -31,6 +32,7 @@ const TYPE_CLASSES: Record<TypeVariant, Record<Script, string>> = {
   "token-hero": { latin: "type-token-hero", devanagari: "type-token-hero-deva" },
   token: { latin: "type-token", devanagari: "type-token-deva" },
   "splash-name": { latin: "type-splash-name", devanagari: "type-splash-name-deva" },
+  brand: { latin: "type-brand", devanagari: "type-brand-deva" },
   "page-title": { latin: "type-page-title", devanagari: "type-page-title-deva" },
   "inner-title": { latin: "type-inner-title", devanagari: "type-inner-title-deva" },
   section: { latin: "type-section", devanagari: "type-section-deva" },
@@ -54,6 +56,7 @@ const MAX_FONT_SCALE: Partial<Record<TypeVariant, number>> = {
   "token-label": 1.3,
   badge: 1.3,
   "splash-name": 1.3,
+  brand: 1.3,
   "staff-pill": 1.3,
 };
 

@@ -5,6 +5,7 @@ import { ScrollView, View } from "react-native";
 
 import {
   Calendar,
+  Check,
   CircleCheck,
   ClipboardCheck,
   Info,
@@ -19,6 +20,7 @@ import { Badge, BadgeText } from "@/components/ui/badge";
 import { BottomDock, Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/components/ui/checkbox";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { ContactFooter } from "@/components/ui/contact-footer";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
@@ -39,7 +41,7 @@ import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { formatDate } from "@/lib/format-date";
 import type { TypeVariant } from "@/lib/script";
-import { LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
+import { LANGUAGE_NAMES, LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
 
 // Sample copy for the gallery only (DESIGN.md 3a samples); screens use the
 // locale files. Hindi and Marathi are drafts until the native review.
@@ -109,7 +111,6 @@ const SAMPLES = {
   },
 } as const;
 
-const LANGUAGE_NAMES: Record<Language, string> = { en: "English", hi: "हिंदी", mr: "मराठी" };
 
 const SWATCHES = [
   ["bg-background", "bg"],
@@ -175,6 +176,7 @@ export default function DesignSystemGallery() {
   const [limit, setLimit] = useState(35);
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
+  const [remember, setRemember] = useState(true);
   // Replays the start-up splash over the gallery: intro, then the fade.
   const [splash, setSplash] = useState<"off" | "on" | "leaving">("off");
   useEffect(() => {
@@ -329,6 +331,13 @@ export default function DesignSystemGallery() {
               value={gender}
               onChange={setGender}
             />
+            <Segmented
+              shape="pill"
+              className="self-end"
+              options={LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }))}
+              value={language}
+              onChange={setLanguage}
+            />
           </Section>
 
           <Section title="Inputs">
@@ -352,6 +361,14 @@ export default function DesignSystemGallery() {
             <Input isInvalid>
               <InputField defaultValue="98765" />
             </Input>
+            {[remember, !remember].map((checked, index) => (
+              <Checkbox key={index} value={`remember-${index}`} isChecked={checked} onChange={() => setRemember(!remember)}>
+                <CheckboxIndicator>
+                  <CheckboxIcon as={Check} />
+                </CheckboxIndicator>
+                <CheckboxLabel>{t("signIn.remember")}</CheckboxLabel>
+              </Checkbox>
+            ))}
             <Stepper value={limit} onChange={setLimit} min={1} decrementLabel="−" incrementLabel="+" />
             <Card>
               <SwitchRow label={s.notify} helper={s.notifyHelp} value={notify} onValueChange={setNotify} />

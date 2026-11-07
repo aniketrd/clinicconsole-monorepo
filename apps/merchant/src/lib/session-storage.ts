@@ -64,4 +64,31 @@ const webStorage = {
   },
 };
 
-export const sessionStorage = Platform.OS === "web" ? webStorage : nativeStorage;
+const deviceStorage = Platform.OS === "web" ? webStorage : nativeStorage;
+
+// "Remember this device" unticked: the session lives in memory only, so it
+// ends when the app closes. A stored session from before is still read.
+let remember = true;
+const memory = new Map<string, string>();
+
+export function setRememberDevice(value: boolean) {
+  remember = value;
+}
+
+export const sessionStorage = {
+  async getItem(key: string): Promise<string | null> {
+    return memory.get(key) ?? deviceStorage.getItem(key);
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    if (remember) {
+      memory.delete(key);
+      return deviceStorage.setItem(key, value);
+    }
+    memory.set(key, value);
+    await deviceStorage.removeItem(key);
+  },
+  async removeItem(key: string): Promise<void> {
+    memory.delete(key);
+    await deviceStorage.removeItem(key);
+  },
+};

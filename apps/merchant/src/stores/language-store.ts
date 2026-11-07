@@ -6,6 +6,8 @@ import { savedStorage } from "@/lib/saved-storage";
 
 export const LANGUAGES = ["en", "hi", "mr"] as const;
 export type Language = (typeof LANGUAGES)[number];
+// Each name in its own script, so it reads the same in every UI language.
+export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", hi: "हिंदी", mr: "मराठी" };
 
 export function deviceLanguage(): Language {
   const code = getLocales()[0]?.languageCode;

@@ -13,6 +13,7 @@ const MARK = require('@/assets/images/arogyasetu-mark.webp');
 const TILE_SIZES = {
   sm: { tile: 'h-10 w-10 rounded-sm', image: 40 },
   lg: { tile: 'h-[72px] w-[72px] rounded-[18px]', image: 72 },
+  xl: { tile: 'h-[104px] w-[104px] rounded-[26px] shadow-rest', image: 104 },
 } as const;
 
 function LogoMark({ size = 'sm' }: { size?: keyof typeof TILE_SIZES }) {
@@ -31,12 +32,14 @@ function LogoMark({ size = 'sm' }: { size?: keyof typeof TILE_SIZES }) {
 
 // "ArogyaSetu" is set in type, followed by the STAFF pill (tint-strong). The
 // pill is part of the brand, so it stays in English in every language. The
-// splash size sets the name in strong at splash-name size.
-function Wordmark({ size = 'header' }: { size?: 'header' | 'splash' }) {
+// splash and sign-in sizes set the name in strong.
+const NAME_VARIANTS = { header: 'section', auth: 'brand', splash: 'splash-name' } as const;
+
+function Wordmark({ size = 'header' }: { size?: keyof typeof NAME_VARIANTS }) {
   const splash = size === 'splash';
   return (
     <View className="flex-row items-center gap-2" accessibilityRole="header">
-      <Text variant={splash ? 'splash-name' : 'section'} className={splash ? 'text-strong' : ''}>
+      <Text variant={NAME_VARIANTS[size]} className={size === 'header' ? '' : 'text-strong'}>
         ArogyaSetu
       </Text>
       <View

@@ -20,6 +20,8 @@ export default function Index() {
   }
 
   switch (state) {
+    case "signed-out":
+      return <Redirect href={"/sign-in" as Href} />;
     case "loading":
       return <View className="flex-1 bg-background" />;
     case "offline":
@@ -50,7 +52,7 @@ export default function Index() {
         />
       );
     default:
-      // Plan 07 replaces these with Welcome, Hospital details and Choose hospital.
+      // Later parts of plan 07 replace these with Hospital details and Choose hospital.
       return __DEV__ ? (
         <Redirect href={"/dev" as Href} />
       ) : (
