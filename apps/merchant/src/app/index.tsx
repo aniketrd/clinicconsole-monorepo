@@ -27,6 +27,9 @@ export default function Index() {
   switch (state) {
     case "signed-out":
       return <Redirect href={"/sign-in" as Href} />;
+    case "no-hospital":
+      // Registration resumes at the hospital step (plan 08).
+      return <Redirect href={"/register/hospital" as Href} />;
     case "loading":
       return <View className="flex-1 bg-background" />;
     case "offline":
@@ -57,7 +60,7 @@ export default function Index() {
         />
       );
     default:
-      // Later parts of plan 07 replace these with Hospital details and Choose hospital.
+      // Choose hospital (02b) replaces this in a later part of plan 07.
       return __DEV__ ? (
         <Redirect href={"/dev" as Href} />
       ) : (

@@ -33,6 +33,7 @@ export default function DevTools() {
     password?: string;
     lang?: Language;
     signOut?: string;
+    // "1" opens the start gate; a path such as /register/hospital opens that screen.
     open?: string;
   }>();
 
@@ -46,7 +47,7 @@ export default function DevTools() {
         .signInWithPassword({ email: params.email, password: params.password })
         .then(({ error }) => {
           setMessage(error ? error.message : "Signed in");
-          if (!error && params.open) router.replace("/");
+          if (!error && params.open) router.replace((params.open.startsWith("/") ? params.open : "/") as Href);
         });
     }
   }, [params.email, params.password, params.lang, params.signOut, params.open, setLanguage]);

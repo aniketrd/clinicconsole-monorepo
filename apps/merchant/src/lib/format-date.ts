@@ -10,7 +10,7 @@ const INTL_LOCALES: Record<string, string> = {
 // Dates and times stay Latin 0-9 in every language (DESIGN.md 3a). Marathi
 // defaults to Devanagari digits, and not every engine honours -u-nu-latn,
 // so any that slip through are converted back.
-function toLatinDigits(text: string): string {
+export function toLatinDigits(text: string): string {
   return text.replace(/[०-९]/g, (digit) =>
     String(digit.codePointAt(0)! - DEVANAGARI_ZERO),
   );
