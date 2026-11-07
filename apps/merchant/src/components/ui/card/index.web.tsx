@@ -9,12 +9,12 @@ type ICardProps = React.ComponentPropsWithoutRef<'div'> &
   };
 
 const Card = React.forwardRef<HTMLDivElement, ICardProps>(function Card(
-  { className, size = 'default', ...props },
+  { className, size = 'default', variant = 'rest', ...props },
   ref
 ) {
   return (
     <div
-      className={cardStyle({ size, class: className })}
+      className={cardStyle({ size, variant, class: className })}
       {...props}
       ref={ref}
     />

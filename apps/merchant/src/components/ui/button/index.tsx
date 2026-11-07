@@ -8,11 +8,12 @@ import {
   type VariantProps,
 } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
-import { typeClass } from '@/lib/script';
+import { PressableScale } from '@/components/ui/pressable-scale';
+import { detectScript, typeClass } from '@/lib/script';
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 const SCOPE = 'BUTTON';
-const Root = withStyleContext(Pressable, SCOPE);
+const Root = withStyleContext(PressableScale, SCOPE);
 const StyledUIIcon = withUniwind(UIIcon);
 const UIButton = createButton({
   Root: Root,
@@ -21,25 +22,24 @@ const UIButton = createButton({
   Spinner: ActivityIndicator,
   Icon: StyledUIIcon,
 });
+// Setu Light buttons (design/merchant-mobile/05 Design System/components/Button):
+// one peach primary per screen, tonal for everything else, rose to cancel or
+// destroy, white with a strong outline to add. Labels are Title Case.
 const buttonStyle = tva({
-  base: 'flex-row items-center justify-center gap-2 rounded-lg data-[focus-visible=true]:web:outline-none data-[focus-visible=true]:web:ring-2 data-[focus-visible=true]:web:ring-ring data-[disabled=true]:opacity-40',
+  base: 'flex-row items-center justify-center gap-2.5 rounded-lg data-[focus-visible=true]:web:outline-none data-[focus-visible=true]:web:ring-[3px] data-[focus-visible=true]:web:ring-strong/35 data-[disabled=true]:opacity-40',
   variants: {
     variant: {
-      primary:
-        'bg-primary data-[hover=true]:bg-primary/90 data-[active=true]:bg-primary/80',
-      secondary:
-        'border-[1.5px] border-border bg-card data-[hover=true]:bg-accent data-[active=true]:bg-accent',
-      inverse:
-        'bg-inverse data-[hover=true]:bg-inverse/90 data-[active=true]:bg-inverse/80',
-      ghost: 'data-[hover=true]:bg-accent data-[active=true]:bg-accent',
-      destructive:
-        'bg-rose data-[hover=true]:bg-rose/80 data-[active=true]:bg-rose/70',
+      primary: 'bg-primary',
+      tonal: 'bg-tonal',
+      destructive: 'bg-rose',
+      add: 'border-[1.5px] border-strong bg-card',
+      ghost: 'min-h-11',
     },
     size: {
-      lg: 'min-h-[54px] px-5 py-2',
-      md: 'min-h-[46px] px-4 py-2',
-      sm: 'min-h-9 rounded-md px-3 py-1',
-      icon: 'h-12 w-12 rounded-full',
+      dock: 'min-h-[52px] px-[18px]',
+      auth: 'min-h-14 px-[18px]',
+      sm: 'min-h-10 gap-1.5 rounded-full px-3.5',
+      icon: 'h-11 w-11 rounded-full',
     },
   },
 });
@@ -48,10 +48,10 @@ const buttonTextStyle = tva({
   parentVariants: {
     variant: {
       primary: 'text-primary-foreground',
-      secondary: 'text-foreground',
-      inverse: 'text-inverse-foreground',
-      ghost: 'text-strong',
+      tonal: 'text-foreground',
       destructive: 'text-rose-foreground',
+      add: 'text-strong',
+      ghost: 'text-strong',
     },
   },
 });
@@ -60,8 +60,8 @@ const buttonSpinnerStyle = tva({
   base: '',
   parentVariants: {
     size: {
-      lg: 'h-5 w-5',
-      md: 'h-5 w-5',
+      dock: 'h-5 w-5',
+      auth: 'h-5 w-5',
       sm: 'h-4 w-4',
       icon: 'h-5 w-5',
     },
@@ -73,14 +73,15 @@ const buttonIconStyle = tva({
   parentVariants: {
     variant: {
       primary: 'text-primary-foreground',
-      secondary: 'text-foreground',
-      inverse: 'text-inverse-foreground',
-      ghost: 'text-strong',
+      // Tonal buttons keep an ink label with a strong accent icon.
+      tonal: 'text-strong',
       destructive: 'text-rose-foreground',
+      add: 'text-strong',
+      ghost: 'text-strong',
     },
     size: {
-      lg: 'h-5 w-5',
-      md: 'h-5 w-5',
+      dock: 'h-5 w-5',
+      auth: 'h-5 w-5',
       sm: 'h-4 w-4',
       icon: 'h-5 w-5',
     },
@@ -118,7 +119,7 @@ type IButtonProps = Omit<
 const Button = React.forwardRef<
   React.ElementRef<typeof UIButton>,
   IButtonProps
->(({ className, variant = 'primary', size = 'lg', ...props }, ref) => {
+>(({ className, variant = 'primary', size = 'dock', ...props }, ref) => {
   return (
     <UIButton
       ref={ref}
@@ -136,6 +137,8 @@ const ButtonText = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
   const type = typeClass(parentSize === 'sm' ? 'button-sm' : 'button', props.children);
+  // Devanagari sits high in its line box; nudge it to the optical centre.
+  const nudge = detectScript(props.children) === 'devanagari' ? 'pt-[3px]' : '';
   return (
     <UIButton.Text
       ref={ref}
@@ -144,7 +147,7 @@ const ButtonText = React.forwardRef<
         parentVariants: {
           variant: parentVariant,
         },
-        class: `${type} ${className ?? ''}`,
+        class: `${type} ${nudge} ${className ?? ''}`,
       })}
     />
   );

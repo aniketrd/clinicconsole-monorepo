@@ -1,0 +1,49 @@
+<!-- @dsCard group="Typography" height=720 width=960 subtitle="English, Hindi and Marathi side by side, with numbers" -->
+<!doctype html><html><head><style>
+body{background:var(--bg);margin:0;padding:20px;font-family:var(--sans)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:920px}
+.col{display:flex;flex-direction:column;gap:12px;background:var(--bg);padding:16px;border-radius:22px;box-shadow:var(--shadow-rest)}
+.row{display:flex;align-items:center}.grow{flex:1}
+</style></head><body><div class="grid"><div class="col" lang="en">
+  <span class="caption" style="font-family:var(--sans);font-weight:600;color:var(--strong);font-size:13px">English</span>
+  <div class="row" style="justify-content:space-between"><h1 class="heading">Today</h1><span class="caption num">Fri, 6 Nov</span></div>
+  <div><h1 style="font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">New Booking</h1></div>
+  <b class="section-h">Patient</b>
+  <div class="row qcard" style="gap:12px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:var(--shadow-card)"><span class="tok hot"><small>NOW</small><b>14</b></span>
+    <div class="grow" style="min-width:0"><b style="font-weight:600;display:block;font-size:16px">Ramesh Patil</b><span class="caption">54 M · ID&nbsp;K7M2&#8209;X9QA</span></div></div>
+  <div class="row" style="gap:8px"><span class="tok"><small>TOKEN</small><b>15</b></span><span class="badge butter dot">Waiting</span></div>
+  <p style="margin:0">Every patient is an atithi.</p>
+  <span class="caption">Morning <span class="num">09:00 – 13:00</span> · 12 waiting</span>
+  <span class="caption num" style="color:var(--ink)">₹500 · 98765 43210 · 0123456789</span>
+  <span class="label" style="font-weight:600">Email</span>
+  <button class="btn btn-sm" style="min-height:44px;background:#fff;border:1.5px solid var(--strong);color:var(--strong)"><svg style="width:16px;height:16px;color:var(--strong)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>Check In</button>
+  <button class="btn btn-primary" style="min-height:52px"><svg style="width:20px;height:20px;color:var(--ink)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>Book</button>
+</div><div class="col" lang="hi">
+  <span class="caption dev" style="font-weight:600;color:var(--strong)">हिंदी</span>
+  <div class="row" style="justify-content:space-between"><h1 class="heading">आज</h1><span class="caption">शुक्र, <span class="num">6</span> नव॰</span></div>
+  <div><h1 class="inner-title" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">नई बुकिंग</h1></div>
+  <b class="section-h">मरीज़</b>
+  <div class="row qcard" style="gap:12px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:var(--shadow-card)"><span class="tok hot"><small>अभी</small><b>१४</b></span>
+    <div class="grow" style="min-width:0"><b class="row-title" style="font-weight:600;display:block">रमेश पाटील</b><span class="caption">54 वर्ष · पुरुष · ID&nbsp;K7M2&#8209;X9QA</span></div></div>
+  <div class="row" style="gap:8px"><span class="tok"><small>टोकन</small><b>१५</b></span><span class="badge butter dot">प्रतीक्षा में</span></div>
+  <p style="margin:0">हर मरीज़ एक अतिथि है।</p>
+  <span class="caption">सुबह <span class="num">09:00 – 13:00</span> · <span class="num">12</span> प्रतीक्षा में</span>
+  <span class="caption num" style="color:var(--ink)">₹500 · 98765 43210 · 0123456789</span>
+  <span class="label" style="font-weight:600">ईमेल</span>
+  <button class="btn btn-sm" style="min-height:44px;background:#fff;border:1.5px solid var(--strong);color:var(--strong)"><svg style="width:16px;height:16px;color:var(--strong)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>चेक इन करें</button>
+  <button class="btn btn-primary" style="min-height:52px"><svg style="width:20px;height:20px;color:var(--ink)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>बुक करें</button>
+</div><div class="col" lang="mr">
+  <span class="caption dev" style="font-weight:600;color:var(--strong)">मराठी</span>
+  <div class="row" style="justify-content:space-between"><h1 class="heading">आज</h1><span class="caption">शुक्र, <span class="num">6</span> नोव्हें</span></div>
+  <div><h1 class="inner-title" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">नवीन बुकिंग</h1></div>
+  <b class="section-h">रुग्ण</b>
+  <div class="row qcard" style="gap:12px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:var(--shadow-card)"><span class="tok hot"><small>आता</small><b>१४</b></span>
+    <div class="grow" style="min-width:0"><b class="row-title" style="font-weight:600;display:block">रमेश पाटील</b><span class="caption">54 वर्षे · पुरुष · ID&nbsp;K7M2&#8209;X9QA</span></div></div>
+  <div class="row" style="gap:8px"><span class="tok"><small>टोकन</small><b>१५</b></span><span class="badge butter dot">प्रतीक्षेत</span></div>
+  <p style="margin:0">प्रत्येक रुग्ण हा अतिथी आहे.</p>
+  <span class="caption">सकाळी <span class="num">09:00 – 13:00</span> · <span class="num">12</span> प्रतीक्षेत</span>
+  <span class="caption num" style="color:var(--ink)">₹500 · 98765 43210 · 0123456789</span>
+  <span class="label" style="font-weight:600">ईमेल</span>
+  <button class="btn btn-sm" style="min-height:44px;background:#fff;border:1.5px solid var(--strong);color:var(--strong)"><svg style="width:16px;height:16px;color:var(--strong)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>चेक इन करा</button>
+  <button class="btn btn-primary" style="min-height:52px"><svg style="width:20px;height:20px;color:var(--ink)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>बुक करा</button>
+</div></div></body></html>

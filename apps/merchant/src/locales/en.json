@@ -7,7 +7,11 @@
     "comingSoon": "This screen is coming soon.",
     "somethingWrong": "Something went wrong",
     "offlineTitle": "You're offline",
-    "offlineNoData": "Connect to the internet to continue."
+    "offlineNoData": "Connect to the internet to continue.",
+    "back": "Back",
+    "language": "Language",
+    "account": "Account",
+    "contactUs": "Contact us"
   },
   "tabs": {
     "today": "Today",
@@ -26,7 +30,7 @@
   "enums": {
     "appointment_status": {
       "booked": "Booked",
-      "checked_in": "Checked in",
+      "checked_in": "Checked In",
       "in_consultation": "With doctor",
       "completed": "Done",
       "cancelled": "Cancelled",
@@ -78,9 +82,9 @@
       "other": "Other"
     },
     "session_status": {
-      "scheduled": "Scheduled",
+      "scheduled": "Upcoming",
       "live": "Live",
-      "paused": "On break",
+      "paused": "Paused",
       "ended": "Ended",
       "cancelled": "Cancelled"
     },
@@ -92,7 +96,7 @@
     }
   },
   "specialties": {
-    "general_medicine": "General medicine",
+    "general_medicine": "General Medicine",
     "pediatrics": "Pediatrics",
     "gynecology": "Gynecology",
     "orthopedics": "Orthopedics",
@@ -102,7 +106,7 @@
     "ophthalmology": "Ophthalmology",
     "dentistry": "Dentistry",
     "psychiatry": "Psychiatry",
-    "general_surgery": "General surgery",
+    "general_surgery": "General Surgery",
     "other": "Other"
   },
   "fields": {
@@ -190,5 +194,16 @@
     "too_short": "{{field}} is too short.",
     "unknown": "Something went wrong. Please try again.",
     "unknown_field": "Check the details you entered."
+  },
+  "token": {
+    "label": "Token",
+    "now": "Now",
+    "nowServing": "Now serving"
+  },
+  "session": {
+    "done": "Done",
+    "waiting": "Waiting",
+    "booked": "Booked",
+    "nextInLine": "Next in line"
   }
 }

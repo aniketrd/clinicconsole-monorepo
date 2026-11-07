@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "arogyasetumerchantapp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
       "infoPlist": {}
@@ -31,11 +31,7 @@
         {
           "backgroundColor": "#FFFAF4",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
-          "dark": {
-            "backgroundColor": "#17110C",
-            "image": "./assets/images/splash-icon.png"
-          }
+          "imageWidth": 76
         }
       ],
       "expo-secure-store",

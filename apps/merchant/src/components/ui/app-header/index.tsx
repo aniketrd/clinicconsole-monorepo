@@ -1,0 +1,153 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ArrowLeft, ChevronDown } from '@/components/icons';
+import { Avatar, AvatarFallbackText } from '@/components/ui/avatar';
+import { Icon } from '@/components/ui/icon';
+import { LogoMark, Wordmark } from '@/components/ui/logo';
+import { HIT_SLOP, PressableScale } from '@/components/ui/pressable-scale';
+import { Text } from '@/components/ui/text';
+
+// Headers sit on a solid bg: the design's translucent blur is skipped, since
+// Android can't blur and reduced transparency wants it solid anyway.
+
+function BackButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={t('common.back')}
+      onPress={onPress}
+      className="h-11 w-11 items-center justify-center rounded-full bg-tonal"
+    >
+      <Icon as={ArrowLeft} size="lg" className="text-foreground" />
+    </PressableScale>
+  );
+}
+
+function LanguagePill({ onPress }: { onPress?: () => void }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={t('common.language')}
+      hitSlop={HIT_SLOP}
+      onPress={onPress}
+      className="h-10 flex-row items-center gap-1 rounded-full bg-tint-2 px-3"
+    >
+      <Text variant="button-sm">{i18n.language.split('-')[0].toUpperCase()}</Text>
+      <Icon as={ChevronDown} size="sm" className="text-foreground" />
+    </PressableScale>
+  );
+}
+
+function AccountAvatar({ name, onPress }: { name?: string; onPress?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('common.account')}
+      hitSlop={HIT_SLOP}
+      onPress={onPress}
+    >
+      <Avatar>
+        <AvatarFallbackText>{name}</AvatarFallbackText>
+      </Avatar>
+    </Pressable>
+  );
+}
+
+type AppHeaderProps = {
+  // Off when the header isn't at the top of the screen (the gallery).
+  topInset?: boolean;
+} & (
+  | { variant: 'auth'; onBack?: () => void; onLanguagePress?: () => void }
+  | {
+      variant: 'tab';
+      hospitalName?: string;
+      title: string;
+      // The date or a count, on the right of the title.
+      aside?: string;
+      userName?: string;
+      onLanguagePress?: () => void;
+      onAvatarPress?: () => void;
+    }
+  | {
+      variant: 'inner';
+      hospitalName?: string;
+      title: string;
+      onBack: () => void;
+      userName?: string;
+      onAvatarPress?: () => void;
+    }
+);
+
+function AppHeader(props: AppHeaderProps) {
+  const insets = useSafeAreaInsets();
+  const frame = 'bg-background px-4';
+  const top = { paddingTop: (props.topInset === false ? 0 : insets.top) + 10 };
+
+  if (props.variant === 'auth') {
+    return (
+      <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
+        {props.onBack ? <BackButton onPress={props.onBack} /> : null}
+        <LogoMark />
+        <View className="flex-1">
+          <Wordmark />
+        </View>
+        <LanguagePill onPress={props.onLanguagePress} />
+      </View>
+    );
+  }
+
+  if (props.variant === 'inner') {
+    return (
+      <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
+        <BackButton onPress={props.onBack} />
+        <View className="flex-1">
+          {props.hospitalName ? (
+            <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+              {props.hospitalName}
+            </Text>
+          ) : null}
+          <Text variant="inner-title" numberOfLines={1} accessibilityRole="header">
+            {props.title}
+          </Text>
+        </View>
+        <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
+      </View>
+    );
+  }
+
+  return (
+    <View className={`gap-5 pb-2 ${frame}`} style={top}>
+      <View className="flex-row items-center gap-2.5">
+        <LogoMark />
+        <View className="flex-1">
+          <Wordmark />
+          {props.hospitalName ? (
+            <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+              {props.hospitalName}
+            </Text>
+          ) : null}
+        </View>
+        <LanguagePill onPress={props.onLanguagePress} />
+        <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
+      </View>
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
+          {props.title}
+        </Text>
+        {props.aside ? (
+          <Text variant="caption" className="text-muted-foreground">
+            {props.aside}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export { AppHeader };

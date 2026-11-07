@@ -7,7 +7,7 @@ Unlike the plans in `feature_prompts/`, this document is kept current. Every fea
 
 ## Overview
 
-ArogyaSetu's backend is built and tested, but the merchant app is not connected to it yet. The next plan wires the 27 screens to Supabase, so every client-side part of this document is still a design.
+ArogyaSetu's backend is built and tested, but the merchant app is not connected to it yet. The next plans wire the 39 approved screens to Supabase, so every client-side part of this document is still a design.
 
 ArogyaSetu is hospital management for many hospitals. Each hospital is its own workspace. Patients book a doctor's session and receive a token number. Reception checks them in, the doctor calls the next patient, and every phone updates live in English, Hindi or Marathi.
 
@@ -19,8 +19,8 @@ This document is for engineers joining the project and anyone reviewing its desi
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients | Built and tested |
 | Sign-in | Email and password | Password reset by 6-digit code waits for custom SMTP | Partly built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
-| App shell | Expo SDK 58, gluestack, UniWind, design tokens, one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
-| 27 merchant screens | Flows and routes defined in plan 03 | None yet | Planned |
+| App shell | Expo SDK 58, gluestack, UniWind, Setu Light tokens and components (plan 06a), one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
+| 39 merchant screens | Approved designs in `design/merchant-mobile`; flows and routes from plan 03 | None yet | Planned |
 | Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
 
 ## Goals and constraints
@@ -79,7 +79,7 @@ The repository is an npm-workspaces monorepo with one lockfile, and the same mig
 | `scripts/` | `db-test.sh` (pgTAP and races), `realtime-check.mjs` (real-client checks) |
 | `feature_prompts/` | Plans by type, which are history |
 | `docs/` | This document, its diagrams, and `feature-ideas.md` for upcoming ideas |
-| `design/merchant` | Visual references; `option-i-grocery-pastel.png` is the chosen one |
+| `design/merchant-mobile` | The approved Setu Light design: 39 screens, `DESIGN.md` rules, tokens, components, fonts. The source of truth for UI; design changes land here first |
 | `AGENTS.md` | Every decision that is still true |
 
 ![Delivery: one set of migrations builds every environment](diagrams/03-delivery.svg)
@@ -98,9 +98,9 @@ The app shell exists, but the data layer does not. `package.json` has no Supabas
 
 **Offline.** v1 shows cached data read-only with an offline banner. Booking and queue actions wait for the connection, because tokens must come from the server. Sign-out clears the session and cached data, since reception phones are shared.
 
-**Languages.** `src/lib/script.ts` picks the font from the string, so typed names render on any screen. `formatToken` shows Devanagari digits in Hindi and Marathi. Patient IDs and phone numbers stay Latin.
+**Languages.** `src/lib/script.ts` picks the font from the string, so typed names render on any screen. `formatToken` shows Devanagari digits in Hindi and Marathi; dates, times, Patient IDs and phone numbers stay Latin (`format-date.ts` forces Latin digits, which Marathi doesn't default to). Devanagari styles are one step larger, never below 14px, with at least 1.5× line height, because Noto Sans Devanagari's glyphs reach 1.9em.
 
-**Design system.** Tokens for colour, radii and `.type-*` text styles live only in `global.css`, in light and dark, with one palette for all hospitals. English uses the system font and Hindi and Marathi use bundled Noto Sans Devanagari. Text on pastel orange is always ink, and links, focus and on states use `strong`. Composites such as the queue row are built when their first screen needs them.
+**Design system.** Setu Light, from `design/merchant-mobile` (plan 06a). Tokens for colour, radii, shadows and `.type-*` text styles live only in `global.css`, light only for now (Uniwind's required dark block repeats the light values), with one palette for all hospitals. English uses bundled Plus Jakarta Sans and Hindi and Marathi bundled Noto Sans Devanagari, one font file per weight. One peach primary per screen; selection is a `strong` border; status colours mean status only. The shared components (token stub, queue row, session card, headers, tab bar, dock) are built and shown in the dev gallery. Icons are SVG: Lucide imported one file per icon through `src/components/icons.ts`, plus four Tabler patient figures, so the bundle carries only the icons in use.
 
 ### Planned routes
 

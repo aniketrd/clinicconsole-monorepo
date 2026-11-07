@@ -23,7 +23,7 @@ const Skeleton = forwardRef<React.ComponentRef<typeof View>, ISkeletonProps>(
       className,
       variant,
       children,
-      startColor = 'bg-accent',
+      startColor = 'bg-tonal',
       isLoaded = false,
       speed = 4,
       ...props
@@ -56,7 +56,7 @@ const SkeletonText = forwardRef<
     className,
     _lines,
     isLoaded = false,
-    startColor = 'bg-accent',
+    startColor = 'bg-tonal',
     gap = 2,
     children,
     ...props

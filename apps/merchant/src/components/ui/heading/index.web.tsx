@@ -202,7 +202,7 @@ const HeadingBase = memo(
 const Heading = forwardRef<
   HTMLHeadingElement,
   React.ComponentProps<typeof HeadingBase> & { variant?: TypeVariant }
->(function Heading({ variant = 'heading', className, children, ...props }, ref) {
+>(function Heading({ variant = 'page-title', className, children, ...props }, ref) {
   return (
     <HeadingBase
       ref={ref}

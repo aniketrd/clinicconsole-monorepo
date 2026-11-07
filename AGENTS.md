@@ -21,7 +21,7 @@ apps/merchant/        Expo app (app.json, package.json, metro/tsconfig/eslint co
 packages/             shared code, TypeScript source, referenced as "@arogyasetu/<name>": "*"
 supabase/             backend: config, migrations, tests, seed, functions (plan 04)
 feature_prompts/      plans: product/<app>/, frontend/<app>/, backend/, architecture/; numbers unique repo-wide
-design/<app>/         design references
+design/<app>-<platform>/  approved design sets, e.g. design/merchant-mobile/; change the design there first, then code
 docs/                 architecture.md (the design document), diagrams/, feature-ideas.md (add every new idea here)
 ```
 
@@ -37,8 +37,8 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Navigation:** Expo Router.
 - **UI components:** gluestack UI. Use its components before building your own. They live in `src/components/ui`; import them from `@/components/ui/...`.
 - **Styling:** UniWind (Tailwind CSS v4) classes. Design tokens (colors, radii, fonts, `.type-*` text styles) live in the root `global.css`, imported from `src/app/_layout.tsx`. Keep theme blocks at the top level of `@layer theme`. Skip NativeWind and `tailwind.config.js`.
-- **Icons:** `lucide-react-native`, passed to gluestack's `Icon` with `as`.
-- **Light and dark mode:** follow the device. `src/app/_layout.tsx` sets both `GluestackUIProvider` (`mode="system"`) and Expo Router's `ThemeProvider`; screens need both to stay in step.
+- **Icons:** Lucide through `src/components/icons.ts` only (one file per icon; ESLint blocks the package root), passed to gluestack's `Icon` with `as`. Tabler patient figures are local SVGs in `person-figure`.
+- **Theme:** light only (Setu Light) until a dark theme is designed. `_layout.tsx` calls `Uniwind.setTheme("light")` and sets `GluestackUIProvider mode="light"`; Uniwind needs a dark block, so it repeats the light values.
 - **App state:** Zustand.
 - **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers.
 - **Database, sign-in, data rules, live updates and server functions:** Supabase.
@@ -80,21 +80,22 @@ The root `.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it
 
 ## Design system
 
-The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/index.tsx` is a gallery of the system until the first real feature replaces it.
+`design/merchant-mobile/` is the source of truth (approved 6 Nov 2026). Authority: `04 Design Rules/DESIGN.md`, then `05 Design System/tokens.json`, then each component's README, then a screen's `code.html` for pixel values. Where `bundle.css` disagrees with DESIGN.md, DESIGN.md wins. Tokens live in `global.css`: `X-foreground` is the design's `X-ink`, `foreground` is `ink`, `background` is `bg`, `muted-foreground` is `muted`; design-only names (`tint`, `tonal`, `field`, `selected-fill`, edge colours) keep their names.
 
-- **Text:** use `Text` and `Heading` with a `variant`, never raw font sizes. Heading's `size` only sets the heading level.
-- **Color:** text on pastel orange (`primary`) is always ink. Use `strong` for links, focus and on states, because pastel orange is too faint on its own.
+- **Rules:** one peach `primary` button per screen; selection is a `strong` border, never peach; secondary buttons are `tonal`, never white; status colours mean status only, sky and lilac identity only; cards use shadow (`shadow-rest`, `shadow-card` for focus), not borders. Text on peach is ink; `strong` is for links, focus and on states. A value with no token is listed in the plan, never hardcoded.
+- **Text:** use `Text` and `Heading` with a `variant` (the design's names: `page-title`, `inner-title`, `row-title`, `token`, …), never raw sizes or weights; a custom font's weight is its own file. Heading's `size` only sets the heading level.
+- **Components** in `src/components/ui`: Button, Badge, Chip, Segmented, Switch/SwitchRow, Input, Card, Notice, TokenStub, PersonIcon tiles, OptionCard, DateChipStrip, QueueRow, SessionCard, AppHeader, BottomDock/Fab, ContactFooter, Logo. Press feedback goes through `PressableScale`. `src/app/dev/gallery.tsx` shows them all (`?section=`, `?lang=`).
 - **Clinical warnings:** priority, allergy and errors always keep a word and an icon, never color alone.
 - **Token colors in JS:** use `useTokenColors`, not `useCSSVariable`, so web hydrates correctly.
-- **Composites:** the action hero, token timeline, department tiles, queue row and listing card are on the sheet. Build each when its first screen needs it.
-- **New designs:** list any value with no token in the plan instead of hardcoding it.
+- **Design skills:** for any design change, new screen or check against the design, load `emil-design-eng` and `apple-design`; add `expo-animation` to build motion in React Native.
+- **App size:** icons are SVG; no icon fonts or PNG icon sets; images are WebP through `expo-image`; ask before adding any asset over 100 KB.
 - **Docs:** gluestack, UniWind and Tailwind v4 change often, so start from https://gluestack.io/llms.txt and https://docs.uniwind.dev/llms.txt.
 
 ## Languages
 
 - `Text`, `Heading`, Button, Badge and Alert pick the font from the string through `src/lib/script.ts`, so typed names work on any screen. To add a script, add its range and class map there, plus its fonts and `.type-*-<script>` classes in `global.css`.
-- Devanagari line height is at least 1.4, with no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on.
-- Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. Patient IDs and phone numbers stay Latin; Devanagari digits typed into them are converted on input.
+- Devanagari styles are one step larger than English up to 17px, never below 14px, line height at least 1.5×, no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on; token stubs, badges and tab labels cap at 1.3×.
+- Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. Dates and times go through `src/lib/format-date.ts` (Latin digits; Marathi defaults to Devanagari). Patient IDs and phone numbers stay Latin; Devanagari digits typed into them are converted on input.
 
 ## Backend
 
@@ -127,7 +128,7 @@ The visual reference is `design/merchant/option-i-grocery-pastel.png`. `src/app/
 
 ## Building from designs
 
-Designs are attached in the chat; keep references in `design/<app>/`. Screens must match them exactly: layout, spacing, sizes, colors, type, radii, icons, and copy.
+Screens come from `design/merchant-mobile/01 Screens/<id>/` (`screen.png` + `code.html`), not chat attachments. Screens must match them exactly: layout, spacing, sizes, colors, type, radii, icons, and copy.
 
 - Icons, fonts, and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. Sample photos may be remote placeholder images. If an asset is missing, use a marked placeholder and list it.
 - Map every color, font, spacing value, and radius to a design-system token. List values with no token in the plan as proposed new tokens instead of hardcoding them. When creating the design system itself, derive the tokens from the designs.

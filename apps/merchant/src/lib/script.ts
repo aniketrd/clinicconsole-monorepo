@@ -3,17 +3,20 @@ import { Children, isValidElement, type ReactNode } from "react";
 export type Script = "latin" | "devanagari";
 
 export type TypeVariant =
-  | "token-xl"
-  | "token-lg"
-  | "display"
-  | "heading"
+  | "token-hero"
+  | "token"
+  | "splash-name"
+  | "page-title"
+  | "inner-title"
   | "section"
-  | "label"
   | "button"
   | "button-sm"
+  | "row-title"
   | "body"
+  | "label"
   | "caption"
-  | "badge";
+  | "badge"
+  | "token-label";
 
 // Add an entry here, plus its fonts and type-*-<script> classes in global.css,
 // to support another script.
@@ -23,26 +26,30 @@ const SCRIPT_RANGES: { script: Script; pattern: RegExp }[] = [
 
 // Written out in full so Tailwind's scanner sees every class name.
 const TYPE_CLASSES: Record<TypeVariant, Record<Script, string>> = {
-  "token-xl": { latin: "type-token-xl", devanagari: "type-token-xl-deva" },
-  "token-lg": { latin: "type-token-lg", devanagari: "type-token-lg-deva" },
-  display: { latin: "type-display", devanagari: "type-display-deva" },
-  heading: { latin: "type-heading", devanagari: "type-heading-deva" },
+  "token-hero": { latin: "type-token-hero", devanagari: "type-token-hero-deva" },
+  token: { latin: "type-token", devanagari: "type-token-deva" },
+  "splash-name": { latin: "type-splash-name", devanagari: "type-splash-name-deva" },
+  "page-title": { latin: "type-page-title", devanagari: "type-page-title-deva" },
+  "inner-title": { latin: "type-inner-title", devanagari: "type-inner-title-deva" },
   section: { latin: "type-section", devanagari: "type-section-deva" },
-  label: { latin: "type-label", devanagari: "type-label-deva" },
   button: { latin: "type-button", devanagari: "type-button-deva" },
   "button-sm": { latin: "type-button-sm", devanagari: "type-button-sm-deva" },
+  "row-title": { latin: "type-row-title", devanagari: "type-row-title-deva" },
   body: { latin: "type-body", devanagari: "type-body-deva" },
+  label: { latin: "type-label", devanagari: "type-label-deva" },
   caption: { latin: "type-caption", devanagari: "type-caption-deva" },
   badge: { latin: "type-badge", devanagari: "type-badge-deva" },
+  "token-label": { latin: "type-token-label", devanagari: "type-token-label-deva" },
 };
 
-// Only oversized styles are capped, because they otherwise break mid-word at
-// the largest accessibility sizes. Everything else scales without limit.
+// DESIGN.md section 9: token stubs, badges and tab labels stop growing at 1.3x
+// so they keep their shape. Everything else scales without limit.
 const MAX_FONT_SCALE: Partial<Record<TypeVariant, number>> = {
-  "token-xl": 1.2,
-  "token-lg": 1.5,
-  display: 1.5,
-  heading: 2,
+  "token-hero": 1.3,
+  token: 1.3,
+  "token-label": 1.3,
+  badge: 1.3,
+  "splash-name": 1.3,
 };
 
 function collectText(node: ReactNode): string {

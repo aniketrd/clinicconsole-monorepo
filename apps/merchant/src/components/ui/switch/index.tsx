@@ -1,54 +1,120 @@
-'use client';
-import React from 'react';
-import { Switch as RNSwitch } from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { withUniwind } from 'uniwind';
+
+import { Text } from '@/components/ui/text';
 import { useTokenColors } from '@/hooks/use-token-colors';
-import { createSwitch } from '@gluestack-ui/core/switch/creator';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
-const UISwitch = createSwitch({
-  Root: withStyleContext(RNSwitch),
-});
+const StyledAnimatedView = withUniwind(Animated.View);
 
-const switchStyle = tva({
-  base: 'data-[focus=true]:outline-0 data-[focus=true]:ring-2 data-[focus=true]:ring-ring web:cursor-pointer disabled:cursor-not-allowed data-[disabled=true]:opacity-40 data-[invalid=true]:border-destructive data-[invalid=true]:rounded-xl data-[invalid=true]:border-2',
+const TRACK_WIDTH = 54;
+const THUMB = 26;
+const INSET = 3;
+const TRAVEL = TRACK_WIDTH - THUMB - INSET * 2;
+// DESIGN.md section 7: toggles spring at stiffness 632, damping 50, with the
+// thumb and the track colour driven from one value.
+const TOGGLE_SPRING = { stiffness: 632, damping: 50 };
 
-  variants: {
-    size: {
-      sm: 'scale-[0.75]',
-      md: '',
-      lg: 'scale-[1.25]',
-    },
-  },
-});
+type SwitchProps = {
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+};
 
-type ISwitchProps = React.ComponentProps<typeof UISwitch> &
-  VariantProps<typeof switchStyle>;
-const Switch = React.forwardRef<
-  React.ComponentRef<typeof UISwitch>,
-  ISwitchProps
->(function Switch({ className, size = 'md', ...props }, ref) {
-  const [on, off, thumb] = useTokenColors([
-    '--color-strong',
-    '--color-switch-off',
-    '--color-inverse-foreground',
-  ]);
-  // activeThumbColor is web only; react-native-web defaults it to teal.
-  const webThumb = { activeThumbColor: thumb };
+// The 54x32 switch from the screen code: peach when on, switch-off when off.
+// Drawn rather than native, because the platform switches can't take this
+// size or colour on both iOS and Android.
+function SwitchTrack({ value }: { value: boolean }) {
+  const [on, off] = useTokenColors(['--color-primary', '--color-switch-off']);
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(value ? 1 : 0);
+
+  useEffect(() => {
+    progress.set(reducedMotion ? (value ? 1 : 0) : withSpring(value ? 1 : 0, TOGGLE_SPRING));
+  }, [progress, reducedMotion, value]);
+
+  const trackStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [off ?? '#968676', on ?? '#FFB27A']),
+  }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: progress.get() * TRAVEL }],
+  }));
 
   return (
-    <UISwitch
-      ref={ref}
-      trackColor={{ true: on, false: off }}
-      ios_backgroundColor={off}
-      thumbColor={thumb}
-      {...webThumb}
-      {...props}
-      className={switchStyle({ size, class: className })}
-    />
+    <Animated.View
+      style={[{ width: TRACK_WIDTH, height: 32, borderRadius: 999, padding: INSET }, trackStyle]}
+    >
+      <StyledAnimatedView
+        className="rounded-full bg-card shadow-rest"
+        style={[{ width: THUMB, height: THUMB }, thumbStyle]}
+      />
+    </Animated.View>
   );
-});
+}
 
-Switch.displayName = 'Switch';
-export { Switch };
+function Switch({ value, onValueChange, disabled = false, accessibilityLabel }: SwitchProps) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={() => onValueChange(!value)}
+      className={disabled ? 'opacity-40' : ''}
+    >
+      <SwitchTrack value={value} />
+    </Pressable>
+  );
+}
+
+type SwitchRowProps = SwitchProps & {
+  label: string;
+  helper?: string;
+  className?: string;
+};
+
+// The whole row is the touch target. Sentence-case label; helper text only
+// when it adds meaning.
+function SwitchRow({
+  label,
+  helper,
+  value,
+  onValueChange,
+  disabled = false,
+  className,
+}: SwitchRowProps) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={helper}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      onPress={() => onValueChange(!value)}
+      className={`min-h-11 flex-row items-center gap-3 ${disabled ? 'opacity-40' : ''} ${
+        className ?? ''
+      }`}
+    >
+      <View className="flex-1 gap-0.5">
+        <Text variant="label">{label}</Text>
+        {helper ? (
+          <Text variant="caption" className="text-muted-foreground">
+            {helper}
+          </Text>
+        ) : null}
+      </View>
+      <SwitchTrack value={value} />
+    </Pressable>
+  );
+}
+
+export { Switch, SwitchRow };

@@ -1,75 +1,52 @@
-'use client';
-import { createProgress } from '@gluestack-ui/core/progress/creator';
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { tva, useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import React from 'react';
 import { View } from 'react-native';
 
-const SCOPE = 'PROGRESS';
-export const UIProgress = createProgress({
-  Root: withStyleContext(View, SCOPE),
-  FilledTrack: View,
-});
+type SessionProgressProps = {
+  done: number;
+  waiting: number;
+  booked: number;
+  // Token limit; the rest of the bar shows free capacity.
+  capacity: number;
+  className?: string;
+  accessibilityLabel?: string;
+};
 
-const progressStyle = tva({
-  base: 'relative h-[7px] w-full overflow-hidden rounded-full bg-border',
-  variants: {
-    orientation: {
-      horizontal: 'h-[7px] w-full',
-      vertical: 'h-full w-2 justify-end',
-    },
-  },
-});
-
-const progressFilledTrackStyle = tva({
-  base: 'rounded-full bg-strong transition-all',
-  variants: {
-    orientation: {
-      horizontal: 'h-full',
-      vertical: 'w-full',
-    },
-  },
-});
-
-type IProgressProps = VariantProps<typeof progressStyle> &
-  React.ComponentProps<typeof UIProgress>;
-type IProgressFilledTrackProps = VariantProps<typeof progressFilledTrackStyle> &
-  React.ComponentProps<typeof UIProgress.FilledTrack>;
-
-const Progress = React.forwardRef<
-  React.ComponentRef<typeof UIProgress>,
-  IProgressProps
->(function Progress(
-  { className, orientation = 'horizontal', ...props },
-  ref
-) {
-  return (
-    <UIProgress
-      ref={ref}
-      {...props}
-      className={progressStyle({ orientation, class: className })}
-      context={{ orientation }}
-      orientation={orientation}
-    />
-  );
-});
-
-const ProgressFilledTrack = React.forwardRef<
-  React.ComponentRef<typeof UIProgress.FilledTrack>,
-  IProgressFilledTrackProps
->(function ProgressFilledTrack({ className, ...props }, ref) {
-  const { orientation: parentOrientation } = useStyleContext(SCOPE);
+// The session bar: Done (live edge), Waiting (paused edge), Booked but not
+// arrived (booked segment), then free capacity (neutral). These edge colours
+// are used only here and on session card edges.
+function SessionProgress({
+  done,
+  waiting,
+  booked,
+  capacity,
+  className,
+  accessibilityLabel,
+}: SessionProgressProps) {
+  const total = Math.max(capacity, done + waiting + booked, 1);
+  const free = total - done - waiting - booked;
+  const segments = [
+    { key: 'done', size: done, className: 'bg-live-edge' },
+    { key: 'waiting', size: waiting, className: 'bg-paused-edge' },
+    { key: 'booked', size: booked, className: 'bg-booked-seg' },
+    { key: 'free', size: free, className: 'bg-neutral' },
+  ].filter((segment) => segment.size > 0);
 
   return (
-    <UIProgress.FilledTrack
-      ref={ref}
-      className={progressFilledTrackStyle({
-        orientation: parentOrientation,
-        class: className,
-      })}
-      {...props}
-    />
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min: 0, max: total, now: done + waiting + booked }}
+      className={`h-2 w-full flex-row gap-[3px] ${className ?? ''}`}
+    >
+      {segments.map((segment) => (
+        <View
+          key={segment.key}
+          className={`h-full rounded-full ${segment.className}`}
+          style={{ flexGrow: segment.size, flexBasis: 0 }}
+        />
+      ))}
+    </View>
   );
-});
+}
 
-export { Progress, ProgressFilledTrack };
+export { SessionProgress };

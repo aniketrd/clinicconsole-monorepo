@@ -79,12 +79,12 @@ const toastTitleStyle = tva({
     {
       variant: 'solid',
       action: 'warning',
-      class: 'text-accent-foreground',
+      class: 'text-strong',
     },
     {
       variant: 'solid',
       action: 'success',
-      class: 'text-secondary-foreground',
+      class: 'text-foreground',
     },
     {
       variant: 'solid',
@@ -104,12 +104,12 @@ const toastTitleStyle = tva({
     {
       variant: 'outline',
       action: 'warning',
-      class: 'text-accent-foreground',
+      class: 'text-strong',
     },
     {
       variant: 'outline',
       action: 'success',
-      class: 'text-secondary-foreground',
+      class: 'text-foreground',
     },
     {
       variant: 'outline',

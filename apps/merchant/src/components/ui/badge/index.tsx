@@ -3,24 +3,27 @@ import { PrimitiveIcon, UIIcon } from '@gluestack-ui/core/icon/creator';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { tva, useStyleContext, withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
-import { typeClass } from '@/lib/script';
+import { maxFontScale, typeClass } from '@/lib/script';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Svg } from 'react-native-svg';
 
 const SCOPE = 'BADGE';
 
+// Status colours mean one thing each: mint done/live, butter waiting,
+// neutral upcoming, rose cancelled/priority. Peach (tint + strong) is Now and
+// Owner; sky and lilac mark roles only.
 const badgeStyle = tva({
-  base: 'min-h-[26px] flex-row items-center justify-center gap-1 self-start rounded-full px-2.5',
+  base: 'min-h-[26px] flex-row items-center justify-center gap-[5px] self-start rounded-full px-2.5 py-[3px]',
   variants: {
     variant: {
-      peach: 'bg-peach',
+      peach: 'bg-tint',
       mint: 'bg-mint',
+      butter: 'bg-butter',
+      neutral: 'bg-neutral',
+      rose: 'bg-rose',
       sky: 'bg-sky',
       lilac: 'bg-lilac',
-      butter: 'bg-butter',
-      rose: 'bg-rose',
-      neutral: 'bg-neutral',
     },
   },
 });
@@ -29,28 +32,44 @@ const badgeTextStyle = tva({
   base: '',
   parentVariants: {
     variant: {
-      peach: 'text-peach-foreground',
+      peach: 'text-strong',
       mint: 'text-mint-foreground',
+      butter: 'text-butter-foreground',
+      neutral: 'text-neutral-foreground',
+      rose: 'text-rose-foreground',
       sky: 'text-sky-foreground',
       lilac: 'text-lilac-foreground',
-      butter: 'text-butter-foreground',
-      rose: 'text-rose-foreground',
-      neutral: 'text-neutral-foreground',
     },
   },
 });
 
 const badgeIconStyle = tva({
-  base: 'fill-none h-[13px] w-[13px] pointer-events-none',
+  base: 'fill-none h-3.5 w-3.5 pointer-events-none',
   parentVariants: {
     variant: {
-      peach: 'text-peach-foreground',
+      peach: 'text-strong',
       mint: 'text-mint-foreground',
+      butter: 'text-butter-foreground',
+      neutral: 'text-neutral-foreground',
+      rose: 'text-rose-foreground',
       sky: 'text-sky-foreground',
       lilac: 'text-lilac-foreground',
-      butter: 'text-butter-foreground',
-      rose: 'text-rose-foreground',
-      neutral: 'text-neutral-foreground',
+    },
+  },
+});
+
+// Leading dot for live states (Live, Waiting, Paused).
+const badgeDotStyle = tva({
+  base: 'h-[7px] w-[7px] rounded-full',
+  parentVariants: {
+    variant: {
+      peach: 'bg-strong',
+      mint: 'bg-mint-foreground',
+      butter: 'bg-butter-foreground',
+      neutral: 'bg-neutral-foreground',
+      rose: 'bg-rose-foreground',
+      sky: 'bg-sky-foreground',
+      lilac: 'bg-lilac-foreground',
     },
   },
 });
@@ -62,15 +81,17 @@ type IBadgeProps = React.ComponentPropsWithoutRef<typeof ContextView> &
 function Badge({
   children,
   variant = 'peach',
+  dot = false,
   className,
   ...props
-}: { className?: string } & IBadgeProps) {
+}: { className?: string; dot?: boolean } & IBadgeProps) {
   return (
     <ContextView
       className={badgeStyle({ variant, class: className })}
       {...props}
       context={{ variant }}
     >
+      {dot ? <View className={badgeDotStyle({ parentVariants: { variant } })} /> : null}
       {children}
     </ContextView>
   );
@@ -93,6 +114,8 @@ const BadgeText = React.forwardRef<
         },
         class: `${typeClass('badge', children)} ${className ?? ''}`,
       })}
+      maxFontSizeMultiplier={maxFontScale('badge')}
+      numberOfLines={1}
       {...props}
     >
       {children}

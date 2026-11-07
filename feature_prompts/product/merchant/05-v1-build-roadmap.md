@@ -32,21 +32,24 @@ Every screen handles loading, empty and error states. Every error code from the 
 
 Numbers continue from plan 04a. This roadmap is plan 05.
 
-| Plan | Feature | Screens (plan 03 numbers) | Depends on |
+| Plan | Feature | Screens (`design/merchant-mobile` IDs) | Depends on |
 | --- | --- | --- | --- |
 | 06 | App foundations | None (shell only) | Nothing |
-| 07 | Sign-in and app start | 1 Welcome, 2 Sign in, 3 Forgot password | 06 |
-| 08 | Hospital registration | 4 Register | 07 |
-| 09 | Staff and invites | 5 Join, 23 Staff, 24 Add person, 25 Staff member | 08 |
-| 10 | Doctors and schedules | 20 Doctor profile, 21 Session block, 22 Change one day | 09 |
-| 11 | Patients | 11 Patients, 19 Patient | 07 |
-| 12 | Booking | 12 New booking, 13 Confirm, 14 Booked | 10, 11 |
-| 13 | Today and session board | 6 Today, 7 Session board | 12 |
-| 14 | Doctor's queue | 8 My queue, 18 End session | 13 |
-| 15 | Appointment management | 10 Appointment detail, 15 Cancel, 16 Mark priority, 17 Follow-up | 13 |
-| 16 | Public display | 9 Public display | 13 |
-| 17 | Account and hospital settings | 26 Account, 27 Hospital settings | 08 |
+| 06a | Setu Light design system | None (system, components, shell) | 06 |
+| 07 | Sign-in and app start | 01a/01b Splash, 02 Sign In, 02b Choose Hospital, 03a/03b Reset Password | 06a |
+| 08 | Hospital registration | 04a, 04a2, 04b, 04c, 04d Register Hospital | 07 |
+| 09 | Staff and invites | 05a/05b Join, 23 Staff, 24 Add Staff, 25/25b Staff Member | 08 |
+| 10 | Doctors and schedules | 20 Doctor profile, 21 Session, 22 Change a Day, 29 Schedule | 09 |
+| 11 | Patients | 11 Patients, 19/19b/19c Patient | 07 |
+| 12 | Booking | 12 New Booking, 13 Booked, 28 Bookings | 10, 11 |
+| 13 | Today and session board | 06 Today, 07 Session Board | 12 |
+| 14 | Doctor's queue | 08 My Queue, 18 End Session | 13 |
+| 15 | Appointment management | 10 Booking, 15 Cancel Booking, 16 Mark Priority, 17 Checkout | 13 |
+| 16 | Public display | 09 Public Display | 13 |
+| 17 | Account and hospital settings | 26 Account, 27 Hospital Settings | 08 |
 | 18 | Launch readiness | None | All |
+
+Screen IDs changed with the approved design (6 Nov 2026, 39 screens); the "What each feature covers" notes below still use the plan 03 names.
 
 ## Milestones
 

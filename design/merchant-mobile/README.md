@@ -1,0 +1,176 @@
+# ArogyaSetu React Mobile App: Design
+
+The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queue app for reception, nurses, doctors and owners.
+
+| | |
+| --- | --- |
+| **Theme** | Setu Light (warm clinical pastel) |
+| **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
+| **Status** | all 39 screens approved, 6 Nov 2026 |
+| **Languages** | English, हिंदी, मराठी |
+
+---
+
+## What's in this folder
+
+```
+ArogyaSetu React Mobile App - Design/
+├── README.md                     ← you are here
+├── 01 Screens/                   39 approved screens
+│   ├── index.html                ← open this to see every screen in one overview
+│   └── <screen>/code.html, screen.png   (splash folders also have motion.mp4)
+├── 02 PNG/                       the same 39 screens as PNG images only
+├── 03 Splash/                    the two splash screens and their animation
+│   ├── 01a_splash_glow/          code.html (live animation), screen.png, motion.mp4
+│   ├── 01b_splash_watermark/     code.html, screen.png, motion.mp4
+│   └── splash_options_side_by_side.mp4 / .png
+├── 04 Design Rules/
+│   ├── DESIGN.md                 ← the full spec: colour, type, components, wording, motion, layout, accessibility
+│   ├── design_rules_summary.md   the short version on one page
+│   └── design_review_emil_apple.md   the emil-design-eng + apple-design review behind the final fixes
+└── 05 Design System/             a local copy of the design system
+    ├── README.md                 brand book
+    ├── tokens.json / tokens.css  colours, type (English + Hindi + Marathi), spacing, radius, shadow
+    ├── fonts/                    Plus Jakarta Sans (400–800, italic), Noto Sans Devanagari (static 400–800); all TTF, the same files the app bundles
+    ├── components/               15 components, 2 type specimens (LanguageType, DevanagariType) and the cover: README.md (rules) + preview.html each, bundle.css
+    ├── previews/                 a PNG of every component preview
+    └── assets/                   logo (banyan mark, app icon) and reference screens notes
+```
+
+**Online versions:**
+- Design system: [ArogyaSetu Setu Light](https://claude.ai/artifact/KySCvfFRUesmRVXkPT1gRK)
+- Short design rules: the "Screen Generation" Claude project, `setu-light-design-rules.md`
+
+**How to view:**
+- **Screens:** open `01 Screens/index.html` in a browser and click any screen to open its live HTML. The HTML is a mockup for reference; build real React Native components from it.
+- **Splash:** play `motion.mp4`, or open the splash `code.html` to see the live animation.
+
+---
+
+## Screens (39)
+
+### Getting in
+| # | Screen | Notes |
+| --- | --- | --- |
+| 01a | Splash: glow bloom | heartbeat logo, warm sunrise glow, pulse-line loader |
+| 01b | Splash: breathing watermark | heartbeat logo, large soft banyan behind |
+| 02 | Sign In | first screen after splash; English / हिंदी / मराठी switch |
+| 02b | Choose Hospital | when an account belongs to more than one hospital |
+| 03a | Reset Password: verify email | 6-digit code |
+| 03b | Reset Password: new password | password checklist |
+
+### Registering a hospital and joining
+| # | Screen | Notes |
+| --- | --- | --- |
+| 04a | Register Hospital: owner | step 1 of 3 |
+| 04a2 | Register Hospital: existing owner | "I already have an account" |
+| 04b | Register Hospital: hospital details | "I am also a doctor here" |
+| 04c | Register Hospital: team | invite doctors and staff |
+| 04d | Hospital Registered | success |
+| 05a | Join with Invite Code | |
+| 05b | Accept Invitation | |
+
+### Daily queue (staff, owner, doctor)
+| # | Screen | Tab |
+| --- | --- | --- |
+| 06 | Today | Today |
+| 07 | Session Board | Today |
+| 08 | My Queue (doctor home) | My queue |
+| 09 | Public Display (TV, 1280px) | Display login |
+| 18 | End Session | My queue / Today |
+
+### Bookings
+| # | Screen | Tab |
+| --- | --- | --- |
+| 12 | New Booking | Today / Bookings |
+| 13 | Booked (token slip) | |
+| 10 | Booking (detail) | |
+| 15 | Cancel Booking | |
+| 16 | Mark Priority | |
+| 17 | Checkout + follow-up | |
+| 28 | Bookings | Bookings |
+
+### Patients
+| # | Screen | Tab |
+| --- | --- | --- |
+| 11 | Patients | Patients |
+| 19 | Patient (view) | Patients |
+| 19b | New Patient | Patients |
+| 19c | Edit Patient | Patients |
+
+### Schedules, staff, settings
+| # | Screen | Tab |
+| --- | --- | --- |
+| 20 | Doctor profile + weekly schedule | Staff |
+| 21 | Session (weekly block) | Staff |
+| 22 | Change a Day | Staff |
+| 29 | Schedule (doctor) | Schedule |
+| 23 | Staff | Staff |
+| 24 | Add Staff | Staff |
+| 25 | Staff Member: active | Staff |
+| 25b | Staff Member: pending invite | Staff |
+| 26 | Account | avatar |
+| 27 | Hospital Settings | Account |
+
+**Tabs by role:**
+- Owner / Admin: Today, Bookings, Staff, Patients
+- Staff: Today, Bookings, Patients
+- Doctor: My queue, Schedule, Patients
+- Display login: TV screen only
+
+---
+
+## The design in one minute
+
+- **Colour:**
+  - Cream background `#FFFAF4` with ink `#2B1A10`.
+  - **Peach `#FFB27A`** is used only for the one main button per screen and the NOW token.
+  - **Dark orange `#A8481A`** marks selection, links and accents.
+  - **Beige `#F3ECE5`** is for every secondary button.
+- **Status colours:** mint = done / live; butter = waiting / warning; neutral = upcoming; rose = cancelled / priority.
+- **Buttons:**
+  - one peach main button, pinned at the bottom on inner screens
+  - beige secondary
+  - light-rose destructive
+  - white with an orange outline for "add" actions
+  - Save + Discard on edit screens
+- **Tokens:** plain numbers in a notched peach ticket. Never "#", never leading zeros. Devanagari digits (१९) in Hindi and Marathi.
+- **People:** patients get figure icons coloured by group (man sky, woman rose, child butter, senior lilac). Doctors get specialty tiles (General Medicine blue stethoscope, Pediatrics pink baby, Orthopedics yellow bone).
+- **Type:** Plus Jakarta Sans for English. Noto Sans Devanagari for Hindi and Marathi, one step larger, at least 1.5× line height, never below 14px. Token numbers use Devanagari digits in Hindi and Marathi; times, dates, phones and IDs stay Latin.
+- **Wording:**
+  - Title Case for titles and buttons; sentence case for labels, helper text and links.
+  - "Booking", "Check In", "Walk In", "Now serving", "Checkout".
+  - 24h times, dates like "Fri, 6 Nov".
+- **Motion:**
+  - Press shrinks to 97%; no tab-switch animation.
+  - Splash heartbeat with the logo visible from the first frame.
+  - One highlight on the TV when the token changes.
+  - Reduce motion means content without movement.
+- **Accessibility:**
+  - text contrast 4.5:1 or more
+  - 44pt touch targets
+  - test at 130% font size
+  - solid backgrounds instead of blur on Android
+
+---
+
+## Building it in React Native
+
+1. **Fonts:** load the files in `05 Design System/fonts` with `expo-font`.
+2. **Tokens:** turn `tokens.json` into a theme object (colours, spacing, radius, shadows, text styles). The Hindi and Marathi styles are `hi-*` / `mr-*`.
+3. **Text component:** build one `<Text>` wrapper that picks font, size and line height from the app language.
+4. **Icons:**
+   - Lucide via `lucide-react-native`, stroke 2, 18–20pt.
+   - Patient figures from Tabler.
+5. **Components:** follow `05 Design System/components/<Name>/README.md`. The spring values and safe-area rules are in DESIGN.md, sections 7 and 9.
+6. **Layout:**
+   - Pinned docks and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
+   - Use `@gorhom/bottom-sheet` for sheets.
+
+---
+
+## Still open
+
+- **Translations:** the Hindi and Marathi sample text is a working translation and needs review by native speakers.
+- **Digits:** decided 6 Nov 2026: token numbers use Devanagari digits in Hindi and Marathi; everything else stays Latin (DESIGN.md §3a).
+- **Optional extras, not designed yet:** an owner overview card on Today, and an "Invite sent" sheet after Add Staff.

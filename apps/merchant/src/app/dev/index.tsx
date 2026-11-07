@@ -82,7 +82,7 @@ export default function DevTools() {
       <Input>
         <InputField placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
       </Input>
-      <Button variant="primary" size="lg" onPress={signIn}>
+      <Button variant="primary" size="auth" onPress={signIn}>
         <ButtonText>Sign in</ButtonText>
       </Button>
       {message ? <Text variant="caption">{message}</Text> : null}
@@ -90,8 +90,7 @@ export default function DevTools() {
       {memberships.map((membership) => (
         <Button
           key={membership.member_id}
-          variant="secondary"
-          size="md"
+          variant="tonal"
           onPress={() => setHospitalId(membership.hospital_id)}
         >
           <ButtonText>
@@ -109,7 +108,7 @@ export default function DevTools() {
 
       <View className="flex-row gap-2">
         {LANGUAGES.map((language) => (
-          <Button key={language} variant="secondary" size="md" onPress={() => setLanguage(language)}>
+          <Button key={language} variant="tonal" size="sm" onPress={() => setLanguage(language)}>
             <ButtonText>{language}</ButtonText>
           </Button>
         ))}
@@ -121,7 +120,7 @@ export default function DevTools() {
       <Link href={"/dev/gallery" as Href}>
         <Text variant="body">Open design system gallery</Text>
       </Link>
-      <Button variant="ghost" size="md" onPress={signOutAndClear}>
+      <Button variant="ghost" onPress={signOutAndClear}>
         <ButtonText>{t("common.signOut")}</ButtonText>
       </Button>
     </ScrollView>

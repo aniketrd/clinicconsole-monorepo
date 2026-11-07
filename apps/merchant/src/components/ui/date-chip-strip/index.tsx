@@ -1,0 +1,69 @@
+import React from 'react';
+import { ScrollView } from 'react-native';
+
+import { HIT_SLOP, PressableScale } from '@/components/ui/pressable-scale';
+import { Text } from '@/components/ui/text';
+
+type DateChip = {
+  key: string;
+  // Today / Tomorrow / weekday
+  top: string;
+  // "6 Nov", from formatDate's day and month
+  middle: string;
+  // Only when it adds something: the weekday after Today, or "+7 days".
+  bottom?: string;
+};
+
+type DateChipStripProps = {
+  days: DateChip[];
+  value: string;
+  onChange: (key: string) => void;
+  className?: string;
+};
+
+// The date strip shared by New Booking, Checkout follow-up, Change a Day,
+// Bookings and Schedule. Selected is a strong border and text on
+// selected-fill. Pair it with a calendar button beside the section label.
+function DateChipStrip({ days, value, onChange, className }: DateChipStripProps) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      className={`-mx-4 grow-0 ${className ?? ''}`}
+      contentContainerClassName="gap-2 px-4 py-1"
+    >
+      {days.map((day) => {
+        const selected = day.key === value;
+        const tone = selected ? 'text-strong' : 'text-foreground';
+        return (
+          <PressableScale
+            key={day.key}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            hitSlop={HIT_SLOP}
+            onPress={() => onChange(day.key)}
+            className={`min-w-[76px] items-center justify-center rounded-lg px-3 py-2 ${
+              selected
+                ? 'border-[1.5px] border-strong bg-selected-fill'
+                : 'border-[1.5px] border-transparent bg-card shadow-rest'
+            }`}
+          >
+            <Text variant="caption" className={selected ? 'text-strong' : 'text-muted-foreground'}>
+              {day.top}
+            </Text>
+            <Text variant="row-title" className={tone}>
+              {day.middle}
+            </Text>
+            {day.bottom ? (
+              <Text variant="caption" className={selected ? 'text-strong' : 'text-muted-foreground'}>
+                {day.bottom}
+              </Text>
+            ) : null}
+          </PressableScale>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export { DateChipStrip, type DateChip };

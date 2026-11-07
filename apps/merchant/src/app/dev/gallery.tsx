@@ -1,66 +1,158 @@
-import {
-  ArrowRight,
-  Calendar,
-  CircleAlert,
-  CircleCheck,
-  Clock,
-  FileText,
-  HeartPulse,
-  Mail,
-  Phone,
-  Search,
-  Stethoscope,
-  User,
-  Users,
-  Pill,
-  Bell,
-} from "lucide-react-native";
-import { Redirect, Stack } from "expo-router";
-import { useState, type ReactNode } from "react";
+import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 
-import { Alert, AlertClose, AlertIcon, AlertText } from "@/components/ui/alert";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import {
+  Calendar,
+  CircleCheck,
+  ClipboardCheck,
+  Info,
+  Lock,
+  TriangleAlert,
+  UserPlus,
+  UserRound,
+} from "@/components/icons";
+import { AppHeader } from "@/components/ui/app-header";
+import { Badge, BadgeText } from "@/components/ui/badge";
+import { BottomDock, Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Chip } from "@/components/ui/chip";
+import { Chip, ChipRow } from "@/components/ui/chip";
+import { ContactFooter } from "@/components/ui/contact-footer";
+import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
-import { IconTile, iconTileForeground } from "@/components/ui/icon-tile";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
-import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
+import { LogoMark, Wordmark } from "@/components/ui/logo";
+import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
+import { OptionCard } from "@/components/ui/option-card";
+import { PatientIcon, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
+import { QueueRow } from "@/components/ui/queue-row";
 import { Segmented } from "@/components/ui/segmented";
+import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
-import { Switch } from "@/components/ui/switch";
+import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
-import { formatToken } from "@/lib/format-token";
+import { TokenStub } from "@/components/ui/token-stub";
+import { formatDate } from "@/lib/format-date";
+import type { TypeVariant } from "@/lib/script";
+import { LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
+
+// Sample copy for the gallery only (DESIGN.md 3a samples); screens use the
+// locale files. Hindi and Marathi are drafts until the native review.
+const SAMPLES = {
+  en: {
+    title: "Today",
+    inner: "New Booking",
+    section: "Patient",
+    patient: "Ramesh Patil",
+    meta: "54 M · ID K7M2-X9QA",
+    body: "Every patient is an atithi.",
+    label: "Mobile number",
+    book: "Book · ₹500",
+    checkIn: "Check In",
+    walkIn: "Walk In",
+    add: "Add Session",
+    cancel: "Cancel Booking",
+    waiting: "Waiting",
+    phone: "Phone number or Patient ID",
+    notify: "Notify patient",
+    notifyHelp: "Share the slip after booking",
+    released: "Token 19 will be released",
+    releasedDetail: "The patient can book again for another day.",
+    doctor: "Dr. Rajesh Varma",
+  },
+  hi: {
+    title: "आज",
+    inner: "नई बुकिंग",
+    section: "मरीज़",
+    patient: "रमेश पाटील",
+    meta: "54 वर्ष · पुरुष · ID K7M2-X9QA",
+    body: "हर मरीज़ एक अतिथि है।",
+    label: "मोबाइल नंबर",
+    book: "बुक करें · ₹500",
+    checkIn: "चेक इन करें",
+    walkIn: "वॉक इन",
+    add: "सत्र जोड़ें",
+    cancel: "बुकिंग रद्द करें",
+    waiting: "प्रतीक्षा में",
+    phone: "फ़ोन नंबर या मरीज़ ID",
+    notify: "मरीज़ को बताएँ",
+    notifyHelp: "बुकिंग के बाद पर्ची भेजें",
+    released: "टोकन १९ छोड़ दिया जाएगा",
+    releasedDetail: "मरीज़ किसी और दिन फिर से बुक कर सकते हैं।",
+    doctor: "डॉ. राजेश वर्मा",
+  },
+  mr: {
+    title: "आज",
+    inner: "नवीन बुकिंग",
+    section: "रुग्ण",
+    patient: "रमेश पाटील",
+    meta: "54 वर्षे · पुरुष · ID K7M2-X9QA",
+    body: "प्रत्येक रुग्ण हा अतिथी आहे.",
+    label: "मोबाईल नंबर",
+    book: "बुक करा · ₹500",
+    checkIn: "चेक इन करा",
+    walkIn: "वॉक इन",
+    add: "सत्र जोडा",
+    cancel: "बुकिंग रद्द करा",
+    waiting: "प्रतीक्षेत",
+    phone: "फोन नंबर किंवा रुग्ण ID",
+    notify: "रुग्णाला कळवा",
+    notifyHelp: "बुकिंगनंतर पावती पाठवा",
+    released: "टोकन १९ सोडले जाईल",
+    releasedDetail: "रुग्ण दुसऱ्या दिवसासाठी पुन्हा बुक करू शकतात.",
+    doctor: "डॉ. राजेश वर्मा",
+  },
+} as const;
+
+const LANGUAGE_NAMES: Record<Language, string> = { en: "English", hi: "हिंदी", mr: "मराठी" };
 
 const SWATCHES = [
-  ["bg-primary", "Pastel orange"],
-  ["bg-strong", "Strong orange"],
-  ["bg-foreground", "Text"],
-  ["bg-muted-foreground", "Text secondary"],
-  ["bg-card", "Card"],
-  ["bg-border", "Border"],
-  ["bg-peach", "Peach"],
-  ["bg-mint", "Mint"],
-  ["bg-sky", "Sky"],
-  ["bg-lilac", "Lilac"],
-  ["bg-butter", "Butter"],
-  ["bg-rose", "Rose"],
+  ["bg-background", "bg"],
+  ["bg-card", "card"],
+  ["bg-foreground", "ink"],
+  ["bg-muted-foreground", "muted"],
+  ["bg-primary", "primary"],
+  ["bg-strong", "strong"],
+  ["bg-tint", "tint"],
+  ["bg-tint-2", "tint-2"],
+  ["bg-tonal", "tonal"],
+  ["bg-field", "field"],
+  ["bg-selected-fill", "selected"],
+  ["bg-switch-off", "switch-off"],
+  ["bg-mint", "mint"],
+  ["bg-butter", "butter"],
+  ["bg-neutral", "neutral"],
+  ["bg-rose", "rose"],
+  ["bg-sky", "sky"],
+  ["bg-lilac", "lilac"],
+  ["bg-live-edge", "live-edge"],
+  ["bg-paused-edge", "paused-edge"],
+  ["bg-upcoming-edge", "upcoming"],
+  ["bg-booked-seg", "booked-seg"],
+  ["bg-avatar", "avatar"],
+  ["bg-border", "border"],
 ] as const;
 
-const TILES = [
-  [Stethoscope, "peach"],
-  [HeartPulse, "rose"],
-  [Calendar, "sky"],
-  [User, "lilac"],
-  [Pill, "mint"],
-  [FileText, "butter"],
-] as const;
+const TYPE_STYLES: TypeVariant[] = [
+  "page-title",
+  "inner-title",
+  "section",
+  "button",
+  "row-title",
+  "body",
+  "label",
+  "caption",
+  "badge",
+];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  // ?section=Buttons shows one section, so each can be screenshotted.
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  if (section && section !== title) return null;
   return (
     <View className="gap-3">
       <Heading size="md" variant="section">
@@ -72,236 +164,311 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function DesignSystemGallery() {
-  const [segment, setSegment] = useState<"list" | "board">("list");
-  const [count, setCount] = useState(1);
-  const [reminders, setReminders] = useState(true);
+  const { t, i18n } = useTranslation();
+  const language = useLanguageStore((state) => state.language);
+  const setLanguage = useLanguageStore((state) => state.setLanguage);
+  const [chip, setChip] = useState("all");
+  const [option, setOption] = useState("man");
+  const [day, setDay] = useState("today");
+  const [gender, setGender] = useState<"male" | "female">("male");
+  const [limit, setLimit] = useState(35);
+  const [notify, setNotify] = useState(true);
+  const [owner, setOwner] = useState(false);
+  // ?lang=hi switches the app language, for screenshots without tapping.
+  const { lang } = useLocalSearchParams<{ lang?: string }>();
+  useEffect(() => {
+    const match = LANGUAGES.find((value) => value === lang);
+    if (match) setLanguage(match);
+  }, [lang, setLanguage]);
 
   if (!__DEV__) return <Redirect href="/" />;
 
+  const s = SAMPLES[language];
+  const now = new Date();
+  const days = [0, 1, 2, 3, 7].map((offset) => {
+    const date = new Date(now);
+    date.setDate(now.getDate() + offset);
+    const [weekday, rest] = formatDate(date, i18n.language).split(", ");
+    return {
+      key: offset === 0 ? "today" : String(offset),
+      top: offset === 0 ? t("tabs.today") : weekday,
+      middle: rest,
+      bottom: offset === 0 ? weekday : offset === 7 ? "+7" : undefined,
+    };
+  });
+
   return (
     <>
-      <Stack.Screen options={{ title: "Design system" }} />
-      <ScrollView
-        className="flex-1 bg-background"
-        contentContainerClassName="gap-6 p-5 pb-12"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-      >
-        <Section title="Color">
-          <View className="flex-row flex-wrap gap-2">
-            {SWATCHES.map(([color, name]) => (
-              <View key={name} className="w-[23%] gap-1">
-                <View className={`h-12 rounded-md border border-border ${color}`} />
-                <Text variant="badge" className="text-muted-foreground">
-                  {name}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Section>
-
-        <Section title="Typography">
-          <Heading size="2xl" variant="display">
-            {"Today's queue"}
-          </Heading>
-          <Heading size="xl">Ravi Kumar checked in</Heading>
-          <Text>
-            Tokens are called in order. Please arrive 15 minutes early and check
-            in at reception.
-          </Text>
-          <Text variant="caption" className="text-muted-foreground">
-            OPD 3, First floor
-          </Text>
-        </Section>
-
-        <Section title="Hindi">
-          <Heading size="2xl" variant="display">
-            आज की कतार
-          </Heading>
-          <Heading size="xl">रवि कुमार अभी तक नहीं आए</Heading>
-          <Heading size="2xl" variant="token-lg">
-            {`टोकन ${formatToken(29, "hi")}`}
-          </Heading>
-          <Text>कृपया १५ मिनट पहले पहुँचें और रिसेप्शन पर चेक इन करें।</Text>
-          <Text variant="caption" className="text-muted-foreground">
-            ओपीडी ३, पहली मंज़िल
-          </Text>
-          <Button>
-            <ButtonText>यह टोकन बुक करें</ButtonText>
-          </Button>
-        </Section>
-
-        <Section title="Marathi">
-          <Heading size="2xl" variant="display">
-            आजची रांग
-          </Heading>
-          <Heading size="xl">रवि कुमार अजून आलेले नाहीत</Heading>
-          <Text>कृपया १५ मिनिटे आधी या आणि रिसेप्शनवर चेक इन करा.</Text>
-          <Text variant="section">वेळ · शाळा · दुसऱ्या</Text>
-          <Button>
-            <ButtonText>
-              दुसऱ्या सत्रासाठी डॉक्टरांची वेळ निवडा आणि हे टोकन बुक करा
-            </ButtonText>
-          </Button>
-        </Section>
-
-        <Section title="Buttons">
-          <Button>
-            <ButtonText>Book this token</ButtonText>
-            <ButtonIcon as={ArrowRight} />
-          </Button>
-          <Button variant="secondary">
-            <ButtonIcon as={Mail} />
-            <ButtonText>Email me a sign-in link</ButtonText>
-          </Button>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Button variant="inverse" size="md">
-              <ButtonText>Check in now</ButtonText>
-            </Button>
-            <Button variant="destructive" size="md">
-              <ButtonText>Cancel</ButtonText>
-            </Button>
-            <Button variant="ghost" size="sm">
-              <ButtonText>Change</ButtonText>
-            </Button>
-          </View>
-          <Button size="md" isDisabled>
-            <ButtonText>Disabled</ButtonText>
-          </Button>
-        </Section>
-
-        <Section title="Input fields">
-          <Input>
-            <InputSlot>
-              <InputIcon as={Search} />
-            </InputSlot>
-            <InputField placeholder="Patients in queue" />
-          </Input>
-          <Input>
-            <InputSlot>
-              <InputIcon as={User} />
-            </InputSlot>
-            <InputField placeholder="मरीज़ का नाम लिखें" />
-          </Input>
-          <Input isInvalid>
-            <InputSlot>
-              <InputIcon as={Phone} />
-            </InputSlot>
-            <InputField defaultValue="98765 432" keyboardType="phone-pad" />
-          </Input>
-        </Section>
-
-        <Section title="Filter chips">
-          <View className="flex-row flex-wrap gap-2">
-            <Chip label="All" selected />
-            <Chip label="Waiting" />
-            <Chip label="Checked in" />
-            <Chip icon={Users} label="All patients" selected />
-            <Chip icon={Stethoscope} label="Doctors" />
-            <Chip icon={Clock} label="Today" />
-          </View>
-        </Section>
-
-        <Section title="Card and icon tiles">
-          <Card>
-            <View className="flex-row items-center gap-3">
-              <IconTile tone="mint">
-                <Icon
-                  as={Stethoscope}
-                  size="lg"
-                  className={iconTileForeground.mint}
-                />
-              </IconTile>
-              <View className="flex-1">
-                <Text variant="label">Dr. Meera Iyer</Text>
-                <Text variant="caption" className="text-muted-foreground">
-                  28 of 40 booked
-                </Text>
-              </View>
-              <Badge variant="mint">
-                <BadgeText>Open</BadgeText>
-              </Badge>
-            </View>
-            <Progress value={70}>
-              <ProgressFilledTrack />
-            </Progress>
-          </Card>
-          <View className="flex-row justify-between">
-            {TILES.map(([tile, tone]) => (
-              <IconTile key={tone} tone={tone}>
-                <Icon as={tile} size="lg" className={iconTileForeground[tone]} />
-              </IconTile>
-            ))}
-          </View>
-        </Section>
-
-        <Section title="Segmented, toggle and stepper">
+      <Stack.Screen options={{ headerShown: false }} />
+      <View className="flex-1 bg-background">
+        <AppHeader variant="tab" hospitalName="CareWell Health Centre" title={s.title} aside={formatDate(now, i18n.language)} userName="CareWell" />
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-8 px-4 pb-48 pt-2"
+          keyboardShouldPersistTaps="handled"
+        >
           <Segmented
-            value={segment}
-            onChange={setSegment}
-            options={[
-              { value: "list", label: "List" },
-              { value: "board", label: "Board" },
-            ]}
+            options={LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }))}
+            value={language}
+            onChange={setLanguage}
           />
-          <View className="flex-row items-center gap-3">
-            <Switch value={reminders} onValueChange={setReminders} />
-            <Stepper
-              className="flex-1"
-              value={count}
-              min={1}
-              onChange={setCount}
-              decrementLabel="Remove one"
-              incrementLabel="Add one"
+
+          <Section title="Headers">
+            <View className="-mx-4 gap-2 overflow-hidden">
+              <AppHeader variant="auth" topInset={false} onBack={() => {}} />
+              <AppHeader variant="inner" topInset={false} hospitalName="CareWell Health Centre" title={`${s.inner} · ${t("token.label")} 19`} onBack={() => {}} userName="CareWell" />
+            </View>
+            <View className="flex-row items-center gap-3">
+              <LogoMark size="lg" />
+              <Wordmark />
+            </View>
+          </Section>
+
+          <Section title="Colour">
+            <View className="flex-row flex-wrap gap-2">
+              {SWATCHES.map(([color, name]) => (
+                <View key={name} className="w-[22%] gap-1">
+                  <View className={`h-11 rounded-md shadow-rest ${color}`} />
+                  <Text variant="caption" className="text-muted-foreground">
+                    {name}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Section>
+
+          <Section title="Type">
+            {TYPE_STYLES.map((variant) => (
+              <View key={variant} className="flex-row items-baseline gap-3">
+                <Text variant="caption" className="w-20 text-muted-foreground">
+                  {variant}
+                </Text>
+                <Text variant={variant} className="flex-1" numberOfLines={1}>
+                  {variant === "page-title" ? s.title : variant === "inner-title" ? s.inner : variant === "section" ? s.section : variant === "row-title" ? s.patient : variant === "caption" ? s.meta : variant === "badge" ? s.waiting : variant === "label" ? s.label : variant === "button" ? s.book : s.body}
+                </Text>
+              </View>
+            ))}
+          </Section>
+
+          <Section title="Buttons">
+            <Button variant="primary">
+              <ButtonIcon as={Calendar} />
+              <ButtonText>{s.book}</ButtonText>
+            </Button>
+            <View className="flex-row gap-2">
+              <Button variant="tonal" className="flex-1">
+                <ButtonIcon as={UserPlus} />
+                <ButtonText>{s.walkIn}</ButtonText>
+              </Button>
+              <Button variant="tonal" className="flex-1">
+                <ButtonIcon as={ClipboardCheck} />
+                <ButtonText>{s.checkIn}</ButtonText>
+              </Button>
+            </View>
+            <Button variant="destructive">
+              <ButtonText>{s.cancel}</ButtonText>
+            </Button>
+            <Button variant="add">
+              <ButtonText>{s.add}</ButtonText>
+            </Button>
+            <View className="flex-row flex-wrap items-center gap-2">
+              <Button variant="add" size="sm">
+                <ButtonIcon as={ClipboardCheck} />
+                <ButtonText>{s.checkIn}</ButtonText>
+              </Button>
+              <Button variant="ghost" size="sm">
+                <ButtonText>{t("common.contactUs")}</ButtonText>
+              </Button>
+              <Button variant="primary" size="sm" isDisabled>
+                <ButtonText>{s.checkIn}</ButtonText>
+              </Button>
+            </View>
+          </Section>
+
+          <Section title="Badges">
+            <View className="flex-row flex-wrap gap-2">
+              <Badge variant="mint" dot><BadgeText>{t("enums.session_status.live")}</BadgeText></Badge>
+              <Badge variant="butter" dot><BadgeText>{t("enums.session_status.paused")}</BadgeText></Badge>
+              <Badge variant="neutral" dot><BadgeText>{t("enums.session_status.scheduled")}</BadgeText></Badge>
+              <Badge variant="rose"><BadgeText>{t("enums.appointment_status.cancelled")}</BadgeText></Badge>
+              <Badge variant="mint"><BadgeText>{t("enums.appointment_status.checked_in")}</BadgeText></Badge>
+              <Badge variant="peach"><BadgeText>{t("enums.member_role.owner")}</BadgeText></Badge>
+              <Badge variant="sky"><BadgeText>{t("enums.member_role.doctor")}</BadgeText></Badge>
+              <Badge variant="lilac"><BadgeText>{t("enums.member_role.admin")}</BadgeText></Badge>
+            </View>
+          </Section>
+
+          <Section title="Chips">
+            <ChipRow>
+              {([["all", "All", 3, undefined], ["live", t("enums.session_status.live"), 1, "mint"], ["paused", t("enums.session_status.paused"), 1, "butter"], ["upcoming", t("enums.session_status.scheduled"), 1, "neutral"]] as const).map(([key, label, count, tone]) => (
+                <Chip key={key} label={label} count={count} countTone={tone} selected={chip === key} onPress={() => setChip(key)} />
+              ))}
+            </ChipRow>
+            <Segmented
+              options={[
+                { value: "male", label: t("enums.gender.male") },
+                { value: "female", label: t("enums.gender.female") },
+              ]}
+              value={gender}
+              onChange={setGender}
             />
+          </Section>
+
+          <Section title="Inputs">
+            <View className="gap-2">
+              <Text variant="label">{s.label}</Text>
+              <Input>
+                <InputIcon as={UserRound} />
+                <InputField placeholder={s.phone} keyboardType="phone-pad" />
+              </Input>
+            </View>
+            <Card className="gap-2">
+              <Text variant="label">{s.label}</Text>
+              <Input variant="field">
+                <InputIcon as={Lock} />
+                <InputField placeholder="••••••••" secureTextEntry />
+                <InputSlot accessibilityLabel="Show password">
+                  <InputIcon as={Info} />
+                </InputSlot>
+              </Input>
+            </Card>
+            <Input isInvalid>
+              <InputField defaultValue="98765" />
+            </Input>
+            <Stepper value={limit} onChange={setLimit} min={1} decrementLabel="−" incrementLabel="+" />
+            <Card>
+              <SwitchRow label={s.notify} helper={s.notifyHelp} value={notify} onValueChange={setNotify} />
+              <SwitchRow label={t("enums.member_role.owner")} value={owner} onValueChange={setOwner} />
+            </Card>
+          </Section>
+
+          <Section title="Notices">
+            <Notice variant="warning">
+              <NoticeIcon as={TriangleAlert} />
+              <NoticeBody>
+                <NoticeTitle>{s.released}</NoticeTitle>
+                <NoticeText>{s.releasedDetail}</NoticeText>
+              </NoticeBody>
+            </Notice>
+            <Notice variant="success">
+              <NoticeIcon as={CircleCheck} />
+              <NoticeBody>
+                <NoticeTitle>{t("enums.verification_status.verified")}</NoticeTitle>
+              </NoticeBody>
+            </Notice>
+            <Notice variant="info">
+              <NoticeIcon as={Info} />
+              <NoticeBody>
+                <NoticeTitle>{s.body}</NoticeTitle>
+              </NoticeBody>
+            </Notice>
+          </Section>
+
+          <Section title="Tokens">
+            <View className="flex-row flex-wrap items-center gap-3">
+              <TokenStub value={14} now notchClassName="bg-background" />
+              <TokenStub value={15} notchClassName="bg-background" />
+              <TokenStub value={7} notchClassName="bg-background" />
+            </View>
+            <View className="items-center">
+              <TokenStub value={19} size="hero" notchClassName="bg-background" />
+            </View>
+          </Section>
+
+          <Section title="People and tiles">
+            <View className="flex-row flex-wrap gap-3">
+              <PatientIcon group="man" />
+              <PatientIcon group="woman" />
+              <PatientIcon group="child" />
+              <PatientIcon group="senior" />
+            </View>
+            <View className="flex-row flex-wrap gap-3">
+              <SpecialtyTile specialty="general_medicine" />
+              <SpecialtyTile specialty="pediatrics" />
+              <SpecialtyTile specialty="orthopedics" />
+              <SpecialtyTile specialty="cardiology" />
+              <SessionTile part="morning" />
+              <SessionTile part="afternoon" />
+              <SessionTile part="evening" />
+            </View>
+          </Section>
+
+          <Section title="Option cards">
+            {(["man", "woman", "senior"] as const).map((group) => (
+              <OptionCard key={group} title={s.patient} caption={s.meta} selected={option === group} onPress={() => setOption(group)} leading={<PatientIcon group={group} />} />
+            ))}
+          </Section>
+
+          <Section title="Dates">
+            <DateChipStrip days={days} value={day} onChange={setDay} />
+          </Section>
+
+          <Section title="Queue">
+            <QueueRow token={14} now name={s.patient} meta={s.meta} />
+            <QueueRow
+              token={15}
+              name={s.patient}
+              meta={s.meta}
+              trailing={
+                <Button variant="add" size="sm">
+                  <ButtonText>{s.checkIn}</ButtonText>
+                </Button>
+              }
+            />
+            <QueueRow
+              token={16}
+              name={s.patient}
+              meta={s.meta}
+              trailing={
+                <Badge variant="mint">
+                  <BadgeText>{t("enums.appointment_status.checked_in")}</BadgeText>
+                </Badge>
+              }
+            />
+          </Section>
+
+          <Section title="Session card">
+            {(["live", "paused", "upcoming"] as const).map((status) => (
+              <SessionCard
+                key={status}
+                status={status}
+                statusLabel={t(`enums.session_status.${status === "upcoming" ? "scheduled" : status}`)}
+                specialty={status === "live" ? "general_medicine" : status === "paused" ? "pediatrics" : "orthopedics"}
+                specialtyLabel={t(`specialties.${status === "live" ? "general_medicine" : status === "paused" ? "pediatrics" : "orthopedics"}`)}
+                doctorName={s.doctor}
+                time="09:00 – 13:00"
+                chamber="101"
+                counts={status === "upcoming" ? { done: 0, waiting: 0, booked: 14, limit: 25 } : { done: 12, waiting: 8, booked: 4, limit: 35 }}
+                countLabels={{ done: t("session.done"), waiting: t("session.waiting"), booked: t("session.booked") }}
+              />
+            ))}
+          </Section>
+
+          <Section title="Loading">
+            <Skeleton className="h-16 rounded-xl" />
+          </Section>
+
+          <ContactFooter onPress={() => {}} />
+          <View className="flex-row items-center gap-2">
+            <Icon as={Info} size="sm" className="text-muted-foreground" />
+            <Text variant="caption" className="flex-1 text-muted-foreground">
+              The dock and + button below are pinned the way inner and tab screens use them.
+            </Text>
           </View>
-        </Section>
-
-        <Section title="Alerts">
-          <Alert variant="mint">
-            <AlertIcon as={CircleCheck} />
-            <AlertText>Patient checked in successfully</AlertText>
-            <AlertClose accessibilityLabel="Dismiss" />
-          </Alert>
-          <Alert variant="butter">
-            <AlertIcon as={Bell} />
-            <AlertText>Offline. Showing the last saved queue.</AlertText>
-          </Alert>
-          <Alert variant="rose">
-            <AlertIcon as={CircleAlert} />
-            <AlertText>Something went wrong. Please try again.</AlertText>
-          </Alert>
-        </Section>
-
-        <Section title="Tags and badges">
-          <View className="flex-row flex-wrap gap-2">
-            <Badge variant="butter">
-              <BadgeIcon as={Clock} />
-              <BadgeText>Waiting</BadgeText>
-            </Badge>
-            <Badge variant="mint">
-              <BadgeText>आ गए</BadgeText>
-            </Badge>
-            <Badge variant="lilac">
-              <BadgeText>Follow-up</BadgeText>
-            </Badge>
-            <Badge variant="sky">
-              <BadgeText>Paediatrics</BadgeText>
-            </Badge>
-            <Badge variant="rose">
-              <BadgeIcon as={CircleAlert} />
-              <BadgeText>Priority</BadgeText>
-            </Badge>
-            <Badge variant="neutral">
-              <BadgeText>Not arrived</BadgeText>
-            </Badge>
-          </View>
-        </Section>
-
-        <Section title="Loading">
-          <Skeleton className="h-16 rounded-2xl" />
-        </Section>
-      </ScrollView>
+        </ScrollView>
+        <BottomDock
+          aboveTabBar={false}
+          primary={
+            <Button variant="primary">
+              <ButtonIcon as={Calendar} />
+              <ButtonText>{s.book}</ButtonText>
+            </Button>
+          }
+        />
+        <View className="absolute bottom-60 right-0">
+          <Fab accessibilityLabel={s.inner} onPress={() => {}} />
+        </View>
+      </View>
     </>
   );
 }

@@ -15,11 +15,11 @@ const UIAvatar = createAvatar({
 });
 
 const avatarStyle = tva({
-  base: 'relative flex h-12 w-12 shrink-0 rounded-full bg-muted items-center justify-center group-[.avatar-group]/avatar-group:-ml-2.5',
+  base: 'relative flex h-10 w-10 shrink-0 rounded-full bg-avatar items-center justify-center group-[.avatar-group]/avatar-group:-ml-2.5',
 });
 
 const avatarFallbackTextStyle = tva({
-  base: 'text-foreground text-xs font-medium text-transform:uppercase',
+  base: 'text-inverse-foreground font-sans-bold text-[14px] uppercase',
 });
 
 const avatarGroupStyle = tva({
@@ -27,7 +27,7 @@ const avatarGroupStyle = tva({
 });
 
 const avatarBadgeStyle = tva({
-  base: 'absolute h-3 w-3 rounded-full border-2 border-background right-0 bottom-0 bg-green-500',
+  base: 'absolute h-3 w-3 rounded-full border-2 border-background right-0 bottom-0 bg-live-edge',
 });
 
 const avatarImageStyle = tva({

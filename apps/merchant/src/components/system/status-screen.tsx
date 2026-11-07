@@ -21,7 +21,7 @@ export function StatusScreen({ title, body, actionLabel, onAction }: StatusScree
         {body}
       </Text>
       {actionLabel && onAction ? (
-        <Button variant="primary" size="lg" onPress={onAction}>
+        <Button variant="primary" size="auth" onPress={onAction}>
           <ButtonText>{actionLabel}</ButtonText>
         </Button>
       ) : null}

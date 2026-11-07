@@ -1,0 +1,289 @@
+# DESIGN.md: ArogyaSetu Staff · Setu Light
+
+**Status:** approved, 6 Nov 2026
+**Source:** the 39 approved screens in *Generated Take 1 (6 Nov, reviewed)*, after the emil-design-eng + apple-design review pass.
+**Platform:** Expo React Native (iOS, Android, web) + a 1280px landscape waiting-room display.
+**Companion:** the "ArogyaSetu Setu Light" design system artifact (tokens, component previews, logo, reference screens).
+
+This file is the single reference for building the app's UI. If code and this file disagree, this file wins until it's updated.
+
+---
+
+## 1. Principles
+
+1. **One obvious action.** Exactly one peach (`primary`) button per screen. On inner screens it's pinned in a bottom dock.
+2. **Colour means status.** The four status colours each have one meaning. Identity colours (sky, lilac) never mean status.
+3. **The token is the hero.** Queue numbers sit in a notched ticket stub, as plain numbers (no "#", no leading zeros), the same on the phone, the slip and the TV. In Hindi and Marathi they use Devanagari digits (§3a).
+4. **Calm surfaces, lifted focus.** Resting cards are flat (`shadow-rest`). Only focus objects lift (`shadow-card`).
+5. **Fast and forgiving.** 44pt minimum touch targets. Instant press feedback. No animation on actions repeated all day.
+6. **Three languages.** English, हिंदी and मराठी, each with its own type scale (section 3a).
+
+---
+
+## 2. Colour tokens
+
+### Surfaces and text
+| Token | Hex | Use |
+|---|---|---|
+| `bg` | #FFFAF4 | Page background |
+| `card` | #FFFFFF | Cards, inputs on the page, rows, sheets |
+| `ink` | #2B1A10 | Text and icons (16:1 on bg) |
+| `muted` | #6B5A4C | Captions, meta, inactive tabs (6.3:1) |
+| `placeholder` | #6F5F52 | Input placeholder (6.1:1) |
+| `border` | #F3E2D4 | Rare hairlines |
+| `field` | #F7F1EA | Input fill **inside** a white card |
+| `scrim` | rgba(43,26,16,.35) | Behind sheets |
+
+### Brand and action
+| Token | Hex | Use |
+|---|---|---|
+| `primary` | #FFB27A | The one main button, the NOW token stub, the round + button. Ink text on it (9.5:1) |
+| `strong` | #A8481A | Selected borders, links, accent icons, add-button outline and text (5.8:1 on white) |
+| `tint` | #FFEBDC | Token stubs, active tab pill, now-serving panel, Owner/Now badge |
+| `tint-2` | #F8F1EA | Sub-panels |
+| `tonal` | #F3ECE5 | Secondary buttons, back circle, language pill |
+| `selected-fill` | #FFF6EF | Fill of a selected option card, date chip or session card |
+| `switch-off` | #968676 | Unselected radio ring, switch off-track (3.5:1) |
+| `avatar` | #8A4B22 | Account avatar |
+
+### Status (pastel + ink pairs; every ink is ≥ 6.5:1 on its pastel)
+| Meaning | Fill / Ink | Examples |
+|---|---|---|
+| Done, live, available, confirmed, active | `mint` #CFF0E0 / `mint-ink` #1C5A41 | Live, Checked In, Done, Verified, Staff role |
+| Waiting, paused, warning, invited, due | `butter` #FFF0BF / `butter-ink` #6B4E00 | Waiting, Paused, Invited, Due, New Time |
+| Upcoming, booked, not arrived | `neutral` #F3E9DF / `neutral-ink` #54483D | Upcoming, Booked, Display role |
+| Cancelled, full, priority, destructive | `rose` #FBD9DF / `rose-ink` #8C2540 | Cancelled, Full, Priority, Cancel Booking |
+
+### Identity only (never status)
+| Token | Use |
+|---|---|
+| `sky` #CFE6FA / `sky-ink` #1E4A78 | Male patient, General Medicine, Doctor role |
+| `lilac` #E4DCFA / `lilac-ink` #48338C | Senior patient, Admin role, Evening session |
+| `rose`, `butter` (as tiles) | Female patient and Pediatrics; child patient, Orthopedics and Morning session |
+
+### Session edge colours
+`live-edge` #2E8B63 · `paused-edge` #E0A800 · `upcoming-edge` #B8A898 · `booked-seg` #F2A06A. These are used only for the 6px session-card stripes and the progress-bar segments.
+
+---
+
+## 3. Typography
+
+**Font families:**
+- Plus Jakarta Sans (400 to 800, plus italic 400 for the tagline) for all text.
+- Noto Sans Devanagari (static TTFs, 400–800) for Hindi and Marathi. Bundle both as font files (`expo-font`); don't rely on system fonts, which differ between phones.
+- Numbers use tabular figures.
+
+| Style | Size / line | Weight | Tracking | Use |
+|---|---|---|---|---|
+| `token-hero` | 64 / 64 | 800 | −3% | Token on the slip (TV NOW SERVING: 132) |
+| `splash-name` | 28 / 34 | 700 | −2% | Brand on splash, in `strong` |
+| `page-title` | 26 / 31 | 700 | −1.5% | Tab and auth screen titles |
+| `inner-title` | 20 / 25 | 700 | −1% | Inner header title and profile names. Never wraps |
+| `section` | 17 / 22 | 700 | −1% | Section labels |
+| `button` | 16 / 20 | 600 | 0 | Full-width buttons |
+| `row-title` | 16 / 21 | 600 | 0 | Names and option titles |
+| `body` | 15 / 22 | 400 | 0 | Body and field values |
+| `label` | 15 / 19 | 600 | 0 | Field labels |
+| `caption` | 13 / 18 | 400 | 0 | Meta lines, helper text (muted) |
+| `badge` | 13 / 18 | 600 | 0 | Badges and chips |
+| `token-label` | 11 / 12 | 700 | +8%, uppercase | TOKEN / NOW / NOW SERVING only |
+| `dev-body` | 15 / 23 | 500 to 600 | 0 | Devanagari UI text |
+
+**Casing:**
+- **Title Case:** screen titles and buttons.
+- **Sentence case:** section labels, field labels, toggle labels, helper text and links.
+
+### 3a. Hindi and Marathi typography
+*Revised 6 Nov 2026 after review: line heights raised to at least 1.5×, the 14px minimum applied everywhere, Devanagari digits for tokens, static font files, corrected sample text.*
+
+Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its Devanagari twin (Noto Sans Devanagari at the same weights as English: 400, 500, 600, 700, 800). In React Native, pick `fontFamily`, `fontSize` and `lineHeight` from the locale in one shared `<Text>` wrapper.
+
+| Style | English | Hindi and Marathi (hi-* / mr-*) | Sample hi / mr |
+|---|---|---|---|
+| token-hero | 64/64 800 | 64/80 800 | १९ |
+| token (stub number) | 22/26 800 | 22/28 800 | १५ |
+| page-title | 26/31 700 | 26/40 700 | आज · शुक्र, 6 नव॰ / आज · शुक्र, 6 नोव्हें |
+| inner-title | 20/25 700 | 20/30 700 | नई बुकिंग · टोकन १९ / नवीन बुकिंग · टोकन १९ |
+| section | 17/22 700 | 17/26 700 | मरीज़ (3) / रुग्ण (3) |
+| button | 16/20 600 | 17/26 600 | बुक करें · ₹500 / बुक करा · ₹500 |
+| row-title | 16/21 600 | 17/26 600 | रमेश पाटील |
+| body | 15/22 400 | 16/24 400 | हर मरीज़ एक अतिथि है। सुबह 09:00 – 13:00 / प्रत्येक रुग्ण हा अतिथी आहे. सकाळी 09:00 – 13:00 |
+| label | 15/19 600 | 16/24 600 | मोबाइल नंबर / मोबाईल नंबर |
+| caption | 13/18 400 | 14/21 400 | 54 वर्ष · पुरुष · ID K7M2-X9QA / 54 वर्षे · पुरुष · ID K7M2-X9QA |
+| badge | 13/18 600 | 14/21 600 | प्रतीक्षा में · 4 / प्रतीक्षेत · 4 |
+| token-label | 11/12 700 +8% caps | 14/20 700 | टोकन · अभी / टोकन · आता |
+
+**Rules:**
+- **Size:** every text style up to 17px is one step larger than English (13→14, 15→16, 16→17), so Devanagari reads the same size as Latin and keeps the same hierarchy (row-title stays a step above body; label equals body, as in English). Titles keep the English size. Nothing is below 14px, including the token label.
+- **Line height:** at least 1.5× for every style. Noto Sans Devanagari's line box is 1.30em but its stacked matras and conjuncts reach 1.9em, so anything tighter clips on Android and collides between lines.
+- **Letter spacing:** always 0, and no case changes.
+- **Font files:** the five static weights in `05 Design System/fonts/` (`NotoSansDevanagari-Regular|Medium|SemiBold|Bold|ExtraBold.ttf`). These are the exact files the app bundles; React Native picks each weight by file name, so a variable font is not used.
+- **Digits:** token numbers use Devanagari digits (१९) in Noto Sans Devanagari 800 when the app is in Hindi or Marathi; the token slip and the TV follow the language they are shown in. Times, dates, phone numbers, Patient IDs, counts and money stay in Plus Jakarta Sans tabular 0–9 in every language. The `DevanagariType` card shows each case.
+- **Dates:** localise weekday and month names with the platform formatter ("शुक्र, 6 नव॰" in Hindi, "शुक्र, 6 नोव्हें" in Marathi); the day number stays tabular Latin. Marathi formats with Devanagari digits by default, so always format with the `-u-nu-latn` extension (`mr-u-nu-latn`, `hi-u-nu-latn`).
+- **Language names** (हिंदी, मराठी in the language switch and pill) always use the Devanagari face, even in English UI; Plus Jakarta Sans has no Devanagari glyphs.
+- **Width:** Hindi runs about 15% wider than English and Marathi about 20%.
+  - Titles truncate with an ellipsis.
+  - Buttons and chips grow wider, not taller.
+  - Test at 130% font scale.
+- **Optical centring:** button labels get 3px extra top padding.
+- **Strings:** separate Hindi and Marathi files, since Marathi uses "." and ळ and different verb forms. Have native speakers review both before release.
+
+---
+
+## 4. Space, radius, shadow
+
+- **Spacing:** 4 · 8 · 12 · 16 · 20 · 24 (`space-1` to `space-6`). The screen gutter is 16, card padding 16, and the gap between sections 16 to 20.
+- **Sizes:**
+  - `tap-min` 44 (48dp on Android)
+  - `button-h` 52 in docks, 56 on auth screens
+  - `tabbar-h` 80
+- **Radius:**
+  - `r-sm` 12: token stubs, small icon buttons
+  - `r-md` 14: segmented controls, notices
+  - `r-lg` 16: buttons, inputs, date chips
+  - `r-xl` 18: option cards, queue rows
+  - `r-2xl` 20: cards
+  - `r-3xl` 22: session, profile cards and TV columns
+  - `r-pill` 999: chips, badges, switches, avatar, round + button
+- **Shadow:**
+  - `shadow-rest` `0 1px 3px rgba(43,26,16,.06)`: every resting card, row, chip and plain input
+  - `shadow-card` `0 4px 14px rgba(43,26,16,.10), 0 1px 3px rgba(43,26,16,.06)`: session cards, now-serving panel, token slip, profile headers, queue rows
+  - `shadow-fab` `0 8px 22px rgba(168,72,26,.28), 0 2px 6px rgba(43,26,16,.10)`: the round + button
+- **Borders:** cards use shadow, not borders. The only coloured borders are selection (2px `strong`), the add-button outline (1.5px `strong`) and the session status edges (6px, left **and** right).
+
+---
+
+## 5. Components
+
+| Component | Spec |
+|---|---|
+| **Button** | **Primary:** `primary` with ink text, one per screen. **Secondary:** `tonal`, never white. **Destructive:** `rose`/`rose-ink`. **Add:** white with a 1.5px `strong` border and text. All have a leading Lucide icon (18–20) and a Title Case label. Edit screens pair **Save** with **Discard**. |
+| **TokenStub** | `tint` ticket, 12px radius, 5px notches on both sides, with `token-label` above the number. **NOW:** `primary`. Plain numbers; Devanagari digits in Hindi and Marathi. |
+| **Badge** | Pill, `badge` style. Live states add a leading dot. Colour from the status map. |
+| **Chip** | White with `shadow-rest`. **Selected:** white with a 1.5px `strong` border and `strong` text. Optional count pill. Rows scroll sideways. |
+| **SegmentedControl** | `tonal` track. **Selected:** white with an inset 1.5px `strong` ring. Used for language, gender and Active/Pending. |
+| **Switch row** | The whole row is tappable. Sentence-case label, optional helper line. **On:** `primary`. **Off:** `switch-off`. |
+| **Input** | Label above. **On the page:** white with `shadow-rest`. **Inside a card:** `field`. Leading icon in `muted`. 44px trailing icon button. |
+| **OptionCard** | Radio card. **Selected:** 2px `strong` border with `selected-fill`. Leading person icon or tile. |
+| **DateChip strip** | Today / Tomorrow / weekday, then "6 Nov". A third line only when useful ("Fri", "+7 days"). Selected = `strong` border and text. A calendar button opens the full picker. |
+| **Session card** | 6px status edges on both sides, `shadow-card`. Specialty tile, name and status badge. A time · chamber line. A progress bar (Done / Waiting / Booked / free). Three count tiles. |
+| **QueueRow** | Token stub, name (never wraps), meta, then a status badge or an orange-outline small action (Check In / Call Next). In call order. |
+| **Notice** | **Warning:** butter. **Success:** mint. **Info:** tonal. Bold consequence first, one detail line. At most one per screen. |
+| **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
+| **Headers** | **Auth:** back, mini logo, ArogyaSetu + STAFF pill, EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
+| **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
+| **Bottom dock** | Pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. |
+| **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
+| **Contact us footer** | At the very bottom of every auth and onboarding screen. |
+
+**Icons:**
+- Lucide (`lucide-react-native`), stroke 2, 18–20px, coloured `strong` for accents and `muted` for meta.
+- Tabler for the patient figures.
+- No emoji, no "#" glyph.
+
+---
+
+## 6. Content and voice
+
+- **Words:**
+
+  | Use | Not |
+  | --- | --- |
+  | Booking | appointment |
+  | Book | Book Appointment (on the New Booking button) |
+  | Check In | check-in |
+  | Walk In | walk-in |
+  | Now serving | now seeing |
+  | Checkout | done / close visit |
+  | Discard | Cancel (when leaving an edit) |
+
+  "Cancel" only means cancelling a booking or session.
+- **Roles:** Doctor, Staff, Admin and Display, plus an Owner badge.
+- **Formats:**
+  - 24-hour times: "09:00 – 13:00"
+  - dates: "Fri, 6 Nov"
+  - people: "54 M · ID K7M2-X9QA"
+  - phones: "+91 98220 44109"
+  - tokens: "19" ("१९" in Hindi and Marathi)
+- **Patient search:** phone number then tapping a name, or Patient ID. Patient names are never typed into search.
+- **Supporting text only when it adds meaning.** Notices lead with the consequence.
+- **v1 scope:** no fees except as information (₹500, "Paid at the desk" / "Due" at checkout). No automatic SMS or WhatsApp (patients get the share sheet). No ABDM. No audio.
+
+---
+
+## 7. Motion
+
+| What | Spec |
+|---|---|
+| Easing | `cubic-bezier(.23,1,.32,1)` for entering and leaving. Never ease-in. UI under 300ms |
+| Press | Scale .97 (cards .98), 60ms in, 160ms out. In RN: `withTiming(.97,{duration:80})`, then release `withSpring(1,{stiffness:439,damping:42})` |
+| Toggles | `withSpring` stiffness 632, damping 50. Thumb and track colour driven from one value |
+| Sheets | `@gorhom/bottom-sheet`, spring stiffness 439 / damping 34 after a flick, damping 42 when opened or closed in code. Drag to dismiss with velocity |
+| Queue reflow | `LinearTransition.springify().stiffness(322).damping(36)`. Crossfade the NOW number in 200ms |
+| Tab switch | No animation |
+| Splash | Logo visible from the first frame (matches the native splash). A "lub-dub" every 1.4s (+7%, dip, +4%). The background glow (01a) or watermark (01b) beats twice, then rests. A heart-trace loader runs until the app is ready. 200ms fade out |
+| TV | When the NOW token changes: one column highlight (`primary` → `tint`, 1.2s, once) and a 250ms number crossfade |
+| Reduce motion | No movement. Opacity and colour changes only. Content is always visible |
+
+---
+
+## 8. Layout patterns
+
+- **Phone frame:** 390pt wide, 16pt gutter.
+- **Tab screen:** header, large title (+ date or count), optional search, filter chips or a segmented control, content, round + button, tab bar.
+- **Inner screen:** inner header, a label above each card section, pinned dock, tab bar.
+- **Auth and onboarding screen:** Setu header, title, steps (if any), fields, primary, secondary, "Contact us" at the bottom.
+- **TV (1280 × 800):**
+  - Header: logo, hospital, Live, clock.
+  - Three doctor columns: status edges, NOW SERVING stub or status block, a chamber pill aligned across columns, and "Next in queue" as TOKEN stubs.
+  - Footer: in English, Hindi and Marathi.
+  - Margins 48 horizontal, 32 vertical.
+  - Minimum text sizes: TOKEN 18, labels 22, specialty 20.
+
+---
+
+## 9. Accessibility
+
+- **Text contrast:** ≥ 4.5:1 (every token pair above passes).
+- **Controls and focus rings:** ≥ 3:1.
+- **Focus ring:** 3px `rgba(168,72,26,.35)` at 3px offset, distinct from the selected border.
+- **Touch targets:** 44pt (48dp on Android). Use hit slop where the visual control is smaller: chips, `btn-sm`, avatar, copy and call buttons, steppers.
+- **Text scaling:** test at 130% system font size. Set `maxFontSizeMultiplier` ≈1.3 on token stubs, tab labels and badges.
+- **Android:** no backdrop blur; use opaque `rgba(255,250,244,.96)`.
+- **Reduced transparency:** the app bar, tab bar and dock become solid `bg`.
+
+---
+
+## 10. Screen inventory (approved)
+
+| # | Screen | Role / tab |
+|---|---|---|
+| 01a, 01b | Splash: glow bloom, breathing watermark | — |
+| 02 | Sign In | — |
+| 02b | Choose Hospital | — |
+| 03a, 03b | Reset Password: verify email, new password | — |
+| 04a, 04a2, 04b, 04c, 04d | Register Hospital: owner, existing owner, hospital, team, success | — |
+| 05a, 05b | Join with Invite Code, accept | — |
+| 06 | Today | Staff / Owner |
+| 07 | Session Board | Staff / Owner |
+| 08 | My Queue | Doctor |
+| 09 | Public Display (TV) | Display |
+| 10 | Booking (detail) | Today |
+| 11 | Patients | Patients |
+| 12 | New Booking | Today |
+| 13 | Booked (token slip) | Today |
+| 15 | Cancel Booking | Today |
+| 16 | Mark Priority | Today |
+| 17 | Checkout + follow-up | Today |
+| 18 | End Session | My queue |
+| 19, 19b, 19c | Patient: view, new, edit | Patients |
+| 20 | Doctor profile | Staff |
+| 21 | Session (weekly block) | Staff |
+| 22 | Change a Day | Staff |
+| 23 | Staff | Staff |
+| 24 | Add Staff | Staff |
+| 25, 25b | Staff Member: active, pending invite | Staff |
+| 26 | Account | avatar |
+| 27 | Hospital Settings | Account |
+| 28 | Bookings | Bookings |
+| 29 | Schedule | Doctor |

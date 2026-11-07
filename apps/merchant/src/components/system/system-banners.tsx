@@ -1,8 +1,8 @@
-import { CircleAlert, WifiOff } from "lucide-react-native";
+import { CircleAlert, WifiOff } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Alert, AlertIcon, AlertText } from "@/components/ui/alert";
+import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { useOnline } from "@/hooks/use-online";
 
 export function SystemBanners({ suspended }: { suspended: boolean }) {
@@ -14,16 +14,20 @@ export function SystemBanners({ suspended }: { suspended: boolean }) {
   return (
     <View className="gap-2 bg-background px-4 py-2">
       {online ? null : (
-        <Alert variant="butter">
-          <AlertIcon as={WifiOff} />
-          <AlertText>{t("common.offline")}</AlertText>
-        </Alert>
+        <Notice variant="warning">
+          <NoticeIcon as={WifiOff} />
+          <NoticeBody>
+            <NoticeTitle>{t("common.offline")}</NoticeTitle>
+          </NoticeBody>
+        </Notice>
       )}
       {suspended ? (
-        <Alert variant="butter">
-          <AlertIcon as={CircleAlert} />
-          <AlertText>{t("system.suspendedBody")}</AlertText>
-        </Alert>
+        <Notice variant="warning">
+          <NoticeIcon as={CircleAlert} />
+          <NoticeBody>
+            <NoticeTitle>{t("system.suspendedBody")}</NoticeTitle>
+          </NoticeBody>
+        </Notice>
       ) : null}
     </View>
   );

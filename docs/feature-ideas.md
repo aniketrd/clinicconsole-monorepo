@@ -34,3 +34,5 @@
 - Ayushman Bharat and insurance claims
 - Find a hospital listing in the patient app
 - Usage analytics
+- Owner overview card on Today (named in the Setu Light design, not designed yet)
+- "Invite sent" sheet after Add Staff (named in the Setu Light design, not designed yet)

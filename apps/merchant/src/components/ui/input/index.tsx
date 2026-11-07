@@ -21,31 +21,39 @@ const UIInput = createInput({
 });
 
 
+// plain: on the page, white with a resting shadow. field: inside a white card.
 const inputStyle = tva({
-  base: 'min-h-[52px] w-full flex-row items-center gap-3 overflow-hidden rounded-lg border-[1.5px] border-border bg-card px-4 data-[focus=true]:border-2 data-[focus=true]:border-ring data-[focus=true]:web:outline-none data-[invalid=true]:border-2 data-[invalid=true]:border-rose-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
+  base: 'min-h-[52px] w-full flex-row items-center gap-3 rounded-lg border-[1.5px] border-transparent px-3.5 data-[focus=true]:border-2 data-[focus=true]:border-strong data-[focus=true]:web:outline-none data-[invalid=true]:border-2 data-[invalid=true]:border-rose-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
+  variants: {
+    variant: {
+      plain: 'bg-card shadow-rest',
+      field: 'bg-field',
+    },
+  },
 });
 
 const inputIconStyle = tva({
   base: 'justify-center items-center text-muted-foreground fill-none h-5 w-5',
 });
 
+// Trailing actions (show password, scan) are full 44pt targets.
 const inputSlotStyle = tva({
-  base: 'justify-center items-center web:disabled:cursor-not-allowed',
+  base: 'min-h-11 min-w-11 justify-center items-center web:disabled:cursor-not-allowed',
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 py-1 text-base text-foreground ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  base: 'flex-1 py-1 text-[16px] text-foreground ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
 });
 
 type IInputProps = React.ComponentProps<typeof UIInput> &
   VariantProps<typeof inputStyle> & { className?: string };
 const Input = React.forwardRef<React.ComponentRef<typeof UIInput>, IInputProps>(
-  function Input({ className, ...props }, ref) {
+  function Input({ className, variant = 'plain', ...props }, ref) {
     return (
       <UIInput
         ref={ref}
         {...props}
-        className={inputStyle({ class: className })}
+        className={inputStyle({ variant, class: className })}
         context={{}}
       />
     );
@@ -105,7 +113,7 @@ const InputField = React.forwardRef<
       ref={ref}
       {...props}
       className={inputFieldStyle({
-        class: `${isDevanagari ? 'font-deva-regular' : ''} ${className ?? ''}`,
+        class: `${isDevanagari ? 'font-deva-regular' : 'font-sans-regular'} ${className ?? ''}`,
       })}
       placeholderTextColorClassName="accent-placeholder"
       cursorColorClassName="accent-strong"

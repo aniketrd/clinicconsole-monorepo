@@ -7,7 +7,11 @@
     "comingSoon": "यह स्क्रीन जल्द आ रही है।",
     "somethingWrong": "कुछ गड़बड़ हो गई",
     "offlineTitle": "आप ऑफ़लाइन हैं",
-    "offlineNoData": "जारी रखने के लिए इंटरनेट से जुड़ें।"
+    "offlineNoData": "जारी रखने के लिए इंटरनेट से जुड़ें।",
+    "back": "वापस",
+    "language": "भाषा",
+    "account": "खाता",
+    "contactUs": "संपर्क करें"
   },
   "tabs": {
     "today": "आज",
@@ -78,7 +82,7 @@
       "other": "अन्य"
     },
     "session_status": {
-      "scheduled": "निर्धारित",
+      "scheduled": "आगामी",
       "live": "चालू",
       "paused": "विराम पर",
       "ended": "समाप्त",
@@ -190,5 +194,16 @@
     "too_short": "{{field}} बहुत छोटा है।",
     "unknown": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
     "unknown_field": "आपकी लिखी जानकारी जाँचें।"
+  },
+  "token": {
+    "label": "टोकन",
+    "now": "अभी",
+    "nowServing": "अभी देख रहे हैं"
+  },
+  "session": {
+    "done": "पूरे",
+    "waiting": "प्रतीक्षा में",
+    "booked": "बुक",
+    "nextInLine": "अगले मरीज़"
   }
 }

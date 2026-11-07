@@ -1,4 +1,4 @@
-import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
+import { Minus, Plus, type LucideIcon } from '@/components/icons';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -56,7 +56,7 @@ function Stepper({
     <View
       accessibilityRole="adjustable"
       accessibilityValue={{ now: value, min, max }}
-      className={`flex-row items-center justify-between rounded-full border-[1.5px] border-border bg-card px-1 ${
+      className={`flex-row items-center justify-between rounded-full bg-card px-1 shadow-rest ${
         className ?? ''
       }`}
     >

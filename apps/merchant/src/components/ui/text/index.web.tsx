@@ -5,7 +5,26 @@ import { textStyle } from './styles';
 
 type ITextProps = React.ComponentProps<'span'> & VariantProps<typeof textStyle> & {
   variant?: TypeVariant;
+  // React Native props shared with the native Text, mapped to the DOM below.
+  numberOfLines?: number;
+  accessibilityRole?: string;
+  maxFontSizeMultiplier?: number;
 };
+
+// Line clamping that works with the base whitespace-pre-wrap: one line
+// truncates with an ellipsis, more lines use the line-clamp box.
+function clampStyle(lines?: number): React.CSSProperties | undefined {
+  if (!lines) return undefined;
+  if (lines === 1) {
+    return { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+  }
+  return {
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: lines,
+  };
+}
 
 const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(
   function Text(
@@ -21,12 +40,18 @@ const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(
       sub,
       italic,
       highlight,
+      numberOfLines,
+      accessibilityRole,
+      maxFontSizeMultiplier: _maxFontSizeMultiplier,
+      style,
       ...props
     }: { className?: string } & ITextProps,
     ref
   ) {
     return (
       <span
+        role={accessibilityRole === 'header' ? 'heading' : accessibilityRole}
+        style={{ ...clampStyle(numberOfLines), ...style }}
         className={textStyle({
           isTruncated: isTruncated as boolean,
           bold: bold as boolean,

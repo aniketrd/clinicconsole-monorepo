@@ -3,14 +3,21 @@ import { isWeb } from '@gluestack-ui/utils/nativewind-utils';
 const baseStyle = isWeb ? 'flex flex-col relative z-0' : '';
 
 export const cardStyle = tva({
-  base: `${baseStyle} flex-col rounded-2xl border-[1.5px] border-border bg-card`,
+  // Cards are white with a shadow, never a border. focus lifts the few
+  // things that need attention: session cards, now serving, the token slip.
+  base: `${baseStyle} flex-col rounded-2xl bg-card`,
   variants: {
+    variant: {
+      rest: 'shadow-rest',
+      focus: 'shadow-card',
+    },
     size: {
       default: 'gap-3 p-4',
       sm: 'gap-2 p-2.5',
     },
   },
   defaultVariants: {
+    variant: 'rest',
     size: 'default',
   },
 });

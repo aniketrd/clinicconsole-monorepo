@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 -->
+<!doctype html><html><head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap">
+<style>
+html,body{margin:0;background:var(--bg)}
+.cv{position:relative;width:960px;height:288px;overflow:hidden;background:var(--bg);font-family:var(--font-sans)}
+.cv svg{position:absolute;inset:0;width:960px;height:288px}
+.peach{fill:var(--primary)} .strong{fill:var(--strong)} .tint{fill:var(--tint)} .mint{fill:var(--mint)} .tonal{fill:var(--tonal)}
+.slab{rx:var(--r-3xl)} .tk{rx:var(--r-sm)}
+.txt{position:absolute;left:40px;bottom:36px;width:440px}
+.name{margin:0;font-weight:800;font-size:72px;line-height:.95;letter-spacing:-.03em;color:var(--ink)}
+.tag{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+</style></head><body>
+<div class="cv">
+<svg viewBox="0 0 960 288" aria-hidden="true">
+<!-- blocks: primary 200x288 slab (r-3xl), strong 180x150 bleeding top-right, tint 180x122, mint 48x112 column, tonal 48x64
+     arrangement: one tall peach slab with satellites, strong and tint stacked flush against the right edge
+     pattern: ticket stubs (the TokenStub motif: rect r-sm with two notches) — "the token is the hero" in the README
+     scales: tickets 64x72 at a 16px gap (space-4), notch radius 6, blocks gap 16 (space-4), radii r-3xl and r-sm -->
+<rect class="mint slab" x="496" y="160" width="48" height="128"/>
+<rect class="tonal slab" x="496" y="64" width="48" height="80"/>
+<rect class="peach slab" x="560" y="0" width="204" height="288"/>
+<rect class="strong slab" x="780" y="-22" width="200" height="172"/>
+<rect class="tint slab" x="780" y="166" width="200" height="144"/>
+<g>
+ <rect class="tint tk" x="580" y="24" width="72" height="72"/><circle class="peach" cx="580" cy="60" r="6"/><circle class="peach" cx="652" cy="60" r="6"/>
+ <rect class="tint tk" x="672" y="24" width="72" height="72"/><circle class="peach" cx="672" cy="60" r="6"/><circle class="peach" cx="744" cy="60" r="6"/>
+ <rect class="tint tk" x="580" y="112" width="72" height="72"/><circle class="peach" cx="580" cy="148" r="6"/><circle class="peach" cx="652" cy="148" r="6"/>
+ <rect class="strong tk" x="672" y="112" width="72" height="72"/><circle class="peach" cx="672" cy="148" r="6"/><circle class="peach" cx="744" cy="148" r="6"/>
+ <rect class="tint tk" x="580" y="200" width="72" height="72"/><circle class="peach" cx="580" cy="236" r="6"/><circle class="peach" cx="652" cy="236" r="6"/>
+ <rect class="tint tk" x="672" y="200" width="72" height="72"/><circle class="peach" cx="672" cy="236" r="6"/><circle class="peach" cx="744" cy="236" r="6"/>
+ <rect class="peach tk" x="800" y="40" width="72" height="72"/><circle class="strong" cx="800" cy="76" r="6"/><circle class="strong" cx="872" cy="76" r="6"/>
+ <rect class="peach tk" x="888" y="40" width="72" height="72"/><circle class="strong" cx="888" cy="76" r="6"/>
+</g>
+</svg>
+<div class="txt"><h1 class="name">ArogyaSetu<br>Setu Light</h1><p class="tag">Warm, calm and clinical. Every patient is an atithi.</p></div>
+</div>
+</body></html>

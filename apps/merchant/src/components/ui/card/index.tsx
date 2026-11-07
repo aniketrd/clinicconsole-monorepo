@@ -11,9 +11,9 @@ type ICardProps = React.ComponentPropsWithoutRef<typeof View> &
   };
 
 const Card = React.forwardRef<React.ComponentRef<typeof View>, ICardProps>(
-  function Card({ className, size = 'default', ...props }, ref) {
+  function Card({ className, size = 'default', variant = 'rest', ...props }, ref) {
     return (
-      <View className={cardStyle({ size, class: className })} {...props} ref={ref} />
+      <View className={cardStyle({ size, variant, class: className })} {...props} ref={ref} />
     );
   }
 );

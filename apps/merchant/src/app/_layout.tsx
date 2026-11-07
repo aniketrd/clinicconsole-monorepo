@@ -1,9 +1,9 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { Uniwind } from "uniwind";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { useTokenColors } from "@/hooks/use-token-colors";
@@ -13,11 +13,19 @@ import { useAuthStore } from "@/stores/auth-store";
 import "@/global.css";
 
 SplashScreen.preventAutoHideAsync();
+// Setu Light only for now; set before the first render so a dark device
+// never shows a frame without tokens.
+Uniwind.setTheme("light");
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const authReady = useAuthStore((state) => state.ready);
   const [loaded, error] = useFonts({
+    "PlusJakartaSans-Regular": require("@/assets/fonts/PlusJakartaSans-Regular.ttf"),
+    "PlusJakartaSans-Italic": require("@/assets/fonts/PlusJakartaSans-Italic.ttf"),
+    "PlusJakartaSans-Medium": require("@/assets/fonts/PlusJakartaSans-Medium.ttf"),
+    "PlusJakartaSans-SemiBold": require("@/assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+    "PlusJakartaSans-Bold": require("@/assets/fonts/PlusJakartaSans-Bold.ttf"),
+    "PlusJakartaSans-ExtraBold": require("@/assets/fonts/PlusJakartaSans-ExtraBold.ttf"),
     "NotoSansDevanagari-Regular": require("@/assets/fonts/NotoSansDevanagari-Regular.ttf"),
     "NotoSansDevanagari-Medium": require("@/assets/fonts/NotoSansDevanagari-Medium.ttf"),
     "NotoSansDevanagari-SemiBold": require("@/assets/fonts/NotoSansDevanagari-SemiBold.ttf"),
@@ -44,7 +52,7 @@ export default function RootLayout() {
     return null;
   }
 
-  const base = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+  const base = DefaultTheme;
   const theme = {
     ...base,
     colors: {
@@ -60,7 +68,7 @@ export default function RootLayout() {
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider value={theme}>
-        <GluestackUIProvider mode="system">
+        <GluestackUIProvider mode="light">
           <Stack screenOptions={{ headerShown: false }} />
         </GluestackUIProvider>
       </ThemeProvider>
