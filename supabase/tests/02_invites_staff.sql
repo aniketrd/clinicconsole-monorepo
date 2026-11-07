@@ -81,6 +81,16 @@ select is(tests.as_key('founder', $$select (public.create_hospital('Idem Clinic'
 select is((select count(*)::int from public.hospitals where created_by = tests.id('founder')), 1, 'one hospital created');
 select is((select full_name from public.hospital_members where user_id = tests.id('founder')), 'Founder', 'the owner takes the sign-up name');
 select is((select role::text from public.hospital_members where user_id = tests.id('founder')), 'owner', 'the caller is always the owner');
+select matches((select code from public.hospitals where created_by = tests.id('founder')), '^PUN-IC-[0-9]{4}$', 'the hospital code is city, name initials and four digits');
+select is(tests.as_key('founder', $$select (public.create_hospital('Idem Clinic', 'Pune', '9876543210', false, '00000000-0000-4000-8000-000000000001')).code$$),
+          (select code from public.hospitals where created_by = tests.id('founder')), 'a repeated request returns the same code');
+select is(private.hospital_code_prefix('पुणे', 'सह्याद्री'), 'PUN-SA', 'Devanagari names and cities are transliterated');
+select is(private.hospital_code_prefix('', 'A'), 'XXX-AX', 'missing letters become X');
+
+select tests.new_user('addressed', 'Addressed');
+select is(tests.as_key('addressed', $$select row(h.address_line, h.state, h.pin)::text from public.create_hospital('Address Clinic', 'Pune', '9876543210', false, gen_random_uuid(), '42, Senapati Bapat Road', 'Maharashtra', '४११००४') h$$),
+          '("42, Senapati Bapat Road",Maharashtra,411004)', 'address, state and PIN are saved, with Devanagari digits converted');
+select is(tests.as_key('addressed', $$select public.create_hospital('Bad Pin Clinic', 'Pune', '9876543210', false, gen_random_uuid(), null, null, '4110')$$), 'invalid_pin', 'a short PIN is refused');
 
 select tests.new_user('spammer');
 select ok(tests.as_key('spammer', format($$select (public.create_hospital('Clinic %s', 'Pune', '9876543210', false, gen_random_uuid())).id$$, n)) ~ '^[0-9a-f-]{36}$', 'hospital ' || n)

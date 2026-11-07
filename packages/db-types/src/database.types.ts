@@ -432,6 +432,7 @@ export type Database = {
           client_request_id: string
           closed_at: string | null
           closed_by: string | null
+          code: string
           created_at: string
           created_by: string
           id: string
@@ -457,6 +458,7 @@ export type Database = {
           client_request_id: string
           closed_at?: string | null
           closed_by?: string | null
+          code: string
           created_at?: string
           created_by: string
           id?: string
@@ -482,6 +484,7 @@ export type Database = {
           client_request_id?: string
           closed_at?: string | null
           closed_by?: string | null
+          code?: string
           created_at?: string
           created_by?: string
           id?: string
@@ -1076,11 +1079,14 @@ export type Database = {
       }
       create_hospital: {
         Args: {
+          p_address_line?: string
           p_city: string
           p_client_request_id: string
           p_i_am_doctor: boolean
           p_name: string
           p_phone: string
+          p_pin?: string
+          p_state?: string
         }
         Returns: {
           address_line: string | null
@@ -1089,6 +1095,7 @@ export type Database = {
           client_request_id: string
           closed_at: string | null
           closed_by: string | null
+          code: string
           created_at: string
           created_by: string
           id: string
@@ -1193,6 +1200,7 @@ export type Database = {
           client_request_id: string
           closed_at: string | null
           closed_by: string | null
+          code: string
           created_at: string
           created_by: string
           id: string
@@ -1227,6 +1235,7 @@ export type Database = {
           client_request_id: string
           closed_at: string | null
           closed_by: string | null
+          code: string
           created_at: string
           created_by: string
           id: string
@@ -1931,6 +1940,7 @@ export type Database = {
           client_request_id: string
           closed_at: string | null
           closed_by: string | null
+          code: string
           created_at: string
           created_by: string
           id: string
