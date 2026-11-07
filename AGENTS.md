@@ -124,7 +124,7 @@ The root `.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it
 4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. Ask for approval in the question panel (approve, or request changes). If they request changes, update the plan and ask again. On approval, set `Status: approved`.
 5. **Build** step by step, checking each one. If a step turns out wrong, stop and explain instead of redesigning.
 6. **Close out.**
-   - Run the plan's Verification, give the report described under Reporting, add a short `## Result` to the plan and set `Status: done`.
+   - Run the plan's Verification, give the report described under Reporting, add a short `## Result` to the plan and set `Status: done`. Checks only the user can run go in root `TODO.md` until done, then come out.
    - Update the design document for every feature: diagrams, tables, status and `Last checked against`, removing what is no longer true.
    - Update this file: put each lasting decision in the section it belongs to. Replace or remove rules that are no longer true instead of appending. Keep this file under 150 lines.
 

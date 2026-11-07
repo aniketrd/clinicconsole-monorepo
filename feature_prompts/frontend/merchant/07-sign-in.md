@@ -128,6 +128,7 @@ Checked by Claude (7 Nov 2026, iOS simulator, Expo Go):
 - Compact layout (user, 7 Nov 2026): the page overflowed a 852pt phone, more in Hindi and Marathi. When the full layout is taller than the screen, `sign-in.tsx` tightens gaps, and if that isn't enough hides the quote; the logo stays 104px (option C, user, 7 Nov 2026; recorded in DESIGN.md). The language switch was also made smaller (32px track, 24px pills, user, 7 Nov 2026).
 
 Open:
-- [ ] **You:** run Verification 3–6 and 8 (they need tapping and typing; Claude can't tap here: deep links don't change routes in Expo Go and scripted clicks need macOS accessibility access). Check the Hindi and Marathi copy in `signIn.*`.
-- [ ] **Claude:** fix anything found, add `## Result` and set `Status: done`.
+- [ ] **You:** run the manual tap-and-type check in [TODO.md](../../../TODO.md) (Verification 3–6 and 8, plus the Hindi and Marathi copy). Claude can't tap here: no idb, Maestro or accessibility access.
+- [ ] **Claude:** fix anything found, add `## Result`, set `Status: done` and remove the item from `TODO.md`.
+
 - Notes: the gluestack checkbox template didn't typecheck; its icon wiring was simplified to match Input. The new `brand` text style (22/27 bold) carries the sign-in name.
