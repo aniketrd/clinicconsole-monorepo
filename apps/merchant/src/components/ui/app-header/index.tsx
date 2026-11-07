@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ChevronDown } from '@/components/icons';
 import { Avatar, AvatarFallbackText } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
+import { LanguageSheet } from '@/components/ui/language-sheet';
 import { LogoMark, Wordmark } from '@/components/ui/logo';
 import { HIT_SLOP, PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
@@ -84,22 +85,41 @@ type AppHeaderProps = {
     }
 );
 
+// Auth screens (04*): back, round mark and wordmark (centred when there's a
+// back button), and EN▾, which opens the language sheet unless the screen
+// handles it.
+function AuthHeader({
+  onBack,
+  onLanguagePress,
+  frame,
+  top,
+}: {
+  onBack?: () => void;
+  onLanguagePress?: () => void;
+  frame: string;
+  top: { paddingTop: number };
+}) {
+  const [languageOpen, setLanguageOpen] = useState(false);
+  return (
+    <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
+      {onBack ? <BackButton onPress={onBack} /> : null}
+      <View className={`flex-1 flex-row items-center gap-2 ${onBack ? 'justify-center' : ''}`}>
+        <LogoMark size="mini" />
+        <Wordmark />
+      </View>
+      <LanguagePill onPress={onLanguagePress ?? (() => setLanguageOpen(true))} />
+      <LanguageSheet isOpen={languageOpen} onClose={() => setLanguageOpen(false)} />
+    </View>
+  );
+}
+
 function AppHeader(props: AppHeaderProps) {
   const insets = useSafeAreaInsets();
   const frame = 'bg-background px-4';
   const top = { paddingTop: (props.topInset === false ? 0 : insets.top) + 10 };
 
   if (props.variant === 'auth') {
-    return (
-      <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
-        {props.onBack ? <BackButton onPress={props.onBack} /> : null}
-        <LogoMark />
-        <View className="flex-1">
-          <Wordmark />
-        </View>
-        <LanguagePill onPress={props.onLanguagePress} />
-      </View>
-    );
+    return <AuthHeader {...props} frame={frame} top={top} />;
   }
 
   if (props.variant === 'inner') {

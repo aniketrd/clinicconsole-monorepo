@@ -1,16 +1,21 @@
 import { Redirect, type Href } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { StatusScreen } from "@/components/system/status-screen";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { signOutAndClear } from "@/lib/clear-local-data";
+import { takeDevRoute } from "@/lib/dev-route";
 import { errorMessage } from "@/lib/error-message";
 import { recheckConnection } from "@/lib/query-client";
 
 export default function Index() {
   const { t } = useTranslation();
   const { state, member, refetch } = useCurrentMember();
+  const [devRoute] = useState(takeDevRoute);
+
+  if (devRoute) return <Redirect href={devRoute as Href} />;
 
   if (member?.role === "display") {
     return <Redirect href={`/(display)/${member.hospital_id}` as Href} />;

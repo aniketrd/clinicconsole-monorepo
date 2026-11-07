@@ -1,0 +1,49 @@
+import { router, type Href } from 'expo-router';
+import React from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppHeader } from '@/components/ui/app-header';
+import { ContactFooter } from '@/components/ui/contact-footer';
+import { Heading } from '@/components/ui/heading';
+
+type AuthScreenProps = {
+  title?: string;
+  // No back button when left out (04c, 04d).
+  onBack?: () => void;
+  children: React.ReactNode;
+};
+
+const COMING_SOON = '/coming-soon' as Href;
+
+// Auth and onboarding frame (DESIGN.md layouts): auth header, page title,
+// content with 16px gaps, then "Contact us" at the very bottom. Scrolls, and
+// keeps the focused field above the keyboard.
+function AuthScreen({ title, onBack, children }: AuthScreenProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="flex-1 bg-background">
+      <AppHeader variant="auth" onBack={onBack} />
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="grow gap-4 px-4 pt-5"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        {title ? (
+          <Heading variant="page-title" accessibilityRole="header">
+            {title}
+          </Heading>
+        ) : null}
+        {children}
+        <View className="mt-auto gap-2 pt-2">
+          <View className="h-[1.5px] bg-border" />
+          <ContactFooter onPress={() => router.push(COMING_SOON)} />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+export { AuthScreen };

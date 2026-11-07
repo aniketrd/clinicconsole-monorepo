@@ -10,6 +10,8 @@ import {
   ClipboardCheck,
   Info,
   Lock,
+  Mail,
+  Phone,
   TriangleAlert,
   UserPlus,
   UserRound,
@@ -26,6 +28,7 @@ import { ContactFooter } from "@/components/ui/contact-footer";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { Heading } from "@/components/ui/heading";
 import { Icon } from "@/components/ui/icon";
+import { InfoList } from "@/components/ui/info-list";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
@@ -36,6 +39,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
+import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
@@ -431,6 +435,21 @@ export default function DesignSystemGallery() {
             {(["man", "woman", "senior"] as const).map((group) => (
               <OptionCard key={group} title={s.patient} caption={s.meta} selected={option === group} onPress={() => setOption(group)} leading={<PatientIcon group={group} />} />
             ))}
+          </Section>
+
+          <Section title="Registration">
+            {[0, 1, 2].map((step) => (
+              <Steps key={step} labels={[t("register.stepOwner"), t("register.stepHospital"), t("register.stepTeam")]} current={step} />
+            ))}
+            <InfoList
+              title={t("register.owner")}
+              completed
+              rows={[
+                { key: "name", icon: UserRound, text: "Dr. Rajesh Varma" },
+                { key: "email", icon: Mail, text: "r.varma@carewell.in" },
+                { key: "phone", icon: Phone, text: "+91 98220 12345" },
+              ]}
+            />
           </Section>
 
           <Section title="Dates">

@@ -11,6 +11,8 @@ const MARK = require('@/assets/images/arogyasetu-mark.webp');
 // The mark fills its tile and is clipped to the tile's corners (logo README:
 // r-sm at small sizes, 26px at 104px).
 const TILE_SIZES = {
+  // Auth headers (04*): a round 36px mark.
+  mini: { tile: 'h-9 w-9 rounded-full', image: 36 },
   sm: { tile: 'h-10 w-10 rounded-sm', image: 40 },
   lg: { tile: 'h-[72px] w-[72px] rounded-[18px]', image: 72 },
   xl: { tile: 'h-[104px] w-[104px] rounded-[26px] shadow-rest', image: 104 },

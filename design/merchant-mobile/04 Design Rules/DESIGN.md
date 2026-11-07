@@ -240,6 +240,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 - **Inner screen:** inner header, a label above each card section, pinned dock, tab bar.
 - **Auth and onboarding screen:** Setu header, title, steps (if any), fields, primary, secondary, "Contact us" at the bottom.
   - **Sign In (02) fit steps (7 Nov):** the logo stays 104px on every phone. When the full layout is taller than the screen, gaps tighten first (header 8px, brand 12px, fields and Sign In 16px, divider row 14/8, footer 12px). If that is still too tall, the quote is hidden. Anything left scrolls; Sign In stays above the fold on every phone from the iPhone SE up. Steps are chosen by measuring the real layout, never by screen size, so language and text size count.
+  - **Register Hospital (04c, 04d), 7 Nov:** 04c has a "Skip for now" ghost link under Invite Team. 04d has a muted hint above Go to Dashboard: invites are saved but not sent yet (no invite email until plan 18).
 - **TV (1280 × 800):**
   - Header: logo, hospital, Live, clock.
   - Three doctor columns: status edges, NOW SERVING stub or status block, a chamber pill aligned across columns, and "Next in queue" as TOKEN stubs.

@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
 import { Redirect, router, type Href } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -22,12 +21,13 @@ import {
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/components/ui/checkbox";
 import { ContactFooter } from "@/components/ui/contact-footer";
-import { Icon } from "@/components/ui/icon";
+import { FieldError } from "@/components/ui/field-error";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { Segmented } from "@/components/ui/segmented";
 import { Text } from "@/components/ui/text";
+import { authErrorKey } from "@/lib/auth-error";
 import { rememberDevice } from "@/lib/clear-local-data";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
@@ -48,34 +48,7 @@ const schema = z.object({
 type Form = z.input<typeof schema>;
 
 const COMING_SOON = "/coming-soon" as Href;
-
-function authErrorKey(error: AuthError): string {
-  if (isAuthRetryableFetchError(error)) return "errors.network";
-  switch (error.code) {
-    case "invalid_credentials":
-      return "signIn.invalidCredentials";
-    case "email_not_confirmed":
-      return "signIn.emailNotConfirmed";
-    case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
-      return "errors.rate_limited";
-    default:
-      return "errors.unknown";
-  }
-}
-
-function FieldError({ message }: { message?: string }) {
-  const { t } = useTranslation();
-  if (!message) return null;
-  return (
-    <View className="flex-row items-start gap-1.5">
-      <Icon as={CircleAlert} size="sm" className="mt-px text-rose-foreground" />
-      <Text variant="caption" className="flex-1 text-rose-foreground">
-        {t(message)}
-      </Text>
-    </View>
-  );
-}
+const REGISTER = "/register" as Href;
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -269,7 +242,7 @@ export default function SignIn() {
       </View>
 
       <View className="gap-2.5">
-        <Button variant="tonal" onPress={() => router.push(COMING_SOON)}>
+        <Button variant="tonal" onPress={() => router.push(REGISTER)}>
           <ButtonIcon as={Hospital} />
           <ButtonText>{t("signIn.registerHospital")}</ButtonText>
         </Button>
