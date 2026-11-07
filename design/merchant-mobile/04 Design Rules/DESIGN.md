@@ -41,6 +41,7 @@ This file is the single reference for building the app's UI. If code and this fi
 | `strong` | #A8481A | Selected borders, links, accent icons, add-button outline and text (5.8:1 on white) |
 | `tint` | #FFEBDC | Token stubs, active tab pill, now-serving panel, Owner/Now badge |
 | `tint-2` | #F8F1EA | Sub-panels |
+| `tint-strong` | #FFDCC5 | The STAFF pill, in every header and on the splash (ink text) |
 | `tonal` | #F3ECE5 | Secondary buttons, back circle, language pill |
 | `selected-fill` | #FFF6EF | Fill of a selected option card, date chip or session card |
 | `switch-off` | #968676 | Unselected radio ring, switch off-track (3.5:1) |
@@ -62,7 +63,7 @@ This file is the single reference for building the app's UI. If code and this fi
 | `rose`, `butter` (as tiles) | Female patient and Pediatrics; child patient, Orthopedics and Morning session |
 
 ### Session edge colours
-`live-edge` #2E8B63 · `paused-edge` #E0A800 · `upcoming-edge` #B8A898 · `booked-seg` #F2A06A. These are used only for the 6px session-card stripes and the progress-bar segments.
+`live-edge` #2E8B63 · `paused-edge` #E0A800 · `upcoming-edge` #B8A898 · `booked-seg` #F2A06A. These are used only for the 6px session-card stripes and the progress-bar segments. `loader-base` #F1D6C3 is the resting line under the splash loader.
 
 ---
 
@@ -87,6 +88,8 @@ This file is the single reference for building the app's UI. If code and this fi
 | `caption` | 13 / 18 | 400 | 0 | Meta lines, helper text (muted) |
 | `badge` | 13 / 18 | 600 | 0 | Badges and chips |
 | `token-label` | 11 / 12 | 700 | +8%, uppercase | TOKEN / NOW / NOW SERVING only |
+| `staff-pill` | 12 / 12 | 800 | +6%, uppercase | The STAFF pill only (24px pill, 26px on the splash); English in every language |
+| `tagline` | 15 / 22 | 400 italic | 0 | Splash tagline, muted |
 | `dev-body` | 15 / 23 | 500 to 600 | 0 | Devanagari UI text |
 
 **Casing:**
@@ -112,6 +115,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | caption | 13/18 400 | 14/21 400 | 54 वर्ष · पुरुष · ID K7M2-X9QA / 54 वर्षे · पुरुष · ID K7M2-X9QA |
 | badge | 13/18 600 | 14/21 600 | प्रतीक्षा में · 4 / प्रतीक्षेत · 4 |
 | token-label | 11/12 700 +8% caps | 14/20 700 | टोकन · अभी / टोकन · आता |
+| tagline | 15/22 400 italic | 16/24 400, upright | हर मरीज़ एक अतिथि है। / प्रत्येक रुग्ण हा अतिथी आहे. |
 
 **Rules:**
 - **Size:** every text style up to 17px is one step larger than English (13→14, 15→16, 16→17), so Devanagari reads the same size as Latin and keeps the same hierarchy (row-title stays a step above body; label equals body, as in English). Titles keep the English size. Nothing is below 14px, including the token label.
@@ -170,7 +174,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **QueueRow** | Token stub, name (never wraps), meta, then a status badge or an orange-outline small action (Check In / Call Next). In call order. |
 | **Notice** | **Warning:** butter. **Success:** mint. **Info:** tonal. Bold consequence first, one detail line. At most one per screen. |
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
-| **Headers** | **Auth:** back, mini logo, ArogyaSetu + STAFF pill, EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
+| **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, mini logo, ArogyaSetu + STAFF pill, EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
 | **Bottom dock** | Pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
@@ -221,7 +225,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | Sheets | `@gorhom/bottom-sheet`, spring stiffness 439 / damping 34 after a flick, damping 42 when opened or closed in code. Drag to dismiss with velocity |
 | Queue reflow | `LinearTransition.springify().stiffness(322).damping(36)`. Crossfade the NOW number in 200ms |
 | Tab switch | No animation |
-| Splash | Logo visible from the first frame (matches the native splash). A "lub-dub" every 1.4s (+7%, dip, +4%). The background glow (01a) or watermark (01b) beats twice, then rests. A heart-trace loader runs until the app is ready. 200ms fade out |
+| Splash | Logo visible from the first frame (matches the native splash). A "lub-dub" every 1.4s (+7%, dip, +4%). The background glow (01a) or watermark (01b) beats twice, then rests. A heart-trace loader runs until the app is ready. 200ms fade out. **App build (7 Nov):** the app uses 01b. The logo sits 128pt above the screen centre (the mockup's ~35% on a 390×844 phone): on iOS the native splash image is padded below the logo so both frames match exactly; Android 12+ can only centre a square icon, so there the logo glides up from the centre in 300ms. The splash stays for at least the two-beat intro (~2.7s) and longer if the app isn't ready; the watermark and the logo shadow fade in over 300ms so the hand-off from the native splash doesn't pop |
 | TV | When the NOW token changes: one column highlight (`primary` → `tint`, 1.2s, once) and a 250ms number crossfade |
 | Reduce motion | No movement. Opacity and colour changes only. Content is always visible |
 

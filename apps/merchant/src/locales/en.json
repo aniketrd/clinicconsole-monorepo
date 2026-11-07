@@ -205,5 +205,9 @@
     "waiting": "Waiting",
     "booked": "Booked",
     "nextInLine": "Next in line"
+  },
+  "splash": {
+    "tagline": "“Every patient is an atithi.”",
+    "loading": "Loading"
   }
 }

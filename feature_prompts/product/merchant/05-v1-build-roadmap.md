@@ -36,7 +36,8 @@ Numbers continue from plan 04a. This roadmap is plan 05.
 | --- | --- | --- | --- |
 | 06 | App foundations | None (shell only) | Nothing |
 | 06a | Setu Light design system | None (system, components, shell) | 06 |
-| 07 | Sign-in and app start | 01a/01b Splash, 02 Sign In, 02b Choose Hospital, 03a/03b Reset Password | 06a |
+| 06b | Splash screen | 01b Splash (breathing watermark) | 06a |
+| 07 | Sign-in and app start | 02 Sign In, 02b Choose Hospital, 03a/03b Reset Password | 06b |
 | 08 | Hospital registration | 04a, 04a2, 04b, 04c, 04d Register Hospital | 07 |
 | 09 | Staff and invites | 05a/05b Join, 23 Staff, 24 Add Staff, 25/25b Staff Member | 08 |
 | 10 | Doctors and schedules | 20 Doctor profile, 21 Session, 22 Change a Day, 29 Schedule | 09 |

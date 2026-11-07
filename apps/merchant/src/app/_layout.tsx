@@ -2,10 +2,12 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Uniwind } from "uniwind";
 
+import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { useAppReady } from "@/hooks/use-app-ready";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import "@/lib/i18n";
 import { persistOptions, queryClient } from "@/lib/query-client";
@@ -17,8 +19,36 @@ SplashScreen.preventAutoHideAsync();
 // never shows a frame without tokens.
 Uniwind.setTheme("light");
 
-export default function RootLayout() {
+// Native splash → AppSplash (same first frame) → first route. Routes mount
+// under the splash as soon as the session is read, so the first screen is
+// already drawn when the splash fades.
+function AppStart() {
   const authReady = useAuthStore((state) => state.ready);
+  const appReady = useAppReady();
+  const [introDone, setIntroDone] = useState(false);
+  const [gone, setGone] = useState(false);
+  const leaving = introDone && appReady;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIntroDone(true), SPLASH_MIN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setGone(true), SPLASH_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  return (
+    <>
+      {authReady ? <Stack screenOptions={{ headerShown: false }} /> : null}
+      {gone ? null : <AppSplash leaving={leaving} onShown={() => SplashScreen.hide()} />}
+    </>
+  );
+}
+
+export default function RootLayout() {
   const [loaded, error] = useFonts({
     "PlusJakartaSans-Regular": require("@/assets/fonts/PlusJakartaSans-Regular.ttf"),
     "PlusJakartaSans-Italic": require("@/assets/fonts/PlusJakartaSans-Italic.ttf"),
@@ -42,13 +72,9 @@ export default function RootLayout() {
 
   const fontsDone = loaded || Boolean(error);
 
-  useEffect(() => {
-    if (fontsDone && authReady) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsDone, authReady]);
-
-  if (!fontsDone || !authReady) {
+  // Fonts failing to load must not trap the app: an error counts as done.
+  // Until then the native splash stays up.
+  if (!fontsDone) {
     return null;
   }
 
@@ -69,7 +95,7 @@ export default function RootLayout() {
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider value={theme}>
         <GluestackUIProvider mode="light">
-          <Stack screenOptions={{ headerShown: false }} />
+          <AppStart />
         </GluestackUIProvider>
       </ThemeProvider>
     </PersistQueryClientProvider>

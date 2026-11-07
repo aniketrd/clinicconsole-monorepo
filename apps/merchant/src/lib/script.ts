@@ -16,7 +16,9 @@ export type TypeVariant =
   | "label"
   | "caption"
   | "badge"
-  | "token-label";
+  | "token-label"
+  | "tagline"
+  | "staff-pill";
 
 // Add an entry here, plus its fonts and type-*-<script> classes in global.css,
 // to support another script.
@@ -40,6 +42,8 @@ const TYPE_CLASSES: Record<TypeVariant, Record<Script, string>> = {
   caption: { latin: "type-caption", devanagari: "type-caption-deva" },
   badge: { latin: "type-badge", devanagari: "type-badge-deva" },
   "token-label": { latin: "type-token-label", devanagari: "type-token-label-deva" },
+  tagline: { latin: "type-tagline", devanagari: "type-tagline-deva" },
+  "staff-pill": { latin: "type-staff-pill", devanagari: "type-staff-pill-deva" },
 };
 
 // DESIGN.md section 9: token stubs, badges and tab labels stop growing at 1.3x
@@ -50,6 +54,7 @@ const MAX_FONT_SCALE: Partial<Record<TypeVariant, number>> = {
   "token-label": 1.3,
   badge: 1.3,
   "splash-name": 1.3,
+  "staff-pill": 1.3,
 };
 
 function collectText(node: ReactNode): string {

@@ -29,14 +29,22 @@ function LogoMark({ size = 'sm' }: { size?: keyof typeof TILE_SIZES }) {
   );
 }
 
-// "ArogyaSetu" is set in type, followed by the STAFF pill. The pill is part of
-// the brand, so it stays in English in every language.
-function Wordmark() {
+// "ArogyaSetu" is set in type, followed by the STAFF pill (tint-strong). The
+// pill is part of the brand, so it stays in English in every language. The
+// splash size sets the name in strong at splash-name size.
+function Wordmark({ size = 'header' }: { size?: 'header' | 'splash' }) {
+  const splash = size === 'splash';
   return (
     <View className="flex-row items-center gap-2" accessibilityRole="header">
-      <Text variant="section">ArogyaSetu</Text>
-      <View className="h-[22px] justify-center rounded-full bg-tint px-2">
-        <Text variant="token-label" className="text-foreground">
+      <Text variant={splash ? 'splash-name' : 'section'} className={splash ? 'text-strong' : ''}>
+        ArogyaSetu
+      </Text>
+      <View
+        className={`justify-center rounded-full bg-tint-strong ${
+          splash ? 'h-[26px] px-2.5' : 'h-6 px-[9px]'
+        }`}
+      >
+        <Text variant="staff-pill" className="text-foreground">
           STAFF
         </Text>
       </View>

@@ -20,6 +20,7 @@
   --primary:#FFB27A;
   --strong:#A8481A;
   --tint:#FFEBDC;
+  --tint-strong:#FFDCC5;
   --tint-2:#F8F1EA;
   --tonal:#F3ECE5;
   --field:#F7F1EA;
@@ -41,6 +42,7 @@
   --paused-edge:#E0A800;
   --upcoming-edge:#B8A898;
   --booked-seg:#F2A06A;
+  --loader-base:#F1D6C3;
   --avatar:#8A4B22;
   --scrim:rgba(43,26,16,.35);
   --space-1:4px;
@@ -77,6 +79,8 @@
 .caption{font-family:var(--font-sans);font-size:13px;line-height:18px;font-weight:400;letter-spacing:0}
 .badge{font-family:var(--font-sans);font-size:13px;line-height:18px;font-weight:600;letter-spacing:0}
 .token-label{font-family:var(--font-sans);font-size:11px;line-height:12px;font-weight:700;letter-spacing:0.08em}
+.tagline{font-family:var(--font-sans);font-size:15px;line-height:22px;font-weight:400;font-style:italic;letter-spacing:0}
+.staff-pill{font-family:var(--font-sans);font-size:12px;line-height:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase}
 .hi-token-hero{font-family:var(--font-devanagari);font-size:64px;line-height:80px;font-weight:800;letter-spacing:0}
 .hi-token{font-family:var(--font-devanagari);font-size:22px;line-height:28px;font-weight:800;letter-spacing:0}
 .hi-splash-name{font-family:var(--font-devanagari);font-size:28px;line-height:42px;font-weight:700;letter-spacing:0}
@@ -90,6 +94,7 @@
 .hi-caption{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:400;letter-spacing:0}
 .hi-badge{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:600;letter-spacing:0}
 .hi-token-label{font-family:var(--font-devanagari);font-size:14px;line-height:20px;font-weight:700;letter-spacing:0}
+.hi-tagline{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
 .mr-token-hero{font-family:var(--font-devanagari);font-size:64px;line-height:80px;font-weight:800;letter-spacing:0}
 .mr-token{font-family:var(--font-devanagari);font-size:22px;line-height:28px;font-weight:800;letter-spacing:0}
 .mr-splash-name{font-family:var(--font-devanagari);font-size:28px;line-height:42px;font-weight:700;letter-spacing:0}
@@ -103,3 +108,4 @@
 .mr-caption{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:400;letter-spacing:0}
 .mr-badge{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:600;letter-spacing:0}
 .mr-token-label{font-family:var(--font-devanagari);font-size:14px;line-height:20px;font-weight:700;letter-spacing:0}
+.mr-tagline{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}

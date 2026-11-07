@@ -13,6 +13,7 @@ import {
   UserPlus,
   UserRound,
 } from "@/components/icons";
+import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { BottomDock, Fab } from "@/components/ui/bottom-dock";
@@ -174,6 +175,16 @@ export default function DesignSystemGallery() {
   const [limit, setLimit] = useState(35);
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
+  // Replays the start-up splash over the gallery: intro, then the fade.
+  const [splash, setSplash] = useState<"off" | "on" | "leaving">("off");
+  useEffect(() => {
+    if (splash === "off") return;
+    const timer = setTimeout(
+      () => setSplash(splash === "on" ? "leaving" : "off"),
+      splash === "on" ? SPLASH_MIN_MS : SPLASH_FADE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [splash]);
   // ?lang=hi switches the app language, for screenshots without tapping.
   const { lang } = useLocalSearchParams<{ lang?: string }>();
   useEffect(() => {
@@ -212,6 +223,12 @@ export default function DesignSystemGallery() {
             value={language}
             onChange={setLanguage}
           />
+
+          <Section title="Splash">
+            <Button variant="tonal" onPress={() => setSplash("on")}>
+              <ButtonText>Replay splash</ButtonText>
+            </Button>
+          </Section>
 
           <Section title="Headers">
             <View className="-mx-4 gap-2 overflow-hidden">
@@ -468,6 +485,7 @@ export default function DesignSystemGallery() {
         <View className="absolute bottom-60 right-0">
           <Fab accessibilityLabel={s.inner} onPress={() => {}} />
         </View>
+        {splash === "off" ? null : <AppSplash leaving={splash === "leaving"} onShown={() => {}} />}
       </View>
     </>
   );
