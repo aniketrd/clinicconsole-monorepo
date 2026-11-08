@@ -73,7 +73,7 @@ Only an owner can make another owner. **Minimum one owner** (user, 2026-10-31): 
 1. **Welcome** → "Register your hospital" or "Sign in" or "I have an invite".
 2. **Owner account:** owner's full name, email, password (min 8). Helper line: "You'll be the owner of this hospital's account. You can add staff and transfer ownership later." (user, 2026-10-31) Language picker in the header (EN / हिं / मरा) on every auth screen.
 3. **Verify email: v1.5** (user, 2026-10-31). In v1, Supabase "Confirm email" is off and sign-up goes straight to step 4. In v1.5: 6-digit code, resend after 60 s, and a "Verify your email" banner for accounts made before it.
-4. **Hospital details (minimum):** hospital name, city, phone. Type, full address, state, PIN, logo, time zone (default Asia/Kolkata), languages and the late-arrival default are set later in Hospital profile.
+4. **Hospital details (minimum):** hospital name, city, phone; address, state and PIN are optional here (design 04b, plan 08). Each hospital gets a short Hospital ID (e.g. PUN-CH-4821) shown on the summary. Type, logo, time zone (default Asia/Kolkata), languages and the late-arrival default are set later in Hospital profile.
 5. **Checkbox on the same screen: "I'm also a doctor here"** (user, 2026-10-31). Ticking it asks for nothing more (minimum details, user 2026-10-31): it just gives the owner a doctor profile on top of the owner role. Specialty, qualification and schedule are filled in later on their doctor profile, prompted by the Today checklist. Many clinics are run by a doctor-owner, and one person has one role, so this is how they become bookable. The same switch is in the Account screen and on a staff member's detail (for admins) to turn on later.
 6. **Invite your team** (optional step 3, see F1a).
 7. **You're ready:** checklist on Today screen until done — add a doctor, set a schedule, make the first booking.
@@ -85,7 +85,7 @@ Only an owner can make another owner. **Minimum one owner** (user, 2026-10-31): 
 1. One list for the whole team. If the owner ticked "I'm also a doctor here", they're first: "You · General Physician".
 2. **+ Add person** opens the Add person screen with the minimum only (user, 2026-10-31): **full name, email, role** (Doctor · Staff · Admin). **Save** adds a row marked "Not sent yet".
 3. Each row: edit or remove. Specialty, registration number, late-arrival gap and schedule are filled in later on the doctor's profile, by the doctor after joining or by an admin. The doctor can't be booked until a schedule exists; the Today checklist says so.
-4. **Send invites & finish** emails everyone on the list (F2); **Skip** finishes without inviting. Rows now say "Invite sent".
+4. **Send invites & finish** emails everyone on the list (F2); **Skip** finishes without inviting. Rows now say "Invite sent". **v1 until plan 18 (plan 08):** "Invite Team" saves the invites as pending without emailing; the summary says they are not sent yet, and they are shared from Staff (plan 09).
 5. Row errors are shown inline before sending: invalid email, email listed twice, already on this hospital's staff. Someone who works at another hospital can be invited normally.
 
 **Ready (end of step 3)**

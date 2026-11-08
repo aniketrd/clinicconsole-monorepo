@@ -127,3 +127,21 @@ Load `emil-design-eng`, `apple-design` and `break-ui`. Screenshot every screen i
 - `docs/architecture.md`: the start-up flow's `no-hospital` branch goes to `/register/hospital`; `hospitals.code`; plan 08 status.
 - `design/merchant-mobile/04 Design Rules/DESIGN.md`: Steps, InfoList, outline button and the language sheet in the component table; 04c Skip and 04d note.
 - `feature_prompts/product/merchant/03-app-flow-and-screens.md`: F1 gets the hospital ID and the optional address fields; F1a notes invites are saved, not sent, in v1.
+
+## Remaining
+
+Steps 1–5 are built and pushed (`f863ba5`, `f45e714`, `de0c9c4`, `980e7f7`, `3d793ee`). Typecheck, lint (no new warnings), `i18n:check` and `scripts/db-test.sh` (71 checks in `02_invites_staff.sql`, all files passing) pass. AGENTS.md, DESIGN.md, `docs/architecture.md` and the flow document (plan 03) are updated.
+
+Checked by Claude (7 Nov 2026, iOS simulator, Expo Go, demo owner):
+- 04a in English and Hindi, 04b in English, 04c in English and Marathi, 04d in English and Hindi match the designs; nothing clips. Seen above the fold only (no scrolling without tap automation).
+- 04c and 04d read the demo hospital and its new code (`PUN-SD-4221`).
+
+Changes from the plan:
+- "Add Team Member" uses the existing `Button variant="add"` (white with a `strong` outline) instead of a new `outline` variant.
+- New shared pieces beyond the plan: `AuthScreen` (auth frame), `FieldError`, `src/lib/auth-error.ts`, `LogoMark size="mini"` (round 36px, auth header), `useRegisteredHospital` / `useRegisteredInvites`, `formatAddress` / `formatPhone`.
+- Dev only: Expo Go ignores deep links, so `src/lib/dev-route.ts` lets a simulator check plant a start route in saved storage (`arogyasetu-dev-route`), and dev sign-in links accept `open=/some/route`. A first synchronous version blocked the stores' loading and was replaced by an async read.
+
+Open:
+- [ ] **You:** the plan 08 manual check in [TODO.md](../../../TODO.md) (needs tapping and typing).
+- [ ] **Claude:** fix anything found, add `## Result`, set `Status: done` and remove the item from `TODO.md`.
+- Not done: `break-ui` worst cases (long names, five members) need typed data; the summary list wraps long text and the badges sit in their own column, but this wasn't seen on screen.

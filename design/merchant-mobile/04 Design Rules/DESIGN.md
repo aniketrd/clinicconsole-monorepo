@@ -168,6 +168,9 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Chip** | White with `shadow-rest`. **Selected:** white with a 1.5px `strong` border and `strong` text. Optional count pill. Rows scroll sideways. |
 | **SegmentedControl** | `tonal` track. **Selected:** white with an inset 1.5px `strong` ring. Used for language, gender and Active/Pending. **Pill shape** (Sign In language switch, made smaller 7 Nov): full-radius track 32px, pills 24px with 10px side padding, `badge` text, unselected labels `muted`; 10px hit slop above and below keeps a 44pt tap. |
 | **Checkbox** | 22px, 6px radius. Off: white with a 2px `switch-off` ring. On: filled `strong` with a white check. Label in `body`. Used for "Remember this device" on Sign In. |
+| **Steps** | Register progress card (04a–04c): 36px circles with labels below, 3px lines between. Done: `mint` with a `mint-ink` check and label. Current: `primary` with a 5px `tint-strong` ring. Upcoming: `tonal` with a `border` ring and `muted` number. |
+| **Summary list** | Section title (optional mint "Completed" badge) over a white card of icon rows (`strong` 20px icons) split by 1.5px dividers; the first row is set heavier. Owner, Hospital and Team on 04b–04d. |
+| **Language sheet** | The auth header's EN▾ opens a bottom sheet (white, 24px top corners, grabber, scrim) with one radio card per language. |
 | **Switch row** | The whole row is tappable. Sentence-case label, optional helper line. **On:** `primary`. **Off:** `switch-off`. |
 | **Input** | Label above. **On the page:** white with `shadow-rest`. **Inside a card:** `field`. Leading icon in `muted`. 44px trailing icon button. |
 | **OptionCard** | Radio card. **Selected:** 2px `strong` border with `selected-fill`. Leading person icon or tile. |
@@ -176,7 +179,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **QueueRow** | Token stub, name (never wraps), meta, then a status badge or an orange-outline small action (Check In / Call Next). In call order. |
 | **Notice** | **Warning:** butter. **Success:** mint. **Info:** tonal. Bold consequence first, one detail line. At most one per screen. |
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
-| **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, mini logo, ArogyaSetu + STAFF pill, EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
+| **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, round 36px mini logo, ArogyaSetu + STAFF pill (centred when there's a back button), EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
 | **Bottom dock** | Pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |

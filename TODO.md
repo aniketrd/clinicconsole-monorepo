@@ -34,10 +34,39 @@ Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on t
 - [ ] `display@…`: the display screen.
 
 **Links**
-- [ ] Forgot password?, Register Hospital, Join with Invite Code and Contact us each open "coming soon"; Back returns to Sign In.
+- [ ] Forgot password?, Join with Invite Code and Contact us each open "coming soon"; Back returns to Sign In. (Register Hospital now opens registration, plan 08.)
 
 **Also**
 - [ ] Email's return key moves to Password; Password's return key signs in.
 - [ ] The eye icon shows and hides the password.
 - [ ] Switching language updates every string.
 - [ ] Hindi and Marathi copy reads naturally (`signIn` in `apps/merchant/src/locales/hi.json` and `mr.json`).
+
+## Plan 08 · Hospital registration: manual check
+
+Plan: [08-hospital-registration.md](feature_prompts/frontend/merchant/08-hospital-registration.md). Start signed out, Metro running. Use a new email you control (or a throwaway one); the demo accounts are on line 2 of `supabase/seed.sql`. If the app points at the hosted Supabase project, check Authentication → Sign In / Providers → Email has **Confirm email** off, or sign-up will stop at "Confirm your email first".
+
+**Owner (04a / 04a2)**
+- [ ] Sign In → Register Hospital opens Register Hospital; back returns to Sign In.
+- [ ] Empty submit: name, email and password errors. A 7-character or letters-only password shows the password rule.
+- [ ] An email that already has an account: "An account with this email already exists…".
+- [ ] "I already have an account" swaps to Email, Password, Forgot password? and Sign In as Owner; signing in as `owner@…` goes to the hospital step.
+- [ ] A new owner lands on the hospital step with their name and email under Owner.
+- [ ] EN▾ opens the language sheet; picking हिंदी or मराठी changes the screen.
+
+**Hospital (04b)**
+- [ ] Empty submit: name, city and phone errors. A 9-digit phone and a 5-digit PIN are refused.
+- [ ] Kill the app after the owner step: reopening lands on the hospital step.
+- [ ] Back signs you out to Sign In.
+- [ ] Fill it in (with address, state, PIN) and Register Hospital. "Invite team members now" off → summary without Team; on → Team step.
+
+**Team (04c)**
+- [ ] A bad email, the same email twice and your own email each show on the card.
+- [ ] Add Team Member adds a card; × removes one.
+- [ ] Invite Team with two people → summary lists them with Doctor/Staff/Admin badges and the "not sent yet" note.
+- [ ] Skip for now goes to the summary.
+
+**Summary (04d)**
+- [ ] The Hospital ID looks like `PUN-CH-1234`; the copy button shows "Hospital ID copied".
+- [ ] Go to Dashboard opens Today for the new hospital, as owner.
+- [ ] Check the Hindi and Marathi copy under `register` in `apps/merchant/src/locales/hi.json` and `mr.json`.
