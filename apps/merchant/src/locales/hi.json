@@ -280,6 +280,12 @@
     "cityRequired": "शहर लिखें।",
     "memberNameRequired": "उनका नाम लिखें।",
     "memberEmailTwice": "यह ईमेल दो बार लिखा गया है।",
-    "memberIsOwner": "यह आपका ईमेल है। आप पहले से मालिक हैं।"
+    "memberIsOwner": "यह आपका ईमेल है। आप पहले से मालिक हैं।",
+    "existingOne": "आपका पहले से एक अस्पताल है",
+    "existingMany": "आपके पहले से {{count}} अस्पताल हैं",
+    "open": "खोलें",
+    "nextRelease": "दूसरा अस्पताल जोड़ना अगली रिलीज़ में उपलब्ध होगा।",
+    "roleOwner": "मालिक",
+    "roleDisplay": "डिस्प्ले"
   }
 }

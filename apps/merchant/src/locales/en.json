@@ -280,6 +280,12 @@
     "cityRequired": "Enter the city.",
     "memberNameRequired": "Enter their name.",
     "memberEmailTwice": "This email is listed twice.",
-    "memberIsOwner": "That's your email. You're already the owner."
+    "memberIsOwner": "That's your email. You're already the owner.",
+    "existingOne": "You already have a hospital",
+    "existingMany": "You already have {{count}} hospitals",
+    "open": "Open",
+    "nextRelease": "Adding another hospital will be available in the next release.",
+    "roleOwner": "Owner",
+    "roleDisplay": "Display"
   }
 }

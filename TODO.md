@@ -58,6 +58,7 @@ Plan: [08-hospital-registration.md](feature_prompts/frontend/merchant/08-hospita
 - [ ] Empty submit: name, city and phone errors. A 9-digit phone and a 5-digit PIN are refused.
 - [ ] Kill the app after the owner step: reopening lands on the hospital step.
 - [ ] Back signs you out to Sign In.
+- [ ] Signed in with an existing account that has a hospital (e.g. `owner@…`): its hospitals show with **Open**, the form is disabled with "Adding another hospital will be available in the next release.", and Open goes to Today.
 - [ ] Fill it in (with address, state, PIN) and Register Hospital. "Invite team members now" off → summary without Team; on → Team step.
 
 **Team (04c)**

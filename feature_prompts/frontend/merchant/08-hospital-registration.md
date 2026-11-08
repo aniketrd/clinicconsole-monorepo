@@ -100,6 +100,18 @@ Done when: invites appear as pending for the hospital, and the row errors show. 
 
 Done when: the summary matches the data and Today opens. Commit "Add registration summary (plan 08)".
 
+### 7. Existing hospitals on 04b (added 8 Nov 2026)
+
+Problem (user): someone who signs in on 04a2 reaches 04b with no sign of the hospitals they already have, so they can register the same hospital twice. Decisions (user, 8 Nov 2026): show their hospitals, and turn off registering another hospital until the next release, keeping the form visible but disabled.
+
+- **Design first:** DESIGN.md's Register Hospital note gets this state.
+- **List:** when `my_memberships()` returns usable hospitals (active member, hospital not closed), 04b shows an info `Notice` under the Owner summary: "You already have a hospital" (or "You already have {{count}} hospitals"), then one row per hospital: name · city · role, with a tonal `sm` **Open** button. Open sets the hospital, refetches memberships and replaces to `/`.
+- **Disabled form:** every field, both switches and Register Hospital are disabled, with a muted line above the button: "Adding another hospital will be available in the next release." Nothing is sent.
+- No database change now. The duplicate confirm (same name and city) is deferred to the release that turns this back on.
+- Strings in `en`, `hi`, `mr`.
+
+Done when: signing in as the demo owner on 04a2 shows Sahyadri Demo Hospital with Open, and the form is disabled with the note; a new owner with no hospital sees the normal form. Commit "Show existing hospitals on register (plan 08)".
+
 ### 6. Design check and close-out
 
 Load `emil-design-eng`, `apple-design` and `break-ui`. Screenshot every screen in English, Hindi and Marathi and compare with `design/merchant-mobile/02 PNG/04*.png`; run `break-ui`'s worst cases on 04c and 04d (long names and emails, five team members). Fix differences and list estimated values. Put your manual checks in `TODO.md`.
@@ -140,6 +152,8 @@ Changes from the plan:
 - "Add Team Member" uses the existing `Button variant="add"` (white with a `strong` outline) instead of a new `outline` variant.
 - New shared pieces beyond the plan: `AuthScreen` (auth frame), `FieldError`, `src/lib/auth-error.ts`, `LogoMark size="mini"` (round 36px, auth header), `useRegisteredHospital` / `useRegisteredInvites`, `formatAddress` / `formatPhone`.
 - Dev only: Expo Go ignores deep links, so `src/lib/dev-route.ts` lets a simulator check plant a start route in saved storage (`arogyasetu-dev-route`), and dev sign-in links accept `open=/some/route`. A first synchronous version blocked the stores' loading and was replaced by an async read.
+
+Step 7 (8 Nov 2026): built; seen in the simulator as the demo owner (hospital listed with Open, form disabled). The "next release" line sits above the button, below the fold, and wasn't seen.
 
 Open:
 - [ ] **You:** the plan 08 manual check in [TODO.md](../../../TODO.md) (needs tapping and typing).

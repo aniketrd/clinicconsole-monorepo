@@ -280,6 +280,12 @@
     "cityRequired": "शहर लिहा.",
     "memberNameRequired": "त्यांचे नाव लिहा.",
     "memberEmailTwice": "हा ईमेल दोनदा लिहिला आहे.",
-    "memberIsOwner": "हा तुमचा ईमेल आहे. तुम्ही आधीच मालक आहात."
+    "memberIsOwner": "हा तुमचा ईमेल आहे. तुम्ही आधीच मालक आहात.",
+    "existingOne": "तुमचे आधीच एक रुग्णालय आहे",
+    "existingMany": "तुमची आधीच {{count}} रुग्णालये आहेत",
+    "open": "उघडा",
+    "nextRelease": "दुसरे रुग्णालय जोडणे पुढच्या रिलीजमध्ये उपलब्ध होईल.",
+    "roleOwner": "मालक",
+    "roleDisplay": "डिस्प्ले"
   }
 }

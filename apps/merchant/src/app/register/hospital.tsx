@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm, type Control, type FieldPath } from "react-hook-form";
@@ -9,6 +10,7 @@ import { z } from "zod";
 import {
   CircleAlert,
   Hospital,
+  Info,
   Landmark,
   Mail,
   MapPin,
@@ -22,11 +24,13 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field-error";
 import { InfoList } from "@/components/ui/info-list";
+import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { useCurrentMember, type Membership } from "@/hooks/use-current-member";
 import { signOutAndClear } from "@/lib/clear-local-data";
 import { errorMessage } from "@/lib/error-message";
 import { toLatinDigits } from "@/lib/format-date";
@@ -34,6 +38,14 @@ import { registerRequestId } from "@/lib/register-request";
 import { callRpc } from "@/lib/rpc";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
+
+const ROLE_LABELS = {
+  owner: "register.roleOwner",
+  admin: "register.roleAdmin",
+  doctor: "register.roleDoctor",
+  staff: "register.roleStaff",
+  display: "register.roleDisplay",
+} as const;
 
 const digits = (value: string) => toLatinDigits(value).replace(/\D/g, "");
 
@@ -103,7 +115,16 @@ export default function RegisterHospital() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.session?.user);
   const setHospitalId = useHospitalStore((state) => state.setHospitalId);
+  const queryClient = useQueryClient();
+  const { state, memberships } = useCurrentMember();
   const [failure, setFailure] = useState<string | null>(null);
+
+  // Registering a second hospital comes in the next release (user, 8 Nov 2026):
+  // people who already belong to one see it and a disabled form.
+  const existing = memberships.filter(
+    (membership) => membership.member_status === "active" && membership.hospital_status !== "closed",
+  );
+  const locked = state === "loading" || existing.length > 0;
 
   const {
     control,
@@ -124,6 +145,7 @@ export default function RegisterHospital() {
   });
 
   const submit = handleSubmit(async (values) => {
+    if (locked) return;
     setFailure(null);
     try {
       const hospital = await callRpc("create_hospital", {
@@ -150,8 +172,14 @@ export default function RegisterHospital() {
     router.replace("/sign-in" as Href);
   };
 
+  const open = async (membership: Membership) => {
+    setHospitalId(membership.hospital_id);
+    await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+    router.replace("/" as Href);
+  };
+
   const ownerName = typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
-  const common = { control, disabled: isSubmitting };
+  const common = { control, disabled: isSubmitting || locked };
 
   return (
     <AuthScreen title={t("register.title")} onBack={leave}>
@@ -168,6 +196,32 @@ export default function RegisterHospital() {
           { key: "email", icon: Mail, text: user?.email ?? "" },
         ]}
       />
+
+      {existing.length > 0 ? (
+        <Notice variant="info">
+          <NoticeIcon as={Info} />
+          <NoticeBody className="gap-2">
+            <NoticeTitle>
+              {existing.length === 1
+                ? t("register.existingOne")
+                : t("register.existingMany", { count: existing.length })}
+            </NoticeTitle>
+            {existing.map((membership) => (
+              <View key={membership.member_id} className="flex-row items-center gap-3">
+                <View className="flex-1">
+                  <Text variant="label">{membership.hospital_name}</Text>
+                  <Text variant="caption" className="text-muted-foreground">
+                    {membership.hospital_city} · {t(ROLE_LABELS[membership.role])}
+                  </Text>
+                </View>
+                <Button variant="add" size="sm" onPress={() => open(membership)}>
+                  <ButtonText>{t("register.open")}</ButtonText>
+                </Button>
+              </View>
+            ))}
+          </NoticeBody>
+        </Notice>
+      ) : null}
 
       <View className="gap-3.5">
         <Text variant="section" accessibilityRole="header">
@@ -246,7 +300,7 @@ export default function RegisterHospital() {
               helper={t("register.alsoDoctorHint")}
               value={value}
               onValueChange={onChange}
-              disabled={isSubmitting}
+              disabled={isSubmitting || locked}
               className="min-h-[60px] py-3"
             />
           )}
@@ -261,7 +315,7 @@ export default function RegisterHospital() {
               helper={t("register.inviteNowHint")}
               value={value}
               onValueChange={onChange}
-              disabled={isSubmitting}
+              disabled={isSubmitting || locked}
               className="min-h-[60px] py-3"
             />
           )}
@@ -277,7 +331,16 @@ export default function RegisterHospital() {
         </Notice>
       ) : null}
 
-      <Button variant="primary" size="auth" onPress={() => submit()} isDisabled={isSubmitting}>
+      {existing.length > 0 ? (
+        <View className="flex-row items-start gap-1.5">
+          <Icon as={Info} size="sm" className="mt-0.5 text-muted-foreground" />
+          <Text variant="caption" className="flex-1 text-muted-foreground">
+            {t("register.nextRelease")}
+          </Text>
+        </View>
+      ) : null}
+
+      <Button variant="primary" size="auth" onPress={() => submit()} isDisabled={isSubmitting || locked}>
         {isSubmitting ? <ButtonSpinner /> : <ButtonIcon as={Hospital} />}
         <ButtonText>{t("register.registerHospital")}</ButtonText>
       </Button>
