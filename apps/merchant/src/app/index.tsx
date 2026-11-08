@@ -1,5 +1,5 @@
 import { Redirect, type Href } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -13,8 +13,14 @@ import { recheckConnection } from "@/lib/query-client";
 export default function Index() {
   const { t } = useTranslation();
   const { state, member, refetch } = useCurrentMember();
-  const [devRoute] = useState(takeDevRoute);
+  // undefined until the dev route has been checked (development only).
+  const [devRoute, setDevRoute] = useState<string | null | undefined>(__DEV__ ? undefined : null);
 
+  useEffect(() => {
+    if (__DEV__) takeDevRoute().then(setDevRoute, () => setDevRoute(null));
+  }, []);
+
+  if (devRoute === undefined) return <View className="flex-1 bg-background" />;
   if (devRoute) return <Redirect href={devRoute as Href} />;
 
   if (member?.role === "display") {
