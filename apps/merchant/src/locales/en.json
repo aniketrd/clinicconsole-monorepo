@@ -284,7 +284,7 @@
     "existingOne": "You already have a hospital",
     "existingMany": "You already have {{count}} hospitals",
     "open": "Open",
-    "nextRelease": "Adding another hospital will be available in the next release.",
+    "notInThisVersion": "Adding a new hospital to an existing account isn't available in this version. It will be supported in a later version.",
     "roleOwner": "Owner",
     "roleDisplay": "Display"
   }

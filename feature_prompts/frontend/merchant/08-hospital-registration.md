@@ -153,7 +153,7 @@ Changes from the plan:
 - New shared pieces beyond the plan: `AuthScreen` (auth frame), `FieldError`, `src/lib/auth-error.ts`, `LogoMark size="mini"` (round 36px, auth header), `useRegisteredHospital` / `useRegisteredInvites`, `formatAddress` / `formatPhone`.
 - Dev only: Expo Go ignores deep links, so `src/lib/dev-route.ts` lets a simulator check plant a start route in saved storage (`arogyasetu-dev-route`), and dev sign-in links accept `open=/some/route`. A first synchronous version blocked the stores' loading and was replaced by an async read.
 
-Step 7 (8 Nov 2026): built; seen in the simulator as the demo owner (hospital listed with Open, form disabled). The "next release" line sits above the button, below the fold, and wasn't seen.
+Step 7 (8 Nov 2026): built; seen in the simulator as the demo owner (hospital listed with Open, form disabled). Changed 9 Nov 2026 (user): instead of the disabled form, the notice carries the note "Adding a new hospital to an existing account isn't available in this version. It will be supported in a later version." and the form is hidden; a skeleton shows while memberships load.
 
 Open:
 - [ ] **You:** the plan 08 manual check in [TODO.md](../../../TODO.md) (needs tapping and typing).
