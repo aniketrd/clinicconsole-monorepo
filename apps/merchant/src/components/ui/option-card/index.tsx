@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { MapPin } from '@/components/icons';
@@ -69,16 +70,28 @@ function OptionCard({
   );
 }
 
+// Role badges as on 02b and 23: Owner peach, Doctor sky, Staff mint, Admin
+// lilac, Display neutral.
+const ROLE_LOOK = {
+  owner: { badge: 'peach', label: 'register.roleOwner' },
+  admin: { badge: 'lilac', label: 'register.roleAdmin' },
+  doctor: { badge: 'sky', label: 'register.roleDoctor' },
+  staff: { badge: 'mint', label: 'register.roleStaff' },
+  display: { badge: 'neutral', label: 'register.roleDisplay' },
+} as const;
+
 type HospitalOptionProps = {
   name: string;
   city: string;
-  role: { badge: NonNullable<React.ComponentProps<typeof Badge>['variant']>; label: string };
+  role: keyof typeof ROLE_LOOK;
   selected: boolean;
   onPress: () => void;
 };
 
 // 02b hospital card: peach hospital tile, name, pin + city, role badge.
 function HospitalOption({ name, city, role, selected, onPress }: HospitalOptionProps) {
+  const { t } = useTranslation();
+  const look = ROLE_LOOK[role];
   return (
     <OptionCard title={name} titleLines={2} selected={selected} onPress={onPress} leading={<HospitalTile />}>
       <View className="mt-0.5 flex-row items-center gap-1.5">
@@ -88,8 +101,8 @@ function HospitalOption({ name, city, role, selected, onPress }: HospitalOptionP
         </Text>
       </View>
       <View className="mt-1 flex-row">
-        <Badge variant={role.badge}>
-          <BadgeText>{role.label}</BadgeText>
+        <Badge variant={look.badge}>
+          <BadgeText>{t(look.label)}</BadgeText>
         </Badge>
       </View>
     </OptionCard>

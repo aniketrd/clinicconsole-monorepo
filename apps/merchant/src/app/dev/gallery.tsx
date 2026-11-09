@@ -435,8 +435,8 @@ export default function DesignSystemGallery() {
             {(["man", "woman", "senior"] as const).map((group) => (
               <OptionCard key={group} title={s.patient} caption={s.meta} selected={option === group} onPress={() => setOption(group)} leading={<PatientIcon group={group} />} />
             ))}
-            <HospitalOption name="Apex Superspeciality Hospital" city="Mumbai" role={{ badge: "sky", label: t("register.roleDoctor") }} selected={option === "apex"} onPress={() => setOption("apex")} />
-            <HospitalOption name="Shri Sant Dnyaneshwar Multispeciality Hospital and Research Centre" city="Pimpri-Chinchwad" role={{ badge: "peach", label: t("register.roleOwner") }} selected={option === "long"} onPress={() => setOption("long")} />
+            <HospitalOption name="Apex Superspeciality Hospital" city="Mumbai" role="doctor" selected={option === "apex"} onPress={() => setOption("apex")} />
+            <HospitalOption name="Shri Sant Dnyaneshwar Multispeciality Hospital and Research Centre" city="Pimpri-Chinchwad" role="owner" selected={option === "long"} onPress={() => setOption("long")} />
           </Section>
 
           <Section title="Registration">

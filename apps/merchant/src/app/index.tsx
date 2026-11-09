@@ -66,16 +66,7 @@ export default function Index() {
         />
       );
     default:
-      // Choose hospital (02b) replaces this in a later part of plan 07.
-      return __DEV__ ? (
-        <Redirect href={"/dev" as Href} />
-      ) : (
-        <StatusScreen
-          title={t("common.signIn")}
-          body={t("common.comingSoon")}
-          actionLabel={t("common.signOut")}
-          onAction={signOutAndClear}
-        />
-      );
+      // Several usable hospitals and none chosen yet (plan 07b).
+      return <Redirect href={"/choose-hospital" as Href} />;
   }
 }

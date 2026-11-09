@@ -42,16 +42,6 @@ import { callRpc } from "@/lib/rpc";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 
-// Role badges as on 02b and 23: Owner peach, Doctor sky, Staff mint, Admin
-// lilac, Display neutral.
-const ROLE_LOOK = {
-  owner: { badge: "peach", label: "register.roleOwner" },
-  admin: { badge: "lilac", label: "register.roleAdmin" },
-  doctor: { badge: "sky", label: "register.roleDoctor" },
-  staff: { badge: "mint", label: "register.roleStaff" },
-  display: { badge: "neutral", label: "register.roleDisplay" },
-} as const;
-
 const digits = (value: string) => toLatinDigits(value).replace(/\D/g, "");
 
 // Mirrors create_hospital: name, city and phone are required; address, state
@@ -225,10 +215,7 @@ export default function RegisterHospital() {
                   key={membership.member_id}
                   name={membership.hospital_name}
                   city={membership.hospital_city}
-                  role={{
-                    badge: ROLE_LOOK[membership.role].badge,
-                    label: t(ROLE_LOOK[membership.role].label),
-                  }}
+                  role={membership.role}
                   selected={membership.member_id === chosen?.member_id}
                   onPress={() => setPicked(membership.member_id)}
                 />

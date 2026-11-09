@@ -286,5 +286,12 @@
     "notInThisVersion": "Adding a new hospital isn't available in this version. It will be supported in a later version.",
     "roleOwner": "Owner",
     "roleDisplay": "Display"
+  },
+  "chooseHospital": {
+    "title": "Choose Hospital",
+    "signedInAs": "Signed in as {{email}}",
+    "oneAtATime": "You can work at one hospital at a time. To switch, sign out and choose again.",
+    "continue": "Continue",
+    "useAnotherAccount": "Use Another Account"
   }
 }
