@@ -92,8 +92,27 @@ check("demo logins sign in", Boolean(staff && display && outsider));
 
 const hospital = (await api("/rest/v1/hospitals?select=id", { token: staff })).json[0].id;
 const today = (await api("/rest/v1/rpc/today_summary", { token: staff, body: { p_hospital: hospital } })).json;
-const session = today.find((item) => item.booked > 0)?.session_id;
+let session = today.find((item) => item.booked > 0)?.session_id;
+// The seed only books the day it ran, so on a later day book one demo patient (reused on later runs).
+if (!session) {
+  const patient = (await api("/rest/v1/patients?select=id&limit=1", { token: staff })).json?.[0]?.id;
+  for (const item of today) {
+    if (!patient) break;
+    const booked = await api("/rest/v1/rpc/book_appointment", {
+      token: staff,
+      body: { p_session: item.session_id, p_patient: patient, p_client_request_id: crypto.randomUUID() },
+    });
+    if (booked.status === 200) {
+      session = item.session_id;
+      break;
+    }
+  }
+}
 check("a session today has a booking to work with", Boolean(session));
+if (!session) {
+  console.log("No open session today to book into; run again during a session, or re-run the seed.");
+  process.exit(1);
+}
 const appointment = (await api(`/rest/v1/appointments?select=id,token&session_id=eq.${session}&status=eq.booked&limit=1`, { token: staff })).json[0];
 
 const todayTopic = `h:${hospital}:today`;
