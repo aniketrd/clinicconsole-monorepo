@@ -31,7 +31,7 @@ Monorepo rules: npm workspaces, one root `package-lock.json`, no app dependencie
 
 ## Who owns what
 
-Each job has one owner. Use it instead of adding a second tool for the same job.
+Each job has one owner. Use it instead of adding a second tool for the same job. `package.json` is the source of truth for versions.
 
 - **App and screens:** React Native with Expo (SDK 58).
 - **Navigation:** Expo Router.
@@ -46,8 +46,6 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Long lists, animation and gestures:** FlashList, Reanimated and Gesture Handler.
 - **Languages:** react-i18next.
 - **Builds and store releases:** EAS Build and EAS Submit, run with `npx eas-cli@latest` from `apps/merchant`. Docs: https://docs.expo.dev/eas/index.md
-
-`package.json` is the source of truth for versions.
 
 ## Commands
 
@@ -108,6 +106,7 @@ supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 
 - Secret keys (Supabase service role key, other tokens) never reach the app bundle. Use them only in Supabase server functions, API routes, and local scripts such as seeding. Never put them behind `EXPO_PUBLIC_`, which is bundled into the app. Never commit or read any `.env*` file, examples included; all are git-ignored and denied to Claude. The root `.env` holds `SUPABASE_DB_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - Ask before adding a dependency or service, changing the schema once content exists, or deleting data. Prefer Expo modules over third-party libraries.
+- **Git:** changes reach `main` only through a pull request the user reviews and merges. Work on a branch (e.g. `plan-09-staff-invites`), commit there, ask before pushing it, then open the PR. Never commit to or push `main` directly.
 - **Design check:** always compare work with the design document before and while building, small fixes included. Never move away from the core architecture unless it is a blocker: convenience, speed or preference don't count, so find the way that fits the design. If it is a true blocker, stop and warn the user in the question panel: what blocks, what would differ, why it matters. Build the departure only after they approve it, then record it and why in the design document.
 - Whenever you need input from the user, ask through your tool's built-in question panel so they pick from options instead of typing. Give two to four clear options with the recommended one first. Fall back to plain text only if no such panel exists.
 
