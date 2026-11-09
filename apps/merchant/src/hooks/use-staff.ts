@@ -33,13 +33,15 @@ async function fetchInvites(hospitalId: string) {
 
 export type PendingInvite = Awaited<ReturnType<typeof fetchInvites>>[number];
 
+export const invitesQuery = (hospitalId: string | undefined) => ({
+  queryKey: ["invites", hospitalId],
+  queryFn: () => fetchInvites(hospitalId as string),
+  enabled: Boolean(hospitalId),
+});
+
 // Pending invites, expired ones included (25b offers New Code for them).
 export function usePendingInvites(hospitalId: string | undefined) {
-  return useQuery({
-    queryKey: ["invites", hospitalId],
-    queryFn: () => fetchInvites(hospitalId as string),
-    enabled: Boolean(hospitalId),
-  });
+  return useQuery(invitesQuery(hospitalId));
 }
 
 // The Hospital ID people type on Join (05a), for the share text.
