@@ -281,10 +281,10 @@
     "memberNameRequired": "Enter their name.",
     "memberEmailTwice": "This email is listed twice.",
     "memberIsOwner": "That's your email. You're already the owner.",
-    "existingOne": "You already have a hospital",
-    "existingMany": "You already have {{count}} hospitals",
+    "registeredHospitals": "Registered Hospitals",
     "open": "Open",
-    "notInThisVersion": "Adding a new hospital to an existing account isn't available in this version. It will be supported in a later version.",
+    "notInThisVersionTitle": "Adding a new hospital isn't available in this version",
+    "notInThisVersionBody": "Your account is already linked to a hospital. Adding another one will be supported in a later version.",
     "roleOwner": "Owner",
     "roleDisplay": "Display"
   }

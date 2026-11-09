@@ -26,6 +26,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { InfoList } from "@/components/ui/info-list";
 import { Input, InputField, InputIcon } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
+import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
@@ -206,30 +207,32 @@ export default function RegisterHospital() {
         {state === "loading" ? (
           <Skeleton className="h-40 rounded-2xl" />
         ) : (
-          <Notice variant="info">
-            <NoticeIcon as={Info} />
-            <NoticeBody className="gap-2">
-              <NoticeTitle>
-                {existing.length === 1
-                  ? t("register.existingOne")
-                  : t("register.existingMany", { count: existing.length })}
-              </NoticeTitle>
-              <NoticeText>{t("register.notInThisVersion")}</NoticeText>
-              {existing.map((membership) => (
-                <View key={membership.member_id} className="flex-row items-center gap-3">
-                  <View className="flex-1">
-                    <Text variant="label">{membership.hospital_name}</Text>
-                    <Text variant="caption" className="text-muted-foreground">
-                      {membership.hospital_city} · {t(ROLE_LABELS[membership.role])}
-                    </Text>
+          <>
+            <InfoList
+              title={t("register.registeredHospitals")}
+              rows={existing.map((membership) => ({
+                key: membership.member_id,
+                icon: Hospital,
+                text: membership.hospital_name,
+                caption: `${membership.hospital_city} · ${t(ROLE_LABELS[membership.role])}`,
+                trailing: (
+                  <View className="self-center">
+                    <Button variant="tonal" size="sm" hitSlop={HIT_SLOP} onPress={() => open(membership)}>
+                      <ButtonText>{t("register.open")}</ButtonText>
+                    </Button>
                   </View>
-                  <Button variant="add" size="sm" onPress={() => open(membership)}>
-                    <ButtonText>{t("register.open")}</ButtonText>
-                  </Button>
-                </View>
-              ))}
-            </NoticeBody>
-          </Notice>
+                ),
+              }))}
+            />
+
+            <Notice variant="info">
+              <NoticeIcon as={Info} />
+              <NoticeBody>
+                <NoticeTitle>{t("register.notInThisVersionTitle")}</NoticeTitle>
+                <NoticeText>{t("register.notInThisVersionBody")}</NoticeText>
+              </NoticeBody>
+            </Notice>
+          </>
         )}
       </AuthScreen>
     );
