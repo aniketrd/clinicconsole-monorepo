@@ -1,0 +1,111 @@
+/* ArogyaSetu Setu Light — generated from tokens.json */
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url("fonts/NotoSansDevanagari-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal;font-display:swap}
+:root{
+  --bg:#FFFAF4;
+  --card:#FFFFFF;
+  --ink:#2B1A10;
+  --muted:#6B5A4C;
+  --placeholder:#6F5F52;
+  --border:#F3E2D4;
+  --primary:#FFB27A;
+  --strong:#A8481A;
+  --tint:#FFEBDC;
+  --tint-strong:#FFDCC5;
+  --tint-2:#F8F1EA;
+  --tonal:#F3ECE5;
+  --field:#F7F1EA;
+  --selected-fill:#FFF6EF;
+  --switch-off:#968676;
+  --mint:#CFF0E0;
+  --mint-ink:#1C5A41;
+  --butter:#FFF0BF;
+  --butter-ink:#6B4E00;
+  --rose:#FBD9DF;
+  --rose-ink:#8C2540;
+  --neutral:#F3E9DF;
+  --neutral-ink:#54483D;
+  --sky:#CFE6FA;
+  --sky-ink:#1E4A78;
+  --lilac:#E4DCFA;
+  --lilac-ink:#48338C;
+  --live-edge:#2E8B63;
+  --paused-edge:#E0A800;
+  --upcoming-edge:#B8A898;
+  --booked-seg:#F2A06A;
+  --loader-base:#F1D6C3;
+  --avatar:#8A4B22;
+  --scrim:rgba(43,26,16,.35);
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --tap-min:44px;
+  --button-h:52px;
+  --tabbar-h:80px;
+  --r-sm:12px;
+  --r-md:14px;
+  --r-lg:16px;
+  --r-xl:18px;
+  --r-2xl:20px;
+  --r-3xl:22px;
+  --r-pill:999px;
+  --shadow-rest:0 1px 3px rgba(43,26,16,.06);
+  --shadow-card:0 4px 14px rgba(43,26,16,.10), 0 1px 3px rgba(43,26,16,.06);
+  --shadow-fab:0 8px 22px rgba(168,72,26,.28), 0 2px 6px rgba(43,26,16,.10);
+  --font-sans:"Plus Jakarta Sans", system-ui, sans-serif;
+  --font-devanagari:"Noto Sans Devanagari", sans-serif;
+}
+.token-hero{font-family:var(--font-sans);font-size:64px;line-height:64px;font-weight:800;letter-spacing:-0.03em}
+.splash-name{font-family:var(--font-sans);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.02em}
+.page-title{font-family:var(--font-sans);font-size:26px;line-height:31px;font-weight:700;letter-spacing:-0.015em}
+.inner-title{font-family:var(--font-sans);font-size:20px;line-height:25px;font-weight:700;letter-spacing:-0.01em}
+.section{font-family:var(--font-sans);font-size:17px;line-height:22px;font-weight:700;letter-spacing:-0.01em}
+.button{font-family:var(--font-sans);font-size:16px;line-height:20px;font-weight:600;letter-spacing:0}
+.row-title{font-family:var(--font-sans);font-size:16px;line-height:21px;font-weight:600;letter-spacing:0}
+.body{font-family:var(--font-sans);font-size:15px;line-height:22px;font-weight:400;letter-spacing:0}
+.label{font-family:var(--font-sans);font-size:15px;line-height:19px;font-weight:600;letter-spacing:0}
+.caption{font-family:var(--font-sans);font-size:13px;line-height:18px;font-weight:400;letter-spacing:0}
+.badge{font-family:var(--font-sans);font-size:13px;line-height:18px;font-weight:600;letter-spacing:0}
+.token-label{font-family:var(--font-sans);font-size:11px;line-height:12px;font-weight:700;letter-spacing:0.08em}
+.tagline{font-family:var(--font-sans);font-size:15px;line-height:22px;font-weight:400;font-style:italic;letter-spacing:0}
+.staff-pill{font-family:var(--font-sans);font-size:12px;line-height:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase}
+.hi-token-hero{font-family:var(--font-devanagari);font-size:64px;line-height:80px;font-weight:800;letter-spacing:0}
+.hi-token{font-family:var(--font-devanagari);font-size:22px;line-height:28px;font-weight:800;letter-spacing:0}
+.hi-splash-name{font-family:var(--font-devanagari);font-size:28px;line-height:42px;font-weight:700;letter-spacing:0}
+.hi-page-title{font-family:var(--font-devanagari);font-size:26px;line-height:40px;font-weight:700;letter-spacing:0}
+.hi-inner-title{font-family:var(--font-devanagari);font-size:20px;line-height:30px;font-weight:700;letter-spacing:0}
+.hi-section{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:700;letter-spacing:0}
+.hi-button{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:600;letter-spacing:0}
+.hi-row-title{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:600;letter-spacing:0}
+.hi-body{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
+.hi-label{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:600;letter-spacing:0}
+.hi-caption{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:400;letter-spacing:0}
+.hi-badge{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:600;letter-spacing:0}
+.hi-token-label{font-family:var(--font-devanagari);font-size:14px;line-height:20px;font-weight:700;letter-spacing:0}
+.hi-tagline{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
+.mr-token-hero{font-family:var(--font-devanagari);font-size:64px;line-height:80px;font-weight:800;letter-spacing:0}
+.mr-token{font-family:var(--font-devanagari);font-size:22px;line-height:28px;font-weight:800;letter-spacing:0}
+.mr-splash-name{font-family:var(--font-devanagari);font-size:28px;line-height:42px;font-weight:700;letter-spacing:0}
+.mr-page-title{font-family:var(--font-devanagari);font-size:26px;line-height:40px;font-weight:700;letter-spacing:0}
+.mr-inner-title{font-family:var(--font-devanagari);font-size:20px;line-height:30px;font-weight:700;letter-spacing:0}
+.mr-section{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:700;letter-spacing:0}
+.mr-button{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:600;letter-spacing:0}
+.mr-row-title{font-family:var(--font-devanagari);font-size:17px;line-height:26px;font-weight:600;letter-spacing:0}
+.mr-body{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
+.mr-label{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:600;letter-spacing:0}
+.mr-caption{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:400;letter-spacing:0}
+.mr-badge{font-family:var(--font-devanagari);font-size:14px;line-height:21px;font-weight:600;letter-spacing:0}
+.mr-token-label{font-family:var(--font-devanagari);font-size:14px;line-height:20px;font-weight:700;letter-spacing:0}
+.mr-tagline{font-family:var(--font-devanagari);font-size:16px;line-height:24px;font-weight:400;letter-spacing:0}
