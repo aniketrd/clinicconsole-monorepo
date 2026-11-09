@@ -19,13 +19,13 @@ import { Text } from "@/components/ui/text";
 import { authErrorKey } from "@/lib/auth-error";
 import { rememberDevice } from "@/lib/clear-local-data";
 import { supabase } from "@/lib/supabase";
+import { strongPassword } from "@/lib/password";
 import { useAuthStore } from "@/stores/auth-store";
 
 const HOSPITAL_STEP = "/register/hospital" as Href;
 const COMING_SOON = "/coming-soon" as Href;
 
 // Supabase's rule for this project: at least 8 characters, letters and digits.
-const strongPassword = (value: string) => value.length >= 8 && /[A-Za-z]/.test(value) && /\d/.test(value);
 
 // Checked as one object so every field's message shows at once, whichever
 // mode is on. Messages are translation keys.
