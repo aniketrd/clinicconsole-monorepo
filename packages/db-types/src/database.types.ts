@@ -1262,6 +1262,10 @@ export type Database = {
         }
       }
       invite_accept: { Args: { p_code: string }; Returns: Json }
+      invite_check: {
+        Args: { p_code: string; p_email: string; p_hospital_code: string }
+        Returns: Json
+      }
       invite_create: {
         Args: {
           p_email: string
@@ -1328,6 +1332,35 @@ export type Database = {
       }
       invite_revoke: {
         Args: { p_invite: string }
+        Returns: {
+          accepted_at: string | null
+          accepted_by: string | null
+          code: string
+          created_at: string
+          doctor_id: string | null
+          email: string
+          expires_at: string
+          full_name: string
+          hospital_id: string
+          id: string
+          invited_by: string
+          link_token: string
+          role: Database["public"]["Enums"]["member_role"]
+          status: Database["public"]["Enums"]["invite_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "invites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      invite_set_role: {
+        Args: {
+          p_invite: string
+          p_role: Database["public"]["Enums"]["member_role"]
+        }
         Returns: {
           accepted_at: string | null
           accepted_by: string | null
@@ -1930,6 +1963,20 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      staff_members: {
+        Args: { p_hospital: string }
+        Returns: {
+          created_at: string
+          doctor_active: boolean
+          doctor_id: string
+          email: string
+          full_name: string
+          last_seen_at: string
+          member_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          specialty_code: string
+        }[]
       }
       submit_verification: {
         Args: { p_doc_path: string; p_hospital: string }

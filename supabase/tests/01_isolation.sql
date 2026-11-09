@@ -66,7 +66,9 @@ select is(tests.as_user(null, format('select public.%I(%s)', p.proname, (
             select string_agg('null', ',') from generate_series(1, p.pronargs - p.pronargdefaults)))),
           'permission denied for function ' || p.proname, p.proname || ' refuses anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
- where n.nspname = 'public' and p.proname <> 'invite_preview' and p.prokind = 'f';
+ where n.nspname = 'public' and p.proname not in ('invite_preview', 'invite_check') and p.prokind = 'f';
+-- The signed-out join check (plan 09) answers anon, but only with the uniform failure.
+select is(tests.as_user(null, $$select public.invite_check(null, null, null)::text$$), '{"ok": false, "error": "invite_invalid"}', 'invite_check gives anon nothing without a match');
 
 select tests.new_user('stranger');
 create function tests.refuses_stranger(p regprocedure) returns boolean language plpgsql as $$

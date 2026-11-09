@@ -46,13 +46,63 @@ select is(tests.as_key('guesser', format($$select public.invite_accept('AAAAAAA%
   from generate_series(1, 10) n;
 select is(tests.as_key('guesser', $$select public.invite_accept('AAAAAAAA')$$), 'rate_limited', 'the 11th wrong code is locked');
 
+-- Join check while signed out (plan 09)
+create function tests.hcode(p_key text) returns text language sql stable as $$ select code from public.hospitals where id = tests.id(p_key) $$;
+create function tests.check(p_as text, p_email text, p_hospital text, p_code text) returns text language sql as $$
+  select tests.as_key(p_as, format('select public.invite_check(%L, %L, %L)::text', p_email, p_hospital, p_code))
+$$;
+select tests.new_user('joiner');
+select tests.invite('j1', tests.email('joiner'), 'staff');
+select is((tests.check(null, upper(tests.email('joiner')), lower(tests.hcode('a')), lower(left(tests.code('j1'), 4) || '-' || right(tests.code('j1'), 4))))::jsonb->>'ok', 'true', 'anon checks with email, Hospital ID and code, any case, with a dash');
+select is((tests.check(null, tests.email('joiner'), tests.hcode('a'), tests.code('j1')))::jsonb->>'has_account', 'true', 'has_account is true for an existing login');
+select is((tests.check(null, tests.email('joiner'), tests.hcode('a'), tests.code('j1')))::jsonb->>'invited_by', 'Owner A', 'the inviter''s name comes back');
+select is((tests.check(null, tests.email('joiner'), tests.hcode('b'), tests.code('j1')))::jsonb->>'error', 'invite_invalid', 'the wrong Hospital ID fails');
+select is((tests.check(null, 'someone@test.invalid', tests.hcode('a'), tests.code('j1')))::jsonb->>'error', 'invite_invalid', 'the wrong email fails');
+select tests.invite('j2', 'brand.new@test.invalid', 'doctor');
+select is((tests.check(null, 'brand.new@test.invalid', tests.hcode('a'), tests.code('j2')))::jsonb->>'has_account', 'false', 'has_account is false for a new email');
+select is((tests.check(null, tests.email('joiner'), tests.hcode('a'), 'ZZZZZZZ' || n % 10))::jsonb->>'error', 'invite_invalid', 'wrong join code ' || n)
+  from generate_series(1, 10) n;
+select is((tests.check(null, tests.email('joiner'), tests.hcode('a'), tests.code('j1')))::jsonb->>'error', 'invite_invalid', 'after 10 wrong codes even the right one fails');
+select is((tests.check(null, 'brand.new@test.invalid', tests.hcode('a'), tests.code('j2')))::jsonb->>'ok', 'true', 'other invites are not locked');
+select tests.as_key('owner', format('select public.invite_renew(%L)', tests.id('j1')));
+select is((tests.check(null, tests.email('joiner'), tests.hcode('a'), tests.code('j1')))::jsonb->>'ok', 'true', 'a new code unlocks the check');
+update public.invites set expires_at = now() - interval '1 minute' where id = tests.id('j2');
+select is((tests.check(null, 'brand.new@test.invalid', tests.hcode('a'), tests.code('j2')))::jsonb->>'error', 'invite_invalid', 'an expired invite fails');
+select is((select count(*)::int from private.rate_limits where action = 'invite_check' and user_id = private.invite_check_key(tests.id('a'), 'nobody@test.invalid')), 0, 'unknown emails leave no rows');
+
+-- Pending role changes and revoking doctor invites
+select tests.invite('r1', 'role.change@test.invalid', 'doctor');
+select is(tests.as_key('staff', format($$select public.invite_set_role(%L, 'staff')$$, tests.id('r1'))), 'not_allowed', 'staff can''t change an invite');
+select is(tests.as_key('owner', format($$select (public.invite_set_role(%L, 'staff')).doctor_id$$, tests.id('r1'))), '(null)', 'moving a doctor invite to staff unlinks the doctor row');
+select is((select count(*)::int from public.doctors where hospital_id = tests.id('a') and full_name = 'Invited r1' and is_active), 0, 'and the doctor row is inactive');
+select is(tests.as_key('owner', format($$select (public.invite_set_role(%L, 'doctor')).doctor_id is not null$$, tests.id('r1'))), 'true', 'moving back to doctor makes a doctor row');
+select is(tests.as_key('owner', format($$select public.invite_set_role(%L, 'owner')$$, tests.id('r1'))), 'invalid_role', 'nobody is invited as owner');
+select tests.as_key('owner', format('select public.invite_revoke(%L)', tests.id('r1')));
+select is((select is_active from public.doctors d join public.invites i on i.doctor_id = d.id where i.id = tests.id('r1')), false, 'revoking a doctor invite retires its doctor row');
+select is(tests.as_key('owner', format($$select public.invite_set_role(%L, 'staff')$$, tests.id('r1'))), 'status_changed', 'a revoked invite can''t change role');
+
+-- Staff list
+select is(tests.as_key('owner', format('select count(*) from public.staff_members(%L) where email is not null', tests.id('a'))),
+          (select count(*)::text from public.hospital_members where hospital_id = tests.id('a') and status = 'active'), 'owners see every active member with an email');
+select is(tests.as_key('admin', format('select count(*) > 0 from public.staff_members(%L)', tests.id('a'))), 'true', 'admins see the list');
+select is(tests.as_key('staff', format('select public.staff_members(%L)', tests.id('a'))), 'not_allowed', 'staff can''t');
+select is(tests.as_key('doctor', format('select public.staff_members(%L)', tests.id('a'))), 'not_allowed', 'doctors can''t');
+select is(tests.as_key('owner', format('select public.staff_members(%L)', tests.id('b'))), 'not_allowed', 'another hospital''s list is refused');
+select is(tests.as_user(null, format('select public.staff_members(%L)', tests.id('a'))), 'permission denied for function staff_members', 'signed out is refused');
+
 -- Last owner
-select is(tests.as_key('owner', format($$select public.member_set_role(%L, 'staff')$$, tests.id('m_owner'))), 'last_owner', 'the last owner can''t be demoted');
-select is(tests.as_key('owner', format('select public.member_deactivate(%L)', tests.id('m_owner'))), 'last_owner', 'the last owner can''t be deactivated');
+-- Only an owner can change an owner and nobody changes themselves, so the trigger is
+-- the last-owner guard; check it at the table.
+create function tests.table_error(p_sql text) returns text language plpgsql as $$
+begin execute p_sql; return 'ok'; exception when others then return sqlerrm; end $$;
+select is(tests.table_error(format($$update public.hospital_members set role = 'staff' where id = %L$$, tests.id('m_owner'))), 'last_owner', 'the last owner can''t be demoted');
+select is(tests.table_error(format($$update public.hospital_members set status = 'deactivated' where id = %L$$, tests.id('m_owner'))), 'last_owner', 'the last owner can''t be deactivated');
 select is(tests.as_key('admin', format('select public.member_deactivate(%L)', tests.id('m_owner'))), 'not_allowed', 'admins can''t touch owners');
 select is(tests.as_key('admin', format('select public.member_make_owner(%L)', tests.id('m_staff'))), 'not_allowed', 'admins can''t make owners');
 select is(tests.as_key('owner', format('select (public.member_make_owner(%L)).role', tests.id('m_admin'))), 'owner', 'owners make owners');
-select is(tests.as_key('owner', format($$select (public.member_set_role(%L, 'staff')).role$$, tests.id('m_owner'))), 'staff', 'with two owners one can step down');
+select is(tests.as_key('owner', format($$select public.member_set_role(%L, 'staff')$$, tests.id('m_owner'))), 'not_allowed', 'nobody changes their own role');
+select is(tests.as_key('owner', format('select public.member_deactivate(%L)', tests.id('m_owner'))), 'not_allowed', 'nobody deactivates themselves');
+select is(tests.as_key('admin', format($$select (public.member_set_role(%L, 'staff')).role$$, tests.id('m_owner'))), 'staff', 'with two owners, one owner can demote the other');
 
 -- Doctor exit
 select tests.new_session('s', 'd1', 1);
