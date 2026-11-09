@@ -245,6 +245,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
   - **Sign In (02) fit steps (7 Nov):** the logo stays 104px on every phone. When the full layout is taller than the screen, gaps tighten first (header 8px, brand 12px, fields and Sign In 16px, divider row 14/8, footer 12px). If that is still too tall, the quote is hidden. Anything left scrolls; Sign In stays above the fold on every phone from the iPhone SE up. Steps are chosen by measuring the real layout, never by screen size, so language and text size count.
   - **Register Hospital (04c, 04d), 7 Nov:** 04c has a "Skip for now" ghost link under Invite Team. 04d has a muted hint above Go to Dashboard: invites are saved but not sent yet (no invite email until plan 18).
   - **Register Hospital (04b) with existing hospitals, 8 Nov:** someone who already belongs to a hospital sees, under Owner, a **Registered Hospitals** section of 02b hospital cards (HospitalOption: peach hospital tile, name up to two lines, pin + city, role badge; the first is selected), then the grey ⓘ hint line "Adding a new hospital isn't available in this version. It will be supported in a later version.", then the peach Continue (→), which opens the selected hospital. This matches 02b Choose Hospital (9 Nov). The hospital form, switches and Register Hospital are not shown (9 Nov; it was a disabled form on 8 Nov). While memberships load, a skeleton stands in.
+  - **Join (05b2) and Staff (23, 23b), 9 Nov:** someone who already has an account accepts an invite on 05b2: the 05b invite and You cards, a grey ⓘ hint "You already have an ArogyaSetu account. Sign in with it to join.", one Password field, Forgot password? and a peach **Sign In and Join** (log-in icon), as on 04a2. On Staff, rows lead with a tile: doctors their specialty tile (sky stethoscope until a specialty is set), Staff a mint ID card, Admin a lilac shield, Display a neutral monitor, the same tiles as Add Staff (24); staff records hold no gender, so patient figures are not used. The Pending tab (23b) lists invites with the role badge and the butter "Invited" dot badge.
 - **TV (1280 × 800):**
   - Header: logo, hospital, Live, clock.
   - Three doctor columns: status edges, NOW SERVING stub or status block, a chamber pill aligned across columns, and "Next in queue" as TOKEN stubs.
@@ -275,7 +276,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 02b | Choose Hospital (first hospital selected; Back and Use Another Account sign out) | — |
 | 03a, 03b | Reset Password: verify email, new password | — |
 | 04a, 04a2, 04b, 04c, 04d | Register Hospital: owner, existing owner, hospital, team, success | — |
-| 05a, 05b | Join with Invite Code, accept | — |
+| 05a, 05b, 05b2 | Join with Invite Code, accept (new account), accept (existing account) | — |
 | 06 | Today | Staff / Owner |
 | 07 | Session Board | Staff / Owner |
 | 08 | My Queue | Doctor |
@@ -292,7 +293,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 20 | Doctor profile | Staff |
 | 21 | Session (weekly block) | Staff |
 | 22 | Change a Day | Staff |
-| 23 | Staff | Staff |
+| 23, 23b | Staff: Active, Pending | Staff |
 | 24 | Add Staff | Staff |
 | 25, 25b | Staff Member: active, pending invite | Staff |
 | 26 | Account | avatar |

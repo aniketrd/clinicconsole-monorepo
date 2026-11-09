@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | all 39 screens approved, 6 Nov 2026 |
+| **Status** | 41 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -16,10 +16,10 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 ```
 ArogyaSetu React Mobile App - Design/
 ├── README.md                     ← you are here
-├── 01 Screens/                   39 approved screens
+├── 01 Screens/                   41 approved screens
 │   ├── index.html                ← open this to see every screen in one overview
 │   └── <screen>/code.html, screen.png   (splash folders also have motion.mp4)
-├── 02 PNG/                       the same 39 screens as PNG images only
+├── 02 PNG/                       the same 41 screens as PNG images only
 ├── 03 Splash/                    the two splash screens and their animation
 │   ├── 01a_splash_glow/          code.html (live animation), screen.png, motion.mp4
 │   ├── 01b_splash_watermark/     code.html, screen.png, motion.mp4
@@ -47,7 +47,7 @@ ArogyaSetu React Mobile App - Design/
 
 ---
 
-## Screens (39)
+## Screens (41)
 
 ### Getting in
 | # | Screen | Notes |
@@ -68,7 +68,8 @@ ArogyaSetu React Mobile App - Design/
 | 04c | Register Hospital: team | invite doctors and staff |
 | 04d | Hospital Registered | success |
 | 05a | Join with Invite Code | |
-| 05b | Accept Invitation | |
+| 05b | Accept Invitation | new account: name, new password |
+| 05b2 | Accept Invitation: existing account | 04a2 pattern: Password, Forgot password?, Sign In and Join (9 Nov) |
 
 ### Daily queue (staff, owner, doctor)
 | # | Screen | Tab |
@@ -105,7 +106,8 @@ ArogyaSetu React Mobile App - Design/
 | 21 | Session (weekly block) | Staff |
 | 22 | Change a Day | Staff |
 | 29 | Schedule (doctor) | Schedule |
-| 23 | Staff | Staff |
+| 23 | Staff | Staff (9 Nov: Staff and Admin rows use role tiles, not figures) |
+| 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
 | 25 | Staff Member: active | Staff |
 | 25b | Staff Member: pending invite | Staff |
