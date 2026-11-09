@@ -1,13 +1,13 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: commit `9c9aba9`, plan 07b (2026-11-09)
+Last checked against: commit `470c47c`, plan 06 close-out (2026-11-09)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
 ## Overview
 
-ArogyaSetu's backend is built and tested, but the merchant app is not connected to it yet. The next plans wire the 39 approved screens to Supabase, so every client-side part of this document is still a design.
+ArogyaSetu's backend is built and tested, and the merchant app is connected to it: sign-in, Choose Hospital and hospital registration run against Supabase with live updates. The next plans wire the remaining approved screens.
 
 ArogyaSetu is hospital management for many hospitals. Each hospital is its own workspace. Patients book a doctor's session and receive a token number. Reception checks them in, the doctor calls the next patient, and every phone updates live in English, Hindi or Marathi.
 
@@ -15,12 +15,12 @@ This document is for engineers joining the project and anyone reviewing its desi
 
 | Part | What exists today | Evidence | Status |
 | --- | --- | --- | --- |
-| Database and rules | 6 migrations: 13 tables, 44 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
-| Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients | Built and tested |
+| Database and rules | 8 migrations: 13 tables, 45 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
+| Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
-| App shell | Expo SDK 58, gluestack, UniWind, Setu Light tokens and components (plan 06a), one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
+| App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
 | 39 merchant screens | Approved designs in `design/merchant-mobile`; flows and routes from plan 03 | None yet | Planned |
 | Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
 
@@ -76,7 +76,7 @@ The repository is an npm-workspaces monorepo with one lockfile, and the same mig
 | --- | --- |
 | `apps/merchant` | Expo app: routes, components, design tokens, assets |
 | `packages/db-types` | `@arogyasetu/db-types`, TypeScript types generated from the schema |
-| `supabase/` | Config, 6 migrations, seed, pgTAP tests |
+| `supabase/` | Config, 8 migrations, seed, pgTAP tests |
 | `scripts/` | `db-test.sh` (pgTAP and races), `realtime-check.mjs` (real-client checks) |
 | `feature_prompts/` | Plans by type, which are history |
 | `docs/` | This document, its diagrams, and `feature-ideas.md` for upcoming ideas |
@@ -91,9 +91,9 @@ Only the development project `arogyasetu-dev` exists. A separate production proj
 
 ## Frontend architecture
 
-The app shell exists, but the data layer does not. `package.json` has no Supabase client, TanStack Query, Zustand, react-i18next, react-hook-form, zod or FlashList yet, and each is added when its first feature needs it.
+The shell and the data layer are built (plan 06): the Supabase client keeps the session in chunked SecureStore, TanStack Query holds server data, Zustand holds app state, and react-i18next, react-hook-form, zod and FlashList are installed. Only non-patient data is saved on the phone, and only for queries marked `meta: { persist: true }`; patient details stay in memory.
 
-![Frontend layers: the shell and design system exist; the data layer comes next](diagrams/04-frontend-layers.svg)
+![Frontend layers: shell, design system and data layer are built](diagrams/04-frontend-layers.svg)
 
 **Data rule.** Screens read with `select` or read functions, and write only through RPCs. On any live message, reconnect or return to the foreground, they refetch what they show.
 
@@ -138,7 +138,7 @@ Postgres is the application server: 44 functions in `public` are the whole API, 
 
 | Schema | Exposed to the app | Holds |
 | --- | --- | --- |
-| `public` | Yes | 12 tables, readable through row rules, and the 44 functions |
+| `public` | Yes | 12 tables, readable through row rules, and the 45 functions |
 | `private` | No | Permission checks, locks, queue logic, rate limits, job functions |
 | `auth`, `storage`, `realtime` | Managed by Supabase | Users, files, channel access rules |
 
@@ -147,7 +147,7 @@ Postgres is the application server: 44 functions in `public` are the whole API, 
 | Area | Count | Functions |
 | --- | --- | --- |
 | Onboarding and invites | 6 | `create_hospital`, `invite_create`, `invite_revoke`, `invite_renew`, `invite_preview`, `invite_accept` |
-| Staff | 6 | `member_set_role`, `member_deactivate`, `member_make_owner`, `member_update_self`, `member_touch`, `set_i_am_doctor` |
+| Staff | 7 | `member_set_role`, `member_deactivate`, `member_make_owner`, `member_update_self`, `member_touch`, `set_i_am_doctor`, `my_memberships` (read; the one function without `require_role`, since it only returns the caller's own memberships) |
 | Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
 | Doctors | 2 | `doctor_update`, `doctor_cancel_future` |
 | Schedule | 4 | `block_save`, `block_archive`, `session_change_day`, `session_cancel_day` |
@@ -158,7 +158,7 @@ Postgres is the application server: 44 functions in `public` are the whole API, 
 | Notes | 1 | `note_save` |
 | Read helpers | 4 | `find_patients`, `session_queue`, `today_summary`, `display_board` |
 
-Write functions follow the same order: check the role, count the rate limit, lock, re-check under the lock, change the row, log the event. Functions that edit only the caller's own record take no lock, and `member_touch` also has no rate limit (see Risks). Errors return codes such as `session_full`, and the app translates them.
+Write functions follow the same order: check the role, count the rate limit, lock, re-check under the lock, change the row, log the event. Functions that edit only the caller's own record take no lock; `member_touch` is rate-limited through `private.hit` like the rest. Errors return codes such as `session_full`, and the app translates them.
 
 Three invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, `invite_accept` matches the invite to the caller's email, and `invite_preview` is the single function open to `anon`. It needs the 32-byte link token.
 
@@ -371,9 +371,6 @@ The largest risk is integration: the backend has never served a real screen, so 
 
 | Item | Impact | Action |
 | --- | --- | --- |
-| App not connected | API shape is unproven by real screens | Plans 06 and 07: Supabase client, TanStack Query, auth gate (see the roadmap, plan 05) |
-| Own staff records hidden | After sign-in, no read tells a new owner from someone removed from every hospital, and a display login cannot read its own role. Flow F3 needs both answers. | Decided: plan 06 adds `my_memberships()`; row rules and tests stay unchanged |
-| `member_touch` has no rate limit | The one write that breaks the rule; it only updates the caller's own `last_seen_at` | Plan 06 adds `private.hit` |
 | No consent record for patients | Required before the DPDP date; lawyer to confirm | Plan 11: record who, when and language at registration; guardian consent for under-18s |
 | Built-in email sender | 2 emails an hour; reset-by-code blocked | Add custom SMTP before real users |
 | No email verification in v1 | Someone can register another person's email first; they still need the private code to join | Verification in v1.5 |
@@ -393,7 +390,8 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
 | 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |
 | 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |
-| 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Listed above |
+| 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Resolved: `my_memberships()` returns your own records (plan 06) |
+| Design doc (before plan 06) | Query cache saved on the phone | Only non-patient queries marked `meta: { persist: true }` are saved; patient details stay in memory | Code is right (privacy) |
 | 04 functions | `doctor_cancel_future` is for owners and admins | That doctor can also run it | Code kept; matches `session_cancel_day` |
 | 04 concurrency | Every transition is `where status = <expected>` | Bulk moves rely on the session lock instead | Code is safe; rule corrected above |
 | 04 jobs | `generate-sessions` creates the last day of the window | It fills the whole window, skipping dates that exist | Code is right |

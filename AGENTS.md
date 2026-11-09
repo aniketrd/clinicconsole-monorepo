@@ -31,7 +31,7 @@ Monorepo rules: npm workspaces, one root `package-lock.json`, no app dependencie
 
 ## Who owns what
 
-Each job has one owner. Use it instead of adding a second tool for the same job.
+Each job has one owner. Use it instead of adding a second tool for the same job. `package.json` is the source of truth for versions.
 
 - **App and screens:** React Native with Expo (SDK 58).
 - **Navigation:** Expo Router.
@@ -40,18 +40,16 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Icons:** Lucide through `src/components/icons.ts` only (one file per icon; ESLint blocks the package root), passed to gluestack's `Icon` with `as`. Tabler patient figures are local SVGs in `person-figure`.
 - **Theme:** light only (Setu Light) until a dark theme is designed. `_layout.tsx` calls `Uniwind.setTheme("light")` and sets `GluestackUIProvider mode="light"`; Uniwind needs a dark block, so it repeats the light values.
 - **App state:** Zustand.
-- **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers.
+- **Data from the server:** TanStack Query, following the `expo-data-fetching` skill. Skip the SWR option it offers. Sessions live in chunked SecureStore (`src/lib/session-storage.ts`); query data is saved on the phone only when marked `meta: { persist: true }`, never patient data.
 - **Database, sign-in, data rules, live updates and server functions:** Supabase.
 - **Forms:** react-hook-form and zod.
 - **Long lists, animation and gestures:** FlashList, Reanimated and Gesture Handler.
 - **Languages:** react-i18next.
 - **Builds and store releases:** EAS Build and EAS Submit, run with `npx eas-cli@latest` from `apps/merchant`. Docs: https://docs.expo.dev/eas/index.md
 
-`package.json` is the source of truth for versions.
-
 ## Commands
 
-Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck`) from the repo root. The root `.npmrc` sets `legacy-peer-deps=true` (gluestack init); keep it unless a gluestack upgrade proves it unnecessary.
+Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck | i18n:check`) from the repo root. The root `.npmrc` sets `legacy-peer-deps=true` (gluestack init); keep it unless a gluestack upgrade proves it unnecessary.
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
@@ -98,7 +96,7 @@ supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 
 ## Backend
 
-- **Writes:** all go through Postgres functions (RPC); the app only reads tables. Every `public` RPC starts with `private.require_role` (plus a rate-limit check for writes). New tables need explicit grants and row rules. Migrations are versioned, in `supabase/migrations`. Row rules run as the caller, so their `private` helpers are the only ones `authenticated` may execute.
+- **Writes:** all go through Postgres functions (RPC); the app only reads tables. Every `public` RPC starts with `private.require_role` (plus a rate-limit check for writes); the one exception is `my_memberships()`, which returns only the caller's own memberships. New tables need explicit grants and row rules. Migrations are versioned, in `supabase/migrations`. Row rules run as the caller, so their `private` helpers are the only ones `authenticated` may execute.
 - **No hard deletes:** every delete is a status change (deactivate, cancel, archive, close) with who and when; foreign keys are `on delete restrict`. Permanent erasure is a platform-admin job outside the app.
 - **Concurrency:** lock before checking (hospital → session → patient → appointment), change a single appointment's status only `where status = <expected>` (bulk moves re-read their rows under the session lock), treat unique constraints as the final guard. Retryable writes carry a `client_request_id`.
 - **Security:** never use `user_metadata` for authorization. `security definer` helpers live in `private` with `search_path = ''`. Text columns have length limits; inputs are validated in the database; errors return codes, never data; no patient data in logs or live updates. Never paste passwords, service keys or connection strings into chat.
@@ -108,6 +106,7 @@ supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 
 - Secret keys (Supabase service role key, other tokens) never reach the app bundle. Use them only in Supabase server functions, API routes, and local scripts such as seeding. Never put them behind `EXPO_PUBLIC_`, which is bundled into the app. Never commit or read any `.env*` file, examples included; all are git-ignored and denied to Claude. The root `.env` holds `SUPABASE_DB_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - Ask before adding a dependency or service, changing the schema once content exists, or deleting data. Prefer Expo modules over third-party libraries.
+- **Git:** changes reach `main` only through a pull request the user reviews and merges. Work on a branch (e.g. `plan-09-staff-invites`), commit there, ask before pushing it, then open the PR. Never commit to or push `main` directly.
 - **Design check:** always compare work with the design document before and while building, small fixes included. Never move away from the core architecture unless it is a blocker: convenience, speed or preference don't count, so find the way that fits the design. If it is a true blocker, stop and warn the user in the question panel: what blocks, what would differ, why it matters. Build the departure only after they approve it, then record it and why in the design document.
 - Whenever you need input from the user, ask through your tool's built-in question panel so they pick from options instead of typing. Give two to four clear options with the recommended one first. Fall back to plain text only if no such panel exists.
 
@@ -132,7 +131,7 @@ Screens come from `design/merchant-mobile/01 Screens/<id>/` (`screen.png` + `cod
 - Icons, fonts, and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. Sample photos may be remote placeholder images. If an asset is missing, use a marked placeholder and list it.
 - Map every color, font, spacing value, and radius to a design-system token. List values with no token in the plan as proposed new tokens instead of hardcoding them. When creating the design system itself, derive the tokens from the designs.
 - UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. In a new session, reopen the screen's folder in `design/merchant-mobile/` instead of asking for an attachment.
-- After building, open the screen in the iOS simulator (deep link with `xcrun simctl openurl booted <url>` when it isn't the first screen; the scheme is in `app.json`), take a screenshot (`xcrun simctl io booted screenshot <path>`), and compare it with the design. List every difference, fix, and repeat. Report which values were estimated from an image.
+- After building, open the screen in the iOS simulator (deep link with `xcrun simctl openurl booted <url>` when it isn't the first screen: the `app.json` scheme in a development build, `exp://127.0.0.1:8081/--/<route>` in Expo Go), take a screenshot (`xcrun simctl io booted screenshot <path>`), and compare it with the design. List every difference, fix, and repeat. Report which values were estimated from an image.
 
 ## Reporting
 

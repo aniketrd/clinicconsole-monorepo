@@ -2,17 +2,9 @@
 
 Open items that need you, across all plans. When one is done, tell Claude the result; Claude closes the plan and removes the item here.
 
-## Plan 06 · App foundations: live-update check
-
-Details: `## Remaining` in [06-app-foundations.md](feature_prompts/frontend/merchant/06-app-foundations.md).
-
-- [ ] With the app on Developer tools, signed in as `staff@demo.arogyasetu.test`, note the "refreshed" time and run this from the repo root. Report the output and whether the time changed.
-  `(set -a; . apps/merchant/.env; set +a; SUPABASE_URL=$EXPO_PUBLIC_SUPABASE_URL SUPABASE_PUBLISHABLE_KEY=$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY node scripts/realtime-check.mjs)`
-- [ ] On a device, see the removed and suspended states and the offline screen.
-
 ## Plan 07 · Sign In: manual tap-and-type check
 
-Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on the simulator or a phone, signed out, with Metro running. Demo accounts and their password are on line 2 of `supabase/seed.sql`. Sign out between steps with the gear button (dev tools). Report what failed, or "all passed".
+Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on the simulator or a phone, signed out, with Metro running. Demo accounts and their password are on line 2 of `supabase/seed.sql`. Sign out between steps with the gear button (dev tools). In Expo Go, open a route with `xcrun simctl openurl booted "exp://127.0.0.1:8081/--/<route>"`. Report what failed, or "all passed".
 
 **Errors**
 - [ ] Sign In with both fields empty: a red message with an icon under each field.

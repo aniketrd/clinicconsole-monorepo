@@ -1,6 +1,6 @@
 # 06 · App foundations
 
-Status: approved
+Status: done
 Scope: frontend (merchant app), with one backend migration
 
 ## Goal
@@ -137,13 +137,6 @@ Done when a `check_in` run elsewhere refetches an open screen in under 3 seconds
 
 Done when each role's seeded login sees exactly its tabs, in light and dark, in all 3 languages.
 
-## Remaining
-
-- [ ] **You:** with the app on Developer tools, signed in as `staff@demo.arogyasetu.test`, note the "refreshed" time and run the command below from the repo root. Report the output and whether the time changed.
-  `(set -a; . apps/merchant/.env; set +a; SUPABASE_URL=$EXPO_PUBLIC_SUPABASE_URL SUPABASE_PUBLISHABLE_KEY=$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY node scripts/realtime-check.mjs)`
-- [ ] **Claude:** update `AGENTS.md`, `docs/architecture.md` and this plan's `## Result`, and set `Status: done`.
-- [ ] **Later, with plan 07:** see the removed and suspended states and the offline screen on a device.
-
 ## Verification
 
 1. `npx tsc --noEmit` and `npx expo lint` pass; `npx expo-doctor` reports nothing new.
@@ -171,3 +164,14 @@ Done when each role's seeded login sees exactly its tabs, in light and dark, in 
 - Backend: 45 public functions, `my_memberships()` in the table, the `member_touch` note removed.
 - Security: own memberships. Risks: close the two rows and update the plan differences table.
 - `Last checked against`.
+
+## Result
+
+Done 9 Nov 2026. The app connects to Supabase with sessions in chunked SecureStore, TanStack Query (non-patient data saved only when marked `meta: { persist: true }`), role-based tabs, translated errors, live updates and the offline, access-removed and suspended states.
+
+- Live updates: `scripts/realtime-check.mjs` passed 16 of 16, and the Developer tools "refreshed" time moved on its own (11:27:25 → 11:32:26) in Expo Go on the iOS simulator. The script now books one demo patient when today has no booking, because the seed only books the day it runs.
+- Offline: the banner appears with Wi-Fi off and clears when it returns.
+- Access removed: with `staff@`'s membership deactivated, sign-in shows the No access screen.
+- Suspended: with Sahyadri suspended, Home shows "This hospital is read-only for now. Contact support for help." Both changes were restored afterwards.
+- Not checked: Android, and backgrounding past a token refresh.
+- In Expo Go, open routes with `exp://127.0.0.1:8081/--/<route>`; the `arogyasetumerchantapp://` scheme only works in a development build.
