@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Plus } from '@/components/icons';
+import { Plus, type LucideIcon } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
@@ -33,11 +33,13 @@ function BottomDock({ primary, secondary, aboveTabBar = true }: BottomDockProps)
 type FabProps = {
   accessibilityLabel: string;
   onPress: () => void;
+  // Plus by default; Add Staff (23) uses UserPlus.
+  icon?: LucideIcon;
 };
 
 // The round + button: New Booking, New Patient, Add Staff. Bottom-right,
 // above the tab bar.
-function Fab({ accessibilityLabel, onPress }: FabProps) {
+function Fab({ accessibilityLabel, onPress, icon = Plus }: FabProps) {
   return (
     <PressableScale
       accessibilityRole="button"
@@ -45,7 +47,7 @@ function Fab({ accessibilityLabel, onPress }: FabProps) {
       onPress={onPress}
       className="absolute bottom-4 right-4 h-[62px] w-[62px] items-center justify-center rounded-full bg-primary shadow-fab"
     >
-      <Icon as={Plus} size="xl" className="text-primary-foreground" />
+      <Icon as={icon} size="xl" className="text-primary-foreground" />
     </PressableScale>
   );
 }
