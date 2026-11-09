@@ -35,7 +35,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 
 - **App and screens:** React Native with Expo (SDK 58).
 - **Navigation:** Expo Router.
-- **UI components:** gluestack UI. Use its components before building your own. They live in `src/components/ui`; import them from `@/components/ui/...`.
+- **UI components:** gluestack UI. Use its components before building your own. How they look (variants, tokens, copy) comes only from `design/merchant-mobile/`; see Design system. They live in `src/components/ui`; import them from `@/components/ui/...`.
 - **Styling:** UniWind (Tailwind CSS v4) classes. Design tokens (colors, radii, fonts, `.type-*` text styles) live in the root `global.css`, imported from `src/app/_layout.tsx`. Keep theme blocks at the top level of `@layer theme`. Skip NativeWind and `tailwind.config.js`.
 - **Icons:** Lucide through `src/components/icons.ts` only (one file per icon; ESLint blocks the package root), passed to gluestack's `Icon` with `as`. Tabler patient figures are local SVGs in `person-figure`.
 - **Theme:** light only (Setu Light) until a dark theme is designed. `_layout.tsx` calls `Uniwind.setTheme("light")` and sets `GluestackUIProvider mode="light"`; Uniwind needs a dark block, so it repeats the light values.
@@ -47,7 +47,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 - **Languages:** react-i18next.
 - **Builds and store releases:** EAS Build and EAS Submit, run with `npx eas-cli@latest` from `apps/merchant`. Docs: https://docs.expo.dev/eas/index.md
 
-`package.json` is the source of truth for versions. Most of this stack isn't installed yet; add each piece when the first feature needs it.
+`package.json` is the source of truth for versions.
 
 ## Commands
 
@@ -77,7 +77,7 @@ supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 
 ## Design system
 
-`design/merchant-mobile/` is the source of truth (approved 6 Nov 2026). Authority: `04 Design Rules/DESIGN.md`, then `05 Design System/tokens.json`, then each component's README, then a screen's `code.html` for pixel values. Where `bundle.css` disagrees with DESIGN.md, DESIGN.md wins. Tokens live in `global.css`: `X-foreground` is the design's `X-ink`, `foreground` is `ink`, `background` is `bg`, `muted-foreground` is `muted`; design-only names (`tint`, `tint-strong`, `tonal`, `field`, `selected-fill`, `loader-base`, edge colours) keep their names.
+**Required for every UI change to the merchant app, however small** (screens, components, copy, colour, spacing, motion): before writing code, read `design/merchant-mobile/README.md` (folder map, the 39 screens, tabs by role, the design in one minute), the matching sections of `04 Design Rules/DESIGN.md` (`design_rules_summary.md` is the one-page version), and the `05 Design System/` tokens and component READMEs involved; then build only from them. If the design doesn't cover the change, stop and ask; never invent a look. Web, tablet and TV layouts (the app's web build) also follow `design/merchant-web/`: its `README.md`, `03 Design Rules/WEB.md` and screens W01–W10; its shared rules and design system are copies of mobile's, so change mobile first, then copy. `design/merchant-mobile/` is the source of truth (approved 6 Nov 2026). Authority: `04 Design Rules/DESIGN.md`, then `05 Design System/tokens.json`, then each component's README, then a screen's `code.html` for pixel values. Where `bundle.css` disagrees with DESIGN.md, DESIGN.md wins. Tokens live in `global.css`: `X-foreground` is the design's `X-ink`, `foreground` is `ink`, `background` is `bg`, `muted-foreground` is `muted`; design-only names (`tint`, `tint-strong`, `tonal`, `field`, `selected-fill`, `loader-base`, edge colours) keep their names.
 
 - **Rules:** one peach `primary` button per screen; selection is a `strong` border, never peach; secondary buttons are `tonal`, never white; status colours mean status only, sky and lilac identity only; cards use shadow (`shadow-rest`, `shadow-card` for focus), not borders. Text on peach is ink; `strong` is for links, focus and on states. A value with no token is listed in the plan, never hardcoded.
 - **Text:** use `Text` and `Heading` with a `variant` (the design's names: `page-title`, `inner-title`, `row-title`, `token`, …), never raw sizes or weights; a custom font's weight is its own file. Heading's `size` only sets the heading level.
@@ -131,7 +131,7 @@ Screens come from `design/merchant-mobile/01 Screens/<id>/` (`screen.png` + `cod
 
 - Icons, fonts, and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. Sample photos may be remote placeholder images. If an asset is missing, use a marked placeholder and list it.
 - Map every color, font, spacing value, and radius to a design-system token. List values with no token in the plan as proposed new tokens instead of hardcoding them. When creating the design system itself, derive the tokens from the designs.
-- UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. If building in a new session, ask for the design to be attached again.
+- UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. In a new session, reopen the screen's folder in `design/merchant-mobile/` instead of asking for an attachment.
 - After building, open the screen in the iOS simulator (deep link with `xcrun simctl openurl booted <url>` when it isn't the first screen; the scheme is in `app.json`), take a screenshot (`xcrun simctl io booted screenshot <path>`), and compare it with the design. List every difference, fix, and repeat. Report which values were estimated from an image.
 
 ## Reporting
