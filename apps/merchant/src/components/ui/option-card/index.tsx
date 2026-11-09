@@ -1,6 +1,10 @@
 import React from 'react';
 import { View } from 'react-native';
 
+import { MapPin } from '@/components/icons';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Icon } from '@/components/ui/icon';
+import { HospitalTile } from '@/components/ui/person-icon';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
 
@@ -9,15 +13,27 @@ type OptionCardProps = {
   caption?: string;
   selected: boolean;
   onPress: () => void;
-  // A PatientIcon, SpecialtyTile or reason tile.
+  // A PatientIcon, SpecialtyTile, HospitalTile or reason tile.
   leading?: React.ReactNode;
+  // Richer lines under the title, e.g. a hospital's city and role badge.
+  children?: React.ReactNode;
+  titleLines?: number;
   className?: string;
 };
 
-// Radio card for patients, doctors, reasons and roles. Selected is a 2px
-// strong border on selected-fill; the padding drops by the extra half pixel
-// so the card doesn't grow.
-function OptionCard({ title, caption, selected, onPress, leading, className }: OptionCardProps) {
+// Radio card for patients, doctors, reasons, roles and hospitals. Selected is
+// a 2px strong border on selected-fill; the padding drops by the extra half
+// pixel so the card doesn't grow.
+function OptionCard({
+  title,
+  caption,
+  selected,
+  onPress,
+  leading,
+  children,
+  titleLines = 1,
+  className,
+}: OptionCardProps) {
   return (
     <PressableScale
       accessibilityRole="radio"
@@ -32,7 +48,7 @@ function OptionCard({ title, caption, selected, onPress, leading, className }: O
     >
       {leading}
       <View className="flex-1 gap-0.5">
-        <Text variant="row-title" numberOfLines={1}>
+        <Text variant="row-title" numberOfLines={titleLines}>
           {title}
         </Text>
         {caption ? (
@@ -40,6 +56,7 @@ function OptionCard({ title, caption, selected, onPress, leading, className }: O
             {caption}
           </Text>
         ) : null}
+        {children}
       </View>
       <View
         className={`h-6 w-6 items-center justify-center rounded-full border-2 bg-card ${
@@ -52,4 +69,31 @@ function OptionCard({ title, caption, selected, onPress, leading, className }: O
   );
 }
 
-export { OptionCard };
+type HospitalOptionProps = {
+  name: string;
+  city: string;
+  role: { badge: NonNullable<React.ComponentProps<typeof Badge>['variant']>; label: string };
+  selected: boolean;
+  onPress: () => void;
+};
+
+// 02b hospital card: peach hospital tile, name, pin + city, role badge.
+function HospitalOption({ name, city, role, selected, onPress }: HospitalOptionProps) {
+  return (
+    <OptionCard title={name} titleLines={2} selected={selected} onPress={onPress} leading={<HospitalTile />}>
+      <View className="mt-0.5 flex-row items-center gap-1.5">
+        <Icon as={MapPin} size="sm" className="text-muted-foreground" />
+        <Text variant="caption" className="flex-1 text-muted-foreground" numberOfLines={1}>
+          {city}
+        </Text>
+      </View>
+      <View className="mt-1 flex-row">
+        <Badge variant={role.badge}>
+          <BadgeText>{role.label}</BadgeText>
+        </Badge>
+      </View>
+    </OptionCard>
+  );
+}
+
+export { HospitalOption, OptionCard };

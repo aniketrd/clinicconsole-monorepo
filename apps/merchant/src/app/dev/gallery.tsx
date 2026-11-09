@@ -32,7 +32,7 @@ import { InfoList } from "@/components/ui/info-list";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
-import { OptionCard } from "@/components/ui/option-card";
+import { HospitalOption, OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { QueueRow } from "@/components/ui/queue-row";
 import { Segmented } from "@/components/ui/segmented";
@@ -435,6 +435,8 @@ export default function DesignSystemGallery() {
             {(["man", "woman", "senior"] as const).map((group) => (
               <OptionCard key={group} title={s.patient} caption={s.meta} selected={option === group} onPress={() => setOption(group)} leading={<PatientIcon group={group} />} />
             ))}
+            <HospitalOption name="Apex Superspeciality Hospital" city="Mumbai" role={{ badge: "sky", label: t("register.roleDoctor") }} selected={option === "apex"} onPress={() => setOption("apex")} />
+            <HospitalOption name="Shri Sant Dnyaneshwar Multispeciality Hospital and Research Centre" city="Pimpri-Chinchwad" role={{ badge: "peach", label: t("register.roleOwner") }} selected={option === "long"} onPress={() => setOption("long")} />
           </Section>
 
           <Section title="Registration">

@@ -282,9 +282,8 @@
     "memberEmailTwice": "This email is listed twice.",
     "memberIsOwner": "That's your email. You're already the owner.",
     "registeredHospitals": "Registered Hospitals",
-    "open": "Open",
-    "notInThisVersionTitle": "Adding a new hospital isn't available in this version",
-    "notInThisVersionBody": "Your account is already linked to a hospital. Adding another one will be supported in a later version.",
+    "continue": "Continue",
+    "notInThisVersion": "Adding a new hospital isn't available in this version. It will be supported in a later version.",
     "roleOwner": "Owner",
     "roleDisplay": "Display"
   }

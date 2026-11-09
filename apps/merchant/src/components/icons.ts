@@ -4,6 +4,7 @@
 export type { LucideIcon } from "lucide-react-native";
 
 export { default as ArrowLeft } from "lucide-react-native/icons/arrow-left";
+export { default as ArrowRight } from "lucide-react-native/icons/arrow-right";
 export { default as Baby } from "lucide-react-native/icons/baby";
 export { default as Bone } from "lucide-react-native/icons/bone";
 export { default as Calendar } from "lucide-react-native/icons/calendar";

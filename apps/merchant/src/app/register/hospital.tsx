@@ -8,6 +8,7 @@ import { View, type TextInputProps } from "react-native";
 import { z } from "zod";
 
 import {
+  ArrowRight,
   CircleAlert,
   Hospital,
   Info,
@@ -24,9 +25,10 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field-error";
 import { InfoList } from "@/components/ui/info-list";
+import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon } from "@/components/ui/input";
-import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
-import { HIT_SLOP } from "@/components/ui/pressable-scale";
+import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
+import { HospitalOption } from "@/components/ui/option-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
@@ -40,12 +42,14 @@ import { callRpc } from "@/lib/rpc";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 
-const ROLE_LABELS = {
-  owner: "register.roleOwner",
-  admin: "register.roleAdmin",
-  doctor: "register.roleDoctor",
-  staff: "register.roleStaff",
-  display: "register.roleDisplay",
+// Role badges as on 02b and 23: Owner peach, Doctor sky, Staff mint, Admin
+// lilac, Display neutral.
+const ROLE_LOOK = {
+  owner: { badge: "peach", label: "register.roleOwner" },
+  admin: { badge: "lilac", label: "register.roleAdmin" },
+  doctor: { badge: "sky", label: "register.roleDoctor" },
+  staff: { badge: "mint", label: "register.roleStaff" },
+  display: { badge: "neutral", label: "register.roleDisplay" },
 } as const;
 
 const digits = (value: string) => toLatinDigits(value).replace(/\D/g, "");
@@ -126,6 +130,9 @@ export default function RegisterHospital() {
     (membership) => membership.member_status === "active" && membership.hospital_status !== "closed",
   );
   const locked = state === "loading" || existing.length > 0;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+  const chosen = existing.find((membership) => membership.member_id === picked) ?? existing[0];
 
   const {
     control,
@@ -174,6 +181,7 @@ export default function RegisterHospital() {
   };
 
   const open = async (membership: Membership) => {
+    setOpening(true);
     setHospitalId(membership.hospital_id);
     await queryClient.invalidateQueries({ queryKey: ["memberships"] });
     router.replace("/" as Href);
@@ -208,30 +216,41 @@ export default function RegisterHospital() {
           <Skeleton className="h-40 rounded-2xl" />
         ) : (
           <>
-            <InfoList
-              title={t("register.registeredHospitals")}
-              rows={existing.map((membership) => ({
-                key: membership.member_id,
-                icon: Hospital,
-                text: membership.hospital_name,
-                caption: `${membership.hospital_city} · ${t(ROLE_LABELS[membership.role])}`,
-                trailing: (
-                  <View className="self-center">
-                    <Button variant="tonal" size="sm" hitSlop={HIT_SLOP} onPress={() => open(membership)}>
-                      <ButtonText>{t("register.open")}</ButtonText>
-                    </Button>
-                  </View>
-                ),
-              }))}
-            />
+            <View className="gap-2" accessibilityRole="radiogroup">
+              <Text variant="section" accessibilityRole="header">
+                {t("register.registeredHospitals")}
+              </Text>
+              {existing.map((membership) => (
+                <HospitalOption
+                  key={membership.member_id}
+                  name={membership.hospital_name}
+                  city={membership.hospital_city}
+                  role={{
+                    badge: ROLE_LOOK[membership.role].badge,
+                    label: t(ROLE_LOOK[membership.role].label),
+                  }}
+                  selected={membership.member_id === chosen?.member_id}
+                  onPress={() => setPicked(membership.member_id)}
+                />
+              ))}
+            </View>
 
-            <Notice variant="info">
-              <NoticeIcon as={Info} />
-              <NoticeBody>
-                <NoticeTitle>{t("register.notInThisVersionTitle")}</NoticeTitle>
-                <NoticeText>{t("register.notInThisVersionBody")}</NoticeText>
-              </NoticeBody>
-            </Notice>
+            <View className="flex-row items-start gap-2">
+              <Icon as={Info} size="sm" className="mt-0.5 text-muted-foreground" />
+              <Text variant="caption" className="flex-1 text-muted-foreground">
+                {t("register.notInThisVersion")}
+              </Text>
+            </View>
+
+            <Button
+              variant="primary"
+              size="auth"
+              onPress={() => chosen && open(chosen)}
+              isDisabled={!chosen || opening}
+            >
+              {opening ? <ButtonSpinner /> : <ButtonIcon as={ArrowRight} />}
+              <ButtonText>{t("register.continue")}</ButtonText>
+            </Button>
           </>
         )}
       </AuthScreen>

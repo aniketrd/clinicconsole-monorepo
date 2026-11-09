@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import {
   Baby,
   Bone,
+  Hospital,
   Moon,
   Stethoscope,
   Sun,
@@ -69,6 +70,13 @@ function SpecialtyTile({ specialty, size = 'md' }: { specialty: string; size?: T
   return <Tile tone={SPECIALTY_TONES[specialty] ?? UNKNOWN_SPECIALTY} size={size} />;
 }
 
+// 02b hospital cards: a peach tile, the same in every hospital.
+const HOSPITAL_TONE: Tone = { icon: Hospital, bg: 'bg-tint', ink: 'text-strong' };
+
+function HospitalTile({ size = 'md' }: { size?: TileSize }) {
+  return <Tile tone={HOSPITAL_TONE} size={size} />;
+}
+
 function SessionTile({
   part,
   size = 'md',
@@ -79,4 +87,4 @@ function SessionTile({
   return <Tile tone={SESSION_TONES[part]} size={size} />;
 }
 
-export { PatientIcon, SessionTile, SpecialtyTile };
+export { HospitalTile, PatientIcon, SessionTile, SpecialtyTile };
