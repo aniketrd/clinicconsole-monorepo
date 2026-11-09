@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { z } from "zod";
@@ -53,7 +53,6 @@ export default function AddStaff() {
     handleSubmit,
     setError,
     setFocus,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(schema),
@@ -80,7 +79,7 @@ export default function AddStaff() {
     }
   });
 
-  const role = watch("role");
+  const role = useWatch({ control, name: "role" });
 
   return (
     <InnerScreen

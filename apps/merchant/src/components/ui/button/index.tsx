@@ -33,6 +33,8 @@ const buttonStyle = tva({
       tonal: 'bg-tonal',
       destructive: 'bg-rose',
       add: 'border-[1.5px] border-strong bg-card',
+      // White circle icon buttons on a tint panel (25b Copy, Share).
+      surface: 'bg-card',
       ghost: 'min-h-11',
     },
     size: {
@@ -52,6 +54,7 @@ const buttonTextStyle = tva({
       destructive: 'text-rose-foreground',
       add: 'text-strong',
       ghost: 'text-strong',
+      surface: 'text-foreground',
     },
   },
 });
@@ -78,6 +81,7 @@ const buttonIconStyle = tva({
       destructive: 'text-rose-foreground',
       add: 'text-strong',
       ghost: 'text-strong',
+      surface: 'text-strong',
     },
     size: {
       dock: 'h-5 w-5',
