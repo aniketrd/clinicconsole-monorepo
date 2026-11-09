@@ -272,7 +272,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 |---|---|---|
 | 01a, 01b | Splash: glow bloom, breathing watermark | — |
 | 02 | Sign In | — |
-| 02b | Choose Hospital | — |
+| 02b | Choose Hospital (first hospital selected; Back and Use Another Account sign out) | — |
 | 03a, 03b | Reset Password: verify email, new password | — |
 | 04a, 04a2, 04b, 04c, 04d | Register Hospital: owner, existing owner, hospital, team, success | — |
 | 05a, 05b | Join with Invite Code, accept | — |

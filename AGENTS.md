@@ -6,7 +6,7 @@ Booking a doctor is the main feature. Patients book a particular doctor for a se
 It works in English, Hindi and Marathi, with more Indian languages planned.
 
 Flow decisions (plan 03, `feature_prompts/product/merchant/03-app-flow-and-screens.md` has the full flow and the 27 v1 screens):
-- Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1), and display (waiting-room screen login; tokens and status only). Minimum one owner. One email and password can belong to several hospitals; each hospital has its own staff record and nothing is shared. Staff sign in with email + password and pick a hospital after the password; they sign out to change hospital. "Remember this device" (on by default) unticked keeps the session in memory only and clears that person's cached data on the next start. Registration is `/register` (owner → hospital → team → done); signed in with no hospital resumes at `/register/hospital`; its team invites are saved, not sent, until plans 09 and 18.
+- Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1), and display (waiting-room screen login; tokens and status only). Minimum one owner. One email and password can belong to several hospitals; each hospital has its own staff record and nothing is shared. Staff sign in with email + password; several usable hospitals → `/choose-hospital` (02b, first selected; Back or Use Another Account signs out); they sign out to change hospital. "Remember this device" (on by default) unticked keeps the session in memory only and clears that person's cached data on the next start. Registration is `/register` (owner → hospital → team → done); signed in with no hospital resumes at `/register/hospital`; its team invites are saved, not sent, until plans 09 and 18.
 - Minimum flow, configure later: ask only what the next step needs. Exception: patient registration takes full details.
 - Patients belong to one hospital. Identity is phone + name, plus an 8-character Patient ID (case-insensitive, no I/L/O/U). Search is phone → tap a name, or Patient ID; names are never typed to search.
 - Appointment states: booked, checked_in, in_consultation, completed, cancelled, no_show (never came), not_seen (came, session ended), skipped, rescheduled. Only server functions change them, and every change records who and when.
@@ -51,24 +51,21 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 
 ## Commands
 
-Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck`) from the repo root.
+Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck`) from the repo root. The root `.npmrc` sets `legacy-peer-deps=true` (gluestack init); keep it unless a gluestack upgrade proves it unnecessary.
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npx expo start              # start the dev server (add --tunnel only when the phone is off the Mac's network)
+npx expo lint && npx tsc --noEmit                    # lint, then typecheck
+npx expo-doctor; npx expo install --fix              # diagnose, then fix incompatible package versions
 npx eas-cli@latest <cmd>    # EAS builds, submits, and updates (use instead of bare `eas`)
 npx gluestack-ui@latest add <component> --path src/components/ui  # add a gluestack component; never copy one in by hand. Always pass --path: the CLI default is outside src/
 # From the repo root. Dev project only; never run db reset against production:
 supabase migration new <name> && supabase db push        # or: supabase db reset --linked
+supabase db query --linked -f supabase/seed.sql           # re-run a changed seed (guarded blocks); db push --include-seed only updates its hash
 scripts/db-test.sh; node scripts/realtime-check.mjs       # tests; needs the root .env and the seeded demo hospital
 supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 ```
-
-The root `.npmrc` sets `legacy-peer-deps=true`, added by gluestack init. Keep it unless a gluestack upgrade proves it unnecessary.
 
 ## Expo
 

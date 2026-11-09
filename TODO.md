@@ -42,6 +42,18 @@ Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on t
 - [ ] Switching language updates every string.
 - [ ] Hindi and Marathi copy reads naturally (`signIn` in `apps/merchant/src/locales/hi.json` and `mr.json`).
 
+## Plan 07b · Choose Hospital: manual check
+
+Plan: [07b-choose-hospital.md](feature_prompts/frontend/merchant/07b-choose-hospital.md). `meera@` and `owner@` now belong to two hospitals (Sahyadri, Pune; Sunrise City Clinic, Mumbai). Report what failed, or "all passed".
+
+- [ ] Sign in as `meera@`: Choose Hospital lists both with Doctor badges, Sahyadri selected. Tap Sunrise City Clinic, then Continue: My queue, header shows Sunrise City Clinic.
+- [ ] Kill and reopen: straight to Sunrise City Clinic. Sign out and sign in again: Choose Hospital again.
+- [ ] Back and Use Another Account each sign out to Sign In.
+- [ ] `staff@` (one hospital): no picker, straight to Today.
+- [ ] Remember unticked, `meera@`, choose, kill and reopen: Sign In.
+- [ ] `owner@`: Choose Hospital shows two Owner cards; Sahyadri → Today.
+- [ ] Hindi and Marathi copy under `chooseHospital` in `apps/merchant/src/locales/hi.json` and `mr.json`.
+
 ## Plan 08 · Hospital registration: manual check
 
 Plan: [08-hospital-registration.md](feature_prompts/frontend/merchant/08-hospital-registration.md). Start signed out, Metro running. Use a new email you control (or a throwaway one); the demo accounts are on line 2 of `supabase/seed.sql`. If the app points at the hosted Supabase project, check Authentication → Sign In / Providers → Email has **Confirm email** off, or sign-up will stop at "Confirm your email first".

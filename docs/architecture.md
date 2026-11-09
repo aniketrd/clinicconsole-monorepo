@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: commit `3d793ee`, plan 08 (2026-11-07)
+Last checked against: commit `9c9aba9`, plan 07b (2026-11-09)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -17,7 +17,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | --- | --- | --- | --- |
 | Database and rules | 6 migrations: 13 tables, 44 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients | Built and tested |
-| Sign-in | Email and password, Sign In screen (02) with Remember this device | Choose Hospital, password reset (waits for custom SMTP) | Partly built |
+| Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light tokens and components (plan 06a), one gallery route | No Supabase client in `apps/merchant/src` | Partly built |
@@ -101,7 +101,7 @@ The app shell exists, but the data layer does not. `package.json` has no Supabas
 
 **Languages.** `src/lib/script.ts` picks the font from the string, so typed names render on any screen. `formatToken` shows Devanagari digits in Hindi and Marathi; dates, times, Patient IDs and phone numbers stay Latin (`format-date.ts` forces Latin digits, which Marathi doesn't default to). Devanagari styles are one step larger, never below 14px, with at least 1.5× line height, because Noto Sans Devanagari's glyphs reach 1.9em.
 
-**Start-up.** The native splash (logo tile on cream) hands over to `AppSplash`, the animated 01b splash, which draws the identical first frame. Routes mount underneath as soon as the session is read. The splash leaves after the two-beat intro (~2.7s) once `useAppReady()` is true: the session is read and, when signed in, the member lookup has settled. Then it fades out in 200ms. With no session the first route is `/sign-in`; signed in with no hospital, it is `/register/hospital`. On iOS the native image is padded so the logo sits 128pt above centre in both frames; Android 12+ centres it, so the logo glides up. On web the splash waits for hydration, and its loader trace doesn't animate (that crashed Safari).
+**Start-up.** The native splash (logo tile on cream) hands over to `AppSplash`, the animated 01b splash, which draws the identical first frame. Routes mount underneath as soon as the session is read. The splash leaves after the two-beat intro (~2.7s) once `useAppReady()` is true: the session is read and, when signed in, the member lookup has settled. Then it fades out in 200ms. With no session the first route is `/sign-in`; signed in with no hospital, it is `/register/hospital`; with several usable hospitals and none chosen, it is `/choose-hospital`, where the first is selected and Continue saves the choice until sign-out. On iOS the native image is padded so the logo sits 128pt above centre in both frames; Android 12+ centres it, so the logo glides up. On web the splash waits for hydration, and its loader trace doesn't animate (that crashed Safari).
 
 **Remember this device.** Sign In's checkbox is ticked by default. Unticked, `session-storage.ts` keeps the Supabase session in memory only, so it ends when the app closes, and a saved marker (`arogyasetu-forget-device`) makes the next start clear the query cache and chosen hospital before routing.
 

@@ -91,3 +91,12 @@ Taps and typing go to `TODO.md` for you to run, as with plans 07 and 08.
 - Start-up / routing text and the route table: `choose-hospital` state → `/choose-hospital`.
 - `Last checked against` line.
 - DESIGN.md: 02b row gets a note (first selected; Back and Use Another Account sign out).
+
+## Remaining
+
+Built 9 Nov 2026; stays open until your checks in root `TODO.md` pass, then gets `## Result` and `Status: done`.
+
+- Commits: `4a3e5e7` seed, `9c9aba9` screen, then the docs close-out.
+- Checked: typecheck, lint (nothing in changed files), `i18n:check`, `scripts/db-test.sh` (all pass). The seed ran on the dev project (`owner@` and `meera@` each have both hospitals; the clinic's code is `MUM-SC-3352`). Simulator, signed in as `meera@`: 02b in en, hi and mr matches `screen.png` (back button hidden under the dev gear, as on other screens). As `owner@`, 04b shows both hospitals with Owner badges. Long names: the gallery card wraps to two lines and ends in "…".
+- Not checked (taps): Continue, the choice holding across restarts, Back / Use Another Account signing out, Remember unticked.
+- Changes from the plan: `supabase db push --include-seed` only updated the seed's hash, so the seed was run with `supabase db query --linked -f supabase/seed.sql` (now in AGENTS.md). Continue saves the choice synchronously, so it has no spinner; Use Another Account shows one while signing out.
