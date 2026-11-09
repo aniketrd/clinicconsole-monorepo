@@ -25,7 +25,7 @@ export function PersonCard({ person, name, email, badge, footer }: PersonCardPro
           <Text variant="inner-title" numberOfLines={2}>
             {name}
           </Text>
-          <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+          <Text variant="caption" numberOfLines={2} className="text-muted-foreground">
             {email}
           </Text>
           <View className="mt-1">{badge}</View>

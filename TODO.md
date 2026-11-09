@@ -75,3 +75,27 @@ Plan: [08-hospital-registration.md](feature_prompts/frontend/merchant/08-hospita
 - [ ] The Hospital ID looks like `PUN-CH-1234`; the copy button shows "Hospital ID copied".
 - [ ] Go to Dashboard opens Today for the new hospital, as owner.
 - [ ] Check the Hindi and Marathi copy under `register` in `apps/merchant/src/locales/hi.json` and `mr.json`.
+
+## Plan 09 · Staff and invites: manual check
+
+Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-invites.md). Metro running; demo password on line 2 of `supabase/seed.sql`. Sahyadri has one pending test invite, Dr. Arvind Joshi. Report what failed, or "all passed".
+
+**Join check script** (from the repo root, like the live-updates check)
+- [ ] `set -a; . ./.env; set +a; node scripts/join-check.mjs` ends with "Join check passed." Run it twice: the first run signs up `join-check@…` (05b path), the second signs in (05b2 path).
+
+**Staff (signed in as `owner@`, Sahyadri)**
+- [ ] Staff tab: 6 people with tiles and badges; search "pedia", "staff@" and "admin" each filter; every chip filters; Pending shows Dr. Arvind Joshi.
+- [ ] + button → Add Staff: empty Send shows name and email errors; an existing staff email shows "already on your staff"; Doctor shows the notice, other roles hide it.
+- [ ] Send a real invite (a throwaway email): the share sheet opens with hospital, Hospital ID and code; then the invite's screen shows the same code.
+- [ ] On that invite: Copy shows "Invite code copied"; Resend opens the share sheet; New Code changes the code and shares it; change role to Staff and Save; Revoke removes it from Pending.
+- [ ] Open Priya Nair: change role to Admin and Save; back to Staff; Save stays disabled until something changes.
+- [ ] Make owner on and Save: Priya gets the Owner badge. Turn it off, pick Staff, Save: back to Staff.
+- [ ] Open your own record (Asha Kulkarni): read-only with "This is you…".
+- [ ] Sign in as `admin@`: open the owner: read-only with "Only an owner can change another owner."; Make owner is hidden on others.
+- [ ] Deactivate a test person: they leave Active.
+
+**Join in the app (signed out)**
+- [ ] Sign In → Join with Invite Code: wrong code shows the invite error; Hospital ID adds dashes as you type; the code upper-cases and adds the dash.
+- [ ] With a fresh invite for a new email: Verify → Accept and Join (05b) → set a password → lands in the hospital with that role's tabs.
+- [ ] With an invite for an existing login from another hospital: Verify → 05b2 → Sign In and Join → lands in the new hospital.
+- [ ] Hindi and Marathi copy under `staff`, `join` and `time` in `apps/merchant/src/locales/hi.json` and `mr.json`.

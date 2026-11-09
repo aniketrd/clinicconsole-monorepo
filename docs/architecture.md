@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: commit `470c47c`, plan 06 close-out (2026-11-09)
+Last checked against: branch `plan-09-staff-invites`, plan 09 (2026-11-09)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -15,13 +15,14 @@ This document is for engineers joining the project and anyone reviewing its desi
 
 | Part | What exists today | Evidence | Status |
 | --- | --- | --- | --- |
-| Database and rules | 8 migrations: 13 tables, 45 public functions, 19 row rules, 3 scheduled jobs | 427 pgTAP checks, 16 race checks | Built and tested |
+| Database and rules | 9 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 485 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
+| Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites shared as code + Hospital ID (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
-| 39 merchant screens | Approved designs in `design/merchant-mobile`; flows and routes from plan 03 | None yet | Planned |
+| Other merchant screens | Approved designs in `design/merchant-mobile` (41 screens); flows and routes from plan 03 | None yet | Planned |
 | Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
 
 ## Goals and constraints
@@ -76,7 +77,7 @@ The repository is an npm-workspaces monorepo with one lockfile, and the same mig
 | --- | --- |
 | `apps/merchant` | Expo app: routes, components, design tokens, assets |
 | `packages/db-types` | `@arogyasetu/db-types`, TypeScript types generated from the schema |
-| `supabase/` | Config, 8 migrations, seed, pgTAP tests |
+| `supabase/` | Config, 9 migrations, seed, pgTAP tests |
 | `scripts/` | `db-test.sh` (pgTAP and races), `realtime-check.mjs` (real-client checks) |
 | `feature_prompts/` | Plans by type, which are history |
 | `docs/` | This document, its diagrams, and `feature-ideas.md` for upcoming ideas |
@@ -111,13 +112,13 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 
 | Route group | Screens |
 | --- | --- |
-| `sign-in`, `register/` (built), `(auth)/` | Welcome, sign-in, forgot password, register (owner, hospital, team, done), join |
-| `invite/[token]` | Deep-link target for a join link |
-| `(app)/(tabs)/` | Today, bookings, queue, schedule, patients, staff |
+| `sign-in`, `register/`, `join/` (built), `(auth)/` | Welcome, sign-in, forgot password, register (owner, hospital, team, done), join (code, accept) |
+| `invite/[token]` | Deep-link target for a join link; waits for a web domain (plan 18) |
+| `(app)/(tabs)/` | Today, bookings, queue, schedule, patients, staff (built: a stack inside the tab, so Add Staff and Staff Member keep the tab bar) |
 | `(app)/booking/` | New, confirm, booked |
 | `(app)/appointment/[id]/` | Detail, cancel, priority, follow-up |
 | `(app)/session/[id]` | Session board, end session |
-| `(app)/patient/[id]`, `doctor/[id]`, `staff/` | Records and profiles |
+| `(app)/patient/[id]`, `doctor/[id]` | Records and profiles |
 | `(app)/account`, `settings/hospital` | Account and hospital settings |
 | `(display)/[hospital]` | Public display, full screen and read-only |
 
@@ -134,11 +135,11 @@ An owner or admin who is also a doctor gets My queue as a segment on Today. Peop
 
 ## Backend architecture
 
-Postgres is the application server: 44 functions in `public` are the whole API, and the app cannot write to any table directly.
+Postgres is the application server: 48 functions in `public` are the whole API, and the app cannot write to any table directly.
 
 | Schema | Exposed to the app | Holds |
 | --- | --- | --- |
-| `public` | Yes | 12 tables, readable through row rules, and the 45 functions |
+| `public` | Yes | 12 tables, readable through row rules, and the 48 functions |
 | `private` | No | Permission checks, locks, queue logic, rate limits, job functions |
 | `auth`, `storage`, `realtime` | Managed by Supabase | Users, files, channel access rules |
 
@@ -146,8 +147,8 @@ Postgres is the application server: 44 functions in `public` are the whole API, 
 
 | Area | Count | Functions |
 | --- | --- | --- |
-| Onboarding and invites | 6 | `create_hospital`, `invite_create`, `invite_revoke`, `invite_renew`, `invite_preview`, `invite_accept` |
-| Staff | 7 | `member_set_role`, `member_deactivate`, `member_make_owner`, `member_update_self`, `member_touch`, `set_i_am_doctor`, `my_memberships` (read; the one function without `require_role`, since it only returns the caller's own memberships) |
+| Onboarding and invites | 8 | `create_hospital`, `invite_create`, `invite_set_role`, `invite_revoke` (also retires an unlinked doctor row), `invite_renew` (also clears the wrong-code count), `invite_check`, `invite_preview`, `invite_accept` |
+| Staff | 8 | `member_set_role`, `member_deactivate`, `member_make_owner` (nobody changes their own record), `member_update_self`, `member_touch`, `set_i_am_doctor`, `staff_members` (read, owners and admins: active members with their sign-in email), `my_memberships` (read; the one function without `require_role`, since it only returns the caller's own memberships) |
 | Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
 | Doctors | 2 | `doctor_update`, `doctor_cancel_future` |
 | Schedule | 4 | `block_save`, `block_archive`, `session_change_day`, `session_cancel_day` |
@@ -160,7 +161,7 @@ Postgres is the application server: 44 functions in `public` are the whole API, 
 
 Write functions follow the same order: check the role, count the rate limit, lock, re-check under the lock, change the row, log the event. Functions that edit only the caller's own record take no lock; `member_touch` is rate-limited through `private.hit` like the rest. Errors return codes such as `session_full`, and the app translates them.
 
-Three invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, `invite_accept` matches the invite to the caller's email, and `invite_preview` is the single function open to `anon`. It needs the 32-byte link token.
+Four invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, and `invite_accept` matches the invite to the caller's email. Two are open to `anon`: `invite_preview` needs the 32-byte link token (unused until the link route in plan 18), and `invite_check` (plan 09) answers only when the email, Hospital ID and 8-character code all match a pending invite at an active hospital. Every failure is the same `invite_invalid`, so it never reveals whether an email was invited; wrong codes are counted per hospital + email in `private.rate_limits` (signed-out callers have no user id), and after 10 in an hour that pair fails until the hour passes or New Code clears it.
 
 ### Scheduled jobs
 
@@ -181,7 +182,7 @@ All three use `pg_cron` and run hourly. The first two act on each hospital at it
 | Check-in and queue actions | 120 a minute |
 | `invite_create` | 50 a day |
 | `create_hospital` | 3 a day, and at most 3 unverified hospitals |
-| Wrong invite codes | 10 an hour |
+| Wrong invite codes | 10 an hour (signed in: per user; signed-out check: per hospital + email) |
 
 ## Data model
 
@@ -249,13 +250,13 @@ These five sequences cover the paths where order matters most. The database step
 
 ![Owner registration sequence](diagrams/09-owner-registration.svg)
 
-Sign-up and hospital creation are separate calls on purpose. A single function would need the service key in an Edge Function and would duplicate Supabase Auth. If the owner stops after sign-up, the next sign-in resumes at Hospital details. The app keeps one `client_request_id` per registration in saved storage until the summary, so a retry returns the same hospital. `create_hospital` also takes the optional address, state and PIN, and gives each hospital a short ID (`hospitals.code`, e.g. `PUN-SD-4221`: city, name initials, four digits) that is shown, never used for access. Invites added on the team step are saved as pending; nothing is emailed until custom SMTP (plan 18), and sharing arrives with Staff (plan 09).
+Sign-up and hospital creation are separate calls on purpose. A single function would need the service key in an Edge Function and would duplicate Supabase Auth. If the owner stops after sign-up, the next sign-in resumes at Hospital details. The app keeps one `client_request_id` per registration in saved storage until the summary, so a retry returns the same hospital. `create_hospital` also takes the optional address, state and PIN, and gives each hospital a short ID (`hospitals.code`, e.g. `PUN-SD-4221`: city, name initials, four digits) that is shown, never used for access. Invites added on the team step are saved as pending; nothing is emailed until custom SMTP (plan 18); they are shared from Staff → Pending (plan 09).
 
 ### Staff invite and join
 
 ![Staff invite and join sequence](diagrams/10-staff-invite.svg)
 
-The invite email must match the signed-in account. Failures return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter.
+The invitee types their email, the Hospital ID and the code on Join (05a); `invite_check` confirms them while signed out and says whether the email already has an account. A new person sets a password (05b) and an existing one signs in (05b2); then `invite_accept` runs signed in, and the email must match the invite. The hospital comes from the invite, so there is no picker. Both functions return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter. Until plan 18 the admin shares the code and Hospital ID from the share sheet; there is no link or email.
 
 ### Booking race
 
@@ -376,6 +377,7 @@ The largest risk is integration: the backend has never served a real screen, so 
 | No email verification in v1 | Someone can register another person's email first; they still need the private code to join | Verification in v1.5 |
 | Removed staff on live channels | Up to 1 hour of ids and tokens until the login token refreshes | Accepted for v1; instant sign-out in v1.5 |
 | Owner mistypes email | Cannot reset password without support | Accepted until v1.5 |
+| Signed-out invite check has no per-IP limit | Someone can call `invite_check` for many emails; each pair still needs the right Hospital ID and one of ~1 trillion codes, and locks after 10 tries | Supabase API limits apply; add a per-IP limit if abuse appears |
 | Single dev project | No staging; `db reset` wipes shared data | Create production from the same migrations |
 | Checks not yet run | `db reset --linked`, Storage API upload, the 200-row cap with over 200 rows | Run before production |
 
@@ -388,6 +390,8 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 lifecycle | `skipped` becomes `no_show` at session end | `skipped` counts as waiting, so it becomes `not_seen` or is moved | Code is right |
 | 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
+| 04 security | An invite code works only when signed in | `invite_check` confirms email + Hospital ID + code signed out (design 05a); accepting is still signed in | Changed in plan 09 (user, 9 Nov 2026) |
+| 03 F2 | Join by link, store page if not installed | Code + Hospital ID shared from the share sheet; the link route waits for a web domain | Plan 18 |
 | 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |
 | 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |
 | 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Resolved: `my_memberships()` returns your own records (plan 06) |

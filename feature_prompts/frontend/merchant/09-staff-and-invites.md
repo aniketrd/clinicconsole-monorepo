@@ -129,3 +129,25 @@ Verification below, `break-ui` on 23 and 25 (long names and emails, Hindi and Ma
 - Status: Staff and invites built. Function count and the Staff row (new `staff_members`, `invite_check`, `invite_set_role`; changed `invite_revoke`, `invite_renew`).
 - Security section: the signed-out invite check, its limits, and the remaining risk (no per-IP limit in Postgres; the Supabase API's own limits apply). Plan-differences table: plan 04's "code only works signed in" replaced.
 - Frontend section: the nested staff Stack and the join routes. `Last checked against`.
+
+## Remaining
+
+Steps 1–6 are built and committed on `plan-09-staff-invites` (`3bae0b3`, `051af06`, `f914860`, `1cfe9da`, `95239e1`, `24bbadf`; close-out in the next commit). Typecheck, lint (no new warnings), `i18n:check` and `scripts/db-test.sh` pass (`01_isolation.sql` 169, `02_invites_staff.sql` 107). AGENTS.md, `docs/architecture.md` (and diagram 10) and DESIGN.md are updated.
+
+Checked by Claude (9 Nov 2026, iOS simulator, Expo Go, demo owner at Sahyadri):
+- 23 (Active), 23b (Pending), 24, 25 and 25b match the designs above the fold; 05a in English and Hindi, 25b in Marathi; nothing clips.
+- Worst case: an invite named "Dr. Venkataraghavan Subramaniam Ramachandran-Iyengar" with a 70-character email truncates cleanly on 23b and 25b (the card's email now wraps to two lines). That test invite was revoked.
+- The demo hospital keeps one pending test invite, Dr. Arvind Joshi (`arvind.joshi@demo.arogyasetu.test`, doctor), for your checks.
+
+Changes from the plan:
+- Wrong `invite_check` codes are counted in the existing `private.rate_limits` (key = md5 of hospital + email) instead of a new table.
+- `staff_members` checks membership with `my_admin_hospital_ids()` instead of `require_role`, so a suspended (read-only) hospital can still read its staff.
+- The invite code uses a new `invite-code` text style (26px, extra bold, 1.56px tracking, Latin only) to match 25b, not the 22px `token` style. 25b's round Copy and Share buttons use a new `surface` Button variant (white); both icons are `strong`, where the mockup draws Copy in ink.
+- Relative times ("5 min ago") use translated strings, not `Intl.RelativeTimeFormat`, which Hermes may lack; after a week they show the date.
+- New shared pieces: `InnerScreen`, `RoleOptions`, `PersonCard`, `HintLine`, `StaffRow`, `StaffTile`/`StaffBadges` (`src/components/staff/`), `useDoneToast`, `useShareInvite`, `Card variant="tint"`, `Fab icon`, `lib/password.ts`, `lib/invite-code.ts`, `scripts/join-check.mjs`. Twelve Lucide icons added.
+- Marathi Staff titles use कर्मचारी, matching the existing tab label.
+
+Open:
+- [ ] **You:** run `scripts/join-check.mjs` and the plan 09 tap-through in [TODO.md](../../../TODO.md).
+- [ ] **Claude:** fix anything found, add `## Result`, set `Status: done` and remove the item from `TODO.md`.
+- Not seen on screen (no scrolling or tapping here): Make owner, Deactivate and Revoke below the fold, the share sheet, toasts, 05b and 05b2 (they need the checked invite in memory).
