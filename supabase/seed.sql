@@ -95,3 +95,26 @@ begin
 
   perform set_config('request.jwt.claims', '', false);
 end $$;
+
+-- Plan 07b: a second hospital, so two demo logins see Choose Hospital (02b).
+-- The owner owns both; Dr Meera Iyer is a visiting doctor here.
+do $$
+declare
+  v_owner uuid := '10000000-0000-4000-8000-000000000001';
+  v_meera uuid := '10000000-0000-4000-8000-000000000003';
+  v_hospital uuid;
+begin
+  if not exists (select 1 from auth.users where id = v_owner) then return; end if;
+  if exists (select 1 from public.hospitals where name = 'Sunrise City Clinic') then return; end if;
+
+  perform pg_temp.act_as(v_owner);
+  v_hospital := (public.create_hospital('Sunrise City Clinic', 'Mumbai', '9820012345', false, gen_random_uuid())).id;
+
+  insert into public.hospital_members (hospital_id, user_id, role, full_name)
+  values (v_hospital, v_meera, 'doctor', 'Dr Meera Iyer');
+  insert into public.doctors (hospital_id, member_id, full_name, specialty_code)
+  select v_hospital, id, full_name, 'general_medicine' from public.hospital_members
+   where hospital_id = v_hospital and user_id = v_meera;
+
+  perform set_config('request.jwt.claims', '', false);
+end $$;
