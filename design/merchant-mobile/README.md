@@ -106,7 +106,7 @@ ArogyaSetu React Mobile App - Design/
 | 21 | Session (weekly block) | Staff |
 | 22 | Change a Day | Staff |
 | 29 | Schedule (doctor) | Schedule |
-| 23 | Staff | Staff (9 Nov: Staff and Admin rows use role tiles, not figures) |
+| 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
 | 25 | Staff Member: active | Staff |

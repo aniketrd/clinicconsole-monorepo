@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { Crown } from "@/components/icons";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
-import { RoleTile, SpecialtyTile, type StaffRole } from "@/components/ui/person-icon";
+import { RoleTile, type StaffRole } from "@/components/ui/person-icon";
 
 // The parts of a member or invite that decide its tile and badges (23, 25).
 export type StaffLook = {
@@ -16,12 +16,10 @@ export const isDoctor = (person: StaffLook) => person.role === "doctor" || Boole
 
 const BADGES = { staff: "mint", admin: "lilac", display: "neutral" } as const;
 
-// A doctor shows their specialty tile once it is set; an owner without a
-// doctor record uses the admin tile, since owners run the hospital.
+// One tile per role on every Staff screen (DESIGN.md, 9 Nov): doctors use the
+// doctor tile whatever their specialty, which shows in the caption instead. An
+// owner without a doctor record uses the admin tile, since owners run the hospital.
 export function StaffTile({ person, size }: { person: StaffLook; size: "row" | "hero" | "md" }) {
-  if (isDoctor(person) && person.specialty_code) {
-    return <SpecialtyTile specialty={person.specialty_code} size={size} />;
-  }
   if (isDoctor(person)) return <RoleTile role="doctor" size={size} />;
   const role = (person.role === "owner" ? "admin" : person.role) as StaffRole;
   return <RoleTile role={role} size={size} />;

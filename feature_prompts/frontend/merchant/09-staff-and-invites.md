@@ -146,6 +146,7 @@ Changes from the plan:
 - Relative times ("5 min ago") use translated strings, not `Intl.RelativeTimeFormat`, which Hermes may lack; after a week they show the date.
 - New shared pieces: `InnerScreen`, `RoleOptions`, `PersonCard`, `HintLine`, `StaffRow`, `StaffTile`/`StaffBadges` (`src/components/staff/`), `useDoneToast`, `useShareInvite`, `Card variant="tint"`, `Fab icon`, `lib/password.ts`, `lib/invite-code.ts`, `scripts/join-check.mjs`. Twelve Lucide icons added.
 - Marathi Staff titles use कर्मचारी, matching the existing tab label.
+- Doctors on the Staff screens use the doctor role tile (sky stethoscope), not their specialty tile, so every role has one consistent icon (user, 9 Nov 2026). Design 23 and DESIGN.md were updated first.
 
 Open:
 - [ ] **You:** run `scripts/join-check.mjs` and the plan 09 tap-through in [TODO.md](../../../TODO.md).
