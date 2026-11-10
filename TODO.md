@@ -99,3 +99,8 @@ Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-i
 - [ ] With a fresh invite for a new email: Verify → Accept and Join (05b) → set a password → lands in the hospital with that role's tabs.
 - [ ] With an invite for an existing login from another hospital: Verify → 05b2 → Sign In and Join → lands in the new hospital.
 - [ ] Hindi and Marathi copy under `staff`, `join` and `time` in `apps/merchant/src/locales/hi.json` and `mr.json`.
+
+**Plan 09b: Access removed and Rejoin**
+- [ ] Deactivate a throwaway staff login, sign in as it: Access removed names the hospital; Sign Out returns to Sign In.
+- [ ] Invite the same email again, sign in as it: Rejoin Hospital shows the hospital, role, inviter and expiry; a wrong code shows the error under the field; the right code opens the role's home, and Staff shows them Active.
+- [ ] Hindi and Marathi wording on both screens.

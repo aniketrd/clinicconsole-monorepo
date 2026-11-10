@@ -1,7 +1,7 @@
 {
   "common": {
     "retry": "Try again",
-    "signOut": "Sign out",
+    "signOut": "Sign Out",
     "signIn": "Sign in",
     "offline": "You're offline. Saved data is shown, and changes are paused.",
     "comingSoon": "This screen is coming soon.",

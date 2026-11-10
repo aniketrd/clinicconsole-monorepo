@@ -1,6 +1,6 @@
 # 09b · Access removed and Rejoin
 
-Status: approved
+Status: done
 Scope: frontend (merchant) + backend
 
 ## Goal
@@ -64,3 +64,12 @@ Flow decisions: replace "Removed from every hospital → no screen of its own" t
 ## Design document updates
 
 Sign-in states and the start-up routing table (02c, 02d); the RPC list (`my_rejoin_invites`, `my_memberships.full_name`) with the email-confirmation guard; plan 03 deviation table (removed state now has screens); status row for plan 09b.
+
+## Result
+
+Built on `plan-09-staff-invites` (10 Nov 2026).
+
+- Backend: `my_rejoin_invites()` and `my_memberships.full_name` (migration `20261110082720_rejoin_invites`); 14 new database tests plus a stranger check; all suites pass (01: 171, 02: 120, 03–07 unchanged).
+- App: `useCurrentMember` adds the `rejoin` state; `/access-removed` (02c) and `/rejoin` (02d); shared `InviteCard` (also used by 05b) and `FormattedField` (also used by 05a).
+- Checked in the simulator with sample data (a temporary, uncommitted patch, since the simulator is signed in as the owner): both screens match the designs in English, 02d in Hindi and 02c in Marathi fit. The real deactivate → rejoin flow is in TODO.md.
+- Changes during the build: the 02d "Invited by" icon is UserCheck, as on 05b; both designs put the logo left as the app does without Back; `common.signOut` is now "Sign Out" (title case, as the design writes buttons).

@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-09-staff-invites`, plan 09 (2026-11-09)
+Last checked against: branch `plan-09-staff-invites`, plan 09b (2026-11-10)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -17,7 +17,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | --- | --- | --- | --- |
 | Database and rules | 9 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 485 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
-| Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b) | Password reset (waits for custom SMTP) | Partly built |
+| Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b); a login removed everywhere sees Access removed (02c, `/access-removed`), or Rejoin Hospital (02d, `/rejoin`) when that hospital has invited it again, and rejoins by typing the code (plan 09b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
@@ -148,7 +148,7 @@ Postgres is the application server: 48 functions in `public` are the whole API, 
 | Area | Count | Functions |
 | --- | --- | --- |
 | Onboarding and invites | 8 | `create_hospital`, `invite_create`, `invite_set_role`, `invite_revoke` (also retires an unlinked doctor row), `invite_renew` (also clears the wrong-code count), `invite_check`, `invite_preview`, `invite_accept` |
-| Staff | 8 | `member_set_role`, `member_deactivate`, `member_make_owner` (nobody changes their own record), `member_update_self`, `member_touch`, `set_i_am_doctor`, `staff_members` (read, owners and admins: active members with their sign-in email), `my_memberships` (read; the one function without `require_role`, since it only returns the caller's own memberships) |
+| Staff | 9 | `member_set_role`, `member_deactivate`, `member_make_owner` (nobody changes their own record), `member_update_self`, `member_touch`, `set_i_am_doctor`, `staff_members` (read, owners and admins: active members with their sign-in email), `my_memberships` (read, with the member's name; no `require_role`, since it only returns the caller's own memberships), `my_rejoin_invites` (read, no `require_role`: pending invites for the caller's sign-in email only at hospitals where the caller has a deactivated membership, never the code. Sign-up gives a session without confirming the email, so that membership condition is what stops anyone learning who invited an address they don't own; plan 09b) |
 | Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
 | Doctors | 2 | `doctor_update`, `doctor_cancel_future` |
 | Schedule | 4 | `block_save`, `block_archive`, `session_change_day`, `session_cancel_day` |
@@ -391,6 +391,7 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
 | 04 security | An invite code works only when signed in | `invite_check` confirms email + Hospital ID + code signed out (design 05a); accepting is still signed in | Changed in plan 09 (user, 9 Nov 2026) |
+| 03 sign-in states | Removed from every hospital → no screen of its own; Sign In shows the message | Two screens: 02c Access removed, and 02d Rejoin Hospital when that hospital invited them again (user, 10 Nov) | Plan 09b |
 | 03 F2 | Join by link, store page if not installed | Code + Hospital ID copied from the pending invite; the link route waits for a web domain | Plan 18 |
 | 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |
 | 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |

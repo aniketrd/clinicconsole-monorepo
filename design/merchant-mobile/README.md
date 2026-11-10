@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 41 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026 |
+| **Status** | 43 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -56,6 +56,8 @@ ArogyaSetu React Mobile App - Design/
 | 01b | Splash: breathing watermark | heartbeat logo, large soft banyan behind |
 | 02 | Sign In | first screen after splash; English / हिंदी / मराठी switch |
 | 02b | Choose Hospital | when an account belongs to more than one hospital |
+| 02c | Access removed | every hospital deactivated this login and none has invited it back (10 Nov) |
+| 02d | Rejoin Hospital | deactivated, and that hospital has invited them again: invite card, You, Invite code field, Rejoin, Sign Out (10 Nov) |
 | 03a | Reset Password: verify email | 6-digit code |
 | 03b | Reset Password: new password | password checklist |
 
