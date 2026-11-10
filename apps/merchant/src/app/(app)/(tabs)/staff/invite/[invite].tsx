@@ -142,7 +142,7 @@ export default function PendingInviteScreen() {
 
       <View className="gap-2">
         <Text variant="section" accessibilityRole="header">
-          {t("staff.inviteDetails")}
+          {t("staff.inviteCode")}
         </Text>
         <Card className="gap-3">
           <View className="flex-row items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-3.5">

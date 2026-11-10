@@ -345,7 +345,6 @@
     "ownerOnly": "Only an owner can change another owner.",
     "invitedBy": "Invited {{when}} by {{name}}. Not joined yet.",
     "invitedExpired": "Invited {{when}} by {{name}}. Code expired.",
-    "inviteDetails": "Invite details",
     "inviteCode": "Invite code",
     "codeHint": "They enter this on Join with Invite Code.",
     "copyCode": "Copy invite",
