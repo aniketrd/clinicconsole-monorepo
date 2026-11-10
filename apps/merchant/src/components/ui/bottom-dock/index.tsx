@@ -15,7 +15,8 @@ type BottomDockProps = {
   aboveTabBar?: boolean;
 };
 
-// The pinned dock on inner screens. Solid bg, so content scrolling under it
+// The pinned dock, for the live queue only (07, 08); other inner screens end
+// with their buttons (DESIGN.md, 10 Nov). Solid bg, so content scrolling under it
 // stays legible on Android and with reduced transparency.
 function BottomDock({ primary, secondary, aboveTabBar = true }: BottomDockProps) {
   const insets = useSafeAreaInsets();

@@ -11,7 +11,7 @@ This file is the single reference for building the app's UI. If code and this fi
 
 ## 1. Principles
 
-1. **One obvious action.** Exactly one peach (`primary`) button per screen. On inner screens it's pinned in a bottom dock.
+1. **One obvious action.** Exactly one peach (`primary`) button per screen. On inner screens it ends the content, below the last section; only the live queue (07, 08) pins it in a bottom dock (user, 10 Nov: a pinned dock made screens look like they ended there).
 2. **Colour means status.** The four status colours each have one meaning. Identity colours (sky, lilac) never mean status.
 3. **The token is the hero.** Queue numbers sit in a notched ticket stub, as plain numbers (no "#", no leading zeros), the same on the phone, the slip and the TV. In Hindi and Marathi they use Devanagari digits (§3a).
 4. **Calm surfaces, lifted focus.** Resting cards are flat (`shadow-rest`). Only focus objects lift (`shadow-card`).
@@ -181,7 +181,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
 | **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, round 36px mini logo, ArogyaSetu + STAFF pill (centred when there's a back button), EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
-| **Bottom dock** | Pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. |
+| **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–22, 27) change when they are built. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
 | **Contact us footer** | At the very bottom of every auth and onboarding screen. |
 
@@ -240,7 +240,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 
 - **Phone frame:** 390pt wide, 16pt gutter.
 - **Tab screen:** header, large title (+ date or count), optional search, filter chips or a segmented control, content, round + button, tab bar.
-- **Inner screen:** inner header, a label above each card section, pinned dock, tab bar.
+- **Inner screen:** inner header, a label above each card section, then the action buttons at the end of the content, tab bar. (Live queue 07/08: pinned dock.)
 - **Auth and onboarding screen:** Setu header, title, steps (if any), fields, primary, secondary, "Contact us" at the bottom.
   - **Sign In (02) fit steps (7 Nov):** the logo stays 104px on every phone. When the full layout is taller than the screen, gaps tighten first (header 8px, brand 12px, fields and Sign In 16px, divider row 14/8, footer 12px). If that is still too tall, the quote is hidden. Anything left scrolls; Sign In stays above the fold on every phone from the iPhone SE up. Steps are chosen by measuring the real layout, never by screen size, so language and text size count.
   - **Register Hospital (04c, 04d), 7 Nov:** 04c has a "Skip for now" ghost link under Invite Team. 04d has a muted hint above Go to Dashboard: invites are saved but not sent yet (no invite email until plan 18).

@@ -166,7 +166,7 @@ ArogyaSetu React Mobile App - Design/
    - Patient figures from Tabler.
 5. **Components:** follow `05 Design System/components/<Name>/README.md`. The spring values and safe-area rules are in DESIGN.md, sections 7 and 9.
 6. **Layout:**
-   - Pinned docks and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
+   - The live queue's pinned dock (07, 08) and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
    - Use `@gorhom/bottom-sheet` for sheets.
 
 ---

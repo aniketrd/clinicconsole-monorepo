@@ -149,8 +149,9 @@ export default function PendingInviteScreen() {
           <Text variant="caption" className="text-muted-foreground">
             {t("join.hospitalId")}
           </Text>
-          <View className="min-h-[52px] justify-center rounded-2xl bg-tint px-4 py-3">
-            <Text variant="section" selectable className="tracking-wider text-strong">
+          {/* Same size as the code panel below: invite-code type, the height its 44pt Copy button gives it. */}
+          <View className="min-h-[72px] justify-center rounded-2xl bg-tint px-4 py-3.5">
+            <Text variant="invite-code" selectable className="text-strong">
               {hospitalCode.data ?? "—"}
             </Text>
           </View>
