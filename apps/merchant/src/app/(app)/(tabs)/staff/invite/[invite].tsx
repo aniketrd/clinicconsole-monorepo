@@ -17,7 +17,7 @@ import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { useInviteMessage } from "@/hooks/use-invite-message";
-import { usePendingInvites, useRefreshStaff } from "@/hooks/use-staff";
+import { useHospitalCode, usePendingInvites, useRefreshStaff } from "@/hooks/use-staff";
 import { errorMessage } from "@/lib/error-message";
 import { relativeTime } from "@/lib/format-date";
 import { formatInviteCode } from "@/lib/invite-code";
@@ -34,6 +34,7 @@ export default function PendingInviteScreen() {
   const { invite: inviteId } = useLocalSearchParams<{ invite: string }>();
   const invites = usePendingInvites(hospitalId);
   const refresh = useRefreshStaff(hospitalId);
+  const hospitalCode = useHospitalCode(hospitalId);
   const message = useInviteMessage();
   const toast = useDoneToast();
   const invite = invites.data?.find((row) => row.id === inviteId);
@@ -142,9 +143,20 @@ export default function PendingInviteScreen() {
 
       <View className="gap-2">
         <Text variant="section" accessibilityRole="header">
-          {t("staff.inviteCode")}
+          {t("staff.joinDetails")}
         </Text>
-        <Card className="gap-3">
+        <Card className="gap-2">
+          <Text variant="caption" className="text-muted-foreground">
+            {t("join.hospitalId")}
+          </Text>
+          <View className="min-h-[52px] justify-center rounded-2xl bg-tint px-4 py-3">
+            <Text variant="section" selectable className="tracking-wider text-strong">
+              {hospitalCode.data ?? "—"}
+            </Text>
+          </View>
+          <Text variant="caption" className="text-muted-foreground">
+            {t("staff.inviteCode")}
+          </Text>
           <View className="flex-row items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-3.5">
             <Text variant="invite-code" className="shrink text-strong" selectable accessibilityLabel={invite.code.split("").join(" ")}>
               {formatInviteCode(invite.code)}
