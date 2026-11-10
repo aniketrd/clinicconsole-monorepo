@@ -11,22 +11,18 @@ import {
   CircleAlert,
   Eye,
   EyeOff,
-  IdCard,
   Lock,
   LogIn,
   Mail,
-  Monitor,
   ShieldCheck,
-  Stethoscope,
   User,
   UserCheck,
   type LucideIcon,
 } from "@/components/icons";
+import { InviteCard } from "@/components/join/invite-card";
 import { HintLine } from "@/components/staff/hint-line";
 import { AuthScreen } from "@/components/ui/auth-screen";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field-error";
 import { Icon } from "@/components/ui/icon";
 import { InfoList } from "@/components/ui/info-list";
@@ -43,13 +39,6 @@ import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 import { useJoinStore } from "@/stores/join-store";
-
-const ROLE_BADGES: Record<string, { variant: "sky" | "mint" | "lilac" | "neutral"; icon: LucideIcon }> = {
-  doctor: { variant: "sky", icon: Stethoscope },
-  staff: { variant: "mint", icon: IdCard },
-  admin: { variant: "lilac", icon: ShieldCheck },
-  display: { variant: "neutral", icon: Monitor },
-};
 
 // One form for both: a new account needs a new password twice (05b); an
 // existing account needs its password (05b2).
@@ -99,7 +88,6 @@ export default function AcceptInvite() {
   // The checked invite lives in memory only; after a restart, start again.
   if (!invite) return joined ? null : <Redirect href={"/join" as Href} />;
 
-  const badge = ROLE_BADGES[invite.role] ?? ROLE_BADGES.staff;
 
   const submit = handleSubmit(async ({ existing: hasAccount, password }) => {
     setFailure(null);
@@ -191,34 +179,13 @@ export default function AcceptInvite() {
 
   return (
     <AuthScreen title={t("join.acceptTitle")} onBack={() => router.back()}>
-      <Card variant="tint" className="gap-2.5 p-[18px]">
-        <Text variant="caption" className="text-muted-foreground">
-          {t("join.invitedToJoin")}
-        </Text>
-        <Text variant="inner-title" numberOfLines={3}>
-          {invite.hospital_name}
-        </Text>
-        <Text variant="caption" className="-mt-1.5 text-muted-foreground">
-          {invite.hospital_city}
-        </Text>
-        <View className="mt-1 flex-row">
-          <Badge variant={badge.variant}>
-            <BadgeIcon as={badge.icon} />
-            <BadgeText>{t(`enums.member_role.${invite.role}`)}</BadgeText>
-          </Badge>
-        </View>
-        {invite.invited_by ? (
-          <View className="flex-row items-start gap-1.5">
-            <Icon as={UserCheck} size="sm" className="mt-0.5 text-strong" />
-            <Text variant="caption" className="flex-1 text-muted-foreground">
-              {t("join.invitedBy")}{" "}
-              <Text variant="badge" className="text-foreground">
-                {invite.invited_by}
-              </Text>
-            </Text>
-          </View>
-        ) : null}
-      </Card>
+      <InviteCard
+        caption={t("join.invitedToJoin")}
+        hospitalName={invite.hospital_name}
+        hospitalCity={invite.hospital_city}
+        role={invite.role}
+        invitedBy={invite.invited_by}
+      />
 
       <InfoList
         title={t("join.you")}

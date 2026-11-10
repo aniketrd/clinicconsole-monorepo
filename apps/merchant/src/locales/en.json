@@ -23,8 +23,6 @@
     "staff": "Staff"
   },
   "system": {
-    "accessRemovedTitle": "No access",
-    "accessRemovedBody": "You don't have access to any hospital. Ask your hospital for an invite.",
     "suspendedTitle": "Hospital suspended",
     "suspendedBody": "This hospital is read-only for now. Contact support for help."
   },
@@ -382,5 +380,18 @@
     "accept": "Accept and Join",
     "hasAccount": "You already have an ArogyaSetu account. Sign in with it to join.",
     "signInAndJoin": "Sign In and Join"
+  },
+  "access": {
+    "title": "Access removed",
+    "body": "Your access to {{hospital}} was removed. Ask the hospital admin to invite you again.",
+    "bodyNone": "You don't have access to any hospital. Ask your hospital for an invite.",
+    "and": " and "
+  },
+  "rejoin": {
+    "title": "Rejoin Hospital",
+    "invitedBack": "You're invited back to",
+    "expires": "Code expires {{date}}",
+    "codeHint": "Ask your hospital admin for the code.",
+    "submit": "Rejoin"
   }
 }

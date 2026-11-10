@@ -34,6 +34,7 @@ export { default as LayoutGrid } from "lucide-react-native/icons/layout-grid";
 export { default as ListOrdered } from "lucide-react-native/icons/list-ordered";
 export { default as Lock } from "lucide-react-native/icons/lock";
 export { default as LogIn } from "lucide-react-native/icons/log-in";
+export { default as LogOut } from "lucide-react-native/icons/log-out";
 export { default as Mail } from "lucide-react-native/icons/mail";
 export { default as MapPin } from "lucide-react-native/icons/map-pin";
 export { default as Minus } from "lucide-react-native/icons/minus";
