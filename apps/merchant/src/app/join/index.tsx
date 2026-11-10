@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, type Href } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentProps, type ComponentRef, type Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -17,6 +17,7 @@ import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
 import { cleanInviteCode, formatHospitalCode, formatInviteCode } from "@/lib/invite-code";
 import { callRpc } from "@/lib/rpc";
+import { useFormattedField } from "@/hooks/use-formatted-field";
 import { useJoinStore, type CheckedInvite } from "@/stores/join-store";
 
 const schema = z.object({
@@ -111,11 +112,12 @@ export default function JoinWithCode() {
             render={({ field: { ref, value, onChange, onBlur } }) => (
               <Input isInvalid={Boolean(errors.hospitalId)} isDisabled={isSubmitting}>
                 <InputIcon as={IdCard} />
-                <InputField
-                  ref={ref}
+                <FormattedField
+                  inputRef={ref}
                   accessibilityLabelledBy="join-hospital"
                   value={value}
-                  onChangeText={(text) => onChange(formatHospitalCode(text))}
+                  onChange={onChange}
+                  format={formatHospitalCode}
                   onBlur={onBlur}
                   placeholder={t("join.hospitalIdPlaceholder")}
                   autoCapitalize="characters"
@@ -142,11 +144,12 @@ export default function JoinWithCode() {
             render={({ field: { ref, value, onChange, onBlur } }) => (
               <Input isInvalid={Boolean(errors.code)} isDisabled={isSubmitting}>
                 <InputIcon as={KeyRound} />
-                <InputField
-                  ref={ref}
+                <FormattedField
+                  inputRef={ref}
                   accessibilityLabelledBy="join-code"
                   value={value}
-                  onChangeText={(text) => onChange(formatInviteCode(text))}
+                  onChange={onChange}
+                  format={formatInviteCode}
                   onBlur={onBlur}
                   placeholder={t("join.codePlaceholder")}
                   autoCapitalize="characters"
@@ -182,4 +185,17 @@ export default function JoinWithCode() {
       </Text>
     </AuthScreen>
   );
+}
+
+type FormattedFieldProps = Omit<ComponentProps<typeof InputField>, "value" | "onChangeText" | "selection"> & {
+  inputRef: Ref<ComponentRef<typeof InputField>>;
+  value: string;
+  onChange: (value: string) => void;
+  format: (text: string) => string;
+};
+
+// An InputField that re-formats as the person types and keeps the caret in place.
+function FormattedField({ inputRef, value, onChange, format, ...rest }: FormattedFieldProps) {
+  const field = useFormattedField(value, onChange, format);
+  return <InputField ref={inputRef} {...rest} {...field} />;
 }

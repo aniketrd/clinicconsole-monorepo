@@ -84,7 +84,7 @@ Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-i
 - [ ] `set -a; . ./.env; set +a; node scripts/join-check.mjs` ends with "Join check passed." Run it twice: the first run signs up `join-check@…` (05b path), the second signs in (05b2 path).
 
 **Staff (signed in as `owner@`, Sahyadri)**
-- [ ] Staff tab: 6 people with tiles and badges; search "pedia", "staff@" and "admin" each filter; every chip filters; Pending shows Dr. Arvind Joshi.
+- [ ] Staff tab: 6 people with tiles and badges; doctors show their email like everyone else; search "ravi", "staff@" and "admin" each filter; every chip filters; Pending shows Dr. Arvind Joshi.
 - [ ] + button → Add Staff: empty Send shows name and email errors; an existing staff email shows "already on your staff"; Doctor shows the notice, other roles hide it.
 - [ ] Send a real invite (a throwaway email): no share sheet; the invite's screen opens with its code, and Share there sends hospital, Hospital ID and code.
 - [ ] On that invite: Copy shows "Invite code copied"; Resend opens the share sheet; New Code changes the code and shares it; change role to Staff and Save; Revoke removes it from Pending.
@@ -95,7 +95,7 @@ Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-i
 - [ ] Deactivate a test person: they leave Active.
 
 **Join in the app (signed out)**
-- [ ] Sign In → Join with Invite Code: wrong code shows the invite error; Hospital ID adds dashes as you type; the code upper-cases and adds the dash.
+- [ ] Sign In → Join with Invite Code: wrong code shows the invite error; Hospital ID adds dashes as you type; the code upper-cases and adds the dash; in both, typing or deleting in the middle edits right there (cursor stays put), and backspace over a dash removes the letter before it.
 - [ ] With a fresh invite for a new email: Verify → Accept and Join (05b) → set a password → lands in the hospital with that role's tabs.
 - [ ] With an invite for an existing login from another hospital: Verify → 05b2 → Sign In and Join → lands in the new hospital.
 - [ ] Hindi and Marathi copy under `staff`, `join` and `time` in `apps/merchant/src/locales/hi.json` and `mr.json`.
