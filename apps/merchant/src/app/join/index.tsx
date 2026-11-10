@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, type Href } from "expo-router";
-import { useState, type ComponentProps, type ComponentRef, type Ref } from "react";
+import { useRef, useState, type ComponentProps, type ComponentRef, type Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -17,7 +17,7 @@ import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
 import { cleanInviteCode, formatHospitalCode, formatInviteCode } from "@/lib/invite-code";
 import { callRpc } from "@/lib/rpc";
-import { useFormattedField } from "@/hooks/use-formatted-field";
+import { useFormattedField, type CaretTarget } from "@/hooks/use-formatted-field";
 import { useJoinStore, type CheckedInvite } from "@/stores/join-store";
 
 const schema = z.object({
@@ -196,6 +196,17 @@ type FormattedFieldProps = Omit<ComponentProps<typeof InputField>, "value" | "on
 
 // An InputField that re-formats as the person types and keeps the caret in place.
 function FormattedField({ inputRef, value, onChange, format, ...rest }: FormattedFieldProps) {
-  const field = useFormattedField(value, onChange, format);
-  return <InputField ref={inputRef} {...rest} {...field} />;
+  const input = useRef<CaretTarget | null>(null);
+  const onChangeText = useFormattedField(value, onChange, format, input);
+  return (
+    <InputField
+      {...rest}
+      ref={(node) => {
+        input.current = node as CaretTarget | null;
+        if (typeof inputRef === "function") inputRef(node);
+      }}
+      value={value}
+      onChangeText={onChangeText}
+    />
+  );
 }
