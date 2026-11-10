@@ -90,8 +90,8 @@ export default function StaffScreen() {
   const failed = current.isError && !current.data;
   const count = active.length;
 
-  const caption = (person: StaffMember) =>
-    isDoctor(person) && person.specialty_code ? t(`specialties.${person.specialty_code}`) : person.email ?? "";
+  // Every row shows the email, doctors included (user, 10 Nov); the specialty is on 25.
+  const caption = (person: StaffMember) => person.email ?? "";
 
   const refresh = () => {
     void Promise.all([staff.refetch(), invites.refetch()]);

@@ -17,7 +17,7 @@ export const isDoctor = (person: StaffLook) => person.role === "doctor" || Boole
 const BADGES = { staff: "mint", admin: "lilac", display: "neutral" } as const;
 
 // One tile per role on every Staff screen (DESIGN.md, 9 Nov): doctors use the
-// doctor tile whatever their specialty, which shows in the caption instead. An
+// doctor tile whatever their specialty (shown on 25, not on the row). An
 // owner without a doctor record uses the admin tile, since owners run the hospital.
 export function StaffTile({ person, size }: { person: StaffLook; size: "row" | "hero" | "md" }) {
   if (isDoctor(person)) return <RoleTile role="doctor" size={size} />;
