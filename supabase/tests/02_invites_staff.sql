@@ -9,6 +9,43 @@ $$;
 create function tests.code(p_key text) returns text language sql stable as $$ select code from public.invites where id = tests.id(p_key) $$;
 create function tests.token(p_key text) returns text language sql stable as $$ select link_token from public.invites where id = tests.id(p_key) $$;
 
+-- Access removed and Rejoin (plan 09b)
+create function tests.rj_member() returns uuid language sql stable as $$
+  select id from public.hospital_members where user_id = tests.id('rj') and hospital_id = tests.id('a')
+$$;
+select tests.new_user('rj');
+select tests.invite('r1', tests.email('rj'), 'staff');
+select tests.as_key('rj', format('select public.invite_accept(%L)', tests.code('r1')));
+select is(tests.as_key('rj', 'select full_name from public.my_memberships()'), 'Invited r1', 'my_memberships returns the member''s name');
+select tests.as_key('owner', format('select public.member_deactivate(%L)', tests.rj_member()));
+select is(tests.as_key('rj', 'select count(*) from public.my_rejoin_invites()'), '0', 'removed with no invite: nothing to rejoin');
+
+select tests.invite('r2', tests.email('rj'), 'doctor');
+select is(tests.as_key('rj', 'select hospital_name || '' / '' || role || '' / '' || (invited_by is not null) from public.my_rejoin_invites()'), 'Asha Clinic / doctor / true', 'removed and invited again: the invite shows');
+select ok(pg_get_function_result('public.my_rejoin_invites()'::regprocedure) not like '%code%', 'the code is never returned');
+select is(tests.as_user(null, 'select count(*) from public.my_rejoin_invites()'), 'permission denied for function my_rejoin_invites', 'anon can''t call it');
+
+select tests.new_user('fresh');
+select tests.invite('r3', tests.email('fresh'), 'staff');
+select is(tests.as_key('fresh', 'select count(*) from public.my_rejoin_invites()'), '0', 'an invite without a removed membership stays hidden');
+select is(tests.as_key('staff', 'select count(*) from public.my_rejoin_invites()'), '0', 'an active member sees nothing');
+
+update public.invites set expires_at = now() - interval '1 minute' where id = tests.id('r2');
+select is(tests.as_key('rj', 'select count(*) from public.my_rejoin_invites()'), '0', 'an expired invite is hidden');
+update public.invites set expires_at = now() + interval '7 days' where id = tests.id('r2');
+update public.hospitals set status = 'closed' where id = tests.id('a');
+select is(tests.as_key('rj', 'select count(*) from public.my_rejoin_invites()'), '0', 'a closed hospital is hidden');
+update public.hospitals set status = 'active' where id = tests.id('a');
+
+select is(tests.as_key('rj', format('select public.invite_accept(%L)->>%L', tests.code('r2'), 'ok')), 'true', 'the code from 02d rejoins');
+select is(tests.as_key('rj', 'select member_status || '' / '' || role from public.my_memberships()'), 'active / doctor', 'the old record is active again with the new role');
+select is(tests.as_key('rj', 'select count(*) from public.my_rejoin_invites()'), '0', 'nothing left to rejoin');
+
+select tests.as_key('owner', format('select public.member_deactivate(%L)', tests.rj_member()));
+select tests.invite('r4', tests.email('rj'), 'staff');
+select tests.as_key('owner', format('select public.invite_revoke(%L)', tests.id('r4')));
+select is(tests.as_key('rj', 'select count(*) from public.my_rejoin_invites()'), '0', 'a revoked invite is hidden');
+
 -- Preview
 select tests.new_user('newbie');
 select tests.invite('i1', tests.email('newbie'), 'staff');

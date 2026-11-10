@@ -95,7 +95,9 @@ select ok(tests.refuses_stranger(p.oid::regprocedure), p.proname || ' refuses us
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 -- Event-trigger functions (Supabase's rls_auto_enable) can't be called, so they aren't API.
  where n.nspname = 'public' and p.prokind = 'f' and p.prorettype <> 'event_trigger'::regtype
-   and p.proname not in ('invite_preview', 'create_hospital', 'my_memberships');
+   and p.proname not in ('invite_preview', 'create_hospital', 'my_memberships', 'my_rejoin_invites');
+-- The caller's own rows only (plan 09b): a stranger gets none.
+select is(tests.as_key('stranger', 'select count(*) from public.my_rejoin_invites()'), '0', 'my_rejoin_invites gives a stranger nothing');
 
 -- Deactivated, closed, suspended
 select tests.as_key('owner', format('select public.member_deactivate(%L)', tests.id('m_staff')));

@@ -1588,6 +1588,7 @@ export type Database = {
       my_memberships: {
         Args: never
         Returns: {
+          full_name: string
           hospital_city: string
           hospital_id: string
           hospital_name: string
@@ -1595,6 +1596,18 @@ export type Database = {
           last_seen_at: string
           member_id: string
           member_status: Database["public"]["Enums"]["member_status"]
+          role: Database["public"]["Enums"]["member_role"]
+        }[]
+      }
+      my_rejoin_invites: {
+        Args: never
+        Returns: {
+          expires_at: string
+          hospital_city: string
+          hospital_id: string
+          hospital_name: string
+          invite_id: string
+          invited_by: string
           role: Database["public"]["Enums"]["member_role"]
         }[]
       }
