@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -16,8 +15,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/compo
 import type { StaffRole } from "@/components/ui/person-icon";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
-import { useShareInvite } from "@/hooks/use-share-invite";
-import { invitesQuery, useRefreshStaff } from "@/hooks/use-staff";
+import { useRefreshStaff } from "@/hooks/use-staff";
 import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
 import { callRpc } from "@/lib/rpc";
@@ -39,14 +37,12 @@ type FormOut = z.output<typeof schema>;
 // Errors that belong to the email field rather than the whole form.
 const EMAIL_ERRORS = new Set(["already_member", "invite_exists", "invalid_email"]);
 
-// 24 Add Staff: name, email, role → invite → share sheet → the invite (25b).
+// 24 Add Staff: name, email, role → invite → the invite (25b), which has Copy and Share.
 export default function AddStaff() {
   const { t } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
-  const queryClient = useQueryClient();
   const refresh = useRefreshStaff(hospitalId);
-  const share = useShareInvite();
 
   const {
     control,
@@ -69,8 +65,6 @@ export default function AddStaff() {
         p_role: role,
       });
       await refresh();
-      const fresh = (await queryClient.fetchQuery(invitesQuery(hospitalId))).find((row) => row.id === invite.id);
-      if (fresh) await share(fresh);
       router.replace(`/staff/invite/${invite.id}` as Href);
     } catch (error) {
       const code = error instanceof AppError ? error.code : "unknown";

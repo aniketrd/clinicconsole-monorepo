@@ -86,7 +86,7 @@ Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-i
 **Staff (signed in as `owner@`, Sahyadri)**
 - [ ] Staff tab: 6 people with tiles and badges; search "pedia", "staff@" and "admin" each filter; every chip filters; Pending shows Dr. Arvind Joshi.
 - [ ] + button → Add Staff: empty Send shows name and email errors; an existing staff email shows "already on your staff"; Doctor shows the notice, other roles hide it.
-- [ ] Send a real invite (a throwaway email): the share sheet opens with hospital, Hospital ID and code; then the invite's screen shows the same code.
+- [ ] Send a real invite (a throwaway email): no share sheet; the invite's screen opens with its code, and Share there sends hospital, Hospital ID and code.
 - [ ] On that invite: Copy shows "Invite code copied"; Resend opens the share sheet; New Code changes the code and shares it; change role to Staff and Save; Revoke removes it from Pending.
 - [ ] Open Priya Nair: change role to Admin and Save; back to Staff; Save stays disabled until something changes.
 - [ ] Make owner on and Save: Priya gets the Owner badge. Turn it off, pick Staff, Save: back to Staff.
