@@ -80,6 +80,8 @@ export default function AcceptInvite() {
   const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // Set once joined, so clearing the invite doesn't send this screen back to 05a.
+  const [joined, setJoined] = useState(false);
 
   const {
     control,
@@ -95,7 +97,7 @@ export default function AcceptInvite() {
   const existing = useWatch({ control, name: "existing" });
 
   // The checked invite lives in memory only; after a restart, start again.
-  if (!invite) return <Redirect href={"/join" as Href} />;
+  if (!invite) return joined ? null : <Redirect href={"/join" as Href} />;
 
   const badge = ROLE_BADGES[invite.role] ?? ROLE_BADGES.staff;
 
@@ -131,9 +133,10 @@ export default function AcceptInvite() {
         return setFailure(t(`errors.${result.error ?? "invite_invalid"}`));
       }
       setHospitalId(result.hospital_id);
-      setInvite(null);
       await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+      setJoined(true);
       router.replace("/" as Href);
+      setInvite(null);
     } catch (error) {
       await signOutAndClear();
       setFailure(errorMessage(error, t));
