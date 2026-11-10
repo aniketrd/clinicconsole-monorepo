@@ -3,16 +3,16 @@ import { useTranslation } from "react-i18next";
 
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useHospitalCode, type PendingInvite } from "@/hooks/use-staff";
-import { shareInvite } from "@/lib/share-invite";
+import { inviteMessage } from "@/lib/invite-message";
 
-// Opens the share sheet with an invite's code and the Hospital ID (24, 25b).
-export function useShareInvite() {
+// The invite text for Copy on 25b: code, Hospital ID and who invited them.
+export function useInviteMessage() {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalCode = useHospitalCode(member?.hospital_id);
   return useCallback(
     (invite: PendingInvite) =>
-      shareInvite(
+      inviteMessage(
         invite,
         {
           inviter: invite.inviter?.full_name ?? "",

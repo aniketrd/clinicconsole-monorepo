@@ -152,3 +152,5 @@ Open:
 - [ ] **You:** run `scripts/join-check.mjs` and the plan 09 tap-through in [TODO.md](../../../TODO.md).
 - [ ] **Claude:** fix anything found, add `## Result`, set `Status: done` and remove the item from `TODO.md`.
 - Not seen on screen (no scrolling or tapping here): Make owner, Deactivate and Revoke below the fold, the share sheet, toasts, 05b and 05b2 (they need the checked invite in memory).
+
+- 10 Nov 2026 (user): no share sheet anywhere. Send Invite opens 25b; 25b drops Share and Resend, New Code fills the width, and Copy copies the whole invite text (`staff.inviteMessage`, toast "Invite copied"). `share-invite`/`useShareInvite` became `invite-message`/`useInviteMessage`. Every Staff row's caption is the email. Join's Hospital ID and code keep the caret where the person edits. Accept and Join no longer flashes 05a.

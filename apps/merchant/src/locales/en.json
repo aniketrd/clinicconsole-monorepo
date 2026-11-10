@@ -347,10 +347,8 @@
     "invitedExpired": "Invited {{when}} by {{name}}. Code expired.",
     "inviteCode": "Invite code",
     "codeHint": "They enter this on Join with Invite Code.",
-    "copyCode": "Copy invite code",
-    "codeCopied": "Invite code copied",
-    "shareCode": "Share invite code",
-    "resend": "Resend",
+    "copyCode": "Copy invite",
+    "codeCopied": "Invite copied",
     "newCode": "New Code",
     "newCodeHint": "New Code stops the old one working.",
     "newCodeDone": "New code made",
@@ -358,7 +356,7 @@
     "revokeHint": "The code stops working and they're removed from Pending.",
     "revoked": "Invite revoked",
     "notFound": "This person or invite is no longer here.",
-    "shareMessage": "{{inviter}} invited you to join {{hospital}} on ArogyaSetu as {{role}}.\nOpen the ArogyaSetu app and tap Join with Invite Code.\n\nEmail: {{email}}\nHospital ID: {{hospitalCode}}\nInvite code: {{code}}\nExpires {{date}}."
+    "inviteMessage": "{{inviter}} invited you to join {{hospital}} on ArogyaSetu as {{role}}.\nOpen the ArogyaSetu app and tap Join with Invite Code.\n\nEmail: {{email}}\nHospital ID: {{hospitalCode}}\nInvite code: {{code}}\nExpires {{date}}."
   },
   "join": {
     "title": "Join with Invite Code",

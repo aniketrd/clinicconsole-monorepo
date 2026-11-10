@@ -1,11 +1,10 @@
-import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Check, CircleAlert, CircleX, Copy, RefreshCw, Send, Share2, X } from "@/components/icons";
+import { Check, CircleAlert, CircleX, Copy, RefreshCw, X } from "@/components/icons";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCard, PersonCardSkeleton } from "@/components/staff/person-card";
 import { RoleOptions } from "@/components/staff/role-options";
@@ -17,26 +16,25 @@ import type { StaffRole } from "@/components/ui/person-icon";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
-import { useShareInvite } from "@/hooks/use-share-invite";
-import { invitesQuery, usePendingInvites, useRefreshStaff } from "@/hooks/use-staff";
+import { useInviteMessage } from "@/hooks/use-invite-message";
+import { usePendingInvites, useRefreshStaff } from "@/hooks/use-staff";
 import { errorMessage } from "@/lib/error-message";
 import { relativeTime } from "@/lib/format-date";
 import { formatInviteCode } from "@/lib/invite-code";
 import { callRpc } from "@/lib/rpc";
 
-type Busy = "save" | "renew" | "revoke" | "share" | null;
+type Busy = "save" | "renew" | "revoke" | null;
 
-// 25b Staff Member (pending): the invite code with Copy, Share, Resend and
-// New Code; the role; Revoke Invite; Save/Discard.
+// 25b Staff Member (pending): the invite code with Copy (the whole invite text) and
+// New Code; the role; Revoke Invite; Save/Discard. No share sheet (user, 10 Nov 2026).
 export default function PendingInviteScreen() {
   const { t, i18n } = useTranslation();
   const { member: me } = useCurrentMember();
   const hospitalId = me?.hospital_id;
   const { invite: inviteId } = useLocalSearchParams<{ invite: string }>();
   const invites = usePendingInvites(hospitalId);
-  const queryClient = useQueryClient();
   const refresh = useRefreshStaff(hospitalId);
-  const share = useShareInvite();
+  const message = useInviteMessage();
   const toast = useDoneToast();
   const invite = invites.data?.find((row) => row.id === inviteId);
 
@@ -99,8 +97,6 @@ export default function PendingInviteScreen() {
       await callRpc("invite_renew", { p_invite: invite.id });
       await refresh();
       toast(t("staff.newCodeDone"));
-      const fresh = (await queryClient.fetchQuery(invitesQuery(hospitalId))).find((row) => row.id === invite.id);
-      if (fresh) await share(fresh);
     });
 
   const revoke = () =>
@@ -111,10 +107,8 @@ export default function PendingInviteScreen() {
       router.back();
     });
 
-  const resend = () => run("share", () => share(invite));
-
   const copy = async () => {
-    await Clipboard.setStringAsync(formatInviteCode(invite.code));
+    await Clipboard.setStringAsync(message(invite));
     toast(t("staff.codeCopied"));
   };
 
@@ -155,28 +149,17 @@ export default function PendingInviteScreen() {
             <Text variant="invite-code" className="shrink text-strong" selectable accessibilityLabel={invite.code.split("").join(" ")}>
               {formatInviteCode(invite.code)}
             </Text>
-            <View className="flex-row gap-2">
-              <Button variant="surface" size="icon" onPress={copy} accessibilityLabel={t("staff.copyCode")}>
-                <ButtonIcon as={Copy} />
-              </Button>
-              <Button variant="surface" size="icon" onPress={resend} isDisabled={busy !== null} accessibilityLabel={t("staff.shareCode")}>
-                <ButtonIcon as={Share2} />
-              </Button>
-            </View>
+            <Button variant="surface" size="icon" onPress={copy} accessibilityLabel={t("staff.copyCode")}>
+              <ButtonIcon as={Copy} />
+            </Button>
           </View>
           <Text variant="caption" className="text-muted-foreground">
             {t("staff.codeHint")}
           </Text>
-          <View className="flex-row gap-2">
-            <Button variant="tonal" size="dock" className="flex-1" onPress={resend} isDisabled={busy !== null}>
-              {busy === "share" ? <ButtonSpinner /> : <ButtonIcon as={Send} />}
-              <ButtonText>{t("staff.resend")}</ButtonText>
-            </Button>
-            <Button variant="tonal" size="dock" className="flex-1" onPress={renew} isDisabled={busy !== null}>
-              {busy === "renew" ? <ButtonSpinner /> : <ButtonIcon as={RefreshCw} />}
-              <ButtonText>{t("staff.newCode")}</ButtonText>
-            </Button>
-          </View>
+          <Button variant="tonal" size="dock" onPress={renew} isDisabled={busy !== null}>
+            {busy === "renew" ? <ButtonSpinner /> : <ButtonIcon as={RefreshCw} />}
+            <ButtonText>{t("staff.newCode")}</ButtonText>
+          </Button>
           <Text variant="caption" className="text-muted-foreground">
             {t("staff.newCodeHint")}
           </Text>

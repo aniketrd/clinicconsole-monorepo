@@ -19,7 +19,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
-| Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites shared as code + Hospital ID (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
+| Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
 | Other merchant screens | Approved designs in `design/merchant-mobile` (41 screens); flows and routes from plan 03 | None yet | Planned |
@@ -256,7 +256,7 @@ Sign-up and hospital creation are separate calls on purpose. A single function w
 
 ![Staff invite and join sequence](diagrams/10-staff-invite.svg)
 
-The invitee types their email, the Hospital ID and the code on Join (05a); `invite_check` confirms them while signed out and says whether the email already has an account. A new person sets a password (05b) and an existing one signs in (05b2); then `invite_accept` runs signed in, and the email must match the invite. The hospital comes from the invite, so there is no picker. Both functions return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter. Until plan 18 the admin shares the code and Hospital ID from the share sheet; there is no link or email.
+The invitee types their email, the Hospital ID and the code on Join (05a); `invite_check` confirms them while signed out and says whether the email already has an account. A new person sets a password (05b) and an existing one signs in (05b2); then `invite_accept` runs signed in, and the email must match the invite. The hospital comes from the invite, so there is no picker. Both functions return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter. Until plan 18 the admin taps Copy on the pending invite (25b), which copies a short message with the Hospital ID and code, and pastes it wherever they like; the app opens no share sheet, and there is no link or email.
 
 ### Booking race
 
@@ -391,7 +391,7 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
 | 04 security | An invite code works only when signed in | `invite_check` confirms email + Hospital ID + code signed out (design 05a); accepting is still signed in | Changed in plan 09 (user, 9 Nov 2026) |
-| 03 F2 | Join by link, store page if not installed | Code + Hospital ID shared from the share sheet; the link route waits for a web domain | Plan 18 |
+| 03 F2 | Join by link, store page if not installed | Code + Hospital ID copied from the pending invite; the link route waits for a web domain | Plan 18 |
 | 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |
 | 02 | MRN; `useCSSVariable` for token colours | Patient ID; `useTokenColors` | Code is right (later decisions) |
 | 04 row rules | You can read your own staff records in every hospital | Only members of active or suspended hospitals read staff records; tests require a deactivated member to see none | Resolved: `my_memberships()` returns your own records (plan 06) |
