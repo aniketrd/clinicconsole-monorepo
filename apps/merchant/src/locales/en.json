@@ -12,7 +12,10 @@
     "back": "Back",
     "language": "Language",
     "account": "Account",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "done": "Done",
+    "selectTime": "Select time",
+    "selectDate": "Select date"
   },
   "tabs": {
     "today": "Today",
@@ -154,7 +157,8 @@
     "specialty_other": "Specialty",
     "state": "State",
     "time_zone": "Time zone",
-    "visit_reason": "Reason for visit"
+    "visit_reason": "Reason for visit",
+    "chamber": "Chamber"
   },
   "errors": {
     "already_member": "This person is already on your staff.",
@@ -210,7 +214,9 @@
     "too_many_unverified_hospitals": "Verify your existing hospitals before adding another.",
     "too_short": "{{field}} is too short.",
     "unknown": "Something went wrong. Please try again.",
-    "unknown_field": "Check the details you entered."
+    "unknown_field": "Check the details you entered.",
+    "invalid_part": "Choose Morning, Afternoon or Evening.",
+    "part_exists": "This session is already set up. Edit it instead."
   },
   "token": {
     "label": "Token",

@@ -22,7 +22,7 @@ An owner or admin opens a doctor from Staff, edits their details (name, specialt
 - **Name** edits on 20b update both the doctor record and the linked staff record (`doctor_update` renames the member too), so Staff and schedules agree. Email stays read-only (feature ideas: email changes).
 - **Chamber:** new `doctors.chamber` column (optional text, up to 40 characters), set through `doctor_update` (user, 10 Nov).
 - **Late-arrival gap:** when the doctor's own is unset, the Stepper starts at the hospital default; saving writes the doctor's value.
-- **Time and date pickers:** add `@react-native-community/datetimepicker` with `npx expo install` (in the Expo SDK and Expo Go; user, 10 Nov). Times in 5-minute steps, 24-hour display through `format-date`.
+- **Time and date pickers:** gluestack's DateTimePicker (`npx gluestack-ui@latest add date-time-picker --path src/components/ui`; alpha, but the code lives in our repo), which wraps `@react-native-community/datetimepicker` 9.2.1 (added with `npx expo install`; in the Expo SDK and Expo Go; user, 11 Nov: gluestack first). We add a `minuteInterval` pass-through (5-minute steps) and a variant matching our Input look. 24-hour display through `format-date`.
 - **Booked counts** come from `appointments` embedded counts on `sessions` (statuses booked, checked_in, in_consultation, skipped, completed); "rescheduled" and "cancelled" counts on a cancelled session come from its appointments with those statuses. No new read RPCs.
 - **Apply on 22** runs one RPC per changed session in order (`session_cancel_day` with `p_move_to_session` or none, `session_change_day`); each is its own transaction. If one fails, the ones before it stay applied, the failed card shows the error, and the button retries the rest.
 - **Who:** owner and admin edit any doctor (Staff tab); a doctor edits their own (Schedule tab). The RPCs already enforce this (`require_doctor_or`).
@@ -48,7 +48,7 @@ Migration `doctor_schedule`:
 
 ### 2. Dependency and shared pieces
 
-Read `https://docs.expo.dev/versions/v58.0.0/sdk/date-time-picker/`, then `npx expo install @react-native-community/datetimepicker`. Build in `src/components/ui`: `TimeField` (input look → native picker), `WeekdayDots` (20 cards), `DayChips` (21, multi-select, uses Chip), `SheetSelect` (field + bottom sheet of radio OptionCards, on the existing actionsheet, as LanguageSheet). Hooks in `src/hooks/use-doctor.ts`: doctor, blocks, sessions with counts for a date range, upcoming one-day changes, a session's booked patients, specialties. Gallery entries. Strings `doctor.*`, `schedule.*`, `specialties.*` (en, hi, mr).
+Read `https://docs.expo.dev/versions/v58.0.0/sdk/date-time-picker/`, `npx expo install @react-native-community/datetimepicker`, then `npx gluestack-ui@latest add date-time-picker --path src/components/ui`. Build in `src/components/ui`: a `field` variant and `minuteInterval` on gluestack's DateTimePicker (time fields on 21 and 22, date on 22), `WeekdayDots` (20 cards), `DayChips` (21, multi-select, uses Chip), `SheetSelect` (field + bottom sheet of radio OptionCards, on the existing actionsheet, as LanguageSheet). Hooks in `src/hooks/use-doctor.ts`: doctor, blocks, sessions with counts for a date range, upcoming one-day changes, a session's booked patients, specialties. Gallery entries. Strings `doctor.*`, `schedule.*`, `specialties.*` (en, hi, mr).
 
 ### 3. 25c and 20
 

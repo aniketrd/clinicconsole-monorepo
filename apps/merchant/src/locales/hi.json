@@ -12,7 +12,10 @@
     "back": "वापस",
     "language": "भाषा",
     "account": "खाता",
-    "contactUs": "संपर्क करें"
+    "contactUs": "संपर्क करें",
+    "done": "हो गया",
+    "selectTime": "समय चुनें",
+    "selectDate": "तारीख़ चुनें"
   },
   "tabs": {
     "today": "आज",
@@ -154,7 +157,8 @@
     "specialty_other": "विशेषज्ञता",
     "state": "राज्य",
     "time_zone": "समय क्षेत्र",
-    "visit_reason": "आने का कारण"
+    "visit_reason": "आने का कारण",
+    "chamber": "चेंबर"
   },
   "errors": {
     "already_member": "यह व्यक्ति पहले से आपके स्टाफ़ में है।",
@@ -210,7 +214,9 @@
     "too_many_unverified_hospitals": "नया अस्पताल जोड़ने से पहले मौजूदा अस्पताल सत्यापित करें।",
     "too_short": "{{field}} बहुत छोटा है।",
     "unknown": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
-    "unknown_field": "आपकी लिखी जानकारी जाँचें।"
+    "unknown_field": "आपकी लिखी जानकारी जाँचें।",
+    "invalid_part": "सुबह, दोपहर या शाम चुनें।",
+    "part_exists": "यह सत्र पहले से बना है। उसी को बदलें।"
   },
   "token": {
     "label": "टोकन",

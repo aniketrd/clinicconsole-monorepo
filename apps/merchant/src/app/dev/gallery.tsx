@@ -6,6 +6,7 @@ import { ScrollView, View } from "react-native";
 import {
   Calendar,
   Check,
+  Clock,
   CircleCheck,
   ClipboardCheck,
   Info,
@@ -39,6 +40,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
+import { DateTimePicker, DateTimePickerIcon, DateTimePickerInput, DateTimePickerTrigger } from "@/components/ui/date-time-picker";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -178,6 +180,7 @@ export default function DesignSystemGallery() {
   const [day, setDay] = useState("today");
   const [gender, setGender] = useState<"male" | "female">("male");
   const [limit, setLimit] = useState(35);
+  const [start, setStart] = useState(() => new Date(2026, 10, 9, 9, 0));
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
   const [remember, setRemember] = useState(true);
@@ -378,6 +381,18 @@ export default function DesignSystemGallery() {
               <SwitchRow label={s.notify} helper={s.notifyHelp} value={notify} onValueChange={setNotify} />
               <SwitchRow label={t("enums.member_role.owner")} value={owner} onValueChange={setOwner} />
             </Card>
+          </Section>
+
+          <Section title="Pickers">
+            <View className="gap-2">
+              <Text variant="label">Start</Text>
+              <DateTimePicker mode="time" value={start} onChange={(d) => d && setStart(d)} format="HH:mm" minuteInterval={5} sheetTitle="Start time" is24Hour>
+                <DateTimePickerTrigger>
+                  <DateTimePickerIcon as={Clock} />
+                  <DateTimePickerInput />
+                </DateTimePickerTrigger>
+              </DateTimePicker>
+            </View>
           </Section>
 
           <Section title="Notices">
