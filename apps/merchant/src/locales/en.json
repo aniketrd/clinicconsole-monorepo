@@ -158,7 +158,8 @@
     "state": "State",
     "time_zone": "Time zone",
     "visit_reason": "Reason for visit",
-    "chamber": "Chamber"
+    "chamber": "Chamber",
+    "specialty": "Specialty"
   },
   "errors": {
     "already_member": "This person is already on your staff.",
@@ -399,5 +400,30 @@
     "expires": "Code expires {{date}}",
     "codeHint": "Ask your hospital admin for the code.",
     "submit": "Rejoin"
+  },
+  "parts": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
+  },
+  "weekdays": {
+    "short": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "letter": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ]
   }
 }
