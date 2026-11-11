@@ -425,5 +425,36 @@
       "S",
       "S"
     ]
+  },
+  "doctor": {
+    "title": "Doctor",
+    "profileAndSchedule": "Profile and schedule",
+    "weeklySessions_one": "{{count}} weekly session",
+    "weeklySessions_other": "{{count}} weekly sessions",
+    "chamber": "Chamber {{chamber}}",
+    "regNo": "Reg. no. {{number}}",
+    "inactive": "Inactive",
+    "edit": "Edit doctor",
+    "lateArrivals": "Late arrivals",
+    "lateGap": "Late-arrival gap",
+    "lateGapHelp_one": "Placed after the next {{count}} waiting",
+    "lateGapHelp_other": "Placed after the next {{count}} waiting",
+    "lessGap": "Fewer",
+    "moreGap": "More",
+    "weekly": "Weekly schedule",
+    "notSet": "Not set · Tap to add days and times",
+    "tokenLimitA11y_one": "{{count}} token",
+    "tokenLimitA11y_other": "{{count}} tokens",
+    "dayChanges": "Changes to one day",
+    "noDayChanges": "No changes coming up.",
+    "changeDay": "Change a Day",
+    "partCancelled": "{{part}} cancelled",
+    "partNewTime": "{{part}} new time",
+    "rescheduledCount_one": "{{count}} rescheduled",
+    "rescheduledCount_other": "{{count}} rescheduled",
+    "cancelledCount_one": "{{count}} cancelled",
+    "cancelledCount_other": "{{count}} cancelled",
+    "badgeCancelled": "Cancelled",
+    "badgeNewTime": "New Time"
   }
 }

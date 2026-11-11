@@ -425,5 +425,36 @@
       "श",
       "र"
     ]
+  },
+  "doctor": {
+    "title": "डॉक्टर",
+    "profileAndSchedule": "प्रोफ़ाइल और शेड्यूल",
+    "weeklySessions_one": "हफ़्ते में {{count}} सत्र",
+    "weeklySessions_other": "हफ़्ते में {{count}} सत्र",
+    "chamber": "चेंबर {{chamber}}",
+    "regNo": "रजि. नं. {{number}}",
+    "inactive": "निष्क्रिय",
+    "edit": "डॉक्टर बदलें",
+    "lateArrivals": "देर से आने वाले",
+    "lateGap": "देर से आने का अंतर",
+    "lateGapHelp_one": "अगले {{count}} इंतज़ार करने वालों के बाद",
+    "lateGapHelp_other": "अगले {{count}} इंतज़ार करने वालों के बाद",
+    "lessGap": "कम",
+    "moreGap": "ज़्यादा",
+    "weekly": "साप्ताहिक शेड्यूल",
+    "notSet": "तय नहीं · दिन और समय जोड़ने के लिए टैप करें",
+    "tokenLimitA11y_one": "{{count}} टोकन",
+    "tokenLimitA11y_other": "{{count}} टोकन",
+    "dayChanges": "एक दिन के बदलाव",
+    "noDayChanges": "आगे कोई बदलाव नहीं।",
+    "changeDay": "एक दिन बदलें",
+    "partCancelled": "{{part}} रद्द",
+    "partNewTime": "{{part}} नया समय",
+    "rescheduledCount_one": "{{count}} दूसरे समय पर",
+    "rescheduledCount_other": "{{count}} दूसरे समय पर",
+    "cancelledCount_one": "{{count}} रद्द",
+    "cancelledCount_other": "{{count}} रद्द",
+    "badgeCancelled": "रद्द",
+    "badgeNewTime": "नया समय"
   }
 }
