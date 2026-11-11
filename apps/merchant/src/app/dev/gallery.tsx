@@ -33,7 +33,7 @@ import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { LogoMark, Wordmark } from "@/components/ui/logo";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
 import { HospitalOption, OptionCard } from "@/components/ui/option-card";
-import { PatientIcon, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
+import { PatientIcon, RoleTile, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { QueueRow } from "@/components/ui/queue-row";
 import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
@@ -428,6 +428,13 @@ export default function DesignSystemGallery() {
               <SessionTile part="morning" />
               <SessionTile part="afternoon" />
               <SessionTile part="evening" />
+            </View>
+            <View className="flex-row flex-wrap items-center gap-3">
+              <RoleTile role="doctor" size="row" />
+              <RoleTile role="staff" size="row" />
+              <RoleTile role="admin" size="row" />
+              <RoleTile role="display" size="row" />
+              <SpecialtyTile specialty="pediatrics" size="hero" />
             </View>
           </Section>
 

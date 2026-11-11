@@ -246,7 +246,7 @@ export default function SignIn() {
           <ButtonIcon as={Hospital} />
           <ButtonText>{t("signIn.registerHospital")}</ButtonText>
         </Button>
-        <Button variant="tonal" onPress={() => router.push(COMING_SOON)}>
+        <Button variant="tonal" onPress={() => router.push("/join" as Href)}>
           <ButtonIcon as={KeyRound} />
           <ButtonText>{t("signIn.joinWithCode")}</ButtonText>
         </Button>

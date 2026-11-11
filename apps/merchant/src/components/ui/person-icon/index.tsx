@@ -5,7 +5,10 @@ import {
   Baby,
   Bone,
   Hospital,
+  IdCard,
+  Monitor,
   Moon,
+  ShieldCheck,
   Stethoscope,
   Sun,
   Sunset,
@@ -49,25 +52,43 @@ const SESSION_TONES: Record<'morning' | 'afternoon' | 'evening', Tone> = {
   evening: { icon: Moon, bg: 'bg-lilac', ink: 'text-lilac-foreground' },
 };
 
+// Staff roles (23, 24, 25): the same tile on every staff screen. A doctor shows
+// their specialty tile instead once it is set.
+const ROLE_TONES: Record<'doctor' | 'staff' | 'admin' | 'display', Tone> = {
+  doctor: { icon: Stethoscope, bg: 'bg-sky', ink: 'text-sky-foreground' },
+  staff: { icon: IdCard, bg: 'bg-mint', ink: 'text-mint-foreground' },
+  admin: { icon: ShieldCheck, bg: 'bg-lilac', ink: 'text-lilac-foreground' },
+  display: { icon: Monitor, bg: 'bg-neutral', ink: 'text-neutral-foreground' },
+};
+
+// row: staff list rows (23). hero: the staff member header card (25, 25b).
 const TILE_SIZES = {
-  sm: { tile: 'h-9 w-9', icon: 'md' },
-  md: { tile: 'h-[42px] w-[42px]', icon: 'lg' },
-  lg: { tile: 'h-[52px] w-[52px]', icon: 'xl' },
+  sm: { tile: 'h-9 w-9', icon: 'md', iconClass: '' },
+  md: { tile: 'h-[42px] w-[42px]', icon: 'lg', iconClass: '' },
+  row: { tile: 'h-12 w-12', icon: 'lg', iconClass: '' },
+  lg: { tile: 'h-[52px] w-[52px]', icon: 'xl', iconClass: '' },
+  hero: { tile: 'h-16 w-16', icon: 'xl', iconClass: 'h-[30px] w-[30px]' },
 } as const;
 
 type TileSize = keyof typeof TILE_SIZES;
 
 function Tile({ tone, size }: { tone: Tone; size: TileSize }) {
-  const { tile, icon } = TILE_SIZES[size];
+  const { tile, icon, iconClass } = TILE_SIZES[size];
   return (
     <View className={`items-center justify-center rounded-full ${tile} ${tone.bg}`}>
-      <Icon as={tone.icon} size={icon} className={tone.ink} />
+      <Icon as={tone.icon} size={icon} className={`${tone.ink} ${iconClass}`} />
     </View>
   );
 }
 
 function SpecialtyTile({ specialty, size = 'md' }: { specialty: string; size?: TileSize }) {
   return <Tile tone={SPECIALTY_TONES[specialty] ?? UNKNOWN_SPECIALTY} size={size} />;
+}
+
+type StaffRole = keyof typeof ROLE_TONES;
+
+function RoleTile({ role, size = 'md' }: { role: StaffRole; size?: TileSize }) {
+  return <Tile tone={ROLE_TONES[role]} size={size} />;
 }
 
 // 02b hospital cards: a peach tile, the same in every hospital.
@@ -87,4 +108,4 @@ function SessionTile({
   return <Tile tone={SESSION_TONES[part]} size={size} />;
 }
 
-export { HospitalTile, PatientIcon, SessionTile, SpecialtyTile };
+export { HospitalTile, PatientIcon, RoleTile, SessionTile, SpecialtyTile, type StaffRole };

@@ -224,3 +224,5 @@
 /* The STAFF pill stays English in every language, so it has no Devanagari twin. */
 .type-staff-pill { font-family: var(--font-sans-extrabold); font-size: 12px; line-height: 12px; letter-spacing: 0.72px; text-transform: uppercase; }
 .type-staff-pill-deva { font-family: var(--font-sans-extrabold); font-size: 12px; line-height: 12px; letter-spacing: 0.72px; text-transform: uppercase; }
+/* Invite codes (25b): Latin in every language, like Patient IDs. */
+.type-invite-code { font-family: var(--font-sans-extrabold); font-size: 26px; line-height: 32px; letter-spacing: 1.56px; font-variant-numeric: tabular-nums; }

@@ -36,3 +36,5 @@
 - Usage analytics
 - Owner overview card on Today (named in the Setu Light design, not designed yet)
 - "Invite sent" sheet after Add Staff (named in the Setu Light design, not designed yet)
+- Show deactivated staff on Staff (a Deactivated tab with who and when, and Invite Again, or a one-tap Reactivate). Today they are hidden, and inviting their email again restores them
+- Rejoin one hospital while still active at another (today that person lands in the active hospital; they sign out and use Join)

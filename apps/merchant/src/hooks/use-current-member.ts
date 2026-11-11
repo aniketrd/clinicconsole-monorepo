@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 
 export type Membership = Database["public"]["Functions"]["my_memberships"]["Returns"][number];
+export type RejoinInvite = Database["public"]["Functions"]["my_rejoin_invites"]["Returns"][number];
 
 export type MemberState =
   | "loading"
@@ -14,6 +15,7 @@ export type MemberState =
   | "signed-out"
   | "no-hospital"
   | "removed"
+  | "rejoin"
   | "choose-hospital"
   | "ready";
 
@@ -47,10 +49,26 @@ export function useCurrentMember() {
     meta: { persist: true },
   });
 
-  const base = { memberships: data ?? [], refetch };
+  const resolved = data ? resolve(data, hospitalId) : null;
+
+  // Removed everywhere: is one of those hospitals inviting them back? (02c or 02d).
+  // Not saved to the phone: it's about a code they're waiting for.
+  const rejoin = useQuery({
+    queryKey: ["rejoin-invites", userId],
+    queryFn: () => callRpc("my_rejoin_invites"),
+    enabled: resolved?.state === "removed",
+  });
+
+  const base = { memberships: data ?? [], rejoinInvites: rejoin.data ?? [], refetch };
   if (!authReady) return { ...base, state: "loading" as MemberState, member: null };
   if (!userId) return { ...base, state: "signed-out" as MemberState, member: null };
-  if (data) return { ...base, ...resolve(data, hospitalId) };
+  if (resolved?.state === "removed") {
+    if (rejoin.data) return { ...base, state: (rejoin.data.length > 0 ? "rejoin" : "removed") as MemberState, member: null };
+    // Without the answer, the plain Access removed screen is the safe fallback.
+    if (rejoin.isError || rejoin.fetchStatus === "paused") return { ...base, state: "removed" as MemberState, member: null };
+    return { ...base, state: "loading" as MemberState, member: null };
+  }
+  if (resolved) return { ...base, ...resolved };
   // A paused query never finishes by itself, so it can't count as loading.
   if (fetchStatus === "paused") return { ...base, state: "offline" as MemberState, member: null };
   return { ...base, state: (isError ? "error" : "loading") as MemberState, member: null };

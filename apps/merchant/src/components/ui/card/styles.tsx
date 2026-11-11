@@ -10,6 +10,8 @@ export const cardStyle = tva({
     variant: {
       rest: 'shadow-rest',
       focus: 'shadow-card',
+      // The invite card on 05b: tint fill, no shadow.
+      tint: 'bg-tint',
     },
     size: {
       default: 'gap-3 p-4',

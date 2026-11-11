@@ -11,7 +11,7 @@ This file is the single reference for building the app's UI. If code and this fi
 
 ## 1. Principles
 
-1. **One obvious action.** Exactly one peach (`primary`) button per screen. On inner screens it's pinned in a bottom dock.
+1. **One obvious action.** Exactly one peach (`primary`) button per screen. On inner screens it ends the content, below the last section; only the live queue (07, 08) pins it in a bottom dock (user, 10 Nov: a pinned dock made screens look like they ended there).
 2. **Colour means status.** The four status colours each have one meaning. Identity colours (sky, lilac) never mean status.
 3. **The token is the hero.** Queue numbers sit in a notched ticket stub, as plain numbers (no "#", no leading zeros), the same on the phone, the slip and the TV. In Hindi and Marathi they use Devanagari digits (§3a).
 4. **Calm surfaces, lifted focus.** Resting cards are flat (`shadow-rest`). Only focus objects lift (`shadow-card`).
@@ -181,7 +181,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
 | **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, round 36px mini logo, ArogyaSetu + STAFF pill (centred when there's a back button), EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
-| **Bottom dock** | Pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. |
+| **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–22, 27) change when they are built. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
 | **Contact us footer** | At the very bottom of every auth and onboarding screen. |
 
@@ -240,11 +240,13 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 
 - **Phone frame:** 390pt wide, 16pt gutter.
 - **Tab screen:** header, large title (+ date or count), optional search, filter chips or a segmented control, content, round + button, tab bar.
-- **Inner screen:** inner header, a label above each card section, pinned dock, tab bar.
+- **Inner screen:** inner header, a label above each card section, then the action buttons at the end of the content, tab bar. (Live queue 07/08: pinned dock.)
 - **Auth and onboarding screen:** Setu header, title, steps (if any), fields, primary, secondary, "Contact us" at the bottom.
   - **Sign In (02) fit steps (7 Nov):** the logo stays 104px on every phone. When the full layout is taller than the screen, gaps tighten first (header 8px, brand 12px, fields and Sign In 16px, divider row 14/8, footer 12px). If that is still too tall, the quote is hidden. Anything left scrolls; Sign In stays above the fold on every phone from the iPhone SE up. Steps are chosen by measuring the real layout, never by screen size, so language and text size count.
   - **Register Hospital (04c, 04d), 7 Nov:** 04c has a "Skip for now" ghost link under Invite Team. 04d has a muted hint above Go to Dashboard: invites are saved but not sent yet (no invite email until plan 18).
   - **Register Hospital (04b) with existing hospitals, 8 Nov:** someone who already belongs to a hospital sees, under Owner, a **Registered Hospitals** section of 02b hospital cards (HospitalOption: peach hospital tile, name up to two lines, pin + city, role badge; the first is selected), then the grey ⓘ hint line "Adding a new hospital isn't available in this version. It will be supported in a later version.", then the peach Continue (→), which opens the selected hospital. This matches 02b Choose Hospital (9 Nov). The hospital form, switches and Register Hospital are not shown (9 Nov; it was a disabled form on 8 Nov). While memberships load, a skeleton stands in.
+  - **Join (05b2) and Staff (23, 23b), 9 Nov:** someone who already has an account accepts an invite on 05b2: the 05b invite and You cards, a grey ⓘ hint "You already have an ArogyaSetu account. Sign in with it to join.", one Password field, Forgot password? and a peach **Sign In and Join** (log-in icon), as on 04a2. On the Staff screens (23, 23b, 25, 25b) every person leads with their role tile, the same as Add Staff (24): Doctor a sky stethoscope whatever the specialty, Staff a mint ID card, Admin a lilac shield, Display a neutral monitor (user, 9 Nov: one consistent icon per role). Every row's caption is the email, doctors included; the specialty shows on the doctor's Staff Member page (user, 10 Nov). Staff records hold no gender, so patient figures are not used. The Pending tab (23b) lists invites with the role badge and the butter "Invited" dot badge. On 25b the invite code is its own text style, `invite-code` (26px Plus Jakarta Sans ExtraBold, 1.56px tracking, tabular, Latin in every language), in `strong` on a `tint` panel with a 44px white round Copy button (Button `surface`). Copy copies the whole invite (hospital, Hospital ID, code); there is no Share or Resend (user, 10 Nov: no share sheet anywhere). The section is "Invite code": the code panel, "They enter this on Join with Invite Code.", a full-width tonal **New Code** (RefreshCw) and "Code expired? Make a new one. The old one stops working.", worded to match Join's "Code expired? Ask your hospital admin for a new one." The Hospital ID is not shown here; Copy includes it (user, 10 Nov).
+  - **Access removed (02c) and Rejoin Hospital (02d), 10 Nov:** auth-style screens without Back (the logo sits left, as on Sign In). 02c: "Access removed", "Your access to **{hospital}** was removed. Ask the hospital admin to invite you again." (hospital names in ink semibold), the You card, **Sign Out** as the screen's one primary. No Join with Invite Code: with an invite they would be on 02d. 02d: "Rejoin Hospital", the 05b invite card captioned "You're invited back to" plus a "Code expires {date}" row (CalendarClock), the You card, the 05a Invite code field, "Ask your hospital admin for the code.", **Rejoin** (BadgeCheck) and a tonal **Sign Out** (LogOut). The code is typed here, not on another page (user, 10 Nov: one field, one step). Buttons are title case, so `common.signOut` is "Sign Out".
 - **TV (1280 × 800):**
   - Header: logo, hospital, Live, clock.
   - Three doctor columns: status edges, NOW SERVING stub or status block, a chamber pill aligned across columns, and "Next in queue" as TOKEN stubs.
@@ -273,9 +275,10 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 01a, 01b | Splash: glow bloom, breathing watermark | — |
 | 02 | Sign In | — |
 | 02b | Choose Hospital (first hospital selected; Back and Use Another Account sign out) | — |
+| 02c, 02d | Access removed; Rejoin Hospital (invited back, code typed on the same screen) | — |
 | 03a, 03b | Reset Password: verify email, new password | — |
 | 04a, 04a2, 04b, 04c, 04d | Register Hospital: owner, existing owner, hospital, team, success | — |
-| 05a, 05b | Join with Invite Code, accept | — |
+| 05a, 05b, 05b2 | Join with Invite Code, accept (new account), accept (existing account) | — |
 | 06 | Today | Staff / Owner |
 | 07 | Session Board | Staff / Owner |
 | 08 | My Queue | Doctor |
@@ -292,7 +295,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 20 | Doctor profile | Staff |
 | 21 | Session (weekly block) | Staff |
 | 22 | Change a Day | Staff |
-| 23 | Staff | Staff |
+| 23, 23b | Staff: Active, Pending | Staff |
 | 24 | Add Staff | Staff |
 | 25, 25b | Staff Member: active, pending invite | Staff |
 | 26 | Account | avatar |

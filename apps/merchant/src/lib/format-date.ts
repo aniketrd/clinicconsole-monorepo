@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 const DEVANAGARI_ZERO = 0x0966;
 
 // en-IN gives the design's "Fri, 6 Nov" order; en-US would give "Fri, Nov 6".
@@ -40,4 +42,29 @@ export function formatTime(date: Date, locale = "en"): string {
       hourCycle: "h23",
     }).format(date),
   );
+}
+
+// "15 Sep" / "15 सित॰"
+export function formatDayMonth(date: Date, locale = "en"): string {
+  return toLatinDigits(
+    new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(date),
+  );
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+// "just now", "5 min ago", "3 hr ago", "yesterday", "4 days ago", then the date.
+// Translated strings rather than Intl.RelativeTimeFormat, which Hermes may lack;
+// the wording needs no plural forms.
+export function relativeTime(date: Date, t: TFunction, locale = "en", now = new Date()): string {
+  const elapsed = Math.max(0, now.getTime() - date.getTime());
+  if (elapsed < MINUTE) return t("time.justNow");
+  if (elapsed < HOUR) return t("time.minutesAgo", { n: Math.floor(elapsed / MINUTE) });
+  if (elapsed < DAY) return t("time.hoursAgo", { n: Math.floor(elapsed / HOUR) });
+  const days = Math.floor(elapsed / DAY);
+  if (days === 1) return t("time.yesterday");
+  if (days < 7) return t("time.daysAgo", { n: days });
+  return t("time.onDate", { date: formatDayMonth(date, locale) });
 }

@@ -9,7 +9,7 @@ text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Robot
 </style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker></defs>
 <rect width="760" height="482" rx="12" style="fill:var(--bg)"/>
-<text x="24" y="30" class="title">Anyone with the link can preview; only the invited email can join</text>
+<text x="24" y="30" class="title">Email + Hospital ID + code are checked signed out; only that email can join</text>
 <rect x="12.0" y="48" width="144" height="32" rx="8" style="fill:none;stroke:var(--edge);stroke-width:1.25"/>
 <line x1="84" x2="84" y1="80" y2="462" style="stroke:var(--grid)" stroke-dasharray="4 4"/>
 <text x="84" y="69" class="name mid">Admin&#x27;s app</text>
@@ -25,19 +25,19 @@ text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Robot
 <path d="M84 110H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
 <text x="545" y="104" class="ink mid">invite_create</text>
 <path d="M640 142H84" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-<text x="545" y="136" class="ink mid">code and link</text>
+<text x="545" y="136" class="ink mid">code</text>
 <path d="M84 174H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
-<text x="177.0" y="168" class="ink mid">share link, WhatsApp or SMS</text>
+<text x="177.0" y="168" class="ink mid">share code and Hospital ID, WhatsApp or SMS</text>
 <path d="M270 206H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
-<text x="545" y="200" class="ink mid">invite_preview(link_token)</text>
+<text x="545" y="200" class="ink mid">invite_check(email, Hospital ID, code)</text>
 <path d="M640 238H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-<text x="545" y="232" class="ink mid">hospital name, role</text>
+<text x="545" y="232" class="ink mid">hospital, role, inviter, has_account</text>
 <path d="M270 270H450" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
 <text x="360.0" y="264" class="ink mid">sign up or sign in</text>
 <path d="M450 302H270" style="fill:none;stroke:var(--edge);stroke-width:1.25" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
 <text x="360.0" y="296" class="ink mid">session</text>
 <path d="M270 334H640" style="fill:none;stroke:var(--edge);stroke-width:1.25" marker-end="url(#arrow)"/>
-<text x="545" y="328" class="ink mid">invite_accept(token or code)</text>
+<text x="545" y="328" class="ink mid">invite_accept(code)</text>
 <rect x="508" y="348" width="228" height="84" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
 <text x="622.0" y="370.0" class="ink mid">Email matches the invite?</text>
 <text x="622.0" y="386.0" class="ink mid">Lock the hospital, add staff record,</text>

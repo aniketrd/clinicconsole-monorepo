@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | all 39 screens approved, 6 Nov 2026 |
+| **Status** | 43 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -16,10 +16,10 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 ```
 ArogyaSetu React Mobile App - Design/
 ├── README.md                     ← you are here
-├── 01 Screens/                   39 approved screens
+├── 01 Screens/                   41 approved screens
 │   ├── index.html                ← open this to see every screen in one overview
 │   └── <screen>/code.html, screen.png   (splash folders also have motion.mp4)
-├── 02 PNG/                       the same 39 screens as PNG images only
+├── 02 PNG/                       the same 41 screens as PNG images only
 ├── 03 Splash/                    the two splash screens and their animation
 │   ├── 01a_splash_glow/          code.html (live animation), screen.png, motion.mp4
 │   ├── 01b_splash_watermark/     code.html, screen.png, motion.mp4
@@ -47,7 +47,7 @@ ArogyaSetu React Mobile App - Design/
 
 ---
 
-## Screens (39)
+## Screens (41)
 
 ### Getting in
 | # | Screen | Notes |
@@ -56,6 +56,8 @@ ArogyaSetu React Mobile App - Design/
 | 01b | Splash: breathing watermark | heartbeat logo, large soft banyan behind |
 | 02 | Sign In | first screen after splash; English / हिंदी / मराठी switch |
 | 02b | Choose Hospital | when an account belongs to more than one hospital |
+| 02c | Access removed | every hospital deactivated this login and none has invited it back (10 Nov) |
+| 02d | Rejoin Hospital | deactivated, and that hospital has invited them again: invite card, You, Invite code field, Rejoin, Sign Out (10 Nov) |
 | 03a | Reset Password: verify email | 6-digit code |
 | 03b | Reset Password: new password | password checklist |
 
@@ -68,7 +70,8 @@ ArogyaSetu React Mobile App - Design/
 | 04c | Register Hospital: team | invite doctors and staff |
 | 04d | Hospital Registered | success |
 | 05a | Join with Invite Code | |
-| 05b | Accept Invitation | |
+| 05b | Accept Invitation | new account: name, new password |
+| 05b2 | Accept Invitation: existing account | 04a2 pattern: Password, Forgot password?, Sign In and Join (9 Nov) |
 
 ### Daily queue (staff, owner, doctor)
 | # | Screen | Tab |
@@ -105,7 +108,8 @@ ArogyaSetu React Mobile App - Design/
 | 21 | Session (weekly block) | Staff |
 | 22 | Change a Day | Staff |
 | 29 | Schedule (doctor) | Schedule |
-| 23 | Staff | Staff |
+| 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
+| 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
 | 25 | Staff Member: active | Staff |
 | 25b | Staff Member: pending invite | Staff |
@@ -164,7 +168,7 @@ ArogyaSetu React Mobile App - Design/
    - Patient figures from Tabler.
 5. **Components:** follow `05 Design System/components/<Name>/README.md`. The spring values and safe-area rules are in DESIGN.md, sections 7 and 9.
 6. **Layout:**
-   - Pinned docks and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
+   - The live queue's pinned dock (07, 08) and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
    - Use `@gorhom/bottom-sheet` for sheets.
 
 ---

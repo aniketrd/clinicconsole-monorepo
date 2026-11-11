@@ -5,7 +5,6 @@ import { View } from "react-native";
 
 import { StatusScreen } from "@/components/system/status-screen";
 import { useCurrentMember } from "@/hooks/use-current-member";
-import { signOutAndClear } from "@/lib/clear-local-data";
 import { takeDevRoute } from "@/lib/dev-route";
 import { errorMessage } from "@/lib/error-message";
 import { recheckConnection } from "@/lib/query-client";
@@ -57,14 +56,10 @@ export default function Index() {
         />
       );
     case "removed":
-      return (
-        <StatusScreen
-          title={t("system.accessRemovedTitle")}
-          body={t("system.accessRemovedBody")}
-          actionLabel={t("common.signOut")}
-          onAction={signOutAndClear}
-        />
-      );
+      // 02c, or 02d when that hospital has invited them again (plan 09b).
+      return <Redirect href={"/access-removed" as Href} />;
+    case "rejoin":
+      return <Redirect href={"/rejoin" as Href} />;
     default:
       // Several usable hospitals and none chosen yet (plan 07b).
       return <Redirect href={"/choose-hospital" as Href} />;
