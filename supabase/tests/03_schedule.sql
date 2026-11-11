@@ -4,8 +4,10 @@ select no_plan();
 select tests.setup();
 
 create function tests.block(p_key text, p_days text, p_start text, p_end text, p_as text default 'admin', p_block uuid default null, p_limit int default null) returns text language sql as $$
-  select tests.as_key(p_as, format($q$select (public.block_save(%L, %L::smallint[], %L::time, %L::time, null, %s::smallint, %L)).id$q$,
-    tests.id('d1'), p_days, p_start, p_end, coalesce(p_limit::text, 'null'), p_block))
+  select tests.as_key(p_as, format($q$select (public.block_save(%L, %L::smallint[], %L::time, %L::time, %L, %s::smallint, %L)).id$q$,
+    tests.id('d1'), p_days, p_start, p_end,
+    case when p_start::time < '12:00' then 'morning' when p_start::time < '17:00' then 'afternoon' else 'evening' end,
+    coalesce(p_limit::text, 'null'), p_block))
 $$;
 create function tests.sessions_count(p_status text default 'scheduled') returns int language sql stable as
   $$ select count(*)::int from public.sessions where doctor_id = tests.id('d1') and status::text = p_status $$;
@@ -51,9 +53,20 @@ select tests.as_key('admin', format($$select public.hospital_update(%L, '{"booki
 select is((select max(session_date) from public.sessions where block_id = tests.id('b2')), private.hospital_today(tests.id('a')) + 20, 'a longer window generates more sessions');
 
 -- A weekday change that brings days back
-select tests.put('b3', tests.as_key('admin', format($q$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '06:00'::time, '07:00'::time)).id$q$, tests.id('d2')))::uuid);
+select tests.put('b3', tests.as_key('admin', format($q$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '06:00'::time, '07:00'::time, 'morning')).id$q$, tests.id('d2')))::uuid);
 select tests.as_key('admin', format('select public.block_archive(%L)', tests.id('b3')));
 select is((select count(*)::int from public.sessions where block_id = tests.id('b3') and status = 'cancelled' and auto_cancelled), 21, 'auto-cancelled sessions are marked');
+
+-- Fixed parts and doctor details (plan 10)
+select is(tests.as_key('admin', format($q$select public.block_save(%L, '{1}'::smallint[], '09:00'::time, '10:00'::time, 'night')$q$, tests.id('d1'))), 'invalid_part', 'only morning, afternoon or evening');
+select is(tests.as_key('admin', format($q$select public.block_save(%L, '{1}'::smallint[], '09:00'::time, '10:00'::time)$q$, tests.id('d1'))), 'invalid_part', 'the part is required');
+select is(tests.block('x', '{2}', '18:30', '19:30'), 'part_exists', 'one evening block per doctor');
+select is(tests.as_key('admin', format($q$select (public.doctor_update(%L, '{"chamber": " 104 "}')).chamber$q$, tests.id('d1'))), '104', 'the chamber saves, trimmed');
+select is(tests.as_key('admin', format($q$select coalesce((public.doctor_update(%L, '{"chamber": ""}')).chamber, 'none')$q$, tests.id('d1'))), 'none', 'an empty chamber clears it');
+select is(tests.as_key('admin', format($q$select public.doctor_update(%L, jsonb_build_object('chamber', repeat('x', 41)))$q$, tests.id('d1'))), 'too_long:chamber', 'the chamber has a length limit');
+select tests.as_key('admin', format($q$select public.doctor_update(%L, '{"full_name": "Dr. Renamed"}')$q$, tests.id('d1')));
+select is((select m.full_name from public.hospital_members m join public.doctors d on d.member_id = m.id where d.id = tests.id('d1')), 'Dr. Renamed', 'a doctor''s new name renames their staff record');
+select is(tests.as_key('doctor', format($q$select (public.doctor_update(%L, '{"chamber": "7"}')).chamber$q$, tests.id('d1'))), '7', 'the doctor edits their own details');
 
 -- Jobs
 insert into private.rate_limits values (tests.id('owner'), 'old', '2020-01-01', 1, '2020-01-01');
