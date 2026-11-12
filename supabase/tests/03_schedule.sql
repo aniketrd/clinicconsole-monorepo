@@ -56,6 +56,9 @@ select is((select max(session_date) from public.sessions where block_id = tests.
 select tests.put('b3', tests.as_key('admin', format($q$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '06:00'::time, '07:00'::time, 'morning')).id$q$, tests.id('d2')))::uuid);
 select tests.as_key('admin', format('select public.block_archive(%L)', tests.id('b3')));
 select is((select count(*)::int from public.sessions where block_id = tests.id('b3') and status = 'cancelled' and auto_cancelled), 21, 'auto-cancelled sessions are marked');
+select tests.put('b4', tests.as_key('admin', format($q$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '06:00'::time, '07:00'::time, 'morning')).id$q$, tests.id('d2')))::uuid);
+select is((select count(*)::int from public.sessions where block_id = tests.id('b4') and status = 'scheduled'), 21, 'adding a deleted part back brings its dates back');
+select is((select count(*)::int from public.sessions where block_id = tests.id('b3')), 0, 'the revived dates move to the new block');
 
 -- Fixed parts and doctor details (plan 10)
 select is(tests.as_key('admin', format($q$select public.block_save(%L, '{1}'::smallint[], '09:00'::time, '10:00'::time, 'night')$q$, tests.id('d1'))), 'invalid_part', 'only morning, afternoon or evening');
