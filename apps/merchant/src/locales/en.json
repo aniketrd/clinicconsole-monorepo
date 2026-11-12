@@ -455,6 +455,12 @@
     "cancelledCount_one": "{{count}} cancelled",
     "cancelledCount_other": "{{count}} cancelled",
     "badgeCancelled": "Cancelled",
-    "badgeNewTime": "New Time"
+    "badgeNewTime": "New Time",
+    "editTitle": "Edit Doctor",
+    "regNoLabel": "Registration no.",
+    "emailLater": "Email changes come in a later update.",
+    "chooseSpecialty": "Choose a specialty",
+    "specialtyName": "Specialty name",
+    "specialtyNameRequired": "Enter the specialty name."
   }
 }

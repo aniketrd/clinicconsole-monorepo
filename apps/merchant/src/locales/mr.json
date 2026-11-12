@@ -455,6 +455,12 @@
     "cancelledCount_one": "{{count}} रद्द",
     "cancelledCount_other": "{{count}} रद्द",
     "badgeCancelled": "रद्द",
-    "badgeNewTime": "नवीन वेळ"
+    "badgeNewTime": "नवीन वेळ",
+    "editTitle": "डॉक्टर बदला",
+    "regNoLabel": "नोंदणी क्र.",
+    "emailLater": "ईमेल बदलणे पुढील अपडेटमध्ये येईल.",
+    "chooseSpecialty": "विशेषज्ञता निवडा",
+    "specialtyName": "विशेषज्ञतेचे नाव",
+    "specialtyNameRequired": "विशेषज्ञतेचे नाव लिहा."
   }
 }
