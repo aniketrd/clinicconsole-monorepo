@@ -51,6 +51,7 @@ export { default as Search } from "lucide-react-native/icons/search";
 export { default as Send } from "lucide-react-native/icons/send";
 export { default as ShieldCheck } from "lucide-react-native/icons/shield-check";
 export { default as Stethoscope } from "lucide-react-native/icons/stethoscope";
+export { default as Trash } from "lucide-react-native/icons/trash";
 export { default as Sun } from "lucide-react-native/icons/sun";
 export { default as Sunset } from "lucide-react-native/icons/sunset";
 export { default as Ticket } from "lucide-react-native/icons/ticket";
