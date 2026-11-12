@@ -542,5 +542,17 @@
     "male": "M",
     "female": "F",
     "other": "O"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "noSessions": "No sessions on this day.",
+    "comingUp": "Coming up",
+    "editWeekly": "Edit Weekly",
+    "notDoctor": "Your schedule shows here once the hospital sets you up as a doctor.",
+    "everyDay": "Every day",
+    "changedToday": "Changed for today only",
+    "notSet": "Not set"
   }
 }

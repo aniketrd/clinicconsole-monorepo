@@ -1,0 +1,266 @@
+import { router, type Href } from "expo-router";
+import type { TFunction } from "i18next";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { RefreshControl, ScrollView, View } from "react-native";
+
+import { DayChangeRow } from "@/components/doctor/day-change-row";
+import { dayMonth, hhmm, shortDay, timeRange, weekdayNames } from "@/components/doctor/doctor-format";
+import { SessionStatusBadge } from "@/components/doctor/session-status-badge";
+import { CalendarClock, Moon, Pencil, Sun, Sunset, type LucideIcon } from "@/components/icons";
+import { AppHeader } from "@/components/ui/app-header";
+import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DateChipStrip } from "@/components/ui/date-chip-strip";
+import { DaySessionCard, DaySessionTimes } from "@/components/ui/day-session-card";
+import { Divider } from "@/components/ui/divider";
+import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Text } from "@/components/ui/text";
+import { useCurrentMember } from "@/hooks/use-current-member";
+import {
+  PARTS,
+  hospitalDay,
+  isDayChange,
+  useDoctor,
+  useDoctorBlocks,
+  useDoctorSessions,
+  useHospitalSchedule,
+  type Block,
+  type DaySession,
+  type Part,
+} from "@/hooks/use-doctor";
+import { errorMessage } from "@/lib/error-message";
+
+const PART_ICONS: Record<Part, LucideIcon> = { morning: Sun, afternoon: Sunset, evening: Moon };
+
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+// "Mon – Sat", "Mon, Wed, Fri", "Every day".
+function daysLabel(t: TFunction, days: number[]) {
+  const names = weekdayNames(t);
+  const sorted = [...days].sort((a, b) => a - b);
+  if (sorted.length === 7) return t("schedule.everyDay");
+  const run = sorted.every((day, index) => index === 0 || day === sorted[index - 1] + 1);
+  if (run && sorted.length >= 3) return `${names[sorted[0] - 1]} – ${names[sorted[sorted.length - 1] - 1]}`;
+  return sorted.map((day) => names[day - 1]).join(", ");
+}
+
+function duration(t: TFunction, minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return t("changeDay.minutes", { count: m });
+  return m === 0 ? t("block.hours", { count: h }) : t("block.hoursMinutes", { h, m });
+}
+
+// 29 Schedule (the doctor's own tab): a day's sessions, upcoming one-day changes,
+// the weekly summary, then Change a Day and Edit Weekly (→ 22 and 20 for themselves).
+export function ScheduleScreen({ doctorId }: { doctorId: string }) {
+  const { t, i18n } = useTranslation();
+  const { member } = useCurrentMember();
+  const doctor = useDoctor(doctorId);
+  const blocks = useDoctorBlocks(doctorId);
+  const hospital = useHospitalSchedule(member?.hospital_id);
+  const today = hospital.data ? hospitalDay(hospital.data.time_zone) : undefined;
+  const last = hospital.data ? hospitalDay(hospital.data.time_zone, hospital.data.booking_window_days) : undefined;
+  const sessions = useDoctorSessions(doctorId, today, last);
+  const [day, setDay] = useState<string | null>(null);
+
+  const header = (
+    <AppHeader
+      variant="tab"
+      hospitalName={member?.hospital_name}
+      title={t("schedule.title")}
+      aside={doctor.data?.chamber ? t("doctor.chamber", { chamber: doctor.data.chamber }) : undefined}
+      userName={member?.hospital_name}
+    />
+  );
+
+  const error = doctor.error ?? hospital.error ?? blocks.error ?? sessions.error;
+  const refetch = async () => {
+    await Promise.all([doctor.refetch(), hospital.refetch(), blocks.refetch(), sessions.refetch()]);
+  };
+  if (!hospital.data || !today || !blocks.data || !sessions.data) {
+    return (
+      <View className="flex-1 bg-background">
+        {header}
+        <View className="gap-3 px-4 pt-2">
+          {error ? (
+            <Card className="items-start gap-3">
+              <Text variant="body">{errorMessage(error, t)}</Text>
+              <Button variant="tonal" size="sm" onPress={refetch}>
+                <ButtonText>{t("common.retry")}</ButtonText>
+              </Button>
+            </Card>
+          ) : (
+            <>
+              <Skeleton className="h-16 w-full rounded-2xl" />
+              <Skeleton className="h-24 w-full rounded-2xl" />
+              <Skeleton className="h-24 w-full rounded-2xl" />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  }
+
+  const selected = day ?? today;
+  const tz = hospital.data.time_zone;
+  const chips = Array.from({ length: hospital.data.booking_window_days + 1 }, (_, offset) => {
+    const key = hospitalDay(tz, offset);
+    return {
+      key,
+      top: offset === 0 ? t("tabs.today") : offset === 1 ? t("changeDay.tomorrow") : shortDay(t, key),
+      middle: dayMonth(key, i18n.language),
+    };
+  });
+  const dayTitle =
+    selected === today
+      ? t("tabs.today")
+      : selected === chips[1]?.key
+        ? t("changeDay.tomorrow")
+        : `${shortDay(t, selected)} ${dayMonth(selected, i18n.language)}`;
+
+  const daySessions = sessions.data.filter((session) => session.session_date === selected);
+  const comingUp = sessions.data.filter((session) => session.session_date > today && isDayChange(session));
+  const blockById = new Map(blocks.data.map((block) => [block.id, block]));
+
+  return (
+    <View className="flex-1 bg-background">
+      {header}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-4 px-4 pb-8 pt-2"
+        refreshControl={<RefreshControl refreshing={sessions.isRefetching} onRefresh={refetch} />}
+      >
+        <DateChipStrip days={chips} value={selected} onChange={setDay} />
+
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between gap-3">
+            <Text variant="section" accessibilityRole="header">
+              {dayTitle}
+            </Text>
+            {daySessions.length > 0 ? (
+              <Text variant="caption" className="text-muted-foreground">
+                {t("schedule.sessions", { count: daySessions.length })}
+              </Text>
+            ) : null}
+          </View>
+          {daySessions.length === 0 ? (
+            <Text variant="caption" className="text-muted-foreground">
+              {t("schedule.noSessions")}
+            </Text>
+          ) : (
+            daySessions.map((session) => (
+              <ScheduleSession
+                key={session.id}
+                session={session}
+                block={session.block_id ? blockById.get(session.block_id) : undefined}
+                isToday={selected === today}
+              />
+            ))
+          )}
+        </View>
+
+        <View className="gap-2">
+          <Text variant="section" accessibilityRole="header">
+            {t("schedule.comingUp")}
+          </Text>
+          {comingUp.length === 0 ? (
+            <Text variant="caption" className="text-muted-foreground">
+              {t("doctor.noDayChanges")}
+            </Text>
+          ) : (
+            comingUp.map((session) => <DayChangeRow key={session.id} session={session} />)
+          )}
+        </View>
+
+        <View className="gap-2">
+          <Text variant="section" accessibilityRole="header">
+            {t("doctor.weekly")}
+          </Text>
+          <Card className="gap-0 py-1">
+            {PARTS.map((part, index) => (
+              <WeeklyRow
+                key={part}
+                part={part}
+                block={blocks.data.find((block) => block.name === part)}
+                divider={index > 0}
+              />
+            ))}
+          </Card>
+        </View>
+
+        <View className="flex-row gap-2">
+          <Button variant="tonal" size="dock" className="flex-1" onPress={() => router.push("/schedule/day" as Href)}>
+            <ButtonIcon as={CalendarClock} />
+            <ButtonText>{t("doctor.changeDay")}</ButtonText>
+          </Button>
+          <Button variant="tonal" size="dock" className="flex-1" onPress={() => router.push("/schedule/weekly" as Href)}>
+            <ButtonIcon as={Pencil} />
+            <ButtonText>{t("schedule.editWeekly")}</ButtonText>
+          </Button>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function ScheduleSession({ session, block, isToday }: { session: DaySession; block?: Block; isToday: boolean }) {
+  const { t } = useTranslation();
+  const part = (PARTS.includes(session.name as Part) ? session.name : "morning") as Part;
+  const moved = session.is_custom && block && block.start_time !== session.start_time;
+  const count = session.token_limit
+    ? t("changeDay.booked", { booked: session.booked, limit: session.token_limit })
+    : t("changeDay.bookedNoLimit", { count: session.booked });
+
+  let caption: string | undefined;
+  if (session.status === "cancelled") caption = session.cancel_note ?? undefined;
+  else if (session.is_custom) {
+    const delta = block ? toMinutes(session.start_time) - toMinutes(block.start_time) : 0;
+    const shift =
+      delta > 0
+        ? t("changeDay.startsLate", { d: duration(t, delta) })
+        : delta < 0
+          ? t("changeDay.startsEarly", { d: duration(t, -delta) })
+          : null;
+    caption = [t(isToday ? "schedule.changedToday" : "changeDay.changedBefore"), shift].filter(Boolean).join(" · ");
+  }
+
+  return (
+    <DaySessionCard
+      part={part}
+      tile
+      title={t(`parts.${part}`)}
+      times={
+        <DaySessionTimes
+          range={timeRange(session.start_time, session.end_time)}
+          old={moved ? hhmm(block.start_time) : undefined}
+        />
+      }
+      count={session.status === "cancelled" ? undefined : count}
+      badge={<SessionStatusBadge session={session} upcoming />}
+      caption={caption}
+    />
+  );
+}
+
+function WeeklyRow({ part, block, divider }: { part: Part; block?: Block; divider: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {divider ? <Divider /> : null}
+      <View className="min-h-14 flex-row items-center gap-2.5 py-2">
+        <Icon as={PART_ICONS[part]} className="h-5 w-5 text-strong" />
+        <Text variant="row-title" className="shrink-0">
+          {t(`parts.${part}`)}
+        </Text>
+        <Text variant="caption" className="flex-1 text-right text-muted-foreground">
+          {block
+            ? `${daysLabel(t, block.weekdays)} · ${timeRange(block.start_time, block.end_time)}`
+            : t("schedule.notSet")}
+        </Text>
+      </View>
+    </>
+  );
+}

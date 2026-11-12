@@ -542,5 +542,17 @@
     "male": "पु",
     "female": "म",
     "other": "अन्य"
+  },
+  "schedule": {
+    "title": "समय-सारणी",
+    "sessions_one": "{{count}} सत्र",
+    "sessions_other": "{{count}} सत्र",
+    "noSessions": "इस दिन कोई सत्र नहीं।",
+    "comingUp": "आने वाले बदलाव",
+    "editWeekly": "साप्ताहिक बदलें",
+    "notDoctor": "अस्पताल आपको डॉक्टर के रूप में जोड़े, तब आपकी समय-सारणी यहाँ दिखेगी।",
+    "everyDay": "हर दिन",
+    "changedToday": "सिर्फ़ आज के लिए बदला गया",
+    "notSet": "तय नहीं"
   }
 }

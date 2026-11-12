@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Moon, Sun, Sunset, type LucideIcon } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
+import { SessionTile } from '@/components/ui/person-icon';
 import { Text } from '@/components/ui/text';
 
 const PART_ICONS: Record<'morning' | 'afternoon' | 'evening', LucideIcon> = {
@@ -19,6 +20,8 @@ type DaySessionCardProps = {
   times: React.ReactNode;
   // "12/35 booked"
   count?: string;
+  // 29 shows the part as a coloured tile; 22 as a plain icon.
+  tile?: boolean;
   // The planned or applied change (Cancel, New Time …).
   badge?: React.ReactNode;
   // The card being changed: strong border on selected-fill, times in strong.
@@ -30,8 +33,8 @@ type DaySessionCardProps = {
   children?: React.ReactNode;
 };
 
-// 22 Change a Day: one session on the chosen date.
-function DaySessionCard({ part, title, times, count, badge, open = false, caption, action, children }: DaySessionCardProps) {
+// 22 Change a Day and 29 Schedule: one session on the chosen date.
+function DaySessionCard({ part, title, times, count, tile = false, badge, open = false, caption, action, children }: DaySessionCardProps) {
   return (
     <View
       className={`w-full rounded-2xl ${
@@ -39,8 +42,8 @@ function DaySessionCard({ part, title, times, count, badge, open = false, captio
       }`}
     >
       <View className="min-h-7 flex-row items-center justify-between gap-2">
-        <View className="flex-row items-center gap-2">
-          <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />
+        <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'}`}>
+          {tile ? <SessionTile part={part} size="sm" /> : <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />}
           <Text variant="row-title">{title}</Text>
         </View>
         {badge}

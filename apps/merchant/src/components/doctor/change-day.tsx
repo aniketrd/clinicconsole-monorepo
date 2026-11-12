@@ -8,7 +8,6 @@ import { dayDate, dayMonth, hhmm, shortDay, specialtyName, timeRange } from "@/c
 import {
   CalendarDays,
   Check,
-  CircleCheck,
   ChevronDown,
   CircleX,
   Clock,
@@ -18,6 +17,7 @@ import {
   TriangleAlert,
   X,
 } from "@/components/icons";
+import { SessionStatusBadge } from "@/components/doctor/session-status-badge";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCardSkeleton } from "@/components/staff/person-card";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
@@ -411,35 +411,17 @@ function SessionChange({ session, plan, open, failure, disabled, onOpen, onPlan 
     ? t("changeDay.booked", { booked: session.booked, limit })
     : t("changeDay.bookedNoLimit", { count: session.booked });
 
-  let badge: React.ReactNode = null;
-  if (session.status === "cancelled") {
-    badge = (
-      <Badge variant="rose">
-        <BadgeIcon as={CircleX} />
-        <BadgeText>{t("doctor.badgeCancelled")}</BadgeText>
-      </Badge>
-    );
-  } else if (session.status === "live" || session.status === "paused") {
-    badge = (
-      <Badge variant={session.status === "live" ? "mint" : "butter"} dot>
-        <BadgeText>{t(`enums.session_status.${session.status}`)}</BadgeText>
-      </Badge>
-    );
-  } else if (session.status === "ended") {
-    badge = (
-      <Badge variant="neutral">
-        <BadgeIcon as={CircleCheck} />
-        <BadgeText>{t("enums.session_status.ended")}</BadgeText>
-      </Badge>
-    );
-  } else if (kind === "cancel") {
+  // Cancelled, Live, Paused, Ended or an earlier New Time show as they are; a planned
+  // change replaces it.
+  let badge: React.ReactNode = <SessionStatusBadge session={session} />;
+  if (kind === "cancel") {
     badge = (
       <Badge variant="rose">
         <BadgeIcon as={CircleX} />
         <BadgeText>{t("changeDay.badgeCancel")}</BadgeText>
       </Badge>
     );
-  } else if (kind === "time" || (kind === "none" && session.is_custom)) {
+  } else if (kind === "time") {
     badge = (
       <Badge variant="butter">
         <BadgeIcon as={Clock} />

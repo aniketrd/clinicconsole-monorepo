@@ -542,5 +542,17 @@
     "male": "पु",
     "female": "स्त्री",
     "other": "इतर"
+  },
+  "schedule": {
+    "title": "वेळापत्रक",
+    "sessions_one": "{{count}} सत्र",
+    "sessions_other": "{{count}} सत्रे",
+    "noSessions": "या दिवशी सत्र नाही.",
+    "comingUp": "पुढील बदल",
+    "editWeekly": "साप्ताहिक बदला",
+    "notDoctor": "रुग्णालयाने तुम्हाला डॉक्टर म्हणून जोडल्यावर तुमचे वेळापत्रक इथे दिसेल.",
+    "everyDay": "दररोज",
+    "changedToday": "फक्त आजसाठी बदलले",
+    "notSet": "ठरलेले नाही"
   }
 }
