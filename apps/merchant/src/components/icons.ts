@@ -11,6 +11,7 @@ export { default as Bone } from "lucide-react-native/icons/bone";
 export { default as Calendar } from "lucide-react-native/icons/calendar";
 export { default as CalendarClock } from "lucide-react-native/icons/calendar-clock";
 export { default as CalendarDays } from "lucide-react-native/icons/calendar-days";
+export { default as CalendarSync } from "lucide-react-native/icons/calendar-sync";
 export { default as Check } from "lucide-react-native/icons/check";
 export { default as ChevronDown } from "lucide-react-native/icons/chevron-down";
 export { default as ChevronRight } from "lucide-react-native/icons/chevron-right";

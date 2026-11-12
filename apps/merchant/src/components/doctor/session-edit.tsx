@@ -101,7 +101,7 @@ function SessionForm({ title, part, doctor, block }: { title: string; part: Part
   const toast = useDoneToast();
 
   const initial = {
-    days: block?.weekdays ?? [],
+    days: block?.weekdays ?? [1, 2, 3, 4, 5, 6],
     start: toMinutes(block?.start_time ?? PART_DEFAULTS[part].start),
     end: toMinutes(block?.end_time ?? PART_DEFAULTS[part].end),
     limit: block?.token_limit ?? null,
