@@ -104,15 +104,18 @@ ArogyaSetu React Mobile App - Design/
 ### Schedules, staff, settings
 | # | Screen | Tab |
 | --- | --- | --- |
-| 20 | Doctor profile + weekly schedule | Staff |
-| 21 | Session (weekly block) | Staff |
-| 22 | Change a Day | Staff |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, one-day changes | Staff (from 25c); Schedule → Edit Weekly |
+| 20b | Edit Doctor (name, read-only email, specialty, qualification, reg. no., chamber) | Staff / Schedule |
+| 20c | Specialty sheet | Staff / Schedule |
+| 21 | {Part} Session: days, times, token limit, Delete Session | Staff / Schedule |
+| 22 | Change a Day: per-session change, move or cancel booked patients | Staff / Schedule |
 | 29 | Schedule (doctor) | Schedule |
 | 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
 | 25 | Staff Member: active | Staff |
 | 25b | Staff Member: pending invite | Staff |
+| 25c | Staff Member: doctor (Profile and schedule row) | Staff |
 | 26 | Account | avatar |
 | 27 | Hospital Settings | Account |
 

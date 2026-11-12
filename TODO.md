@@ -104,3 +104,23 @@ Plan: [09-staff-and-invites.md](feature_prompts/frontend/merchant/09-staff-and-i
 - [ ] Deactivate a throwaway staff login, sign in as it: Access removed names the hospital; Sign Out returns to Sign In.
 - [ ] Invite the same email again, sign in as it: Rejoin Hospital shows the hospital, role, inviter and expiry; a wrong code shows the error under the field; the right code opens the role's home, and Staff shows them Active.
 - [ ] Hindi and Marathi wording on both screens.
+
+## Plan 10 · Doctors and schedules: manual check
+
+Plan: [10-doctors-and-schedules.md](feature_prompts/frontend/merchant/10-doctors-and-schedules.md). Metro running; demo password on line 2 of `supabase/seed.sql`. Report what failed, or "all passed".
+
+**As `owner@` (Staff)**
+- [ ] Staff → Dr Meera Iyer: a "Doctor" section with Profile and schedule ("General Medicine · 2 weekly sessions"); it opens Doctor (20).
+- [ ] Pencil → Edit Doctor: Email is greyed with a lock; Specialty opens the sheet with a dimmed page behind it; picking closes it; Other asks for a Specialty name. Change name, Pediatrics, chamber "104", Save: "Saved", and 20 shows the new name, "Pediatrics" and a Chamber 104 badge; Staff shows the new name too. Put them back.
+- [ ] Late-arrival gap: Save is off until you change it; change and Save shows "Saved".
+- [ ] Morning: change days and End time (the picker sheet has Start time / End time and Done), turn the token limit off and on; Save → the card on 20 updates.
+- [ ] Afternoon ("Not set"): it starts Mon–Sat 14:00–17:00; Save → the card shows it. Open it again, Delete Session → "Session deleted", back to Not set. Set it up again: its dates come back (Schedule tab as Meera, or Change a Day).
+- [ ] Change a Day: pick Tomorrow, Change on Evening → Change Time 18:00–20:00 → Apply 1 Change → "Changes applied"; 20 lists it under Changes to one day with New Time.
+- [ ] Change a Day with bookings (book a patient into a session first once booking exists, or ask Claude to add a test booking): Cancel Session shows the booked patients with call buttons and Reschedule All / Cancel All; Apply moves or cancels them (check in Supabase).
+- [ ] The calendar button opens a date picker limited to the booking window.
+
+**As `meera@` (Schedule tab)**
+- [ ] Schedule shows today's sessions with Upcoming / Live / Ended, Coming up and Weekly schedule; Change a Day and Edit Weekly open 22 and 20 for herself; Edit Doctor shows her own email.
+
+**Languages**
+- [ ] Hindi and Marathi on 20, 20b, 21, 22 and 29 (`doctor`, `block`, `changeDay`, `schedule` in `apps/merchant/src/locales/hi.json` and `mr.json`): wording reads naturally, nothing clips.

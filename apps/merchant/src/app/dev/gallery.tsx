@@ -37,11 +37,13 @@ import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/compo
 import { HospitalOption, OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, RoleTile, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { QueueRow } from "@/components/ui/queue-row";
+import { RadioList } from "@/components/ui/radio-list";
 import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
 import { DayChips } from "@/components/ui/day-chips";
+import { DaySessionCard, DaySessionTimes } from "@/components/ui/day-session-card";
 import { SheetSelect } from "@/components/ui/sheet-select";
 import { WeekdayDots } from "@/components/ui/weekday-dots";
 import { DateTimePicker, DateTimePickerIcon, DateTimePickerInput, DateTimePickerTrigger } from "@/components/ui/date-time-picker";
@@ -187,6 +189,7 @@ export default function DesignSystemGallery() {
   const [start, setStart] = useState(() => new Date(2026, 10, 9, 9, 0));
   const [weekdays, setWeekdays] = useState([1, 2, 3, 4, 5, 6]);
   const [specialty, setSpecialty] = useState("pediatrics");
+  const [change, setChange] = useState("cancel");
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
   const [remember, setRemember] = useState(true);
@@ -411,6 +414,35 @@ export default function DesignSystemGallery() {
               value={specialty}
               onChange={setSpecialty}
               options={["general_medicine", "pediatrics", "orthopedics", "other"].map((code) => ({ value: code, label: t(`specialties.${code}`) }))}
+            />
+          </Section>
+
+          <Section title="Day sessions">
+            <DaySessionCard
+              part="morning"
+              title={t("parts.morning")}
+              times={<DaySessionTimes range="09:00 – 13:00" open />}
+              count="12/35"
+              open
+            >
+              <RadioList
+                label={t("parts.morning")}
+                value={change}
+                onChange={setChange}
+                options={[
+                  { value: "none", label: t("changeDay.optNone") },
+                  { value: "cancel", label: t("changeDay.optCancel") },
+                  { value: "time", label: t("changeDay.optTime") },
+                ]}
+              />
+            </DaySessionCard>
+            <DaySessionCard
+              part="evening"
+              tile
+              title={t("parts.evening")}
+              times={<DaySessionTimes range="18:00 – 20:30" old="17:00" />}
+              count="5/25"
+              caption={t("changeDay.changedBefore")}
             />
           </Section>
 

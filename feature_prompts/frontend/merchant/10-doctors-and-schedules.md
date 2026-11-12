@@ -89,3 +89,17 @@ Flow decisions: sessions are fixed parts (Morning, Afternoon, Evening; one activ
 ## Design document updates
 
 Status row for doctors and schedules; the RPC table (`doctor_update` chamber and name sync, `block_save` parts); the data model (`doctors.chamber`, block names); screens 20–22, 25c, 29 in the screen list; the dependency list.
+
+## Result
+
+Built on `plan-10-doctors-schedules` (12 Nov 2026), steps 1–8:
+
+- **Backend:** `doctors.chamber`; blocks are fixed parts (`schedule_blocks.name` in morning, afternoon, evening; one active per part); `block_save` needs a part (`invalid_part`, `part_exists`); `doctor_update` takes the chamber and renames the linked staff record. Fix found while building: adding a deleted part back now revives its automatically cancelled, untouched dates (`20261112020731_revive_part_sessions.sql`). 34 schedule tests; all database tests pass.
+- **Screens:** 25c (Profile and schedule row), 20, 20b + 20c, 21, 22 and 29, with the doctor's own copies under `schedule/` (`weekly`, `edit`, `session/[part]`, `day`). Screen bodies in `src/components/doctor/`.
+- **Shared pieces:** gluestack DateTimePicker (calendar, menu) in our look with an `icon` trigger; Stepper `field`; Input `locked`; SheetSelect, DayChips, WeekdayDots, RadioList, DaySessionCard, ActionTile, SessionStatusBadge. Sheet backdrops now show the scrim (it was missing on every sheet).
+- **Checked:** typecheck, lint (no new warnings), `i18n:check`; simulator screenshots of 25c, 20, 20b, 20c, 21, 22 and 29 against the designs in English and Hindi (22's booked-patient section with sample rows, as the demo data has no bookings).
+- **Differences from this plan:** a new part starts Mon–Sat; "Show all" and the booked list read the session's live appointments; Change a Day changes are per date (picking another date starts fresh).
+
+## Remaining
+
+The tap-through checks in root `TODO.md` (Plan 10): saving, applying, the pickers, Delete Session and re-adding a part, Change a Day with real bookings, the doctor's Schedule tab, and Hindi and Marathi wording. Status stays `approved` until they pass.
