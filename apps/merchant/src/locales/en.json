@@ -508,6 +508,8 @@
     "optLimit": "Change Token Limit",
     "optionsFor": "{{part}} change",
     "change": "Change",
+    "close": "Close",
+    "tapToChange": "Opens its options for this date",
     "noChange": "No change",
     "willCancel": "Cancelled for this date",
     "startsLate": "Starts {{d}} late",

@@ -93,3 +93,28 @@ Under Flow decisions, Schedules: "Tapping a changeable session on 29, or a one-d
 ## Design document updates
 
 - `docs/architecture.md`: the routes table (22 takes `date` and `session`), the plan status row for plan 11, and "Last checked against".
+
+## Result
+
+Built on branch `plan-11-tap-to-change-session`.
+
+- **Design:** 22's open card has a tonal Close (X) button at its bottom right. Changed in code.html, screen.png and 02 PNG. The DESIGN.md card row is updated (mobile and web), and so is README row 29.
+- **`DaySessionCard`:**
+  - `onPress` makes a closed card pressable through `PressableScale` (.98).
+  - `onHeaderPress` folds an open card.
+  - An open card puts `action` bottom right.
+- **22 (`change-day.tsx`):**
+  - It takes `initialDate` and `initialSession` from the `date` and `session` route params, in both routes.
+  - The tapped session opens without an effect: `openId` stays undefined until the user opens or closes a card.
+  - A date outside the booking window falls back to Today.
+  - Close and the header fold the card and keep its plan; tapping a closed card opens it.
+- **29:** a scheduled session pushes `/schedule/day?date=&session=`. `DayChangeRow` takes `base`, so it is tappable on 20 and 29; cancelled rows open only the date.
+- **Strings:** `changeDay.close` and `changeDay.tapToChange` in en/hi/mr. The gallery shows Close and a pressable card.
+- **Checks:**
+  - Lint (0 errors), typecheck and `i18n:check` pass.
+  - Simulator as Meera: opening `/schedule/day` with Mon 16 Nov's Evening chooses Mon 16 Nov and opens Evening. The open card's Close matches design 22.
+- **Not checked:** real taps. The Expo tap tool had no local device connection. They are in `TODO.md` under Plan 11.
+
+## Remaining
+
+The Plan 11 checks in `TODO.md`; set Status: done once they pass.

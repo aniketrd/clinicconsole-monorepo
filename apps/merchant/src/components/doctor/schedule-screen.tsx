@@ -171,7 +171,7 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
               {t("doctor.noDayChanges")}
             </Text>
           ) : (
-            comingUp.map((session) => <DayChangeRow key={session.id} session={session} />)
+            comingUp.map((session) => <DayChangeRow key={session.id} session={session} base="/schedule" />)
           )}
         </View>
 
@@ -227,9 +227,18 @@ function ScheduleSession({ session, block, isToday }: { session: DaySession; blo
     caption = [t(isToday ? "schedule.changedToday" : "changeDay.changedBefore"), shift].filter(Boolean).join(" · ");
   }
 
+  // An upcoming session opens 22 on its date with its options open.
+  const changeable = session.status === "scheduled";
   return (
     <DaySessionCard
       part={part}
+      onPress={
+        changeable
+          ? () => router.push(`/schedule/day?date=${session.session_date}&session=${session.id}` as Href)
+          : undefined
+      }
+      accessibilityLabel={t(`parts.${part}`)}
+      accessibilityHint={changeable ? t("changeDay.tapToChange") : undefined}
       tile
       title={t(`parts.${part}`)}
       times={

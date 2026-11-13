@@ -124,3 +124,23 @@ Plan: [10-doctors-and-schedules.md](feature_prompts/frontend/merchant/10-doctors
 
 **Languages**
 - [ ] Hindi and Marathi on 20, 20b, 21, 22 and 29 (`doctor`, `block`, `changeDay`, `schedule` in `apps/merchant/src/locales/hi.json` and `mr.json`): wording reads naturally, nothing clips.
+
+## Plan 11 · Tap a session to change it: manual check
+
+Plan: [11-tap-to-change-session.md](feature_prompts/frontend/merchant/11-tap-to-change-session.md). Report what failed, or "all passed".
+
+**As `meera@` (Schedule tab, 29)**
+- [ ] Tap an Upcoming session: Change a Day opens on that date with that session's options open.
+- [ ] Tap a Live, Ended or Cancelled session: nothing happens and it doesn't scale.
+- [ ] Pick another date chip, tap one of its sessions: 22 opens on that date.
+- [ ] Under Coming up, a New Time row opens 22 with that session open; a Cancelled row opens 22 on that date with nothing open.
+
+**In Change a Day (22), as `owner@` or `meera@`**
+- [ ] An open card has Close (X) at its bottom right; Close folds it.
+- [ ] Tapping the header (part name) of an open card folds it too.
+- [ ] Choose Change Time 18:00–21:00, Close: the folded card shows New Time and "Starts 1 hour late", and Apply reads "Apply 1 Change". Choosing No change undoes it.
+- [ ] Tapping anywhere on a closed card opens it, the same as Change.
+- [ ] While Apply is running, cards can't be opened or closed.
+
+**As `owner@`, Doctor (20)**
+- [ ] Under Changes to one day, tapping a row opens the staff Change a Day on that date (with the session open for New Time rows).

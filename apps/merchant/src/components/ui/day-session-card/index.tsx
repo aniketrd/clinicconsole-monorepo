@@ -1,9 +1,10 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Moon, Sun, Sunset, type LucideIcon } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
 import { SessionTile } from '@/components/ui/person-icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
 
 const PART_ICONS: Record<'morning' | 'afternoon' | 'evening', LucideIcon> = {
@@ -27,27 +28,56 @@ type DaySessionCardProps = {
   // The card being changed: strong border on selected-fill, times in strong.
   open?: boolean;
   // Closed: what will happen ("No change", "Starts 1 hour late") and the Change button.
+  // Open: the Close button, in the same bottom-right slot.
   caption?: string;
   action?: React.ReactNode;
   // Open: the options and their fields.
   children?: React.ReactNode;
+  // Closed: the whole card opens it (22) or opens 22 on it (29).
+  onPress?: () => void;
+  // Open: the header row folds it.
+  onHeaderPress?: () => void;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  disabled?: boolean;
 };
 
 // 22 Change a Day and 29 Schedule: one session on the chosen date.
-function DaySessionCard({ part, title, times, count, tile = false, badge, open = false, caption, action, children }: DaySessionCardProps) {
-  return (
-    <View
-      className={`w-full rounded-2xl ${
-        open ? 'gap-2.5 border-2 border-strong bg-selected-fill p-[13.5px]' : 'gap-1.5 bg-card p-3.5 shadow-rest'
-      }`}
-    >
-      <View className="min-h-7 flex-row items-center justify-between gap-2">
-        <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'}`}>
-          {tile ? <SessionTile part={part} size="sm" /> : <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />}
-          <Text variant="row-title">{title}</Text>
-        </View>
-        {badge}
+function DaySessionCard({
+  part,
+  title,
+  times,
+  count,
+  tile = false,
+  badge,
+  open = false,
+  caption,
+  action,
+  children,
+  onPress,
+  onHeaderPress,
+  accessibilityLabel,
+  accessibilityHint,
+  disabled = false,
+}: DaySessionCardProps) {
+  const header = (
+    <View className="min-h-7 flex-row items-center justify-between gap-2">
+      <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'}`}>
+        {tile ? <SessionTile part={part} size="sm" /> : <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />}
+        <Text variant="row-title">{title}</Text>
       </View>
+      {badge}
+    </View>
+  );
+  const body = (
+    <>
+      {open && onHeaderPress ? (
+        <Pressable onPress={onHeaderPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+          {header}
+        </Pressable>
+      ) : (
+        header
+      )}
       <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <View className="flex-row flex-wrap items-center gap-x-1.5">{times}</View>
         {count ? (
@@ -57,6 +87,7 @@ function DaySessionCard({ part, title, times, count, tile = false, badge, open =
         ) : null}
       </View>
       {open ? children : null}
+      {open && action ? <View className="flex-row justify-end">{action}</View> : null}
       {!open && (caption || action) ? (
         <View className="min-h-10 flex-row items-center justify-between gap-3">
           <Text variant="caption" className="flex-1 text-muted-foreground">
@@ -65,8 +96,28 @@ function DaySessionCard({ part, title, times, count, tile = false, badge, open =
           {action}
         </View>
       ) : null}
-    </View>
+    </>
   );
+  const look = `w-full rounded-2xl ${
+    open ? 'gap-2.5 border-2 border-strong bg-selected-fill p-[13.5px]' : 'gap-1.5 bg-card p-3.5 shadow-rest'
+  }`;
+
+  if (!open && onPress) {
+    return (
+      <PressableScale
+        pressedScale={0.98}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        className={look}
+      >
+        {body}
+      </PressableScale>
+    );
+  }
+  return <View className={look}>{body}</View>;
 }
 
 // The times line: an optional struck old start, then the range. Strong when open.

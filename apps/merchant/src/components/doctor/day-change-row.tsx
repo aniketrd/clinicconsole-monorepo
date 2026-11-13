@@ -1,3 +1,4 @@
+import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -5,11 +6,13 @@ import { CircleX, Clock } from "@/components/icons";
 import { dayMonth, shortDay, timeRange } from "@/components/doctor/doctor-format";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { Text } from "@/components/ui/text";
 import type { DaySession } from "@/hooks/use-doctor";
 
 // 20 "Changes to one day" and 29 "Coming up": a cancelled day or a new time.
-export function DayChangeRow({ session }: { session: DaySession }) {
+// Tapping opens 22 on that date (and on the session, unless it was cancelled).
+export function DayChangeRow({ session, base }: { session: DaySession; base?: string }) {
   const { t, i18n } = useTranslation();
   const part = t(`parts.${session.name ?? "morning"}`);
   const cancelled = session.status === "cancelled";
@@ -22,7 +25,12 @@ export function DayChangeRow({ session }: { session: DaySession }) {
     : [timeRange(session.start_time, session.end_time)];
   const caption = detail.filter(Boolean).join(" · ");
 
-  return (
+  const open = () =>
+    router.push(
+      `${base}/day?date=${session.session_date}${cancelled ? "" : `&session=${session.id}`}` as Href,
+    );
+
+  const row = (
     <Card className="flex-row items-center gap-3 py-3 pl-3.5 pr-3">
       <View className="min-h-14 min-w-[58px] items-center justify-center rounded-lg bg-tonal px-2 py-1.5">
         <Text variant="caption" className="text-muted-foreground">
@@ -45,5 +53,16 @@ export function DayChangeRow({ session }: { session: DaySession }) {
         <BadgeText>{t(cancelled ? "doctor.badgeCancelled" : "doctor.badgeNewTime")}</BadgeText>
       </Badge>
     </Card>
+  );
+  if (!base) return row;
+  return (
+    <PressableScale
+      pressedScale={0.98}
+      onPress={open}
+      accessibilityRole="button"
+      accessibilityHint={t("changeDay.tapToChange")}
+    >
+      {row}
+    </PressableScale>
   );
 }

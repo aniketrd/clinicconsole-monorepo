@@ -194,7 +194,7 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
             {t("doctor.noDayChanges")}
           </Text>
         ) : (
-          changes.map((session) => <DayChangeRow key={session.id} session={session} />)
+          changes.map((session) => <DayChangeRow key={session.id} session={session} base={base} />)
         )}
         <Button variant="tonal" size="dock" onPress={() => router.push(`${base}/day` as Href)}>
           <ButtonIcon as={CalendarClock} />

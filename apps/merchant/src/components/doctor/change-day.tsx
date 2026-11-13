@@ -112,7 +112,14 @@ function duration(t: TFunction, minutes: number) {
 
 // 22 Change a Day: pick a date, set a change per session, decide what happens to
 // the patients of a cancelled one, then Apply. Only that date changes.
-export function ChangeDay({ doctorId }: { doctorId: string }) {
+type ChangeDayProps = {
+  doctorId: string;
+  // From a tap on 29, 20 or a change row: start on this date with this session open.
+  initialDate?: string;
+  initialSession?: string;
+};
+
+export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const doctor = useDoctor(doctorId);
@@ -123,12 +130,14 @@ export function ChangeDay({ doctorId }: { doctorId: string }) {
   const refresh = useRefreshDoctor(doctorId);
   const toast = useDoneToast();
 
-  const [day, setDay] = useState<string | null>(null);
+  const [day, setDay] = useState<string | null>(initialDate ?? null);
   const [plans, setPlans] = useState<Record<string, Plan>>({});
   const [moves, setMoves] = useState<Record<string, Move>>({});
-  const [openId, setOpenId] = useState<string | null>(null);
+  // undefined until the user opens or closes a card: then the tapped session (if any) is open.
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const [failures, setFailures] = useState<Record<string, string>>({});
   const [applying, setApplying] = useState(false);
+
 
   const title = t("changeDay.title");
   if (!doctor.data || !hospital.data || !today || !last) {
@@ -149,9 +158,11 @@ export function ChangeDay({ doctorId }: { doctorId: string }) {
     );
   }
 
-  const selected = day ?? today;
+  const selected = day && day >= today && day <= last ? day : today;
   const all = sessions.data ?? [];
   const daySessions = all.filter((session) => session.session_date === selected);
+  const tapped = daySessions.find((session) => session.id === initialSession && isOpen(session));
+  const openNow = openId === undefined ? (tapped?.id ?? null) : openId;
   const changes = daySessions.filter((session) => counts(session, plans[session.id]));
   const invalid = daySessions.some((session) => {
     const plan = plans[session.id];
@@ -341,10 +352,11 @@ export function ChangeDay({ doctorId }: { doctorId: string }) {
               key={session.id}
               session={session}
               plan={plans[session.id]}
-              open={openId === session.id}
+              open={openNow === session.id}
               failure={failures[session.id]}
               disabled={applying}
               onOpen={() => setOpenId(session.id)}
+              onClose={() => setOpenId(null)}
               onPlan={(patch) => setPlan(session, patch)}
             />
           ))
@@ -394,10 +406,11 @@ type SessionChangeProps = {
   failure?: string;
   disabled: boolean;
   onOpen: () => void;
+  onClose: () => void;
   onPlan: (patch: Partial<Plan>) => void;
 };
 
-function SessionChange({ session, plan, open, failure, disabled, onOpen, onPlan }: SessionChangeProps) {
+function SessionChange({ session, plan, open, failure, disabled, onOpen, onClose, onPlan }: SessionChangeProps) {
   const { t } = useTranslation();
   const part = partOf(session);
   const kind = plan?.kind ?? "none";
@@ -468,12 +481,22 @@ function SessionChange({ session, plan, open, failure, disabled, onOpen, onPlan 
         badge={badge}
         open={open && isOpen(session)}
         caption={caption}
+        onPress={isOpen(session) ? onOpen : undefined}
+        onHeaderPress={onClose}
+        accessibilityLabel={t(`parts.${part}`)}
+        accessibilityHint={t("changeDay.tapToChange")}
+        disabled={disabled}
         action={
-          isOpen(session) ? (
+          !isOpen(session) ? null : open ? (
+            <Button variant="tonal" size="sm" hitSlop={HIT_SLOP} onPress={onClose} isDisabled={disabled}>
+              <ButtonIcon as={X} />
+              <ButtonText>{t("changeDay.close")}</ButtonText>
+            </Button>
+          ) : (
             <Button variant="tonal" size="sm" hitSlop={HIT_SLOP} onPress={onOpen} isDisabled={disabled}>
               <ButtonText>{t("changeDay.change")}</ButtonText>
             </Button>
-          ) : null
+          )
         }
       >
         <RadioList

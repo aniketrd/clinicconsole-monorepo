@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-10-doctors-schedules`, plan 10 (2026-11-12)
+Last checked against: branch `plan-11-tap-to-change-session`, plan 11 (2026-11-12)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -20,7 +20,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b); a login removed everywhere sees Access removed (02c, `/access-removed`), or Rejoin Hospital (02d, `/rejoin`) when that hospital has invited it again, and rejoins by typing the code (plan 09b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
-| Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
+| Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10). Tapping an upcoming session on 29, or a one-day change on 20/29, opens 22 on that date and session (`?date=&session=`); an open session folds with Close and keeps its change (plan 11) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
 | Other merchant screens | Approved designs in `design/merchant-mobile` (46 screens); flows and routes from plan 03 | None yet | Planned |

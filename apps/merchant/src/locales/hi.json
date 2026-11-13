@@ -508,6 +508,8 @@
     "optLimit": "टोकन सीमा बदलें",
     "optionsFor": "{{part}} बदलाव",
     "change": "बदलें",
+    "close": "बंद करें",
+    "tapToChange": "इस तारीख के विकल्प खोलता है",
     "noChange": "कोई बदलाव नहीं",
     "willCancel": "इस तारीख के लिए रद्द",
     "startsLate": "{{d}} देर से शुरू",
