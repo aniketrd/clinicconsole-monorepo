@@ -309,6 +309,7 @@ export type Database = {
       }
       doctors: {
         Row: {
+          chamber: string | null
           created_at: string
           full_name: string
           hospital_id: string
@@ -324,6 +325,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          chamber?: string | null
           created_at?: string
           full_name: string
           hospital_id: string
@@ -339,6 +341,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          chamber?: string | null
           created_at?: string
           full_name?: string
           hospital_id?: string
@@ -1129,6 +1132,7 @@ export type Database = {
       doctor_update: {
         Args: { p_doctor: string; p_fields: Json }
         Returns: {
+          chamber: string | null
           created_at: string
           full_name: string
           hospital_id: string
@@ -1956,6 +1960,7 @@ export type Database = {
       set_i_am_doctor: {
         Args: { p_hospital: string; p_on: boolean }
         Returns: {
+          chamber: string | null
           created_at: string
           full_name: string
           hospital_id: string

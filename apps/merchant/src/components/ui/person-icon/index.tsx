@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import {
   Baby,
   Bone,
+  CalendarSync,
+  CircleX,
   Hospital,
   IdCard,
   Monitor,
@@ -98,6 +100,16 @@ function HospitalTile({ size = 'md' }: { size?: TileSize }) {
   return <Tile tone={HOSPITAL_TONE} size={size} />;
 }
 
+// 22 Move booked patients: Reschedule All (mint, moved) and Cancel All (rose, cancelled).
+const ACTION_TONES: Record<'reschedule' | 'cancel', Tone> = {
+  reschedule: { icon: CalendarSync, bg: 'bg-mint', ink: 'text-mint-foreground' },
+  cancel: { icon: CircleX, bg: 'bg-rose', ink: 'text-rose-foreground' },
+};
+
+function ActionTile({ action, size = 'md' }: { action: keyof typeof ACTION_TONES; size?: TileSize }) {
+  return <Tile tone={ACTION_TONES[action]} size={size} />;
+}
+
 function SessionTile({
   part,
   size = 'md',
@@ -108,4 +120,4 @@ function SessionTile({
   return <Tile tone={SESSION_TONES[part]} size={size} />;
 }
 
-export { HospitalTile, PatientIcon, RoleTile, SessionTile, SpecialtyTile, type StaffRole };
+export { ActionTile, HospitalTile, PatientIcon, RoleTile, SessionTile, SpecialtyTile, type StaffRole };

@@ -6,6 +6,8 @@ import { ScrollView, View } from "react-native";
 import {
   Calendar,
   Check,
+  Clock,
+  Stethoscope,
   CircleCheck,
   ClipboardCheck,
   Info,
@@ -35,10 +37,16 @@ import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/compo
 import { HospitalOption, OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, RoleTile, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { QueueRow } from "@/components/ui/queue-row";
+import { RadioList } from "@/components/ui/radio-list";
 import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
+import { DayChips } from "@/components/ui/day-chips";
+import { DaySessionCard, DaySessionTimes } from "@/components/ui/day-session-card";
+import { SheetSelect } from "@/components/ui/sheet-select";
+import { WeekdayDots } from "@/components/ui/weekday-dots";
+import { DateTimePicker, DateTimePickerIcon, DateTimePickerInput, DateTimePickerTrigger } from "@/components/ui/date-time-picker";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -178,6 +186,10 @@ export default function DesignSystemGallery() {
   const [day, setDay] = useState("today");
   const [gender, setGender] = useState<"male" | "female">("male");
   const [limit, setLimit] = useState(35);
+  const [start, setStart] = useState(() => new Date(2026, 10, 9, 9, 0));
+  const [weekdays, setWeekdays] = useState([1, 2, 3, 4, 5, 6]);
+  const [specialty, setSpecialty] = useState("pediatrics");
+  const [change, setChange] = useState("cancel");
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
   const [remember, setRemember] = useState(true);
@@ -378,6 +390,60 @@ export default function DesignSystemGallery() {
               <SwitchRow label={s.notify} helper={s.notifyHelp} value={notify} onValueChange={setNotify} />
               <SwitchRow label={t("enums.member_role.owner")} value={owner} onValueChange={setOwner} />
             </Card>
+          </Section>
+
+          <Section title="Pickers">
+            <View className="gap-2">
+              <Text variant="label">Start</Text>
+              <DateTimePicker mode="time" value={start} onChange={(d) => d && setStart(d)} format="HH:mm" minuteInterval={5} sheetTitle="Start time" is24Hour>
+                <DateTimePickerTrigger>
+                  <DateTimePickerIcon as={Clock} />
+                  <DateTimePickerInput />
+                </DateTimePickerTrigger>
+              </DateTimePicker>
+            </View>
+            <DayChips value={weekdays} onChange={setWeekdays} labels={t("weekdays.short", { returnObjects: true }) as string[]} />
+            <WeekdayDots
+              days={weekdays}
+              letters={t("weekdays.letter", { returnObjects: true }) as string[]}
+              names={t("weekdays.short", { returnObjects: true }) as string[]}
+            />
+            <SheetSelect
+              title={t("fields.specialty")}
+              icon={Stethoscope}
+              value={specialty}
+              onChange={setSpecialty}
+              options={["general_medicine", "pediatrics", "orthopedics", "other"].map((code) => ({ value: code, label: t(`specialties.${code}`) }))}
+            />
+          </Section>
+
+          <Section title="Day sessions">
+            <DaySessionCard
+              part="morning"
+              title={t("parts.morning")}
+              times={<DaySessionTimes range="09:00 – 13:00" open />}
+              count="12/35"
+              open
+            >
+              <RadioList
+                label={t("parts.morning")}
+                value={change}
+                onChange={setChange}
+                options={[
+                  { value: "none", label: t("changeDay.optNone") },
+                  { value: "cancel", label: t("changeDay.optCancel") },
+                  { value: "time", label: t("changeDay.optTime") },
+                ]}
+              />
+            </DaySessionCard>
+            <DaySessionCard
+              part="evening"
+              tile
+              title={t("parts.evening")}
+              times={<DaySessionTimes range="18:00 – 20:30" old="17:00" />}
+              count="5/25"
+              caption={t("changeDay.changedBefore")}
+            />
           </Section>
 
           <Section title="Notices">

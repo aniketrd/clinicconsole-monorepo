@@ -24,6 +24,8 @@ import {
   VirtualizedList,
 } from 'react-native';
 
+import { useTokenColors } from '@/hooks/use-token-colors';
+
 const ItemWrapper = React.forwardRef<
   React.ComponentRef<typeof Pressable>,
   PressableProps
@@ -100,7 +102,7 @@ const actionsheetDragIndicatorWrapperStyle = tva({
 });
 
 const actionsheetBackdropStyle = tva({
-  base: 'absolute left-0 top-0 right-0 bottom-0 bg-scrim web:cursor-default web:pointer-events-auto',
+  base: 'absolute left-0 top-0 right-0 bottom-0 web:cursor-default web:pointer-events-auto',
 });
 
 const actionsheetScrollViewStyle = tva({
@@ -310,7 +312,11 @@ const ActionsheetDragIndicatorWrapper = React.forwardRef<
 const ActionsheetBackdrop = React.forwardRef<
   React.ComponentRef<typeof UIActionsheet.Backdrop>,
   IActionsheetBackdropProps
->(function ActionsheetBackdrop({ className, ...props }, ref) {
+>(function ActionsheetBackdrop({ className, style, ...props }, ref) {
+  // The motion wrapper drops className, so the scrim goes in style: the --scrim
+  // "R G B" token at the 0.35 wash global.css gives --color-scrim.
+  const [scrimRgb] = useTokenColors(['--scrim']);
+  const scrim = scrimRgb ? `rgba(${scrimRgb.trim().split(/\s+/).join(', ')}, 0.35)` : undefined;
   return (
     <UIActionsheet.Backdrop
       initial={{
@@ -327,6 +333,7 @@ const ActionsheetBackdrop = React.forwardRef<
         duration: 200,
       }}
       {...props}
+      style={[{ backgroundColor: scrim }, style as ViewStyle]}
       className={actionsheetBackdropStyle({
         class: className,
       })}

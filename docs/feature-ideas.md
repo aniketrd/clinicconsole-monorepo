@@ -38,3 +38,6 @@
 - "Invite sent" sheet after Add Staff (named in the Setu Light design, not designed yet)
 - Show deactivated staff on Staff (a Deactivated tab with who and when, and Invite Again, or a one-tap Reactivate). Today they are hidden, and inviting their email again restores them
 - Rejoin one hospital while still active at another (today that person lands in the active hospital; they sign out and use Join)
+- Custom session parts beyond Morning, Afternoon and Evening (several blocks per part, named by the hospital)
+- Change a staff member's or doctor's sign-in email (20b shows it read-only)
+- Choose where Change a Day reschedules booked patients (today it suggests the doctor's next open session, same day first)

@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-09-staff-invites`, plan 09b (2026-11-10)
+Last checked against: branch `plan-10-doctors-schedules`, plan 10 (2026-11-12)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -15,14 +15,15 @@ This document is for engineers joining the project and anyone reviewing its desi
 
 | Part | What exists today | Evidence | Status |
 | --- | --- | --- | --- |
-| Database and rules | 9 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 485 pgTAP checks, 16 race checks | Built and tested |
+| Database and rules | 12 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 495 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b); a login removed everywhere sees Access removed (02c, `/access-removed`), or Rejoin Hospital (02d, `/rejoin`) when that hospital has invited it again, and rejoins by typing the code (plan 09b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
+| Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
-| Other merchant screens | Approved designs in `design/merchant-mobile` (41 screens); flows and routes from plan 03 | None yet | Planned |
+| Other merchant screens | Approved designs in `design/merchant-mobile` (46 screens); flows and routes from plan 03 | None yet | Planned |
 | Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
 
 ## Goals and constraints
@@ -106,6 +107,8 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 
 **Remember this device.** Sign In's checkbox is ticked by default. Unticked, `session-storage.ts` keeps the Supabase session in memory only, so it ends when the app closes, and a saved marker (`arogyasetu-forget-device`) makes the next start clear the query cache and chosen hospital before routing.
 
+**Pickers.** Dates and times use gluestack's DateTimePicker over `@react-native-community/datetimepicker`, styled as our fields; on iOS the native spinner sits in our bottom sheet with a Done button. Times are 24-hour with 5-minute steps.
+
 **Design system.** Setu Light, from `design/merchant-mobile` (plan 06a). Tokens for colour, radii, shadows and `.type-*` text styles live only in `global.css`, light only for now (Uniwind's required dark block repeats the light values), with one palette for all hospitals. English uses bundled Plus Jakarta Sans and Hindi and Marathi bundled Noto Sans Devanagari, one font file per weight. One peach primary per screen; selection is a `strong` border; status colours mean status only. The shared components (token stub, queue row, session card, headers, tab bar, dock) are built and shown in the dev gallery. Icons are SVG: Lucide imported one file per icon through `src/components/icons.ts`, plus four Tabler patient figures, so the bundle carries only the icons in use.
 
 ### Planned routes
@@ -114,11 +117,11 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 | --- | --- |
 | `sign-in`, `register/`, `join/` (built), `(auth)/` | Welcome, sign-in, forgot password, register (owner, hospital, team, done), join (code, accept) |
 | `invite/[token]` | Deep-link target for a join link; waits for a web domain (plan 18) |
-| `(app)/(tabs)/` | Today, bookings, queue, schedule, patients, staff (built: a stack inside the tab, so Add Staff and Staff Member keep the tab bar) |
+| `(app)/(tabs)/` | Today, bookings, queue, patients; staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
 | `(app)/booking/` | New, confirm, booked |
 | `(app)/appointment/[id]/` | Detail, cancel, priority, follow-up |
 | `(app)/session/[id]` | Session board, end session |
-| `(app)/patient/[id]`, `doctor/[id]` | Records and profiles |
+| `(app)/patient/[id]` | Patient records |
 | `(app)/account`, `settings/hospital` | Account and hospital settings |
 | `(display)/[hospital]` | Public display, full screen and read-only |
 
@@ -150,8 +153,8 @@ Postgres is the application server: 48 functions in `public` are the whole API, 
 | Onboarding and invites | 8 | `create_hospital`, `invite_create`, `invite_set_role`, `invite_revoke` (also retires an unlinked doctor row), `invite_renew` (also clears the wrong-code count), `invite_check`, `invite_preview`, `invite_accept` |
 | Staff | 9 | `member_set_role`, `member_deactivate`, `member_make_owner` (nobody changes their own record), `member_update_self`, `member_touch`, `set_i_am_doctor`, `staff_members` (read, owners and admins: active members with their sign-in email), `my_memberships` (read, with the member's name; no `require_role`, since it only returns the caller's own memberships), `my_rejoin_invites` (read, no `require_role`: pending invites for the caller's sign-in email only at hospitals where the caller has a deactivated membership, never the code. Sign-up gives a session without confirming the email, so that membership condition is what stops anyone learning who invited an address they don't own; plan 09b) |
 | Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
-| Doctors | 2 | `doctor_update`, `doctor_cancel_future` |
-| Schedule | 4 | `block_save`, `block_archive`, `session_change_day`, `session_cancel_day` |
+| Doctors | 2 | `doctor_update` (name, specialty, qualification, registration no., chamber, late-arrival gap; a name change renames the linked staff record too), `doctor_cancel_future` |
+| Schedule | 4 | `block_save` (a fixed part: `morning`, `afternoon` or `evening`; `invalid_part`, `part_exists`), `block_archive`, `session_change_day`, `session_cancel_day` (optionally moves the booked patients to another session) |
 | Patients | 4 | `patient_create`, `patient_update`, `patient_archive`, `patient_unarchive` |
 | Booking | 3 | `book_appointment`, `reschedule_appointment`, `cancel_appointment` |
 | Front desk | 4 | `check_in`, `undo_check_in`, `mark_priority`, `return_to_queue` |
@@ -194,9 +197,9 @@ Every row belongs to one hospital, and the appointment is the anchor that later 
 | --- | --- | --- |
 | `hospitals` | The workspace and its settings | Status `active`, `suspended` or `closed`; own time zone, default Asia/Kolkata; unique display `code` |
 | `hospital_members` | One staff record per person per hospital | Role per hospital; a trigger keeps at least one active owner |
-| `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then |
+| `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then; optional `chamber` (40 characters) |
 | `invites` | Join link and 8-character code | 7-day expiry; one pending invite per email per hospital |
-| `schedule_blocks` | A doctor's weekly pattern | Generates dated sessions |
+| `schedule_blocks` | A doctor's weekly pattern | One active block per part per doctor; `name` holds the part code (`morning`, `afternoon`, `evening`); generates dated sessions |
 | `sessions` | One doctor, one date, one block | Holds `next_token`; optional token limit |
 | `patients` | A person at one hospital | One name per phone number; 8-character Patient ID, no I, L, O or U |
 | `appointments` | A token in a session | One active booking per patient per session; one `in_consultation` per session |
@@ -224,7 +227,7 @@ Four states count as active bookings: `booked`, `checked_in`, `in_consultation` 
 
 ![Session states: a session ends by hand or through the end-of-day job](diagrams/07-session-states.svg)
 
-A `live` or `paused` session can be cancelled only when no patient is with the doctor. Only sessions cancelled automatically by a schedule change can be revived, so a day cancelled on purpose stays cancelled.
+A `live` or `paused` session can be cancelled only when no patient is with the doctor. Only sessions cancelled automatically by a schedule change can be revived, so a day cancelled on purpose stays cancelled. When a deleted part is added back, its automatically cancelled, untouched dates are revived and moved to the new block (plan 10).
 
 ### Queue order
 
@@ -391,6 +394,7 @@ Plans are history and stay as written, so differences are recorded here. Checked
 | 03 F1a, line 16 | Invites are emailed, and that email proves the invitee | `invite_create` returns a code and link to share; no email is sent in v1 | Code is right (plan 04 changed it) |
 | 03 F2 | The invite form adds specialty and registration number | `invite_create` takes name, email and role; the rest is filled in later | Code is right (minimum flow) |
 | 04 security | An invite code works only when signed in | `invite_check` confirms email + Hospital ID + code signed out (design 05a); accepting is still signed in | Changed in plan 09 (user, 9 Nov 2026) |
+| 03 F4, screens 20–21 | Blocks are added with + Add; the name comes from the time and is editable; screen 21 has an optional name | Fixed parts: Morning, Afternoon, Evening, one block each, no name field and no Add (user, 10 Nov); custom parts are a feature idea | Plan 10 |
 | 03 sign-in states | Removed from every hospital → no screen of its own; Sign In shows the message | Two screens: 02c Access removed, and 02d Rejoin Hospital when that hospital invited them again (user, 10 Nov) | Plan 09b |
 | 03 F2 | Join by link, store page if not installed | Code + Hospital ID copied from the pending invite; the link route waits for a web domain | Plan 18 |
 | 03 F3 | Six-digit password reset code | Blocked until custom SMTP | Listed above |

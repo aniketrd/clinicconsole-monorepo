@@ -12,6 +12,6 @@ select tests.as_key('staff', format('select public.call_next(%L)', tests.id('s_o
 select tests.book('a_checkin', 's_two', 'p_2');
 select tests.book('a_ab', 's_one', 'p_3');
 select tests.book('a_ba', 's_two', 'p_4');
-select tests.put('block', tests.as_key('admin', format($$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '15:00'::time, '16:00'::time)).id$$, tests.id('d2')))::uuid);
+select tests.put('block', tests.as_key('admin', format($$select (public.block_save(%L, '{1,2,3,4,5,6,7}'::smallint[], '15:00'::time, '16:00'::time, 'afternoon')).id$$, tests.id('d2')))::uuid);
 select tests.put('s_kept', (select id from public.sessions where block_id = tests.id('block') and session_date = private.hospital_today(tests.id('a')) + 3));
 select tests.as_key('owner', format('select public.member_make_owner(%L)', tests.id('m_admin')));

@@ -72,9 +72,9 @@ begin
   returning id into v_ravi_id;
 
   perform pg_temp.act_as(v_admin);
-  perform public.block_save(v_meera_id, '{1,2,3,4,5,6}'::smallint[], '09:00', '13:00', null, 30::smallint);
-  perform public.block_save(v_meera_id, '{1,2,3,4,5}'::smallint[], '17:00', '20:00', null, 20::smallint);
-  perform public.block_save(v_ravi_id, '{1,2,3,4,5,6,7}'::smallint[], '10:00', '14:00', null, null);
+  perform public.block_save(v_meera_id, '{1,2,3,4,5,6}'::smallint[], '09:00', '13:00', 'morning', 30::smallint);
+  perform public.block_save(v_meera_id, '{1,2,3,4,5}'::smallint[], '17:00', '20:00', 'evening', 20::smallint);
+  perform public.block_save(v_ravi_id, '{1,2,3,4,5,6,7}'::smallint[], '10:00', '14:00', 'morning', null);
 
   perform pg_temp.act_as(v_staff);
   select id into v_session from public.sessions

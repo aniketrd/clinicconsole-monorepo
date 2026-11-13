@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Check, CircleAlert, UserX, X } from "@/components/icons";
+import { DoctorLinkRow } from "@/components/doctor/doctor-link-row";
 import { HintLine } from "@/components/staff/hint-line";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCard, PersonCardSkeleton } from "@/components/staff/person-card";
@@ -130,6 +131,7 @@ export default function StaffMemberScreen() {
     return (
       <InnerScreen title={title}>
         {card}
+        {person.doctor_id ? <DoctorLinkRow doctorId={person.doctor_id} /> : null}
         <HintLine>{readOnly}</HintLine>
       </InnerScreen>
     );
@@ -152,6 +154,7 @@ export default function StaffMemberScreen() {
       }
     >
       {card}
+      {person.doctor_id ? <DoctorLinkRow doctorId={person.doctor_id} /> : null}
       <RoleOptions value={role} onChange={setRole} disabled={owner || busy !== null} />
 
       {callerIsOwner ? (

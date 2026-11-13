@@ -181,7 +181,14 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
 | **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, round 36px mini logo, ArogyaSetu + STAFF pill (centred when there's a back button), EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
-| **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–22, 27) change when they are built. |
+| **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–19, 27) change when they are built. |
+| **Stepper** | − value + with round 38px buttons. **On the page:** white pill with `shadow-rest`. **Inside a white card** (20, 21): `tonal` track with white buttons. |
+| **Sheet select** | A field that looks like Input (leading icon, value, ⌄) and opens a bottom sheet of radio OptionCards; picking one closes it. Specialty on 20b/20c. |
+| **Locked field** | A value that can't change on this screen (20b Email): `field` fill, no shadow, `muted` text, trailing lock, a caption under it saying why. |
+| **Date and time pickers** | gluestack DateTimePicker in our look: the trigger is an Input-style field (clock or calendar icon), `strong` border while open; on iOS the native spinner sits in our bottom sheet (grabber, `section` title, primary **Done**). Times in 24-hour with 5-minute steps. A round `tonal` calendar button beside a section label opens the date picker (22). |
+| **Day chips** | 21: Mon–Sun as seven equal chips; several can be on. **On:** 2px `strong` border on `selected-fill`. **Off:** white with `shadow-rest`. Count ("6 days") on the right of the label. |
+| **Weekday dots** | 20: seven 34px letters. **On:** `tint` with a `strong` ring. **Off:** `tonal`. |
+| **Day session card** | 22, 29: part icon (22) or session tile (29), name and badge; times (an old start struck through when a date was moved) and "{booked}/{limit} booked"; a caption. **22 closed:** caption and a `tonal` **Change** button. **22 open:** 2px `strong` border on `selected-fill`, times in `strong`, then a **radio list** (`field` panel, the chosen row white and semibold) and its fields. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
 | **Contact us footer** | At the very bottom of every auth and onboarding screen. |
 
@@ -292,12 +299,13 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 17 | Checkout + follow-up | Today |
 | 18 | End Session | My queue |
 | 19, 19b, 19c | Patient: view, new, edit | Patients |
-| 20 | Doctor profile | Staff |
-| 21 | Session (weekly block) | Staff |
-| 22 | Change a Day | Staff |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, changes to one day | Staff (from 25c); Schedule → Edit Weekly |
+| 20b, 20c | Edit Doctor; Specialty sheet | Staff / Schedule |
+| 21 | {Part} Session (days, times, token limit, Delete Session) | Staff / Schedule |
+| 22 | Change a Day (per-session change; move or cancel booked patients) | Staff / Schedule |
 | 23, 23b | Staff: Active, Pending | Staff |
 | 24 | Add Staff | Staff |
-| 25, 25b | Staff Member: active, pending invite | Staff |
+| 25, 25b, 25c | Staff Member: active, pending invite, doctor (Profile and schedule row) | Staff |
 | 26 | Account | avatar |
 | 27 | Hospital Settings | Account |
 | 28 | Bookings | Bookings |

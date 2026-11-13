@@ -22,12 +22,14 @@ const UIInput = createInput({
 
 
 // plain: on the page, white with a resting shadow. field: inside a white card.
+// locked: a value that can't be changed here (20b Email), with muted text and a lock.
 const inputStyle = tva({
   base: 'min-h-[52px] w-full flex-row items-center gap-3 rounded-lg border-[1.5px] border-transparent px-3.5 data-[focus=true]:border-2 data-[focus=true]:border-strong data-[focus=true]:web:outline-none data-[invalid=true]:border-2 data-[invalid=true]:border-rose-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
   variants: {
     variant: {
       plain: 'bg-card shadow-rest',
       field: 'bg-field',
+      locked: 'bg-field',
     },
   },
 });
@@ -42,7 +44,13 @@ const inputSlotStyle = tva({
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 py-1 text-[16px] text-foreground ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  base: 'flex-1 py-1 text-[16px] ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  variants: {
+    tone: {
+      default: 'text-foreground',
+      locked: 'text-muted-foreground',
+    },
+  },
 });
 
 type IInputProps = React.ComponentProps<typeof UIInput> &
@@ -104,7 +112,7 @@ type IInputFieldProps = React.ComponentProps<typeof UIInput.Input> &
 const InputField = React.forwardRef<
   React.ComponentRef<typeof UIInput.Input>,
   IInputFieldProps
->(function InputField({ className, ...props }, ref) {
+>(function InputField({ className, tone = 'default', ...props }, ref) {
   const isDevanagari =
     detectScript(props.value || props.placeholder) === 'devanagari';
 
@@ -113,6 +121,7 @@ const InputField = React.forwardRef<
       ref={ref}
       {...props}
       className={inputFieldStyle({
+        tone,
         class: `${isDevanagari ? 'font-deva-regular' : 'font-sans-regular'} ${className ?? ''}`,
       })}
       placeholderTextColorClassName="accent-placeholder"
