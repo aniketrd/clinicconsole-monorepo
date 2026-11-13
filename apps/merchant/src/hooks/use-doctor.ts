@@ -138,6 +138,36 @@ async function fetchSessions(doctorId: string, from: string, to: string) {
 
 export type DaySession = Awaited<ReturnType<typeof fetchSessions>>[number];
 
+// One session for its details screen (30): with done and waiting counts, and its
+// doctor, so a doctor's own tab can refuse someone else's session.
+export function useDaySession(sessionId: string | undefined) {
+  return useQuery({
+    queryKey: ["day-session", sessionId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sessions")
+        .select(
+          "id, doctor_id, block_id, session_date, start_time, end_time, name, token_limit, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
+        )
+        .eq("id", sessionId as string)
+        .maybeSingle();
+      throwIf(error);
+      if (!data) return null;
+      const { appointments, ...session } = data;
+      const statuses = (appointments ?? []).map((row) => row.status as string);
+      return {
+        ...session,
+        booked: statuses.filter((status) => HOLDING.includes(status)).length,
+        rescheduled: statuses.filter((status) => status === "rescheduled").length,
+        cancelledPatients: statuses.filter((status) => status === "cancelled").length,
+        done: statuses.filter((status) => status === "completed").length,
+        waiting: statuses.filter((status) => status === "checked_in").length,
+      };
+    },
+    enabled: Boolean(sessionId),
+  });
+}
+
 // Sessions with counts between two hospital days, inclusive.
 export function useDoctorSessions(doctorId: string | undefined, from: string | undefined, to: string | undefined) {
   return useQuery({
@@ -158,9 +188,29 @@ export const canRestore = (session: DaySession, timeZone: string, now = new Date
   (session.session_date > hospitalDay(timeZone, 0, now) ||
     (session.session_date === hospitalDay(timeZone, 0, now) && session.end_time.slice(0, 5) > hospitalTime(timeZone, now)));
 
-// A one-day change: a session changed by hand, or cancelled on purpose.
-export const isDayChange = (session: DaySession) =>
-  session.is_custom || (session.status === "cancelled" && !session.auto_cancelled);
+// A session's part: its name, else from its start (as the backfill did).
+export const partOf = (session: DaySession): Part =>
+  PARTS.includes(session.name as Part)
+    ? (session.name as Part)
+    : session.start_time < "12:00"
+      ? "morning"
+      : session.start_time < "17:00"
+        ? "afternoon"
+        : "evening";
+
+// The session's end has passed in the hospital's time zone (plan 13): it can't change.
+export const isPassed = (session: DaySession, timeZone: string, now = new Date()) => {
+  const today = hospitalDay(timeZone, 0, now);
+  return (
+    session.session_date < today ||
+    (session.session_date === today && session.end_time.slice(0, 5) <= hospitalTime(timeZone, now))
+  );
+};
+
+// 22 can still change it: upcoming, live or paused before its end, or a restorable cancel.
+export const canChange = (session: DaySession, timeZone: string, now = new Date()) =>
+  (["scheduled", "live", "paused"].includes(session.status) && !isPassed(session, timeZone, now)) ||
+  canRestore(session, timeZone, now);
 
 // The patients holding a place in one session, in token order (22).
 export function useSessionPatients(sessionId: string | undefined) {
@@ -191,6 +241,7 @@ export function useRefreshDoctor(doctorId: string | undefined) {
         queryClient.invalidateQueries({ queryKey: ["doctor-sessions", doctorId] }),
         queryClient.invalidateQueries({ queryKey: ["doctor-for-member"] }),
         queryClient.invalidateQueries({ queryKey: ["session-patients"] }),
+        queryClient.invalidateQueries({ queryKey: ["day-session"] }),
         queryClient.invalidateQueries({ queryKey: ["staff"] }),
         queryClient.invalidateQueries({ queryKey: ["memberships"] }),
       ]),

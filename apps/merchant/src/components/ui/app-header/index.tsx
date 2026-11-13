@@ -1,3 +1,4 @@
+import { router, type Href } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -44,6 +45,7 @@ function LanguagePill({ onPress }: { onPress?: () => void }) {
   );
 }
 
+// Opens Account (26; a placeholder until its plan) unless the screen passes its own.
 function AccountAvatar({ name, onPress }: { name?: string; onPress?: () => void }) {
   const { t } = useTranslation();
   return (
@@ -51,7 +53,7 @@ function AccountAvatar({ name, onPress }: { name?: string; onPress?: () => void 
       accessibilityRole="button"
       accessibilityLabel={t('common.account')}
       hitSlop={HIT_SLOP}
-      onPress={onPress}
+      onPress={onPress ?? (() => router.push('/account' as Href))}
     >
       <Avatar>
         <AvatarFallbackText>{name}</AvatarFallbackText>

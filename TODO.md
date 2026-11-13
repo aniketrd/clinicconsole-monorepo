@@ -159,3 +159,24 @@ Plan: [12-restore-and-add-day-sessions.md](feature_prompts/frontend/merchant/12-
 
 **As `meera@`, Schedule (29)**
 - [ ] A cancelled session not yet over can be tapped and opens 22 with Keep Cancelled / Restore Session.
+
+## Plan 13 · Past sessions, session screen, pencils: manual check
+
+Plan: [13-past-sessions.md](feature_prompts/frontend/merchant/13-past-sessions.md). Report what failed, or "all passed".
+
+**As `meera@`, Schedule (29)**
+- [ ] It opens on Today; swiping the date strip right shows 7 earlier days (Yesterday, then weekday + date); a past day's sessions are read-only, with no pencils and no Not scheduled cards.
+- [ ] No Coming up section and no Change a Day / Edit Weekly buttons.
+- [ ] A session whose end time has passed but never started shows "Time passed" and "Not started · can't be changed now", with no pencil.
+- [ ] Tapping a session card opens Session (30): card, Done / Waiting / Booked, "Queue coming soon"; Edit shows only while it can change and opens Change a Day on it.
+- [ ] A card's pencil opens Change a Day straight on that session.
+- [ ] A greyed "Not scheduled" card (card or pencil) opens Change a Day with Add Session already chosen.
+- [ ] A weekly row (or its pencil) opens that part's editor (21).
+- [ ] The avatar opens the Account placeholder (Coming soon, Sign Out).
+
+**Change a Day (22)**
+- [ ] Past days are in the strip and the calendar; their cards can't be opened.
+- [ ] A live or paused session opens to No change / Change End Time / Change Token Limit; only End shows; an end before now shows "End must be later than now." Apply changes it.
+
+**As `owner@`, Doctor (20)**
+- [ ] No "Changes to one day"; each part card has a pencil at the top right opening 21.

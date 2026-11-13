@@ -50,7 +50,9 @@ import { useDoneToast } from "@/hooks/use-done-toast";
 import {
   PARTS,
   PART_DEFAULTS,
-  canRestore,
+  partOf,
+  canChange,
+  hospitalTime,
   hospitalDay,
   useDoctor,
   useDoctorSessions,
@@ -78,20 +80,13 @@ const fromDate = (date: Date) => date.getHours() * 60 + date.getMinutes();
 const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-// A session's part: its name, else from its start (as the backfill did).
-const partOf = (session: DaySession): Part =>
-  PARTS.includes(session.name as Part)
-    ? (session.name as Part)
-    : session.start_time < "12:00"
-      ? "morning"
-      : session.start_time < "17:00"
-        ? "afternoon"
-        : "evening";
-
-// Only an upcoming session takes a one-day change (the server requires scheduled).
-const isOpen = (session: DaySession) => session.status === "scheduled";
-// A card that opens: an upcoming session, or a cancelled one not yet over (restore).
-const editable = (session: DaySession, timeZone: string) => isOpen(session) || canRestore(session, timeZone);
+// A card that opens: upcoming, live or paused before its end, or a cancelled one not
+// yet over (restore). Passed and past sessions stay read-only (plan 13).
+const editable = (session: DaySession, timeZone: string) => canChange(session, timeZone);
+// A running session can change only its end and its limit.
+const isRunning = (session: DaySession) => session.status === "live" || session.status === "paused";
+// Days of history before Today (plan 13).
+const HISTORY_DAYS = 7;
 const addKey = (part: Part) => `add:${part}`;
 const freshAdd = (part: Part): AddPlan => ({
   on: false,
@@ -131,25 +126,31 @@ function duration(t: TFunction, minutes: number) {
 // the patients of a cancelled one, then Apply. Only that date changes.
 type ChangeDayProps = {
   doctorId: string;
-  // From a tap on 29, 20 or a change row: start on this date with this session open.
+  // From 29 or 30: start on this date with this session open, or with this part's
+  // Add Session open (a Not scheduled card).
   initialDate?: string;
   initialSession?: string;
+  initialAdd?: string;
 };
 
-export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayProps) {
+export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }: ChangeDayProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const doctor = useDoctor(doctorId);
   const hospital = useHospitalSchedule(member?.hospital_id);
+  const first = hospital.data ? hospitalDay(hospital.data.time_zone, -HISTORY_DAYS) : undefined;
   const today = hospital.data ? hospitalDay(hospital.data.time_zone) : undefined;
   const last = hospital.data ? hospitalDay(hospital.data.time_zone, hospital.data.booking_window_days) : undefined;
-  const sessions = useDoctorSessions(doctorId, today, last);
+  const sessions = useDoctorSessions(doctorId, first, last);
   const refresh = useRefreshDoctor(doctorId);
   const toast = useDoneToast();
 
   const [day, setDay] = useState<string | null>(initialDate ?? null);
   const [plans, setPlans] = useState<Record<string, Plan>>({});
-  const [adds, setAdds] = useState<Partial<Record<Part, AddPlan>>>({});
+  const startAdd = PARTS.find((part) => part === initialAdd);
+  const [adds, setAdds] = useState<Partial<Record<Part, AddPlan>>>(
+    startAdd ? { [startAdd]: { ...freshAdd(startAdd), on: true } } : {},
+  );
   const [moves, setMoves] = useState<Record<string, Move>>({});
   // undefined until the user opens or closes a card: then the tapped session (if any) is open.
   const [openId, setOpenId] = useState<string | null | undefined>(undefined);
@@ -157,7 +158,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
   const [applying, setApplying] = useState(false);
 
   const title = t("changeDay.title");
-  if (!doctor.data || !hospital.data || !today || !last) {
+  if (!doctor.data || !hospital.data || !first || !today || !last) {
     const error = doctor.error ?? hospital.error;
     return (
       <InnerScreen title={title}>
@@ -176,29 +177,44 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
   }
 
   const tz = hospital.data.time_zone;
-  const selected = day && day >= today && day <= last ? day : today;
+  const selected = day && day >= first && day <= last ? day : today;
+  const past = selected < today;
+  // A running session's new end must still be ahead (minutes since midnight, today only).
+  const nowMinutes = selected === today ? toMinutes(hospitalTime(tz)) : -1;
   const all = sessions.data ?? [];
   const daySessions = all.filter((session) => session.session_date === selected);
-  const tapped = daySessions.find((session) => session.id === initialSession && editable(session, tz));
-  const openNow = openId === undefined ? (tapped?.id ?? null) : openId;
   const changes = daySessions.filter((session) => counts(session, plans[session.id]));
-  // Parts with no session on this date: a Not scheduled card each (22b).
-  const missing = sessions.data ? PARTS.filter((part) => !daySessions.some((session) => partOf(session) === part)) : [];
+  // Parts with no session on today or later: a Not scheduled card each (22b).
+  const missing =
+    sessions.data && !past ? PARTS.filter((part) => !daySessions.some((session) => partOf(session) === part)) : [];
+  const tapped = daySessions.find((session) => session.id === initialSession && editable(session, tz));
+  const tappedAdd = startAdd && missing.includes(startAdd) ? addKey(startAdd) : null;
+  const openNow = openId === undefined ? (tapped?.id ?? tappedAdd) : openId;
   const added = missing.filter((part) => adds[part]?.on);
   const invalid =
     daySessions.some((session) => {
       const plan = plans[session.id];
-      return plan?.kind === "time" && plan.end <= plan.start;
+      return (
+        plan?.kind === "time" && (plan.end <= plan.start || (isRunning(session) && plan.end <= nowMinutes))
+      );
     }) || added.some((part) => adds[part]!.end <= adds[part]!.start);
   const changeCount = changes.length + added.length;
 
-  // Today, Tomorrow, then weekday + date, through the booking window.
+  // 7 days back (read-only), Today, Tomorrow, then weekday + date to the window's end.
   const window = hospital.data.booking_window_days;
-  const chips = Array.from({ length: window + 1 }, (_, offset) => {
-    const key = hospitalDay(hospital.data.time_zone, offset);
+  const chips = Array.from({ length: HISTORY_DAYS + window + 1 }, (_, index) => {
+    const offset = index - HISTORY_DAYS;
+    const key = hospitalDay(tz, offset);
     return {
       key,
-      top: offset === 0 ? t("tabs.today") : offset === 1 ? t("changeDay.tomorrow") : shortDay(t, key),
+      top:
+        offset === 0
+          ? t("tabs.today")
+          : offset === 1
+            ? t("changeDay.tomorrow")
+            : offset === -1
+              ? t("schedule.yesterday")
+              : shortDay(t, key),
       middle: dayMonth(key, i18n.language),
     };
   });
@@ -372,7 +388,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
           <DateTimePicker
             mode="date"
             value={dayDate(selected)}
-            minimumDate={dayDate(today)}
+            minimumDate={dayDate(first)}
             maximumDate={dayDate(last)}
             onChange={(date) => {
               if (!date) return;
@@ -387,7 +403,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
             </DateTimePickerTrigger>
           </DateTimePicker>
         </View>
-        <DateChipStrip days={chips} value={selected} onChange={chooseDay} />
+        <DateChipStrip days={chips} value={selected} onChange={chooseDay} scrollTo={today} />
       </View>
 
       <View className="gap-2">
@@ -395,7 +411,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
           <Text variant="section" accessibilityRole="header">
             {t("changeDay.sessions")}
           </Text>
-          {missing.length > 0 || daySessions.some((session) => editable(session, tz)) ? (
+          {!past && (missing.length > 0 || daySessions.some((session) => editable(session, tz))) ? (
             <Text variant="caption" className="text-muted-foreground">
               {t("changeDay.setEach")}
             </Text>
@@ -411,10 +427,15 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
               <ButtonText>{t("common.retry")}</ButtonText>
             </Button>
           </Card>
+        ) : past && daySessions.length === 0 ? (
+          <Text variant="caption" className="text-muted-foreground">
+            {t("changeDay.noSessions")}
+          </Text>
         ) : (
           PARTS.map((part) => {
             const ofPart = daySessions.filter((session) => partOf(session) === part);
             if (ofPart.length === 0) {
+              if (past) return null;
               const key = addKey(part);
               return (
                 <AddSession
@@ -436,6 +457,8 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
                 session={session}
                 plan={plans[session.id]}
                 canEdit={editable(session, tz)}
+                timeZone={tz}
+                nowMinutes={nowMinutes}
                 open={openNow === session.id}
                 failure={failures[session.id]}
                 disabled={applying}
@@ -447,7 +470,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
           })
         )}
 
-        {sessions.data ? (
+        {sessions.data && !past ? (
           <View className="mt-1 flex-row items-start gap-1.5">
             <Icon as={Info} size="sm" className="mt-px text-muted-foreground" />
             <Text variant="caption" className="flex-1 text-muted-foreground">
@@ -487,8 +510,11 @@ export function ChangeDay({ doctorId, initialDate, initialSession }: ChangeDayPr
 type SessionChangeProps = {
   session: DaySession;
   plan: Plan | undefined;
-  // Upcoming, or cancelled and not yet over (restore).
+  // Upcoming, live or paused before its end, or cancelled and not yet over (restore).
   canEdit: boolean;
+  timeZone: string;
+  // Now in minutes when the date is today, else -1: a running session's end must be later.
+  nowMinutes: number;
   open: boolean;
   failure?: string;
   disabled: boolean;
@@ -497,11 +523,24 @@ type SessionChangeProps = {
   onPlan: (patch: Partial<Plan>) => void;
 };
 
-function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen, onClose, onPlan }: SessionChangeProps) {
+function SessionChange({
+  session,
+  plan,
+  canEdit,
+  timeZone,
+  nowMinutes,
+  open,
+  failure,
+  disabled,
+  onOpen,
+  onClose,
+  onPlan,
+}: SessionChangeProps) {
   const { t } = useTranslation();
   const part = partOf(session);
   const kind = plan?.kind ?? "none";
   const cancelled = session.status === "cancelled";
+  const running = isRunning(session);
   const isOpenCard = open && canEdit;
   const start = toMinutes(session.start_time);
 
@@ -515,7 +554,7 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
 
   // Cancelled, Live, Paused, Ended or an earlier New Time show as they are; a planned
   // change replaces it.
-  let badge: React.ReactNode = <SessionStatusBadge session={session} />;
+  let badge: React.ReactNode = <SessionStatusBadge session={session} timeZone={timeZone} />;
   if (kind === "cancel") {
     badge = (
       <Badge variant="rose">
@@ -548,7 +587,6 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
 
   let caption: string;
   if (kind === "restore") caption = t("changeDay.willRestore");
-  else if (!isOpen(session)) caption = cancelled ? (session.cancel_note ?? "") : "";
   else if (kind === "cancel") caption = t("changeDay.willCancel");
   else if (kind === "time" && plan) {
     const delta = plan.start - start;
@@ -559,6 +597,9 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
           ? t("changeDay.startsEarly", { d: duration(t, -delta) })
           : t("changeDay.endsAt", { time: toTime(plan.end) });
   } else if (kind === "limit" && plan) caption = t("changeDay.newLimit", { count: plan.limit });
+  else if (cancelled) caption = session.cancel_note ?? "";
+  else if (session.status === "scheduled" && !canEdit) caption = t("changeDay.timePassed");
+  else if (!canEdit) caption = "";
   else caption = session.is_custom ? t("changeDay.changedBefore") : t("changeDay.noChange");
 
   const options = cancelled
@@ -566,12 +607,18 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
         { value: "none", label: t("changeDay.optKeepCancelled") },
         { value: "restore", label: t("changeDay.optRestore") },
       ]
-    : [
-        { value: "none", label: t("changeDay.optNone") },
-        { value: "cancel", label: t("changeDay.optCancel") },
-        { value: "time", label: t("changeDay.optTime") },
-        { value: "limit", label: t("changeDay.optLimit") },
-      ];
+    : running
+      ? [
+          { value: "none", label: t("changeDay.optNone") },
+          { value: "time", label: t("changeDay.optEndTime") },
+          { value: "limit", label: t("changeDay.optLimit") },
+        ]
+      : [
+          { value: "none", label: t("changeDay.optNone") },
+          { value: "cancel", label: t("changeDay.optCancel") },
+          { value: "time", label: t("changeDay.optTime") },
+          { value: "limit", label: t("changeDay.optLimit") },
+        ];
 
   return (
     <View className="gap-1.5">
@@ -605,13 +652,15 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
         {kind === "time" && plan ? (
           <View className="gap-1.5">
             <View className="flex-row gap-3">
-              <TimeField
-                label={t("block.start")}
-                sheetTitle={t("block.startTime")}
-                minutes={plan.start}
-                onChange={(value) => onPlan({ start: value })}
-                disabled={disabled}
-              />
+              {running ? null : (
+                <TimeField
+                  label={t("block.start")}
+                  sheetTitle={t("block.startTime")}
+                  minutes={plan.start}
+                  onChange={(value) => onPlan({ start: value })}
+                  disabled={disabled}
+                />
+              )}
               <TimeField
                 label={t("block.end")}
                 sheetTitle={t("block.endTime")}
@@ -620,7 +669,11 @@ function SessionChange({ session, plan, canEdit, open, failure, disabled, onOpen
                 disabled={disabled}
               />
             </View>
-            {plan.end > plan.start ? null : <FieldError message="block.endAfterStart" />}
+            {plan.end <= plan.start ? (
+              <FieldError message="block.endAfterStart" />
+            ) : running && plan.end <= nowMinutes ? (
+              <FieldError message="changeDay.endAfterNow" />
+            ) : null}
           </View>
         ) : null}
         {kind === "limit" && plan ? (

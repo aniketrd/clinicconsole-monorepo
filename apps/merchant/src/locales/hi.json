@@ -448,15 +448,7 @@
     "notSet": "तय नहीं · दिन और समय जोड़ने के लिए टैप करें",
     "tokenLimitA11y_one": "{{count}} टोकन",
     "tokenLimitA11y_other": "{{count}} टोकन",
-    "dayChanges": "एक दिन के बदलाव",
-    "noDayChanges": "आगे कोई बदलाव नहीं।",
     "changeDay": "एक दिन बदलें",
-    "partCancelled": "{{part}} रद्द",
-    "partNewTime": "{{part}} नया समय",
-    "rescheduledCount_one": "{{count}} दूसरे समय पर",
-    "rescheduledCount_other": "{{count}} दूसरे समय पर",
-    "cancelledCount_one": "{{count}} रद्द",
-    "cancelledCount_other": "{{count}} रद्द",
     "badgeCancelled": "रद्द",
     "badgeNewTime": "नया समय",
     "editTitle": "डॉक्टर बदलें",
@@ -464,7 +456,8 @@
     "emailLater": "ईमेल बदलना अगले अपडेट में आएगा।",
     "chooseSpecialty": "विशेषज्ञता चुनें",
     "specialtyName": "विशेषज्ञता का नाम",
-    "specialtyNameRequired": "विशेषज्ञता का नाम लिखें।"
+    "specialtyNameRequired": "विशेषज्ञता का नाम लिखें।",
+    "badgeTimePassed": "समय निकल गया"
   },
   "block": {
     "title": "{{part}} सत्र",
@@ -510,7 +503,6 @@
     "optTime": "समय बदलें",
     "optLimit": "टोकन सीमा बदलें",
     "optionsFor": "{{part}} बदलाव",
-    "change": "बदलें",
     "close": "बंद करें",
     "tapToChange": "इस तारीख के विकल्प खोलता है",
     "noChange": "कोई बदलाव नहीं",
@@ -553,7 +545,10 @@
     "optAdd": "सत्र जोड़ें",
     "badgeNew": "नया",
     "addedThisDate": "सिर्फ़ इस तारीख के लिए जोड़ा",
-    "limitOnly": "सीमा {{count}}"
+    "limitOnly": "सीमा {{count}}",
+    "timePassed": "शुरू नहीं हुआ · अब बदला नहीं जा सकता",
+    "optEndTime": "खत्म होने का समय बदलें",
+    "endAfterNow": "खत्म होने का समय अभी के बाद होना चाहिए।"
   },
   "genderShort": {
     "male": "पु",
@@ -565,11 +560,28 @@
     "sessions_one": "{{count}} सत्र",
     "sessions_other": "{{count}} सत्र",
     "noSessions": "इस दिन कोई सत्र नहीं।",
-    "comingUp": "आने वाले बदलाव",
-    "editWeekly": "साप्ताहिक बदलें",
     "notDoctor": "अस्पताल आपको डॉक्टर के रूप में जोड़े, तब आपकी समय-सारणी यहाँ दिखेगी।",
     "everyDay": "हर दिन",
     "changedToday": "सिर्फ़ आज के लिए बदला गया",
-    "notSet": "तय नहीं"
+    "notSet": "तय नहीं",
+    "yesterday": "कल",
+    "openSession": "सत्र खोलता है",
+    "editSession": "इस तारीख का {{part}} बदलें",
+    "addSession": "इस तारीख पर {{part}} जोड़ें",
+    "editPart": "साप्ताहिक {{part}} बदलें"
+  },
+  "sessionView": {
+    "title": "सत्र",
+    "name": "{{part}} सत्र",
+    "done": "पूरे",
+    "waiting": "इंतज़ार में",
+    "booked": "बुक",
+    "edit": "बदलें",
+    "soonTitle": "कतार जल्द आ रही है",
+    "soonBody": "इस सत्र का चेक-इन, अगला बुलाना और मरीज़ों की सूची अगले अपडेट में आएगी।",
+    "notFound": "यह सत्र उपलब्ध नहीं है।"
+  },
+  "account": {
+    "title": "खाता"
   }
 }

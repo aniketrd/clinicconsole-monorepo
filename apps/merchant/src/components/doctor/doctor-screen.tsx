@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { CalendarClock, Check, CircleAlert, DoorOpen, Pencil } from "@/components/icons";
-import { DayChangeRow } from "@/components/doctor/day-change-row";
 import { specialtyName } from "@/components/doctor/doctor-format";
 import { PartCard } from "@/components/doctor/part-card";
 import { InnerScreen } from "@/components/staff/inner-screen";
@@ -21,11 +20,8 @@ import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import {
   PARTS,
-  hospitalDay,
-  isDayChange,
   useDoctor,
   useDoctorBlocks,
-  useDoctorSessions,
   useHospitalSchedule,
   useRefreshDoctor,
 } from "@/hooks/use-doctor";
@@ -39,16 +35,13 @@ type DoctorScreenProps = {
 };
 
 // 20 Doctor: profile (pencil → 20b), late-arrival gap, the three weekly parts
-// (→ 21), upcoming one-day changes and Change a Day (→ 22), Save after the content.
+// (pencil → 21) and Change a Day (→ 22), Save after the content.
 export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
   const { t } = useTranslation();
   const { member } = useCurrentMember();
   const doctor = useDoctor(doctorId);
   const blocks = useDoctorBlocks(doctorId);
   const hospital = useHospitalSchedule(member?.hospital_id);
-  const from = hospital.data ? hospitalDay(hospital.data.time_zone) : undefined;
-  const to = hospital.data ? hospitalDay(hospital.data.time_zone, hospital.data.booking_window_days) : undefined;
-  const sessions = useDoctorSessions(doctorId, from, to);
   const refresh = useRefreshDoctor(doctorId);
   const toast = useDoneToast();
 
@@ -80,7 +73,6 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
   const savedGap = data.late_arrival_gap ?? hospital.data?.late_arrival_gap ?? 2;
   const gap = gapEdit ?? savedGap;
   const changed = gapEdit !== null && gapEdit !== savedGap;
-  const changes = (sessions.data ?? []).filter(isDayChange);
   const headline = [specialtyName(t, data), data.qualification].filter(Boolean).join(" · ");
 
   const save = async () => {
@@ -186,16 +178,6 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
       </View>
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("doctor.dayChanges")}
-        </Text>
-        {sessions.isPending ? null : changes.length === 0 ? (
-          <Text variant="caption" className="text-muted-foreground">
-            {t("doctor.noDayChanges")}
-          </Text>
-        ) : (
-          changes.map((session) => <DayChangeRow key={session.id} session={session} base={base} />)
-        )}
         <Button variant="tonal" size="dock" onPress={() => router.push(`${base}/day` as Href)}>
           <ButtonIcon as={CalendarClock} />
           <ButtonText>{t("doctor.changeDay")}</ButtonText>

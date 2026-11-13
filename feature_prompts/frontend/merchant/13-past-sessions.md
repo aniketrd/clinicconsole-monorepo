@@ -161,3 +161,31 @@ Schedules flow decision: add "A session can be changed until its end time; after
 ## Design document updates
 
 - `docs/architecture.md`: the session rules (passed sessions locked, enforced by the database), the functions note, the screens (29b, 29c), the status row for plan 13 and "Last checked against".
+
+## Result
+
+Built on branch `plan-13-past-sessions`, on top of plan 12.
+
+- **Design:**
+  - 20 (part pencils, no change list), 26 (My doctor profile row) and 29 (no buttons or Coming up; pencils; Not scheduled card).
+  - New 29b, 29c and 30.
+  - DESIGN.md (mobile and web) has the "Pencil vs chevron" rule and the updated day-session-card row. The README, index (51 screens) and PNGs are updated.
+- **Database** (`20261113080922_lock_passed_sessions.sql`, pushed to dev):
+  - `private.session_passed`.
+  - `session_change_day` refuses a passed session, and accepts live or paused for the end and limit only.
+  - `session_cancel_day` refuses a passed scheduled session.
+  - 7 new tests; all DB tests pass. Types regenerated.
+- **App:**
+  - `use-doctor`: `isPassed`, `canChange`, `partOf` (shared) and `useDaySession`. `isDayChange` and `DayChangeRow` are removed.
+  - New UI components: `EditButton` and `SessionSummary`. `DaySessionCard` gets the `empty` look and the `trailing` slot; `DateChipStrip` gets `scrollTo`. `SessionStatusBadge` shows Time passed.
+  - `schedule-screen.tsx` rewritten. `change-day.tsx` adds history, live options and the `add` param.
+  - `session-view.tsx` and route `schedule/view/[session]`. `/account` placeholder; the avatar opens it by default. 20's part cards get pencils.
+  - Strings in en/hi/mr. Unused change-list strings are removed.
+- **Checks:**
+  - Lint (0 errors), typecheck and `i18n:check` pass.
+  - Simulator: 29 as Meera at 13:24 showed Time passed on the Morning, a greyed Afternoon with a pencil, and a restorable Evening with a pencil (29b). 30 for the Evening matched design 30. 20 as owner showed the part pencils.
+- **Not checked:** taps, Apply on a live session, and Hindi/Marathi on screen. These are in `TODO.md`.
+
+## Remaining
+
+The Plan 13 checks in `TODO.md`; set Status: done once they pass.

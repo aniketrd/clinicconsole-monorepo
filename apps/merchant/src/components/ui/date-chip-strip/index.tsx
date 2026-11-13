@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView } from 'react-native';
+import React, { useRef } from 'react';
+import { ScrollView, type LayoutChangeEvent } from 'react-native';
 
 import { HIT_SLOP, PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
@@ -19,14 +19,26 @@ type DateChipStripProps = {
   value: string;
   onChange: (key: string) => void;
   className?: string;
+  // Scrolled to the start of the view once, without animation, when the strip has
+  // earlier days (Today after the history on 22 and 29; plan 13).
+  scrollTo?: string;
 };
 
 // The date strip shared by New Booking, Checkout follow-up, Change a Day,
 // Bookings and Schedule. Selected is a strong border and text on
 // selected-fill. Pair it with a calendar button beside the section label.
-function DateChipStrip({ days, value, onChange, className }: DateChipStripProps) {
+function DateChipStrip({ days, value, onChange, className, scrollTo }: DateChipStripProps) {
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrolled = useRef(false);
+  const onChipLayout = (key: string) => (event: LayoutChangeEvent) => {
+    if (scrolled.current || key !== scrollTo) return;
+    scrolled.current = true;
+    // 16 = the strip's side padding, so the chip lines up with the page gutter.
+    ref.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - 16), animated: false });
+  };
   return (
     <ScrollView
+      ref={ref}
       horizontal
       showsHorizontalScrollIndicator={false}
       className={`-mx-4 grow-0 ${className ?? ''}`}
@@ -38,6 +50,7 @@ function DateChipStrip({ days, value, onChange, className }: DateChipStripProps)
         return (
           <PressableScale
             key={day.key}
+            onLayout={scrollTo ? onChipLayout(day.key) : undefined}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             hitSlop={HIT_SLOP}

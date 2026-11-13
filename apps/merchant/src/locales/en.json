@@ -448,15 +448,7 @@
     "notSet": "Not set · Tap to add days and times",
     "tokenLimitA11y_one": "{{count}} token",
     "tokenLimitA11y_other": "{{count}} tokens",
-    "dayChanges": "Changes to one day",
-    "noDayChanges": "No changes coming up.",
     "changeDay": "Change a Day",
-    "partCancelled": "{{part}} cancelled",
-    "partNewTime": "{{part}} new time",
-    "rescheduledCount_one": "{{count}} rescheduled",
-    "rescheduledCount_other": "{{count}} rescheduled",
-    "cancelledCount_one": "{{count}} cancelled",
-    "cancelledCount_other": "{{count}} cancelled",
     "badgeCancelled": "Cancelled",
     "badgeNewTime": "New Time",
     "editTitle": "Edit Doctor",
@@ -464,7 +456,8 @@
     "emailLater": "Email changes come in a later update.",
     "chooseSpecialty": "Choose a specialty",
     "specialtyName": "Specialty name",
-    "specialtyNameRequired": "Enter the specialty name."
+    "specialtyNameRequired": "Enter the specialty name.",
+    "badgeTimePassed": "Time passed"
   },
   "block": {
     "title": "{{part}} Session",
@@ -510,7 +503,6 @@
     "optTime": "Change Time",
     "optLimit": "Change Token Limit",
     "optionsFor": "{{part}} change",
-    "change": "Change",
     "close": "Close",
     "tapToChange": "Opens its options for this date",
     "noChange": "No change",
@@ -553,7 +545,10 @@
     "optAdd": "Add Session",
     "badgeNew": "New",
     "addedThisDate": "Added for this date only",
-    "limitOnly": "Limit {{count}}"
+    "limitOnly": "Limit {{count}}",
+    "timePassed": "Not started · can’t be changed now",
+    "optEndTime": "Change End Time",
+    "endAfterNow": "End must be later than now."
   },
   "genderShort": {
     "male": "M",
@@ -565,11 +560,28 @@
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
     "noSessions": "No sessions on this day.",
-    "comingUp": "Coming up",
-    "editWeekly": "Edit Weekly",
     "notDoctor": "Your schedule shows here once the hospital sets you up as a doctor.",
     "everyDay": "Every day",
     "changedToday": "Changed for today only",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "yesterday": "Yesterday",
+    "openSession": "Opens the session",
+    "editSession": "Change {{part}} on this date",
+    "addSession": "Add {{part}} on this date",
+    "editPart": "Edit {{part}} weekly"
+  },
+  "sessionView": {
+    "title": "Session",
+    "name": "{{part}} Session",
+    "done": "Done",
+    "waiting": "Waiting",
+    "booked": "Booked",
+    "edit": "Edit",
+    "soonTitle": "Queue coming soon",
+    "soonBody": "Check-in, call next and the patient list for this session arrive in a later update.",
+    "notFound": "This session isn’t available."
+  },
+  "account": {
+    "title": "Account"
   }
 }

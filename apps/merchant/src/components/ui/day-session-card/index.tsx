@@ -40,6 +40,10 @@ type DaySessionCardProps = {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   disabled?: boolean;
+  // Beside the badge: 29's pencil to 22 (DESIGN.md "Pencil vs chevron").
+  trailing?: React.ReactNode;
+  // empty: a part with no session on that date (29), greyed on field, no shadow.
+  look?: 'default' | 'empty';
 };
 
 // 22 Change a Day and 29 Schedule: one session on the chosen date.
@@ -59,14 +63,21 @@ function DaySessionCard({
   accessibilityLabel,
   accessibilityHint,
   disabled = false,
+  trailing,
+  look = 'default',
 }: DaySessionCardProps) {
   const header = (
     <View className="min-h-7 flex-row items-center justify-between gap-2">
-      <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'}`}>
+      <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'} ${look === 'empty' ? 'opacity-50' : ''}`}>
         {tile ? <SessionTile part={part} size="sm" /> : <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />}
         <Text variant="row-title">{title}</Text>
       </View>
-      {badge}
+      {badge || trailing ? (
+        <View className="flex-row items-center gap-2">
+          {badge}
+          {trailing}
+        </View>
+      ) : null}
     </View>
   );
   const body = (
@@ -98,8 +109,12 @@ function DaySessionCard({
       ) : null}
     </>
   );
-  const look = `w-full rounded-2xl ${
-    open ? 'gap-2.5 border-2 border-strong bg-selected-fill p-[13.5px]' : 'gap-1.5 bg-card p-3.5 shadow-rest'
+  const frame = `w-full rounded-2xl ${
+    open
+      ? 'gap-2.5 border-2 border-strong bg-selected-fill p-[13.5px]'
+      : look === 'empty'
+        ? 'gap-1.5 bg-field p-3.5'
+        : 'gap-1.5 bg-card p-3.5 shadow-rest'
   }`;
 
   if (!open && onPress) {
@@ -111,13 +126,13 @@ function DaySessionCard({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-        className={look}
+        className={frame}
       >
         {body}
       </PressableScale>
     );
   }
-  return <View className={look}>{body}</View>;
+  return <View className={frame}>{body}</View>;
 }
 
 // The times line: an optional struck old start, then the range. Strong when open;

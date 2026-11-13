@@ -3,12 +3,12 @@ import { useLocalSearchParams } from "expo-router";
 import { ChangeDay } from "@/components/doctor/change-day";
 import { MyDoctor } from "@/components/doctor/my-doctor";
 
-// 22 for the doctor themselves; `date` and `session` open a tapped session (29).
+// 22 for the doctor themselves; `date` with `session` or `add` opens that card (29, 30).
 export default function MyChangeDay() {
-  const { date, session } = useLocalSearchParams<{ date?: string; session?: string }>();
+  const { date, session, add } = useLocalSearchParams<{ date?: string; session?: string; add?: string }>();
   return (
     <MyDoctor>
-      {(doctorId) => <ChangeDay doctorId={doctorId} initialDate={date} initialSession={session} />}
+      {(doctorId) => <ChangeDay doctorId={doctorId} initialDate={date} initialSession={session} initialAdd={add} />}
     </MyDoctor>
   );
 }
