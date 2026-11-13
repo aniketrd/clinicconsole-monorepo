@@ -188,7 +188,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Date and time pickers** | gluestack DateTimePicker in our look: the trigger is an Input-style field (clock or calendar icon), `strong` border while open; on iOS the native spinner sits in our bottom sheet (grabber, `section` title, primary **Done**). Times in 24-hour with 5-minute steps. A round `tonal` calendar button beside a section label opens the date picker (22). |
 | **Day chips** | 21: Mon–Sun as seven equal chips; several can be on. **On:** 2px `strong` border on `selected-fill`. **Off:** white with `shadow-rest`. Count ("6 days") on the right of the label. |
 | **Weekday dots** | 20: seven 34px letters. **On:** `tint` with a `strong` ring. **Off:** `tonal`. |
-| **Day session card** | 22, 29: part icon (22) or session tile (29), name and badge; times (an old start struck through when a date was moved) and "{booked}/{limit} booked"; a caption. **22 closed:** the caption only; tapping the card opens it (no Change button). **22 open:** 2px `strong` border on `selected-fill`, times in `strong`, then a **radio list** (`field` panel, the chosen row white and semibold) and its fields, then a `tonal` **Close** (X) button bottom right; Close or the header folds the card and keeps its change. A cancelled session not yet over opens to Keep Cancelled / Restore Session (mint **Restore** badge, RotateCcw); a part with no session shows **Not scheduled** (muted title, "Tap to add a session on this date") and opens to Not Scheduled / Add Session with Start, End and the token limit on a white panel (mint **New** badge, Plus) (22b, 22c). On 29 a changeable card opens 22 on that date and session. |
+| **Day session card** | 22, 29: part icon (22) or session tile (29), name and badge; times (an old start struck through when a date was moved) and "{booked}/{limit} booked"; a caption. **22:** tapping a card opens it (no Change button); open: 2px `strong` border on `selected-fill`, times in `strong`, a **radio list** (`field` panel) and its fields, then a `tonal` **Close** (X) bottom right; Close or the header folds it and keeps its change. Upcoming: No change / Cancel / Change Time / Change Token Limit. Live or Paused: No change / Change End Time / Change Token Limit. Cancelled and not yet over: Keep Cancelled / Restore Session (mint **Restore**). A part with no session: **Not scheduled**, Not Scheduled / Add Session (mint **New**) (22b, 22c). **29:** a round pencil top right while the session can change (→ 22); the rest of the card opens 30. A part with no session on today or later: greyed card (`field`, no shadow, dimmed tile and name) with the pencil (→ 22 Add Session). **Passed** (end time gone, never started): neutral **Time passed** badge (TimerOff), "Not started · can't be changed now", no pencil. Past dates (7 back) are read-only. |
+| **Pencil vs chevron** | A round `tonal` **pencil** (top-right of a card, or a row's end; 32–34pt, `HIT_SLOP`) opens an **editor**: 19 and 20 profile, 20 weekly parts → 21, 29 session cards and Not scheduled → 22, 29 weekly rows → 21, 30 Edit → 22. A muted **chevron** marks a list row that opens a **details** screen (23, 25c, 26). Never both on one element. |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
 | **Contact us footer** | At the very bottom of every auth and onboarding screen. |
 
@@ -299,7 +300,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 17 | Checkout + follow-up | Today |
 | 18 | End Session | My queue |
 | 19, 19b, 19c | Patient: view, new, edit | Patients |
-| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, changes to one day | Staff (from 25c); Schedule → Edit Weekly |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Change a Day | Staff (from 25c); Account → My doctor profile |
 | 20b, 20c | Edit Doctor; Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session (days, times, token limit, Delete Session) | Staff / Schedule |
 | 22 | Change a Day (per-session change; move or cancel booked patients) | Staff / Schedule |
@@ -309,4 +310,5 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 26 | Account | avatar |
 | 27 | Hospital Settings | Account |
 | 28 | Bookings | Bookings |
-| 29 | Schedule | Doctor |
+| 29, 29b, 29c | Schedule (today, time passed, a past day) | Doctor |
+| 30 | Session (interim: card + Edit; queue later) | Doctor (from 29) |
