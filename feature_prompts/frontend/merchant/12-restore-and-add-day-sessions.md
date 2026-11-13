@@ -139,3 +139,34 @@ Both affect that date only. Closed session cards lose their Change button: tappi
   - the screens list (22b, 22c);
   - the status row for plan 12;
   - "Last checked against".
+
+## Result
+
+Built on branch `plan-12-restore-add-sessions`, on top of plan 11.
+
+- **Design:**
+  - 22 lost its Change buttons.
+  - New 22b (restore) and 22c (add) screens: PNGs, the README table, `index.html` (48 screens) and the DESIGN.md card row (mobile and web).
+- **Database** (`20261113070326_restore_and_add_day_sessions.sql`, pushed to dev):
+  - `session_restore_day` and `session_add_day`;
+  - the private helpers `day_session_ahead` and `day_session_overlaps`;
+  - the generator skips a date that already has the block's part.
+  - 15 new pgTAP tests; every DB test file passes. `db-types` regenerated.
+- **App:**
+  - `canRestore` and `hospitalTime` in `use-doctor`.
+  - `DaySessionTimes` gets a `muted` look. The caption row has no min height without an action.
+  - `change-day.tsx`:
+    - cards in part order with Not scheduled cards (`AddSession`);
+    - a `restore` plan; no Change button;
+    - Apply runs restores and adds first;
+    - `CloseButton` is shared.
+  - `schedule-screen.tsx`: a cancelled session not yet over can be tapped.
+  - Strings in en/hi/mr, including three error codes. RotateCcw icon.
+- **Checks:**
+  - Lint (0 errors), typecheck and `i18n:check` pass. All DB tests pass.
+  - In the simulator as Meera, today's cancelled Evening opened to Keep Cancelled / Restore Session (22b). The Afternoon showed Not scheduled. The add state matched 22c (shown with a temporary patch, since removed).
+- **Not checked:** real taps and Apply in the app. The Expo tap tool has no local device connection. These are in `TODO.md` under Plan 12.
+
+## Remaining
+
+The Plan 12 checks in `TODO.md`; set Status: done once they pass.

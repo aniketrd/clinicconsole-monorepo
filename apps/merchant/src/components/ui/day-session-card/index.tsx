@@ -89,7 +89,7 @@ function DaySessionCard({
       {open ? children : null}
       {open && action ? <View className="flex-row justify-end">{action}</View> : null}
       {!open && (caption || action) ? (
-        <View className="min-h-10 flex-row items-center justify-between gap-3">
+        <View className={`flex-row items-center justify-between gap-3 ${action ? 'min-h-10' : ''}`}>
           <Text variant="caption" className="flex-1 text-muted-foreground">
             {caption}
           </Text>
@@ -120,8 +120,19 @@ function DaySessionCard({
   return <View className={look}>{body}</View>;
 }
 
-// The times line: an optional struck old start, then the range. Strong when open.
-function DaySessionTimes({ range, old, open = false }: { range: string; old?: string; open?: boolean }) {
+// The times line: an optional struck old start, then the range. Strong when open;
+// muted for a part with no session ("Not scheduled", 22b).
+function DaySessionTimes({
+  range,
+  old,
+  open = false,
+  muted = false,
+}: {
+  range: string;
+  old?: string;
+  open?: boolean;
+  muted?: boolean;
+}) {
   return (
     <>
       {old ? (
@@ -129,7 +140,7 @@ function DaySessionTimes({ range, old, open = false }: { range: string; old?: st
           {old}
         </Text>
       ) : null}
-      <Text variant="row-title" className={open ? 'text-strong' : 'text-foreground'}>
+      <Text variant="row-title" className={open ? 'text-strong' : muted ? 'text-muted-foreground' : 'text-foreground'}>
         {range}
       </Text>
     </>

@@ -217,7 +217,10 @@
     "unknown": "Something went wrong. Please try again.",
     "unknown_field": "Check the details you entered.",
     "invalid_part": "Choose Morning, Afternoon or Evening.",
-    "part_exists": "This session is already set up. Edit it instead."
+    "part_exists": "This session is already set up. Edit it instead.",
+    "session_exists": "This part already has a session on this date.",
+    "session_overlap": "These times overlap another session that day.",
+    "invalid_date": "This date can no longer be changed."
   },
   "token": {
     "label": "Token",
@@ -538,7 +541,19 @@
     "reasonUnavailable": "Reason: doctor unavailable",
     "apply_one": "Apply {{count}} Change",
     "apply_other": "Apply {{count}} Changes",
-    "applied": "Changes applied"
+    "applied": "Changes applied",
+    "optKeepCancelled": "Keep Cancelled",
+    "optRestore": "Restore Session",
+    "restoreNote": "Patients moved or cancelled before stay where they are.",
+    "badgeRestore": "Restore",
+    "willRestore": "Reopens for new bookings",
+    "notScheduled": "Not scheduled",
+    "tapToAdd": "Tap to add a session on this date",
+    "optNotScheduled": "Not Scheduled",
+    "optAdd": "Add Session",
+    "badgeNew": "New",
+    "addedThisDate": "Added for this date only",
+    "limitOnly": "Limit {{count}}"
   },
   "genderShort": {
     "male": "M",

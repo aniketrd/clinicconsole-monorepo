@@ -147,6 +147,17 @@ export function useDoctorSessions(doctorId: string | undefined, from: string | u
   });
 }
 
+// "HH:MM" now in the hospital's time zone.
+export function hospitalTime(timeZone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+}
+
+// A cancelled session that hasn't ended yet can be restored for its date (22, 29).
+export const canRestore = (session: DaySession, timeZone: string, now = new Date()) =>
+  session.status === "cancelled" &&
+  (session.session_date > hospitalDay(timeZone, 0, now) ||
+    (session.session_date === hospitalDay(timeZone, 0, now) && session.end_time.slice(0, 5) > hospitalTime(timeZone, now)));
+
 // A one-day change: a session changed by hand, or cancelled on purpose.
 export const isDayChange = (session: DaySession) =>
   session.is_custom || (session.status === "cancelled" && !session.auto_cancelled);

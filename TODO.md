@@ -144,3 +144,18 @@ Plan: [11-tap-to-change-session.md](feature_prompts/frontend/merchant/11-tap-to-
 
 **As `owner@`, Doctor (20)**
 - [ ] Under Changes to one day, tapping a row opens the staff Change a Day on that date (with the session open for New Time rows).
+
+## Plan 12 · Restore and add a session for one date: manual check
+
+Plan: [12-restore-and-add-day-sessions.md](feature_prompts/frontend/merchant/12-restore-and-add-day-sessions.md). Report what failed, or "all passed".
+
+**In Change a Day (22), as `owner@` or `meera@`**
+- [ ] Closed cards have no Change button; tapping a card opens it, Close folds it.
+- [ ] A cancelled session not yet over opens to Keep Cancelled / Restore Session with the note; Restore Session shows the mint Restore badge and "Reopens for new bookings"; Apply → it shows Upcoming on 29 and takes bookings again.
+- [ ] A cancelled session that is already over (today, after its end time) can't be tapped.
+- [ ] A part with no session shows "Not scheduled · Tap to add a session on this date"; Add Session 14:00–17:00 with limit 30 shows the mint New badge and, closed, "Limit 30" and "Added for this date only"; Apply → it shows on that date only (not other dates, not the weekly card).
+- [ ] Add Session at a time that overlaps another session that day → the card shows "These times overlap another session that day."
+- [ ] Restore one session and add another, then Apply: "Apply 2 Changes", both done.
+
+**As `meera@`, Schedule (29)**
+- [ ] A cancelled session not yet over can be tapped and opens 22 with Keep Cancelled / Restore Session.

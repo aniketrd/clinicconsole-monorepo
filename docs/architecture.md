@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-11-tap-to-change-session`, plan 11 (2026-11-12)
+Last checked against: branch `plan-12-restore-add-sessions`, plan 12 (2026-11-13)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -20,7 +20,7 @@ This document is for engineers joining the project and anyone reviewing its desi
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b); a login removed everywhere sees Access removed (02c, `/access-removed`), or Rejoin Hospital (02d, `/rejoin`) when that hospital has invited it again, and rejoins by typing the code (plan 09b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
-| Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10). Tapping an upcoming session on 29, or a one-day change on 20/29, opens 22 on that date and session (`?date=&session=`); an open session folds with Close and keeps its change (plan 11) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
+| Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10). Tapping an upcoming session on 29, or a one-day change on 20/29, opens 22 on that date and session (`?date=&session=`); an open session folds with Close and keeps its change (plan 11). Closed cards have no Change button; a cancelled session not yet over can be restored and a part with no session added for that date (22b, 22c; plan 12) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
 | Other merchant screens | Approved designs in `design/merchant-mobile` (46 screens); flows and routes from plan 03 | None yet | Planned |
@@ -154,7 +154,7 @@ Postgres is the application server: 48 functions in `public` are the whole API, 
 | Staff | 9 | `member_set_role`, `member_deactivate`, `member_make_owner` (nobody changes their own record), `member_update_self`, `member_touch`, `set_i_am_doctor`, `staff_members` (read, owners and admins: active members with their sign-in email), `my_memberships` (read, with the member's name; no `require_role`, since it only returns the caller's own memberships), `my_rejoin_invites` (read, no `require_role`: pending invites for the caller's sign-in email only at hospitals where the caller has a deactivated membership, never the code. Sign-up gives a session without confirming the email, so that membership condition is what stops anyone learning who invited an address they don't own; plan 09b) |
 | Hospital | 3 | `hospital_update`, `submit_verification`, `hospital_close` |
 | Doctors | 2 | `doctor_update` (name, specialty, qualification, registration no., chamber, late-arrival gap; a name change renames the linked staff record too), `doctor_cancel_future` |
-| Schedule | 4 | `block_save` (a fixed part: `morning`, `afternoon` or `evening`; `invalid_part`, `part_exists`), `block_archive`, `session_change_day`, `session_cancel_day` (optionally moves the booked patients to another session) |
+| Schedule | 6 | `block_save` (a fixed part: `morning`, `afternoon` or `evening`; `invalid_part`, `part_exists`), `block_archive`, `session_change_day`, `session_cancel_day` (optionally moves the booked patients to another session), `session_restore_day` (a cancelled session not yet over; `invalid_date`, `session_overlap`), `session_add_day` (a one-date session for a part with none that day; `session_exists`, `session_overlap`, `invalid_date`) |
 | Patients | 4 | `patient_create`, `patient_update`, `patient_archive`, `patient_unarchive` |
 | Booking | 3 | `book_appointment`, `reschedule_appointment`, `cancel_appointment` |
 | Front desk | 4 | `check_in`, `undo_check_in`, `mark_priority`, `return_to_queue` |
@@ -227,7 +227,7 @@ Four states count as active bookings: `booked`, `checked_in`, `in_consultation` 
 
 ![Session states: a session ends by hand or through the end-of-day job](diagrams/07-session-states.svg)
 
-A `live` or `paused` session can be cancelled only when no patient is with the doctor. Only sessions cancelled automatically by a schedule change can be revived, so a day cancelled on purpose stays cancelled. When a deleted part is added back, its automatically cancelled, untouched dates are revived and moved to the new block (plan 10).
+A `live` or `paused` session can be cancelled only when no patient is with the doctor. A schedule change revives only sessions it cancelled automatically; when a deleted part is added back, its automatically cancelled, untouched dates are revived and moved to the new block (plan 10). Any cancelled session not yet over can be restored by hand in Change a Day (`session_restore_day`): it reopens empty as a one-date change, and the patients it had stay where they were moved or cancelled. A one-date session can be added for a part with none that day (`session_add_day`, no block). A doctor has at most one session per part per date, and an added or restored session can't overlap another open one; the generator skips a date that already has the block's part (plan 12).
 
 ### Queue order
 

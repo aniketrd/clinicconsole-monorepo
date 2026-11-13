@@ -20,6 +20,7 @@ import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import {
   PARTS,
+  canRestore,
   hospitalDay,
   isDayChange,
   useDoctor,
@@ -157,6 +158,7 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
                 session={session}
                 block={session.block_id ? blockById.get(session.block_id) : undefined}
                 isToday={selected === today}
+                timeZone={tz}
               />
             ))
           )}
@@ -206,7 +208,17 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
   );
 }
 
-function ScheduleSession({ session, block, isToday }: { session: DaySession; block?: Block; isToday: boolean }) {
+function ScheduleSession({
+  session,
+  block,
+  isToday,
+  timeZone,
+}: {
+  session: DaySession;
+  block?: Block;
+  isToday: boolean;
+  timeZone: string;
+}) {
   const { t } = useTranslation();
   const part = (PARTS.includes(session.name as Part) ? session.name : "morning") as Part;
   const moved = session.is_custom && block && block.start_time !== session.start_time;
@@ -227,8 +239,8 @@ function ScheduleSession({ session, block, isToday }: { session: DaySession; blo
     caption = [t(isToday ? "schedule.changedToday" : "changeDay.changedBefore"), shift].filter(Boolean).join(" · ");
   }
 
-  // An upcoming session opens 22 on its date with its options open.
-  const changeable = session.status === "scheduled";
+  // An upcoming session, or a cancelled one not yet over, opens 22 on it.
+  const changeable = session.status === "scheduled" || canRestore(session, timeZone);
   return (
     <DaySessionCard
       part={part}
