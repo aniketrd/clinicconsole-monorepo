@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { CalendarClock, Check, CircleAlert, DoorOpen, Pencil } from "@/components/icons";
+import { CalendarClock, Check, ChevronRight, CircleAlert, DoorOpen } from "@/components/icons";
 import { specialtyName } from "@/components/doctor/doctor-format";
 import { PartCard } from "@/components/doctor/part-card";
 import { InnerScreen } from "@/components/staff/inner-screen";
@@ -11,9 +11,10 @@ import { PersonCardSkeleton } from "@/components/staff/person-card";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { RoleTile } from "@/components/ui/person-icon";
-import { HIT_SLOP } from "@/components/ui/pressable-scale";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { Stepper } from "@/components/ui/stepper";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
@@ -34,8 +35,8 @@ type DoctorScreenProps = {
   base: string;
 };
 
-// 20 Doctor: profile (pencil → 20b), late-arrival gap, the three weekly parts
-// (pencil → 21) and Change a Day (→ 22), Save after the content.
+// 20 Doctor: profile card (→ 20b), late-arrival gap, the three weekly parts
+// (→ 21) and Change a Day (→ 22), Save after the content. Chevrons mark each link.
 export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
   const { t } = useTranslation();
   const { member } = useCurrentMember();
@@ -100,45 +101,45 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
         </Button>
       }
     >
-      <Card variant="focus" className="flex-row gap-3.5">
-        <RoleTile role="doctor" size="hero" />
-        <View className="flex-1 gap-1 pr-10">
-          <Text variant="inner-title" numberOfLines={2}>
-            {data.full_name}
-          </Text>
-          {headline ? (
-            <Text variant="caption" className="text-muted-foreground">
-              {headline}
+      <PressableScale
+        pressedScale={0.98}
+        accessibilityRole="button"
+        accessibilityLabel={t("doctor.edit")}
+        onPress={() => router.push(`${base}/edit` as Href)}
+      >
+        <Card variant="focus" className="flex-row gap-3.5">
+          <RoleTile role="doctor" size="hero" />
+          <View className="flex-1 gap-1">
+            <Text variant="inner-title" numberOfLines={2}>
+              {data.full_name}
             </Text>
-          ) : null}
-          <View className="mt-1.5 flex-row flex-wrap gap-1.5">
-            <Badge variant={data.is_active ? "mint" : "neutral"} dot>
-              <BadgeText>{t(data.is_active ? "enums.member_status.active" : "doctor.inactive")}</BadgeText>
-            </Badge>
-            {data.chamber ? (
-              <Badge variant="sky">
-                <BadgeIcon as={DoorOpen} />
-                <BadgeText>{t("doctor.chamber", { chamber: data.chamber })}</BadgeText>
+            {headline ? (
+              <Text variant="caption" className="text-muted-foreground">
+                {headline}
+              </Text>
+            ) : null}
+            <View className="mt-1.5 flex-row flex-wrap gap-1.5">
+              <Badge variant={data.is_active ? "mint" : "neutral"} dot>
+                <BadgeText>{t(data.is_active ? "enums.member_status.active" : "doctor.inactive")}</BadgeText>
               </Badge>
+              {data.chamber ? (
+                <Badge variant="sky">
+                  <BadgeIcon as={DoorOpen} />
+                  <BadgeText>{t("doctor.chamber", { chamber: data.chamber })}</BadgeText>
+                </Badge>
+              ) : null}
+            </View>
+            {data.registration_no ? (
+              <Text variant="caption" className="mt-1 text-muted-foreground">
+                {t("doctor.regNo", { number: data.registration_no })}
+              </Text>
             ) : null}
           </View>
-          {data.registration_no ? (
-            <Text variant="caption" className="mt-1 text-muted-foreground">
-              {t("doctor.regNo", { number: data.registration_no })}
-            </Text>
-          ) : null}
-        </View>
-        <Button
-          variant="tonal"
-          size="icon"
-          hitSlop={HIT_SLOP}
-          accessibilityLabel={t("doctor.edit")}
-          onPress={() => router.push(`${base}/edit` as Href)}
-          className="absolute right-3 top-3 h-10 w-10"
-        >
-          <ButtonIcon as={Pencil} />
-        </Button>
-      </Card>
+          <View className="justify-center">
+            <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
+          </View>
+        </Card>
+      </PressableScale>
 
       <View className="gap-2">
         <Text variant="section" accessibilityRole="header">

@@ -566,9 +566,9 @@
     "notSet": "तय नहीं",
     "yesterday": "कल",
     "openSession": "सत्र खोलता है",
-    "editSession": "इस तारीख का {{part}} बदलें",
-    "addSession": "इस तारीख पर {{part}} जोड़ें",
-    "editPart": "साप्ताहिक {{part}} बदलें"
+    "cancelThisDate": "इस तारीख को रद्द करें",
+    "sessionOptions": "{{part}} के विकल्प",
+    "backToToday": "आज पर लौटता है"
   },
   "sessionView": {
     "title": "सत्र",
@@ -576,10 +576,10 @@
     "done": "पूरे",
     "waiting": "इंतज़ार में",
     "booked": "बुक",
-    "edit": "बदलें",
     "soonTitle": "कतार जल्द आ रही है",
     "soonBody": "इस सत्र का चेक-इन, अगला बुलाना और मरीज़ों की सूची अगले अपडेट में आएगी।",
-    "notFound": "यह सत्र उपलब्ध नहीं है।"
+    "notFound": "यह सत्र उपलब्ध नहीं है।",
+    "changeSession": "यह सत्र बदलें"
   },
   "account": {
     "title": "खाता"

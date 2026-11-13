@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Ticket } from "@/components/icons";
+import { ChevronRight, Ticket } from "@/components/icons";
 import { timeRange, weekdayLetters, weekdayNames } from "@/components/doctor/doctor-format";
-import { EditButton } from "@/components/ui/edit-button";
 import { Icon } from "@/components/ui/icon";
 import { SessionTile } from "@/components/ui/person-icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
@@ -12,8 +11,8 @@ import { WeekdayDots } from "@/components/ui/weekday-dots";
 import type { Block, Part } from "@/hooks/use-doctor";
 
 // 20 Weekly schedule: one card per part. Set up: times, token limit, days.
-// Not set: "Not set · Tap to add days and times". The card and its pencil (top
-// right, DESIGN.md "Pencil vs chevron") open 21.
+// Not set: "Not set · Tap to add days and times". The card opens 21 (chevron at
+// the top right).
 export function PartCard({ part, block, onPress }: { part: Part; block: Block | undefined; onPress: () => void }) {
   const { t } = useTranslation();
   const name = t(`parts.${part}`);
@@ -49,7 +48,9 @@ export function PartCard({ part, block, onPress }: { part: Part; block: Block | 
             </Text>
           </View>
         ) : null}
-        <EditButton label={t("schedule.editPart", { part: name })} onPress={onPress} />
+        <View className="h-7 justify-center">
+          <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
+        </View>
       </View>
       {block ? <WeekdayDots days={block.weekdays} letters={weekdayLetters(t)} names={weekdayNames(t)} /> : null}
     </PressableScale>

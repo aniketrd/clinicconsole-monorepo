@@ -25,6 +25,7 @@ export { default as Crown } from "lucide-react-native/icons/crown";
 export { default as DoorOpen } from "lucide-react-native/icons/door-open";
 export { default as Eye } from "lucide-react-native/icons/eye";
 export { default as EyeOff } from "lucide-react-native/icons/eye-off";
+export { default as EllipsisVertical } from "lucide-react-native/icons/ellipsis-vertical";
 export { default as FileBadge } from "lucide-react-native/icons/file-badge";
 export { default as GraduationCap } from "lucide-react-native/icons/graduation-cap";
 export { default as Headset } from "lucide-react-native/icons/headset";

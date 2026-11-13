@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
+import { Divider } from '@/components/ui/divider';
 import { SessionTile } from '@/components/ui/person-icon';
 import { Text } from '@/components/ui/text';
 
@@ -16,14 +17,14 @@ type SessionSummaryProps = {
   booked: number;
   limit?: number | null;
   labels: { done: string; waiting: string; booked: string };
-  // Bottom right: 30's Edit.
-  action?: React.ReactNode;
+  // Under a divider: 30's "Change this session" row.
+  footer?: React.ReactNode;
 };
 
 // 08 My Queue / 07 Session Board header card, first used by the interim session
 // screen (30): tile, name, times, badge; a progress bar (done : waiting : booked
 // not yet seen : free) and the Done / Waiting / Booked tiles.
-function SessionSummary({ part, title, lines, badge, done, waiting, booked, limit, labels, action }: SessionSummaryProps) {
+function SessionSummary({ part, title, lines, badge, done, waiting, booked, limit, labels, footer }: SessionSummaryProps) {
   const capacity = Math.max(limit ?? booked, booked, 1);
   const pending = Math.max(booked - done - waiting, 0);
   const free = Math.max(capacity - booked, 0);
@@ -64,7 +65,12 @@ function SessionSummary({ part, title, lines, badge, done, waiting, booked, limi
           dot="bg-primary"
         />
       </View>
-      {action ? <View className="flex-row justify-end">{action}</View> : null}
+      {footer ? (
+        <>
+          <Divider />
+          {footer}
+        </>
+      ) : null}
     </View>
   );
 }

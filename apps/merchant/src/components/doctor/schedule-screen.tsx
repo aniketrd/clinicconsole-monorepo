@@ -2,20 +2,31 @@ import { router, type Href } from "expo-router";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { dayMonth, hhmm, shortDay, timeRange, weekdayNames } from "@/components/doctor/doctor-format";
 import { SessionStatusBadge } from "@/components/doctor/session-status-badge";
-import { Moon, Sun, Sunset, type LucideIcon } from "@/components/icons";
+import {
+  ChevronRight,
+  CircleX,
+  Clock,
+  EllipsisVertical,
+  Moon,
+  RotateCcw,
+  Sun,
+  Sunset,
+  Ticket,
+  type LucideIcon,
+} from "@/components/icons";
 import { AppHeader } from "@/components/ui/app-header";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { DaySessionCard, DaySessionTimes } from "@/components/ui/day-session-card";
 import { Divider } from "@/components/ui/divider";
-import { EditButton } from "@/components/ui/edit-button";
 import { Icon } from "@/components/ui/icon";
-import { PressableScale } from "@/components/ui/pressable-scale";
+import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
@@ -58,12 +69,12 @@ function duration(t: TFunction, minutes: number) {
   return m === 0 ? t("block.hours", { count: h }) : t("block.hoursMinutes", { h, m });
 }
 
-const changeDayHref = (date: string, query: string) => `/schedule/day?date=${date}&${query}` as Href;
+const addHref = (date: string, part: Part) => `/schedule/day?date=${date}&add=${part}` as Href;
 
 // 29 Schedule (the doctor's own tab): 7 days back to the end of the booking window.
-// A session card opens its details (30); its pencil opens 22 while it can change.
-// A part with no session on today or later is a greyed card whose pencil adds one
-// (22). The weekly rows' pencils open 21 (DESIGN.md "Pencil vs chevron").
+// A session card opens its details (30); its ⋮ menu (29d) lists only the changes that
+// apply and opens 22 on that option. A part with no session on today or later is a
+// greyed card (chevron) that opens 22 to add one; a weekly row opens 21.
 export function ScheduleScreen({ doctorId }: { doctorId: string }) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
@@ -76,12 +87,20 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
   const last = tz && hospital.data ? hospitalDay(tz, hospital.data.booking_window_days) : undefined;
   const sessions = useDoctorSessions(doctorId, first, last);
   const [day, setDay] = useState<string | null>(null);
+  // Tapping the title goes back to Today and scrolls the strip to it.
+  const [toToday, setToToday] = useState(0);
+  const backToToday = () => {
+    setDay(null);
+    setToToday((count) => count + 1);
+  };
 
   const header = (
     <AppHeader
       variant="tab"
       hospitalName={member?.hospital_name}
       title={t("schedule.title")}
+      onTitlePress={backToToday}
+      titleHint={t("schedule.backToToday")}
       aside={doctor.data?.chamber ? t("doctor.chamber", { chamber: doctor.data.chamber }) : undefined}
       userName={member?.hospital_name}
     />
@@ -146,7 +165,7 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
         contentContainerClassName="gap-4 px-4 pb-8 pt-2"
         refreshControl={<RefreshControl refreshing={sessions.isRefetching} onRefresh={refetch} />}
       >
-        <DateChipStrip days={chips} value={selected} onChange={setDay} scrollTo={today} />
+        <DateChipStrip days={chips} value={selected} onChange={setDay} scrollTo={today} scrollNonce={toToday} />
 
         <View className="gap-2">
           <View className="flex-row items-center justify-between gap-3">
@@ -234,7 +253,6 @@ function ScheduleSession({
     caption = [t(isToday ? "schedule.changedToday" : "changeDay.changedBefore"), shift].filter(Boolean).join(" · ");
   }
 
-  const editable = canChange(session, timeZone);
   return (
     <DaySessionCard
       part={part}
@@ -252,23 +270,15 @@ function ScheduleSession({
       onPress={() => router.push(`/schedule/view/${session.id}` as Href)}
       accessibilityLabel={t(`parts.${part}`)}
       accessibilityHint={t("schedule.openSession")}
-      trailing={
-        editable ? (
-          <EditButton
-            size="sm"
-            label={t("schedule.editSession", { part: t(`parts.${part}`) })}
-            onPress={() => router.push(changeDayHref(session.session_date, `session=${session.id}`))}
-          />
-        ) : undefined
-      }
+      trailing={canChange(session, timeZone) ? <SessionMenu session={session} /> : undefined}
     />
   );
 }
 
-// A part with no session on this date: greyed, and its pencil (or the card) adds one.
+// A part with no session on this date: greyed; the card opens 22 to add one.
 function EmptyPart({ part, date }: { part: Part; date: string }) {
   const { t } = useTranslation();
-  const add = () => router.push(changeDayHref(date, `add=${part}`));
+  const add = () => router.push(addHref(date, part));
   return (
     <DaySessionCard
       part={part}
@@ -279,7 +289,7 @@ function EmptyPart({ part, date }: { part: Part; date: string }) {
       onPress={add}
       accessibilityLabel={`${t(`parts.${part}`)}, ${t("changeDay.notScheduled")}`}
       accessibilityHint={t("changeDay.tapToAdd")}
-      trailing={<EditButton size="sm" label={t("schedule.addSession", { part: t(`parts.${part}`) })} onPress={add} />}
+      trailing={<Icon as={ChevronRight} size="lg" className="text-muted-foreground" />}
     />
   );
 }
@@ -307,8 +317,60 @@ function WeeklyRow({ part, block, divider }: { part: Part; block?: Block; divide
             ? `${daysLabel(t, block.weekdays)} · ${timeRange(block.start_time, block.end_time)}`
             : t("schedule.notSet")}
         </Text>
-        <EditButton size="sm" label={t("schedule.editPart", { part: name })} onPress={open} />
+        <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
       </PressableScale>
     </>
+  );
+}
+
+type MenuOption = { key: string; icon: LucideIcon; label: string; destructive?: boolean };
+
+// 29d: ⋮ beside the badge. Only what applies: upcoming → time, limit, cancel; live or
+// paused → end time, limit; cancelled and not over → restore. Each opens 22 on it.
+function SessionMenu({ session }: { session: DaySession }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const part = t(`parts.${partOf(session)}`);
+  const running = session.status === "live" || session.status === "paused";
+  const options: MenuOption[] =
+    session.status === "cancelled"
+      ? [{ key: "restore", icon: RotateCcw, label: t("changeDay.optRestore") }]
+      : [
+          { key: "time", icon: Clock, label: t(running ? "changeDay.optEndTime" : "changeDay.optTime") },
+          { key: "limit", icon: Ticket, label: t("changeDay.optLimit") },
+          ...(running ? [] : [{ key: "cancel", icon: CircleX, label: t("schedule.cancelThisDate"), destructive: true }]),
+        ];
+  const go = (option: string) =>
+    router.push(`/schedule/day?date=${session.session_date}&session=${session.id}&option=${option}` as Href);
+
+  return (
+    <Menu
+      placement="bottom right"
+      offset={6}
+      isOpen={open}
+      onOpen={() => setOpen(true)}
+      onClose={() => setOpen(false)}
+      trigger={(triggerProps) => (
+        <Pressable
+          {...triggerProps}
+          hitSlop={HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={t("schedule.sessionOptions", { part })}
+          className={`-mr-1.5 h-8 w-8 items-center justify-center rounded-full ${open ? "bg-tonal" : ""}`}
+        >
+          <Icon as={EllipsisVertical} size="lg" className="text-muted-foreground" />
+        </Pressable>
+      )}
+    >
+      {options.flatMap((option) => [
+        ...(option.destructive ? [<MenuSeparator key={`${option.key}-line`} />] : []),
+        <MenuItem key={option.key} textValue={option.label} onPress={() => go(option.key)}>
+          <Icon as={option.icon} className={`h-5 w-5 ${option.destructive ? "text-rose-foreground" : "text-strong"}`} />
+          <Text variant="body" className={option.destructive ? "text-rose-foreground" : "text-foreground"}>
+            {option.label}
+          </Text>
+        </MenuItem>,
+      ])}
+    </Menu>
   );
 }

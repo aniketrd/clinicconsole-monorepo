@@ -95,6 +95,16 @@ const freshAdd = (part: Part): AddPlan => ({
   limit: null,
   lastLimit: DEFAULT_LIMIT,
 });
+// The ⋮ menu's option, if it applies to this session's state.
+function optionFor(session: DaySession, option: string | undefined): Kind | undefined {
+  const allowed: Kind[] =
+    session.status === "cancelled"
+      ? ["restore"]
+      : session.status === "live" || session.status === "paused"
+        ? ["time", "limit"]
+        : ["time", "limit", "cancel"];
+  return allowed.find((kind) => kind === option);
+}
 // A session that can still take patients moved into it.
 const takesPatients = (session: DaySession) => session.status !== "ended" && session.status !== "cancelled";
 
@@ -131,9 +141,11 @@ type ChangeDayProps = {
   initialDate?: string;
   initialSession?: string;
   initialAdd?: string;
+  // From 29's ⋮ menu: the option to start the tapped session on (time, limit, cancel, restore).
+  initialOption?: string;
 };
 
-export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }: ChangeDayProps) {
+export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd, initialOption }: ChangeDayProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const doctor = useDoctor(doctorId);
@@ -147,6 +159,8 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
 
   const [day, setDay] = useState<string | null>(initialDate ?? null);
   const [plans, setPlans] = useState<Record<string, Plan>>({});
+  // The ⋮ menu's option applies until the date changes.
+  const [seedDropped, setSeedDropped] = useState(false);
   const startAdd = PARTS.find((part) => part === initialAdd);
   const [adds, setAdds] = useState<Partial<Record<Part, AddPlan>>>(
     startAdd ? { [startAdd]: { ...freshAdd(startAdd), on: true } } : {},
@@ -183,17 +197,22 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
   const nowMinutes = selected === today ? toMinutes(hospitalTime(tz)) : -1;
   const all = sessions.data ?? [];
   const daySessions = all.filter((session) => session.session_date === selected);
-  const changes = daySessions.filter((session) => counts(session, plans[session.id]));
   // Parts with no session on today or later: a Not scheduled card each (22b).
   const missing =
     sessions.data && !past ? PARTS.filter((part) => !daySessions.some((session) => partOf(session) === part)) : [];
   const tapped = daySessions.find((session) => session.id === initialSession && editable(session, tz));
   const tappedAdd = startAdd && missing.includes(startAdd) ? addKey(startAdd) : null;
   const openNow = openId === undefined ? (tapped?.id ?? tappedAdd) : openId;
+  const seedKind = tapped ? optionFor(tapped, initialOption) : undefined;
+  const allPlans: Record<string, Plan> =
+    !seedDropped && tapped && seedKind && !plans[tapped.id]
+      ? { ...plans, [tapped.id]: { ...fresh(tapped), kind: seedKind } }
+      : plans;
+  const changes = daySessions.filter((session) => counts(session, allPlans[session.id]));
   const added = missing.filter((part) => adds[part]?.on);
   const invalid =
     daySessions.some((session) => {
-      const plan = plans[session.id];
+      const plan = allPlans[session.id];
       return (
         plan?.kind === "time" && (plan.end <= plan.start || (isRunning(session) && plan.end <= nowMinutes))
       );
@@ -224,6 +243,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
     // Changes are per date: a new date starts clean.
     setDay(key);
     setPlans({});
+    setSeedDropped(true);
     setAdds({});
     setMoves({});
     setOpenId(null);
@@ -231,7 +251,10 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
   };
 
   const setPlan = (session: DaySession, patch: Partial<Plan>) =>
-    setPlans((current) => ({ ...current, [session.id]: { ...(current[session.id] ?? fresh(session)), ...patch } }));
+    setPlans((current) => ({
+      ...current,
+      [session.id]: { ...(current[session.id] ?? allPlans[session.id] ?? fresh(session)), ...patch },
+    }));
   const setAdd = (part: Part, patch: Partial<AddPlan>) =>
     setAdds((current) => ({ ...current, [part]: { ...(current[part] ?? freshAdd(part)), ...patch } }));
 
@@ -242,7 +265,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
       (other) =>
         other.id !== session.id &&
         takesPatients(other) &&
-        plans[other.id]?.kind !== "cancel" &&
+        allPlans[other.id]?.kind !== "cancel" &&
         (other.session_date > session.session_date ||
           (other.session_date === session.session_date && other.start_time > session.start_time)),
     );
@@ -278,7 +301,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
         };
       }),
       ...changes.map((session): Step => {
-        const plan = plans[session.id];
+        const plan = allPlans[session.id];
         let run: () => Promise<unknown>;
         if (plan.kind === "restore") {
           run = () => callRpc("session_restore_day", { p_session: session.id });
@@ -340,7 +363,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
     .join(" · ");
 
   const cancelledWithPatients = daySessions.filter(
-    (session) => plans[session.id]?.kind === "cancel" && session.booked > 0,
+    (session) => allPlans[session.id]?.kind === "cancel" && session.booked > 0,
   );
 
   return (
@@ -455,7 +478,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd }:
               <SessionChange
                 key={session.id}
                 session={session}
-                plan={plans[session.id]}
+                plan={allPlans[session.id]}
                 canEdit={editable(session, tz)}
                 timeZone={tz}
                 nowMinutes={nowMinutes}

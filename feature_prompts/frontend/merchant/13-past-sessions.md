@@ -189,3 +189,26 @@ Built on branch `plan-13-past-sessions`, on top of plan 12.
 ## Remaining
 
 The Plan 13 checks in `TODO.md`; set Status: done once they pass.
+
+## Change after review: chevrons, no pencils (user, 13 Nov 2026)
+
+The round pencil buttons looked too heavy. This replaces every pencil decision above:
+- **Each card or row has one destination, marked with a muted chevron** (DESIGN.md "Chevron"):
+  - 29: session card → 30; Not scheduled card → 22 Add Session; weekly row → 21.
+  - 20: profile card → 20b (the pencil button is gone); part cards → 21 (chevron level with the part name).
+  - 30: Edit becomes a "Change this session ›" row under a divider in the session card. It shows only while the session can change and opens 22.
+- **Removed:** `EditButton` (`ui/edit-button`), the `schedule.editSession`, `addSession` and `editPart` strings, and `sessionView.edit`.
+- **Added:** the `sessionView.changeSession` string. `SessionSummary`'s `action` slot becomes `footer`.
+- **Design:** 20, 29, 29b, 29c and 30 re-drawn, and the PNGs copied. DESIGN.md's "Pencil vs chevron" row is now "Chevron".
+
+## Change after review: ⋮ menu on 29's session cards (user, 13 Nov 2026)
+
+On the Schedule page, changing a session is a main job, so it gets quicker access than two levels deep:
+- **The ⋮ menu:**
+  - A vertical ⋮ sits beside the badge on cards that can still change. The card itself still opens 30. Cards that can't change show no icon.
+  - The menu lists only what applies: upcoming → Change time, Change token limit, Cancel this date (rose, after a divider); live or paused → Change end time, Change token limit; cancelled and not over → Restore session.
+  - Each item opens `/schedule/day?date=&session=&option=<time|limit|cancel|restore>`, and 22 preselects that option. It is only a plan, so nothing changes until Apply.
+- **Built with gluestack's `Menu`** (already installed), restyled in the component: a white card, 16 radius, `shadow-card`, 44pt rows; it enters at 0.95 scale over 160ms and exits in 120ms.
+- **New strings:** `schedule.cancelThisDate` and `schedule.sessionOptions`. **New icon:** `EllipsisVertical`.
+- **Design:** 29, 29b and 29c redrawn, plus the new 29d (menu open). DESIGN.md gains a "Menu (⋮)" row (mobile and web).
+- **Back to Today** (user, 13 Nov 2026): tapping the "Schedule" title selects Today and scrolls the date strip back to it, animated. This adds `AppHeader` tab `onTitlePress`/`titleHint`, `DateChipStrip` `scrollNonce`, and the string `schedule.backToToday`.

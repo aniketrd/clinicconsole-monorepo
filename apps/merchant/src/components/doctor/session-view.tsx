@@ -4,12 +4,12 @@ import { View } from "react-native";
 
 import { dayDate, timeRange } from "@/components/doctor/doctor-format";
 import { SessionStatusBadge } from "@/components/doctor/session-status-badge";
-import { Clock, Pencil } from "@/components/icons";
+import { ChevronRight, Clock } from "@/components/icons";
 import { InnerScreen } from "@/components/staff/inner-screen";
-import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { HIT_SLOP } from "@/components/ui/pressable-scale";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -18,8 +18,8 @@ import { canChange, partOf, useDaySession, useDoctor, useHospitalSchedule } from
 import { errorMessage } from "@/lib/error-message";
 import { formatDate } from "@/lib/format-date";
 
-// 30 Session (interim, plan 13): the session card from 08 with Edit (→ 22 while it
-// can change), then a placeholder until the queue plan builds 07/08 here.
+// 30 Session (interim, plan 13): the session card from 08 with "Change this session ›"
+// (→ 22 while it can change), then a placeholder until the queue plan builds 07/08 here.
 export function SessionView({ doctorId, sessionId }: { doctorId: string; sessionId: string }) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
@@ -81,17 +81,17 @@ export function SessionView({ doctorId, sessionId }: { doctorId: string; session
         booked={data.booked}
         limit={data.token_limit}
         labels={{ done: t("sessionView.done"), waiting: t("sessionView.waiting"), booked: t("sessionView.booked") }}
-        action={
+        footer={
           canChange(data, tz) ? (
-            <Button
-              variant="tonal"
-              size="sm"
-              hitSlop={HIT_SLOP}
+            <PressableScale
+              pressedScale={0.98}
+              accessibilityRole="button"
               onPress={() => router.push(`/schedule/day?date=${data.session_date}&session=${data.id}` as Href)}
+              className="min-h-11 flex-row items-center justify-between gap-3"
             >
-              <ButtonIcon as={Pencil} />
-              <ButtonText>{t("sessionView.edit")}</ButtonText>
-            </Button>
+              <Text variant="row-title">{t("sessionView.changeSession")}</Text>
+              <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
+            </PressableScale>
           ) : undefined
         }
       />

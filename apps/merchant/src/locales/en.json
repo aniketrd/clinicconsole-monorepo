@@ -566,9 +566,9 @@
     "notSet": "Not set",
     "yesterday": "Yesterday",
     "openSession": "Opens the session",
-    "editSession": "Change {{part}} on this date",
-    "addSession": "Add {{part}} on this date",
-    "editPart": "Edit {{part}} weekly"
+    "cancelThisDate": "Cancel this date",
+    "sessionOptions": "{{part}} options",
+    "backToToday": "Goes back to today"
   },
   "sessionView": {
     "title": "Session",
@@ -576,10 +576,10 @@
     "done": "Done",
     "waiting": "Waiting",
     "booked": "Booked",
-    "edit": "Edit",
     "soonTitle": "Queue coming soon",
     "soonBody": "Check-in, call next and the patient list for this session arrive in a later update.",
-    "notFound": "This session isn’t available."
+    "notFound": "This session isn’t available.",
+    "changeSession": "Change this session"
   },
   "account": {
     "title": "Account"

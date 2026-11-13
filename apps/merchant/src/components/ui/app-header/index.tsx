@@ -76,6 +76,9 @@ type AppHeaderProps = {
       userName?: string;
       onLanguagePress?: () => void;
       onAvatarPress?: () => void;
+      // Tapping the title (29: back to Today).
+      onTitlePress?: () => void;
+      titleHint?: string;
     }
   | {
       variant: 'inner';
@@ -159,9 +162,23 @@ function AppHeader(props: AppHeaderProps) {
         <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
       </View>
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
-          {props.title}
-        </Text>
+        {props.onTitlePress ? (
+          <Pressable
+            onPress={props.onTitlePress}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityHint={props.titleHint}
+            className="shrink"
+          >
+            <Text variant="page-title" numberOfLines={1} accessibilityRole="header">
+              {props.title}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
+            {props.title}
+          </Text>
+        )}
         {props.aside ? (
           <Text variant="caption" className="text-muted-foreground">
             {props.aside}
