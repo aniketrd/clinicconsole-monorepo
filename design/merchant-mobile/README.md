@@ -104,7 +104,8 @@ ArogyaSetu React Mobile App - Design/
 ### Schedules, staff, settings
 | # | Screen | Tab |
 | --- | --- | --- |
-| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening (→ 21), Change a Day | Staff (from 25c); Account → My doctor profile |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening (→ 21), Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
+| 20d | Doctor's days (staff): doctor card + the same day view as 29 (no weekly rows) | Staff (from 20) |
 | 20b | Edit Doctor (name, read-only email, specialty, qualification, reg. no., chamber) | Staff / Schedule |
 | 20c | Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session: days, times, token limit, Delete Session | Staff / Schedule |

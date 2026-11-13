@@ -20,7 +20,7 @@ import { formatDate } from "@/lib/format-date";
 
 // 30 Session (interim, plan 13): the session card from 08 with "Change this session ›"
 // (→ 22 while it can change), then a placeholder until the queue plan builds 07/08 here.
-export function SessionView({ doctorId, sessionId }: { doctorId: string; sessionId: string }) {
+export function SessionView({ doctorId, sessionId, base }: { doctorId: string; sessionId: string; base: string }) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const session = useDaySession(sessionId);
@@ -86,7 +86,7 @@ export function SessionView({ doctorId, sessionId }: { doctorId: string; session
             <PressableScale
               pressedScale={0.98}
               accessibilityRole="button"
-              onPress={() => router.push(`/schedule/day?date=${data.session_date}&session=${data.id}` as Href)}
+              onPress={() => router.push(`${base}/day?date=${data.session_date}&session=${data.id}` as Href)}
               className="min-h-11 flex-row items-center justify-between gap-3"
             >
               <Text variant="row-title">{t("sessionView.changeSession")}</Text>

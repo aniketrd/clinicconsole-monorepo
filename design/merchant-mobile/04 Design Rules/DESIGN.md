@@ -301,7 +301,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 17 | Checkout + follow-up | Today |
 | 18 | End Session | My queue |
 | 19, 19b, 19c | Patient: view, new, edit | Patients |
-| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Change a Day | Staff (from 25c); Account → My doctor profile |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
+| 20d | Doctor's days (staff): the day view of 29 under a back header and the doctor card | Staff (from 20) |
 | 20b, 20c | Edit Doctor; Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session (days, times, token limit, Delete Session) | Staff / Schedule |
 | 22 | Change a Day (per-session change; move or cancel booked patients) | Staff / Schedule |

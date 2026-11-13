@@ -448,7 +448,6 @@
     "notSet": "Not set · Tap to add days and times",
     "tokenLimitA11y_one": "{{count}} token",
     "tokenLimitA11y_other": "{{count}} tokens",
-    "changeDay": "Change a Day",
     "badgeCancelled": "Cancelled",
     "badgeNewTime": "New Time",
     "editTitle": "Edit Doctor",
@@ -457,7 +456,8 @@
     "chooseSpecialty": "Choose a specialty",
     "specialtyName": "Specialty name",
     "specialtyNameRequired": "Enter the specialty name.",
-    "badgeTimePassed": "Time passed"
+    "badgeTimePassed": "Time passed",
+    "schedule": "Schedule"
   },
   "block": {
     "title": "{{part}} Session",

@@ -36,7 +36,7 @@ type DoctorScreenProps = {
 };
 
 // 20 Doctor: profile card (→ 20b), late-arrival gap, the three weekly parts
-// (→ 21) and Change a Day (→ 22), Save after the content. Chevrons mark each link.
+// (→ 21) and Schedule (→ 20d for staff, 29 for the doctor), Save after the content.
 export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
   const { t } = useTranslation();
   const { member } = useCurrentMember();
@@ -179,9 +179,9 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
       </View>
 
       <View className="gap-2">
-        <Button variant="tonal" size="dock" onPress={() => router.push(`${base}/day` as Href)}>
+        <Button variant="tonal" size="dock" onPress={() => (base === "/schedule" ? router.navigate("/schedule" as Href) : router.push(`${base}/schedule` as Href))}>
           <ButtonIcon as={CalendarClock} />
-          <ButtonText>{t("doctor.changeDay")}</ButtonText>
+          <ButtonText>{t("doctor.schedule")}</ButtonText>
         </Button>
       </View>
 

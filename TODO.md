@@ -180,3 +180,16 @@ Plan: [13-past-sessions.md](feature_prompts/frontend/merchant/13-past-sessions.m
 
 **As `owner@`, Doctor (20)**
 - [ ] No "Changes to one day"; each part card has a pencil at the top right opening 21.
+
+## Plan 14 · Staff see a doctor's days: manual check
+
+Plan: [14-staff-doctor-day-view.md](feature_prompts/frontend/merchant/14-staff-doctor-day-view.md). Report what failed, or "all passed".
+
+**As `owner@`**
+- [ ] Staff → Meera → Doctor: the button above Save reads Schedule and opens her days (doctor card, date strip with history, day cards).
+- [ ] A session card opens Session; "Change this session" opens Change a Day; Back returns to the day view.
+- [ ] A ⋮ item (e.g. Change time) opens Change a Day with that option chosen; Apply works for staff.
+- [ ] A greyed Not scheduled card opens Change a Day with Add Session.
+
+**As `meera@`**
+- [ ] Schedule tab unchanged (title → Today, weekly rows); her own Doctor screen's Schedule button returns to the Schedule tab.
