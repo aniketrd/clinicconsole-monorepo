@@ -100,6 +100,21 @@ select tests.block('x', '{1,2,3,4,5,6,7}', '14:00', '15:00', 'admin', (select id
 select is((select count(*)::int from public.sessions where doctor_id = tests.id('d1') and session_date = (select v from t12 where k = 'free1')::date and name = 'afternoon'), 1, 'a weekly part doesn''t add a second session where one was added');
 select is((select start_time from public.sessions where id = tests.id('s_add')), '14:00'::time, 'and the added session keeps its times');
 
+-- A session can change until its end time, never after (plan 13)
+insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, name, status)
+values (tests.id('a'), tests.id('d1'), private.hospital_today(tests.id('a')) - 1, '06:30', '07:00', 'morning', 'scheduled')
+returning tests.put('s_missed', id);
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '06:30', '07:30')$$, tests.id('s_missed'))), 'invalid_date', 'a session whose end has passed can''t change');
+select is(tests.as_key('admin', format('select public.session_cancel_day(%L)', tests.id('s_missed'))), 'invalid_date', 'and can''t be cancelled');
+insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, name, status, token_limit)
+values (tests.id('a'), tests.id('d1'), private.hospital_today(tests.id('a')), '00:05', '23:55', 'evening', 'live', 10)
+returning tests.put('s_live', id);
+select is(tests.as_key('admin', format($$select (public.session_change_day(%L, '00:05', '23:58', 12::smallint)).end_time$$, tests.id('s_live'))), '23:58:00', 'a live session''s end and limit can change');
+select is((select status::text from public.sessions where id = tests.id('s_live')), 'live', 'and it stays live');
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '00:10', '23:58')$$, tests.id('s_live'))), 'invalid_times', 'a live session keeps its start');
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '00:05', '00:06')$$, tests.id('s_live'))), 'invalid_date', 'a live session''s new end must be ahead');
+select is(tests.as_key('staff', format($$select public.session_change_day(%L, '00:05', '23:57')$$, tests.id('s_live'))), 'not_allowed', 'staff can''t change a live session');
+
 -- Jobs
 insert into private.rate_limits values (tests.id('owner'), 'old', '2020-01-01', 1, '2020-01-01');
 select private.job_rate_limit_cleanup();
