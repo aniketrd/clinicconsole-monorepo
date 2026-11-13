@@ -71,6 +71,50 @@ select tests.as_key('admin', format($q$select public.doctor_update(%L, '{"full_n
 select is((select m.full_name from public.hospital_members m join public.doctors d on d.member_id = m.id where d.id = tests.id('d1')), 'Dr. Renamed', 'a doctor''s new name renames their staff record');
 select is(tests.as_key('doctor', format($q$select (public.doctor_update(%L, '{"chamber": "7"}')).chamber$q$, tests.id('d1'))), '7', 'the doctor edits their own details');
 
+-- Restore a cancelled session and add one for a single date (plan 12)
+create temp table t12 (k text primary key, v text);
+insert into t12 select 'tok_off', next_token::text from public.sessions where id = tests.id('s_off');
+select is(tests.as_key('staff', format('select public.session_restore_day(%L)', tests.id('s_off'))), 'not_allowed', 'staff can''t restore a session');
+select is(tests.as_key('admin', format('select (public.session_restore_day(%L)).status', tests.id('s_off'))), 'scheduled', 'a cancelled session can be restored');
+select ok((select is_custom and not auto_cancelled and cancel_note is null from public.sessions where id = tests.id('s_off')), 'a restored session is a one-date change with no cancel note');
+select is((select next_token::text from public.sessions where id = tests.id('s_off')), (select v from t12 where k = 'tok_off'), 'restoring keeps the token counter');
+select is(tests.as_key('admin', format('select public.session_restore_day(%L)', tests.id('s_off'))), 'status_changed', 'only a cancelled session can be restored');
+insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, name, status)
+values (tests.id('a'), tests.id('d1'), private.hospital_today(tests.id('a')) - 1, '05:00', '06:00', 'morning', 'cancelled')
+returning tests.put('s_past', id);
+select is(tests.as_key('admin', format('select public.session_restore_day(%L)', tests.id('s_past'))), 'invalid_date', 'a session that is over can''t be restored');
+
+insert into t12 select 'free1', (select min(d)::date::text from generate_series(private.hospital_today(tests.id('a')) + 1, private.hospital_today(tests.id('a')) + 10, interval '1 day') d
+  where not exists (select 1 from public.sessions s where s.doctor_id = tests.id('d1') and s.session_date = d::date and s.name = 'afternoon'));
+insert into t12 select 'free2', (select min(d)::date::text from generate_series((select v from t12 where k = 'free1')::date + 1, private.hospital_today(tests.id('a')) + 12, interval '1 day') d
+  where not exists (select 1 from public.sessions s where s.doctor_id = tests.id('d1') and s.session_date = d::date and s.name = 'afternoon'));
+select tests.put('s_add', tests.as_key('admin', format($q$select (public.session_add_day(%L, %L::date, 'afternoon', '14:00', '16:00', 20::smallint)).id$q$, tests.id('d1'), (select v from t12 where k = 'free1')))::uuid);
+select ok((select block_id is null and is_custom and token_limit = 20 and status = 'scheduled' from public.sessions where id = tests.id('s_add')), 'a session can be added for one date');
+select is(tests.as_key('admin', format($q$select public.session_add_day(%L, %L::date, 'afternoon', '15:00', '16:00')$q$, tests.id('d1'), (select v from t12 where k = 'free1'))), 'session_exists', 'one session per part per date');
+select is(tests.as_key('admin', format($q$select public.session_add_day(%L, %L::date, 'afternoon', '16:00', '19:00')$q$, tests.id('d1'), (select v from t12 where k = 'free2'))), 'session_overlap', 'an added session can''t overlap another');
+select is(tests.as_key('admin', format($q$select public.session_add_day(%L, %L::date, 'night', '14:00', '15:00')$q$, tests.id('d1'), (select v from t12 where k = 'free2'))), 'invalid_part', 'an added session needs a fixed part');
+select is(tests.as_key('admin', format($q$select public.session_add_day(%L, %L::date, 'afternoon', '14:00', '15:00')$q$, tests.id('d1'), private.hospital_today(tests.id('a')) + 40)), 'invalid_date', 'only dates in the booking window');
+select is(tests.as_key('staff', format($q$select public.session_add_day(%L, %L::date, 'afternoon', '14:00', '15:00')$q$, tests.id('d1'), (select v from t12 where k = 'free2'))), 'not_allowed', 'staff can''t add a session');
+select ok(tests.as_key('doctor', format($q$select (public.session_add_day(%L, %L::date, 'afternoon', '14:00', '15:00')).id$q$, tests.id('d1'), (select v from t12 where k = 'free2'))) ~ '^[0-9a-f-]{36}$', 'the doctor adds a session for themselves');
+select tests.block('x', '{1,2,3,4,5,6,7}', '14:00', '15:00', 'admin', (select id from public.schedule_blocks where doctor_id = tests.id('d1') and name = 'afternoon' and is_active));
+select is((select count(*)::int from public.sessions where doctor_id = tests.id('d1') and session_date = (select v from t12 where k = 'free1')::date and name = 'afternoon'), 1, 'a weekly part doesn''t add a second session where one was added');
+select is((select start_time from public.sessions where id = tests.id('s_add')), '14:00'::time, 'and the added session keeps its times');
+
+-- A session can change until its end time, never after (plan 13)
+insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, name, status)
+values (tests.id('a'), tests.id('d1'), private.hospital_today(tests.id('a')) - 1, '06:30', '07:00', 'morning', 'scheduled')
+returning tests.put('s_missed', id);
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '06:30', '07:30')$$, tests.id('s_missed'))), 'invalid_date', 'a session whose end has passed can''t change');
+select is(tests.as_key('admin', format('select public.session_cancel_day(%L)', tests.id('s_missed'))), 'invalid_date', 'and can''t be cancelled');
+insert into public.sessions (hospital_id, doctor_id, session_date, start_time, end_time, name, status, token_limit)
+values (tests.id('a'), tests.id('d1'), private.hospital_today(tests.id('a')), '00:05', '23:55', 'evening', 'live', 10)
+returning tests.put('s_live', id);
+select is(tests.as_key('admin', format($$select (public.session_change_day(%L, '00:05', '23:58', 12::smallint)).end_time$$, tests.id('s_live'))), '23:58:00', 'a live session''s end and limit can change');
+select is((select status::text from public.sessions where id = tests.id('s_live')), 'live', 'and it stays live');
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '00:10', '23:58')$$, tests.id('s_live'))), 'invalid_times', 'a live session keeps its start');
+select is(tests.as_key('admin', format($$select public.session_change_day(%L, '00:05', '00:06')$$, tests.id('s_live'))), 'invalid_date', 'a live session''s new end must be ahead');
+select is(tests.as_key('staff', format($$select public.session_change_day(%L, '00:05', '23:57')$$, tests.id('s_live'))), 'not_allowed', 'staff can''t change a live session');
+
 -- Jobs
 insert into private.rate_limits values (tests.id('owner'), 'old', '2020-01-01', 1, '2020-01-01');
 select private.job_rate_limit_cleanup();

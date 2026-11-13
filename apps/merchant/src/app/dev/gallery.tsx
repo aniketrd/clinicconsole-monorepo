@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   UserPlus,
   UserRound,
+  X,
 } from "@/components/icons";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
@@ -424,6 +425,12 @@ export default function DesignSystemGallery() {
               times={<DaySessionTimes range="09:00 – 13:00" open />}
               count="12/35"
               open
+              action={
+                <Button variant="tonal" size="sm">
+                  <ButtonIcon as={X} />
+                  <ButtonText>{t("changeDay.close")}</ButtonText>
+                </Button>
+              }
             >
               <RadioList
                 label={t("parts.morning")}
@@ -443,6 +450,8 @@ export default function DesignSystemGallery() {
               times={<DaySessionTimes range="18:00 – 20:30" old="17:00" />}
               count="5/25"
               caption={t("changeDay.changedBefore")}
+              onPress={() => {}}
+              accessibilityHint={t("changeDay.tapToChange")}
             />
           </Section>
 

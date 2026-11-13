@@ -217,7 +217,10 @@
     "unknown": "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
     "unknown_field": "तुम्ही लिहिलेली माहिती तपासा.",
     "invalid_part": "सकाळ, दुपार किंवा संध्याकाळ निवडा.",
-    "part_exists": "हे सत्र आधीच आहे. तेच बदला."
+    "part_exists": "हे सत्र आधीच आहे. तेच बदला.",
+    "session_exists": "या तारखेला या भागाचे सत्र आधीच आहे.",
+    "session_overlap": "या वेळा त्या दिवशीच्या दुसऱ्या सत्राच्या वेळेत येतात.",
+    "invalid_date": "ही तारीख आता बदलता येत नाही."
   },
   "token": {
     "label": "टोकन",
@@ -445,15 +448,7 @@
     "notSet": "ठरले नाही · दिवस आणि वेळ जोडण्यासाठी टॅप करा",
     "tokenLimitA11y_one": "{{count}} टोकन",
     "tokenLimitA11y_other": "{{count}} टोकन",
-    "dayChanges": "एका दिवसाचे बदल",
-    "noDayChanges": "पुढे कोणतेही बदल नाहीत.",
     "changeDay": "एक दिवस बदला",
-    "partCancelled": "{{part}} रद्द",
-    "partNewTime": "{{part}} नवीन वेळ",
-    "rescheduledCount_one": "{{count}} दुसऱ्या वेळी",
-    "rescheduledCount_other": "{{count}} दुसऱ्या वेळी",
-    "cancelledCount_one": "{{count}} रद्द",
-    "cancelledCount_other": "{{count}} रद्द",
     "badgeCancelled": "रद्द",
     "badgeNewTime": "नवीन वेळ",
     "editTitle": "डॉक्टर बदला",
@@ -461,7 +456,8 @@
     "emailLater": "ईमेल बदलणे पुढील अपडेटमध्ये येईल.",
     "chooseSpecialty": "विशेषज्ञता निवडा",
     "specialtyName": "विशेषज्ञतेचे नाव",
-    "specialtyNameRequired": "विशेषज्ञतेचे नाव लिहा."
+    "specialtyNameRequired": "विशेषज्ञतेचे नाव लिहा.",
+    "badgeTimePassed": "वेळ संपली"
   },
   "block": {
     "title": "{{part}} सत्र",
@@ -507,7 +503,8 @@
     "optTime": "वेळ बदला",
     "optLimit": "टोकन मर्यादा बदला",
     "optionsFor": "{{part}} बदल",
-    "change": "बदला",
+    "close": "बंद करा",
+    "tapToChange": "या तारखेचे पर्याय उघडते",
     "noChange": "बदल नाही",
     "willCancel": "या तारखेसाठी रद्द",
     "startsLate": "{{d}} उशिरा सुरू",
@@ -536,7 +533,22 @@
     "reasonUnavailable": "कारण: डॉक्टर उपलब्ध नाहीत",
     "apply_one": "{{count}} बदल लागू करा",
     "apply_other": "{{count}} बदल लागू करा",
-    "applied": "बदल लागू झाले"
+    "applied": "बदल लागू झाले",
+    "optKeepCancelled": "रद्दच ठेवा",
+    "optRestore": "सत्र पुन्हा सुरू करा",
+    "restoreNote": "आधी दुसऱ्या सत्रात हलवलेले किंवा रद्द केलेले रुग्ण तिथेच राहतील.",
+    "badgeRestore": "पुन्हा सुरू",
+    "willRestore": "नवीन बुकिंगसाठी उघडेल",
+    "notScheduled": "ठरलेले नाही",
+    "tapToAdd": "या तारखेला सत्र जोडण्यासाठी टॅप करा",
+    "optNotScheduled": "ठरलेले नाही",
+    "optAdd": "सत्र जोडा",
+    "badgeNew": "नवीन",
+    "addedThisDate": "फक्त या तारखेसाठी जोडले",
+    "limitOnly": "मर्यादा {{count}}",
+    "timePassed": "सुरू झाले नाही · आता बदलता येत नाही",
+    "optEndTime": "संपण्याची वेळ बदला",
+    "endAfterNow": "संपण्याची वेळ आत्तानंतरची हवी."
   },
   "genderShort": {
     "male": "पु",
@@ -548,11 +560,28 @@
     "sessions_one": "{{count}} सत्र",
     "sessions_other": "{{count}} सत्रे",
     "noSessions": "या दिवशी सत्र नाही.",
-    "comingUp": "पुढील बदल",
-    "editWeekly": "साप्ताहिक बदला",
     "notDoctor": "रुग्णालयाने तुम्हाला डॉक्टर म्हणून जोडल्यावर तुमचे वेळापत्रक इथे दिसेल.",
     "everyDay": "दररोज",
     "changedToday": "फक्त आजसाठी बदलले",
-    "notSet": "ठरलेले नाही"
+    "notSet": "ठरलेले नाही",
+    "yesterday": "काल",
+    "openSession": "सत्र उघडते",
+    "cancelThisDate": "या तारखेला रद्द करा",
+    "sessionOptions": "{{part}} चे पर्याय",
+    "backToToday": "आजच्या दिवसावर परत जाते"
+  },
+  "sessionView": {
+    "title": "सत्र",
+    "name": "{{part}} सत्र",
+    "done": "पूर्ण",
+    "waiting": "प्रतीक्षेत",
+    "booked": "बुक",
+    "soonTitle": "रांग लवकरच येत आहे",
+    "soonBody": "या सत्राचे चेक-इन, पुढील बोलावणे आणि रुग्णांची यादी पुढच्या अपडेटमध्ये येईल.",
+    "notFound": "हे सत्र उपलब्ध नाही.",
+    "changeSession": "हे सत्र बदला"
+  },
+  "account": {
+    "title": "खाते"
   }
 }

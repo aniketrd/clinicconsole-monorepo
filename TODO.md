@@ -124,3 +124,59 @@ Plan: [10-doctors-and-schedules.md](feature_prompts/frontend/merchant/10-doctors
 
 **Languages**
 - [ ] Hindi and Marathi on 20, 20b, 21, 22 and 29 (`doctor`, `block`, `changeDay`, `schedule` in `apps/merchant/src/locales/hi.json` and `mr.json`): wording reads naturally, nothing clips.
+
+## Plan 11 · Tap a session to change it: manual check
+
+Plan: [11-tap-to-change-session.md](feature_prompts/frontend/merchant/11-tap-to-change-session.md). Report what failed, or "all passed".
+
+**As `meera@` (Schedule tab, 29)**
+- [ ] Tap an Upcoming session: Change a Day opens on that date with that session's options open.
+- [ ] Tap a Live, Ended or Cancelled session: nothing happens and it doesn't scale.
+- [ ] Pick another date chip, tap one of its sessions: 22 opens on that date.
+- [ ] Under Coming up, a New Time row opens 22 with that session open; a Cancelled row opens 22 on that date with nothing open.
+
+**In Change a Day (22), as `owner@` or `meera@`**
+- [ ] An open card has Close (X) at its bottom right; Close folds it.
+- [ ] Tapping the header (part name) of an open card folds it too.
+- [ ] Choose Change Time 18:00–21:00, Close: the folded card shows New Time and "Starts 1 hour late", and Apply reads "Apply 1 Change". Choosing No change undoes it.
+- [ ] Tapping anywhere on a closed card opens it, the same as Change.
+- [ ] While Apply is running, cards can't be opened or closed.
+
+**As `owner@`, Doctor (20)**
+- [ ] Under Changes to one day, tapping a row opens the staff Change a Day on that date (with the session open for New Time rows).
+
+## Plan 12 · Restore and add a session for one date: manual check
+
+Plan: [12-restore-and-add-day-sessions.md](feature_prompts/frontend/merchant/12-restore-and-add-day-sessions.md). Report what failed, or "all passed".
+
+**In Change a Day (22), as `owner@` or `meera@`**
+- [ ] Closed cards have no Change button; tapping a card opens it, Close folds it.
+- [ ] A cancelled session not yet over opens to Keep Cancelled / Restore Session with the note; Restore Session shows the mint Restore badge and "Reopens for new bookings"; Apply → it shows Upcoming on 29 and takes bookings again.
+- [ ] A cancelled session that is already over (today, after its end time) can't be tapped.
+- [ ] A part with no session shows "Not scheduled · Tap to add a session on this date"; Add Session 14:00–17:00 with limit 30 shows the mint New badge and, closed, "Limit 30" and "Added for this date only"; Apply → it shows on that date only (not other dates, not the weekly card).
+- [ ] Add Session at a time that overlaps another session that day → the card shows "These times overlap another session that day."
+- [ ] Restore one session and add another, then Apply: "Apply 2 Changes", both done.
+
+**As `meera@`, Schedule (29)**
+- [ ] A cancelled session not yet over can be tapped and opens 22 with Keep Cancelled / Restore Session.
+
+## Plan 13 · Past sessions, session screen, pencils: manual check
+
+Plan: [13-past-sessions.md](feature_prompts/frontend/merchant/13-past-sessions.md). Report what failed, or "all passed".
+
+**As `meera@`, Schedule (29)**
+- [ ] It opens on Today; swiping the date strip right shows 7 earlier days (Yesterday, then weekday + date); a past day's sessions are read-only, with no pencils and no Not scheduled cards.
+- [ ] No Coming up section and no Change a Day / Edit Weekly buttons.
+- [ ] A session whose end time has passed but never started shows "Time passed" and "Not started · can't be changed now", with no pencil.
+- [ ] Tapping a session card opens Session (30): card, Done / Waiting / Booked, "Queue coming soon"; Edit shows only while it can change and opens Change a Day on it.
+- [ ] A card's pencil opens Change a Day straight on that session.
+- [ ] A greyed "Not scheduled" card (card or pencil) opens Change a Day with Add Session already chosen.
+- [ ] A weekly row (or its pencil) opens that part's editor (21).
+- [ ] The avatar opens the Account placeholder (Coming soon, Sign Out).
+
+**Change a Day (22)**
+- [ ] Past days are in the strip and the calendar; their cards can't be opened.
+- [ ] A live or paused session opens to No change / Change End Time / Change Token Limit; only End shows; an end before now shows "End must be later than now." Apply changes it.
+
+**As `owner@`, Doctor (20)**
+- [ ] No "Changes to one day"; each part card has a pencil at the top right opening 21.

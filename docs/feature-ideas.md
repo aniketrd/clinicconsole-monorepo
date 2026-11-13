@@ -41,3 +41,5 @@
 - Custom session parts beyond Morning, Afternoon and Evening (several blocks per part, named by the hospital)
 - Change a staff member's or doctor's sign-in email (20b shows it read-only)
 - Choose where Change a Day reschedules booked patients (today it suggests the doctor's next open session, same day first)
+- Refuse overlapping times for Change Time and weekly edits too (plan 12 checks overlaps only when adding or restoring a session)
+- Offer to move patients back into a restored session (plan 12 reopens it empty)

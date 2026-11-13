@@ -11,7 +11,8 @@ import { WeekdayDots } from "@/components/ui/weekday-dots";
 import type { Block, Part } from "@/hooks/use-doctor";
 
 // 20 Weekly schedule: one card per part. Set up: times, token limit, days.
-// Not set: "Not set · Tap to add days and times". Either opens 21.
+// Not set: "Not set · Tap to add days and times". The card opens 21 (chevron at
+// the top right).
 export function PartCard({ part, block, onPress }: { part: Part; block: Block | undefined; onPress: () => void }) {
   const { t } = useTranslation();
   const name = t(`parts.${part}`);
@@ -27,9 +28,9 @@ export function PartCard({ part, block, onPress }: { part: Part; block: Block | 
       pressedScale={0.98}
       className="w-full gap-3 rounded-2xl bg-card px-4 py-3.5 shadow-rest"
     >
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-start gap-3">
         <SessionTile part={part} />
-        <View className="flex-1">
+        <View className="flex-1 self-center">
           <Text variant="row-title">{name}</Text>
           <Text variant="caption" className="text-muted-foreground">
             {block ? timeRange(block.start_time, block.end_time) : t("doctor.notSet")}
@@ -37,7 +38,7 @@ export function PartCard({ part, block, onPress }: { part: Part; block: Block | 
         </View>
         {block?.token_limit ? (
           <View
-            className="flex-row items-center gap-1"
+            className="flex-row items-center gap-1 self-center"
             accessible
             accessibilityLabel={t("doctor.tokenLimitA11y", { count: block.token_limit })}
           >
@@ -47,7 +48,9 @@ export function PartCard({ part, block, onPress }: { part: Part; block: Block | 
             </Text>
           </View>
         ) : null}
-        <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
+        <View className="h-7 justify-center">
+          <Icon as={ChevronRight} size="lg" className="text-muted-foreground" />
+        </View>
       </View>
       {block ? <WeekdayDots days={block.weekdays} letters={weekdayLetters(t)} names={weekdayNames(t)} /> : null}
     </PressableScale>

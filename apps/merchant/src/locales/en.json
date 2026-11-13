@@ -217,7 +217,10 @@
     "unknown": "Something went wrong. Please try again.",
     "unknown_field": "Check the details you entered.",
     "invalid_part": "Choose Morning, Afternoon or Evening.",
-    "part_exists": "This session is already set up. Edit it instead."
+    "part_exists": "This session is already set up. Edit it instead.",
+    "session_exists": "This part already has a session on this date.",
+    "session_overlap": "These times overlap another session that day.",
+    "invalid_date": "This date can no longer be changed."
   },
   "token": {
     "label": "Token",
@@ -445,15 +448,7 @@
     "notSet": "Not set · Tap to add days and times",
     "tokenLimitA11y_one": "{{count}} token",
     "tokenLimitA11y_other": "{{count}} tokens",
-    "dayChanges": "Changes to one day",
-    "noDayChanges": "No changes coming up.",
     "changeDay": "Change a Day",
-    "partCancelled": "{{part}} cancelled",
-    "partNewTime": "{{part}} new time",
-    "rescheduledCount_one": "{{count}} rescheduled",
-    "rescheduledCount_other": "{{count}} rescheduled",
-    "cancelledCount_one": "{{count}} cancelled",
-    "cancelledCount_other": "{{count}} cancelled",
     "badgeCancelled": "Cancelled",
     "badgeNewTime": "New Time",
     "editTitle": "Edit Doctor",
@@ -461,7 +456,8 @@
     "emailLater": "Email changes come in a later update.",
     "chooseSpecialty": "Choose a specialty",
     "specialtyName": "Specialty name",
-    "specialtyNameRequired": "Enter the specialty name."
+    "specialtyNameRequired": "Enter the specialty name.",
+    "badgeTimePassed": "Time passed"
   },
   "block": {
     "title": "{{part}} Session",
@@ -507,7 +503,8 @@
     "optTime": "Change Time",
     "optLimit": "Change Token Limit",
     "optionsFor": "{{part}} change",
-    "change": "Change",
+    "close": "Close",
+    "tapToChange": "Opens its options for this date",
     "noChange": "No change",
     "willCancel": "Cancelled for this date",
     "startsLate": "Starts {{d}} late",
@@ -536,7 +533,22 @@
     "reasonUnavailable": "Reason: doctor unavailable",
     "apply_one": "Apply {{count}} Change",
     "apply_other": "Apply {{count}} Changes",
-    "applied": "Changes applied"
+    "applied": "Changes applied",
+    "optKeepCancelled": "Keep Cancelled",
+    "optRestore": "Restore Session",
+    "restoreNote": "Patients moved or cancelled before stay where they are.",
+    "badgeRestore": "Restore",
+    "willRestore": "Reopens for new bookings",
+    "notScheduled": "Not scheduled",
+    "tapToAdd": "Tap to add a session on this date",
+    "optNotScheduled": "Not Scheduled",
+    "optAdd": "Add Session",
+    "badgeNew": "New",
+    "addedThisDate": "Added for this date only",
+    "limitOnly": "Limit {{count}}",
+    "timePassed": "Not started · can’t be changed now",
+    "optEndTime": "Change End Time",
+    "endAfterNow": "End must be later than now."
   },
   "genderShort": {
     "male": "M",
@@ -548,11 +560,28 @@
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
     "noSessions": "No sessions on this day.",
-    "comingUp": "Coming up",
-    "editWeekly": "Edit Weekly",
     "notDoctor": "Your schedule shows here once the hospital sets you up as a doctor.",
     "everyDay": "Every day",
     "changedToday": "Changed for today only",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "yesterday": "Yesterday",
+    "openSession": "Opens the session",
+    "cancelThisDate": "Cancel this date",
+    "sessionOptions": "{{part}} options",
+    "backToToday": "Goes back to today"
+  },
+  "sessionView": {
+    "title": "Session",
+    "name": "{{part}} Session",
+    "done": "Done",
+    "waiting": "Waiting",
+    "booked": "Booked",
+    "soonTitle": "Queue coming soon",
+    "soonBody": "Check-in, call next and the patient list for this session arrive in a later update.",
+    "notFound": "This session isn’t available.",
+    "changeSession": "Change this session"
+  },
+  "account": {
+    "title": "Account"
   }
 }

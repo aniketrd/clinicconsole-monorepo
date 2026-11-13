@@ -104,19 +104,25 @@ ArogyaSetu React Mobile App - Design/
 ### Schedules, staff, settings
 | # | Screen | Tab |
 | --- | --- | --- |
-| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, one-day changes | Staff (from 25c); Schedule → Edit Weekly |
+| 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening (→ 21), Change a Day | Staff (from 25c); Account → My doctor profile |
 | 20b | Edit Doctor (name, read-only email, specialty, qualification, reg. no., chamber) | Staff / Schedule |
 | 20c | Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session: days, times, token limit, Delete Session | Staff / Schedule |
-| 22 | Change a Day: per-session change, move or cancel booked patients | Staff / Schedule |
-| 29 | Schedule (doctor) | Schedule |
+| 22 | Change a Day: tap a session to change it, move or cancel booked patients | Staff / Schedule |
+| 22b | Change a Day: restore a cancelled session (Keep Cancelled / Restore Session) | Staff / Schedule |
+| 22c | Change a Day: add a session for a part with none on that date | Staff / Schedule |
+| 29 | Schedule (doctor): 7 days back to the booking window; session card → 30, ⋮ menu → 22 on an option; Not scheduled → 22 Add; weekly row → 21 | Schedule |
+| 29b | Schedule: a missed session (Time passed), Live and Upcoming | Schedule |
+| 29c | Schedule: a past day, read-only | Schedule |
+| 29d | Schedule: a session's ⋮ menu open | Schedule |
+| 30 | Session (interim): session card, Change this session → 22, queue coming soon | Schedule (from 29) |
 | 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
 | 25 | Staff Member: active | Staff |
 | 25b | Staff Member: pending invite | Staff |
 | 25c | Staff Member: doctor (Profile and schedule row) | Staff |
-| 26 | Account | avatar |
+| 26 | Account (My doctor profile row for doctors; placeholder in the app until built) | avatar |
 | 27 | Hospital Settings | Account |
 
 **Tabs by role:**

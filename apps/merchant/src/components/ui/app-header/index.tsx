@@ -1,3 +1,4 @@
+import { router, type Href } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -44,6 +45,7 @@ function LanguagePill({ onPress }: { onPress?: () => void }) {
   );
 }
 
+// Opens Account (26; a placeholder until its plan) unless the screen passes its own.
 function AccountAvatar({ name, onPress }: { name?: string; onPress?: () => void }) {
   const { t } = useTranslation();
   return (
@@ -51,7 +53,7 @@ function AccountAvatar({ name, onPress }: { name?: string; onPress?: () => void 
       accessibilityRole="button"
       accessibilityLabel={t('common.account')}
       hitSlop={HIT_SLOP}
-      onPress={onPress}
+      onPress={onPress ?? (() => router.push('/account' as Href))}
     >
       <Avatar>
         <AvatarFallbackText>{name}</AvatarFallbackText>
@@ -74,6 +76,9 @@ type AppHeaderProps = {
       userName?: string;
       onLanguagePress?: () => void;
       onAvatarPress?: () => void;
+      // Tapping the title (29: back to Today).
+      onTitlePress?: () => void;
+      titleHint?: string;
     }
   | {
       variant: 'inner';
@@ -157,9 +162,23 @@ function AppHeader(props: AppHeaderProps) {
         <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
       </View>
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
-          {props.title}
-        </Text>
+        {props.onTitlePress ? (
+          <Pressable
+            onPress={props.onTitlePress}
+            hitSlop={HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityHint={props.titleHint}
+            className="shrink"
+          >
+            <Text variant="page-title" numberOfLines={1} accessibilityRole="header">
+              {props.title}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
+            {props.title}
+          </Text>
+        )}
         {props.aside ? (
           <Text variant="caption" className="text-muted-foreground">
             {props.aside}

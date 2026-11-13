@@ -1,12 +1,21 @@
 import { useTranslation } from "react-i18next";
 
-import { CircleCheck, CircleX, Clock } from "@/components/icons";
+import { CircleCheck, CircleX, Clock, TimerOff } from "@/components/icons";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
-import type { DaySession } from "@/hooks/use-doctor";
+import { isPassed, type DaySession } from "@/hooks/use-doctor";
 
 // A session's state on 22 and 29: Cancelled (rose), Live / Paused (dot), Ended,
-// New Time (changed for that date), else Upcoming when `upcoming` asks for it.
-export function SessionStatusBadge({ session, upcoming = false }: { session: DaySession; upcoming?: boolean }) {
+// Time passed (never started, end gone; plan 13), New Time (changed for that date),
+// else Upcoming when `upcoming` asks for it.
+export function SessionStatusBadge({
+  session,
+  timeZone,
+  upcoming = false,
+}: {
+  session: DaySession;
+  timeZone: string;
+  upcoming?: boolean;
+}) {
   const { t } = useTranslation();
   if (session.status === "cancelled") {
     return (
@@ -28,6 +37,14 @@ export function SessionStatusBadge({ session, upcoming = false }: { session: Day
       <Badge variant="neutral">
         <BadgeIcon as={CircleCheck} />
         <BadgeText>{t("enums.session_status.ended")}</BadgeText>
+      </Badge>
+    );
+  }
+  if (isPassed(session, timeZone)) {
+    return (
+      <Badge variant="neutral">
+        <BadgeIcon as={TimerOff} />
+        <BadgeText>{t("doctor.badgeTimePassed")}</BadgeText>
       </Badge>
     );
   }
