@@ -1798,6 +1798,42 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      session_add_day: {
+        Args: {
+          p_date: string
+          p_doctor: string
+          p_end_time: string
+          p_name: string
+          p_start_time: string
+          p_token_limit?: number
+        }
+        Returns: {
+          auto_cancelled: boolean
+          block_id: string | null
+          cancel_note: string | null
+          created_at: string
+          doctor_id: string
+          end_time: string
+          ended_at: string | null
+          hospital_id: string
+          id: string
+          is_custom: boolean
+          name: string | null
+          next_token: number
+          session_date: string
+          start_time: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["session_status"]
+          token_limit: number | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       session_cancel_day: {
         Args: { p_move_to_session?: string; p_note?: string; p_session: string }
         Returns: Json
@@ -1899,6 +1935,35 @@ export type Database = {
         }
       }
       session_queue: { Args: { p_session: string }; Returns: Json }
+      session_restore_day: {
+        Args: { p_session: string }
+        Returns: {
+          auto_cancelled: boolean
+          block_id: string | null
+          cancel_note: string | null
+          created_at: string
+          doctor_id: string
+          end_time: string
+          ended_at: string | null
+          hospital_id: string
+          id: string
+          is_custom: boolean
+          name: string | null
+          next_token: number
+          session_date: string
+          start_time: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["session_status"]
+          token_limit: number | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       session_resume: {
         Args: { p_session: string }
         Returns: {
