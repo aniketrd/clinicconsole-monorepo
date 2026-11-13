@@ -19,6 +19,7 @@ import {
   UserRound,
   X,
 } from "@/components/icons";
+import { PatientRow } from "@/components/patient/patient-row";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
 import { Badge, BadgeText } from "@/components/ui/badge";
@@ -494,7 +495,14 @@ export default function DesignSystemGallery() {
               <PatientIcon group="woman" />
               <PatientIcon group="child" />
               <PatientIcon group="senior" />
+              <PatientIcon group="man" size="lg" />
             </View>
+            <PatientRow
+              patient={{ full_name: "Ramesh Patil", gender: "male", patient_code: "K7M2X9QA", dob: null, age_years: 54, age_recorded_on: null }}
+              caption="98220 44109"
+              onPress={() => {}}
+              onBook={() => {}}
+            />
             <View className="flex-row flex-wrap gap-3">
               <SpecialtyTile specialty="general_medicine" />
               <SpecialtyTile specialty="pediatrics" />

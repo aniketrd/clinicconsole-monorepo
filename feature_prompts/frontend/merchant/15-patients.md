@@ -201,3 +201,17 @@ The `patients` tab becomes a folder with a Stack (no header), so the tab bar sta
 - **Data reads table:** patient reads (A–Z, phone, visits, others on number) and the last-visit definition.
 - **`possible_duplicates` change** in the backend section.
 - **`Last checked against`** date.
+
+## Result
+
+Built on `plan-15-patients` (13 Nov 2026) in eight commits: designs, plan, backend, data hooks and strings, Patients tab, Patient, New/Edit with the duplicate check, gallery and docs.
+
+- Backend: `possible_duplicates` counts only completed visits up to today; 2 new tests (`04_patients.sql` 61 passed); seed adds the Patil family and Riya Patel on 9822044109 with past visits.
+- App: routes `/patients`, `/patients/new`, `/patients/[patient]`, `/patients/[patient]/edit`; `PatientRow`, `PatientIcon` `lg`, DateTimePicker `field`; `patients.*` strings in en/hi/mr.
+- Checked in the simulator against 11, 11b, 11c, 19, 19b and 19c; 11b in Hindi, 19 in Marathi.
+- Differences from the design: the age field shows "54", not "54 years"; the date-of-birth placeholder is a shade lighter than other placeholders.
+- `/patients?q=` starts with a search (used for simulator checks; also usable by booking).
+
+## Remaining
+
+Saving, the duplicate check (19d) and the lower half of 19 need tapping and typing: the checklist is in `TODO.md` under Plan 15. Status stays approved until you report back.
