@@ -109,7 +109,7 @@ ArogyaSetu React Mobile App - Design/
 | 20c | Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session: days, times, token limit, Delete Session | Staff / Schedule |
 | 22 | Change a Day: per-session change, move or cancel booked patients | Staff / Schedule |
-| 29 | Schedule (doctor) | Schedule |
+| 29 | Schedule (doctor); tap an upcoming session to change it in 22 | Schedule |
 | 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |
