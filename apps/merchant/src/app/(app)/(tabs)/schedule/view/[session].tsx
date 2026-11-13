@@ -6,5 +6,5 @@ import { SessionView } from "@/components/doctor/session-view";
 // 30 Session (interim), opened from a session card on 29.
 export default function MySessionView() {
   const { session } = useLocalSearchParams<{ session: string }>();
-  return <MyDoctor>{(doctorId) => <SessionView doctorId={doctorId} sessionId={session} />}</MyDoctor>;
+  return <MyDoctor>{(doctorId) => <SessionView doctorId={doctorId} sessionId={session} base="/schedule" />}</MyDoctor>;
 }

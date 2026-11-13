@@ -448,7 +448,6 @@
     "notSet": "तय नहीं · दिन और समय जोड़ने के लिए टैप करें",
     "tokenLimitA11y_one": "{{count}} टोकन",
     "tokenLimitA11y_other": "{{count}} टोकन",
-    "changeDay": "एक दिन बदलें",
     "badgeCancelled": "रद्द",
     "badgeNewTime": "नया समय",
     "editTitle": "डॉक्टर बदलें",
@@ -457,7 +456,8 @@
     "chooseSpecialty": "विशेषज्ञता चुनें",
     "specialtyName": "विशेषज्ञता का नाम",
     "specialtyNameRequired": "विशेषज्ञता का नाम लिखें।",
-    "badgeTimePassed": "समय निकल गया"
+    "badgeTimePassed": "समय निकल गया",
+    "schedule": "समय-सारणी"
   },
   "block": {
     "title": "{{part}} सत्र",
