@@ -293,14 +293,14 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 08 | My Queue | Doctor |
 | 09 | Public Display (TV) | Display |
 | 10 | Booking (detail) | Today |
-| 11 | Patients | Patients |
+| 11, 11b, 11c | Patients: A–Z, search results, no match | Patients |
 | 12 | New Booking | Today |
 | 13 | Booked (token slip) | Today |
 | 15 | Cancel Booking | Today |
 | 16 | Mark Priority | Today |
 | 17 | Checkout + follow-up | Today |
 | 18 | End Session | My queue |
-| 19, 19b, 19c | Patient: view, new, edit | Patients |
+| 19, 19b, 19c, 19d | Patient: view, new, edit, possible duplicate | Patients |
 | 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
 | 20d | Doctor's days (staff): the day view of 29 under a back header and the doctor card | Staff (from 20) |
 | 20b, 20c | Edit Doctor; Specialty sheet | Staff / Schedule |

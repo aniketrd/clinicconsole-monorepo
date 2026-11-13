@@ -43,3 +43,4 @@
 - Choose where Change a Day reschedules booked patients (today it suggests the doctor's next open session, same day first)
 - Refuse overlapping times for Change Time and weekly edits too (plan 12 checks overlaps only when adding or restoring a session)
 - Offer to move patients back into a restored session (plan 12 reopens it empty)
+- Known allergies on patients: field on New/Edit Patient, allergy badge on Patient and wherever the patient is shown (column `patients.allergies` already exists; left out of plan 15)
