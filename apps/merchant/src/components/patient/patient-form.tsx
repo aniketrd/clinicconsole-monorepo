@@ -123,6 +123,8 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
   // Possible duplicates, and the name and phone they were found for.
   const [check, setCheck] = useState<{ key: string; matches: PossibleDuplicate[] } | null>(null);
 
+  const [ageFocused, setAgeFocused] = useState(false);
+
   const editing = Boolean(patient);
   const minorGuardian = patient && isMinor(ageOf(patient));
 
@@ -276,7 +278,7 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
                 <InputField
                   ref={ref}
                   accessibilityLabel={t("patients.phone")}
-                  value={formatPhone(value)}
+                  value={value}
                   onChangeText={(text) => onChange(cleanPhoneInput(text))}
                   onBlur={onBlur}
                   keyboardType="phone-pad"
@@ -314,13 +316,18 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
                     <InputField
                       ref={ref}
                       accessibilityLabel={t("patients.age")}
-                      value={value}
+                      // "54 years" at rest (19b, 19c); just the digits while typing.
+                      value={value && !ageFocused ? t("patients.years", { n: value }) : value}
+                      onFocus={() => setAgeFocused(true)}
                       onChangeText={(text) => {
                         // Typing an age replaces the date of birth.
                         onChange(toLatinDigits(text).replace(/[^0-9]/g, "").slice(0, 3));
                         setValue("dob", "", { shouldDirty: true });
                       }}
-                      onBlur={onBlur}
+                      onBlur={() => {
+                        setAgeFocused(false);
+                        onBlur();
+                      }}
                       keyboardType="number-pad"
                       placeholder={t("patients.agePlaceholder")}
                     />
@@ -543,7 +550,7 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
                 <InputField
                   ref={ref}
                   accessibilityLabel={t("patients.emergency")}
-                  value={formatPhone(value)}
+                  value={value}
                   onChangeText={(text) => onChange(cleanPhoneInput(text))}
                   onBlur={onBlur}
                   keyboardType="phone-pad"
@@ -649,7 +656,7 @@ function Duplicates({ matches, phone, name }: { matches: PossibleDuplicate[]; ph
         >
           <PatientIcon group={patientGroup(match.gender, match.age)} />
           <View className="flex-1 gap-0.5">
-            <Text variant="row-title" numberOfLines={1}>
+            <Text variant="row-title" numberOfLines={2}>
               {match.full_name}
             </Text>
             <Text variant="caption" className="text-muted-foreground">

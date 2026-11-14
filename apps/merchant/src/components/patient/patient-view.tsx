@@ -231,7 +231,7 @@ function VisitRow({ visit, today, locale }: { visit: PatientVisit; today: string
     <View className="flex-row items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-card">
       <TokenStub value={visit.token} />
       <View className="flex-1 gap-0.5">
-        <Text variant="label" numberOfLines={1}>{`${date} · ${part}`}</Text>
+        <Text variant="label" numberOfLines={2}>{`${date} · ${part}`}</Text>
         <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
           {doctor}
         </Text>

@@ -553,7 +553,7 @@
   "genderShort": {
     "male": "M",
     "female": "F",
-    "other": "O"
+    "other": "Other"
   },
   "schedule": {
     "title": "Schedule",

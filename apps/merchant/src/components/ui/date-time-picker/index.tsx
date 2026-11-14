@@ -507,6 +507,8 @@ const DateTimePickerInput = React.forwardRef<
       ref={ref}
       value={displayValue}
       placeholder={placeholder}
+      // The same placeholder colour as Input.
+      placeholderTextColorClassName="accent-placeholder"
       editable={false}
       style={{ pointerEvents: 'none' }}
       {...props}

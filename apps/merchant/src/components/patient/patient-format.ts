@@ -47,7 +47,8 @@ export function patientGroup(gender: Gender, age: number | null): PatientGroup {
 // "54 M"
 export function ageGender(t: TFunction, gender: Gender, age: number | null) {
   const letter = t(`genderShort.${gender}`);
-  return age == null ? letter : `${age} ${letter}`;
+  // Ages are whole years, so a newborn reads "<1", never "0".
+  return age == null ? letter : `${age === 0 ? "<1" : age} ${letter}`;
 }
 
 // "54 M · ID K7M2-X9QA"
@@ -56,8 +57,14 @@ export const patientLine = (
   patient: AgeFields & { gender: Gender; patient_code: string },
 ) => `${ageGender(t, patient.gender, ageOf(patient))} · ${t("patients.idShort")} ${formatPatientId(patient.patient_code)}`;
 
-// Digits as typed, Devanagari converted, separators dropped.
-export const cleanPhoneInput = (text: string) => toLatinDigits(text).replace(/[^0-9]/g, "").slice(0, 10);
+// Digits as typed, Devanagari converted, separators dropped, at most 10. A pasted
+// +91 or leading 0 is dropped first, so "+91 98220 44109" keeps the right digits.
+export function cleanPhoneInput(text: string) {
+  let digits = toLatinDigits(text).replace(/[^0-9]/g, "");
+  if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
 
 export type PatientQuery =
   | { kind: "empty" }

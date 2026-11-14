@@ -40,7 +40,7 @@ export function PatientRow({ patient, caption, onPress, onBook }: PatientRowProp
     >
       <PatientIcon group={patientGroup(patient.gender, ageOf(patient))} />
       <View className="flex-1 gap-0.5">
-        <Text variant="row-title" numberOfLines={1}>
+        <Text variant="row-title" numberOfLines={2}>
           {patient.full_name}
         </Text>
         <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
@@ -54,7 +54,7 @@ export function PatientRow({ patient, caption, onPress, onBook }: PatientRowProp
       </View>
       <Button variant="add" size="sm" onPress={onBook} hitSlop={HIT_SLOP} accessibilityLabel={`${t("patients.book")}, ${patient.full_name}`}>
         <ButtonIcon as={CalendarPlus} />
-        <ButtonText>{t("patients.book")}</ButtonText>
+        <ButtonText maxFontSizeMultiplier={1.3}>{t("patients.book")}</ButtonText>
       </Button>
     </PressableScale>
   );

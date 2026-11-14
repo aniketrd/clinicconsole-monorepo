@@ -209,6 +209,7 @@ Plan: [15-patients.md](feature_prompts/frontend/merchant/15-patients.md). The de
 - [ ] Copy shows "Copied"; Call opens the dialler (on a phone).
 - [ ] Tap the card: Edit Patient. Change the city, Save: back on Patient with the new city and a "Saved" toast.
 - [ ] Pick a date of birth: the age follows. Type an age: the date clears.
+- [ ] Type a phone digit by digit: all 10 stay, an 11th is ignored; paste `+91 98220 44109`: becomes 9822044109.
 
 **New patient and the duplicate check (19d)**
 - [ ] From 98220 44109, Add Someone: Riya Patil, Female, age 4, an address, guardian Sunita / Mother, Save. "Is this them?" shows Riya Patel; the button reads Save as New Patient and creates Riya Patil.
