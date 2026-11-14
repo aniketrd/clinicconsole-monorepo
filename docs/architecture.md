@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-15-patients`, plan 15 (2026-11-13)
+Last checked against: branch `plan-16-booking`, plan 16 (2026-11-14)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -15,13 +15,14 @@ This document is for engineers joining the project and anyone reviewing its desi
 
 | Part | What exists today | Evidence | Status |
 | --- | --- | --- | --- |
-| Database and rules | 15 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 495 pgTAP checks, 16 race checks | Built and tested |
+| Database and rules | 16 migrations: 13 tables, 48 public functions, 19 row rules, 3 scheduled jobs | 495 pgTAP checks, 16 race checks | Built and tested |
 | Live updates | Broadcast triggers on private channels | 16 of 16 checks with real clients; a live change refreshed the app screen in the simulator (9 Nov) | Built and tested |
 | Sign-in | Email and password, Sign In screen (02) with Remember this device; Choose Hospital (02b, `/choose-hospital`) for logins with several hospitals (plan 07b); a login removed everywhere sees Access removed (02c, `/access-removed`), or Rejoin Hospital (02d, `/rejoin`) when that hospital has invited it again, and rejoins by typing the code (plan 09b) | Password reset (waits for custom SMTP) | Partly built |
 | Hospital registration | `/register`: owner (sign up or existing account), hospital details, team invites (saved, not sent), summary with the hospital ID (plan 08) | Database tests for the code and address; screens checked in the simulator; tapping through is your manual check | Built |
 | Staff and invites | Staff tab (23, 23b) with Add Staff (24), Staff Member (25, 25b); Join with Invite Code (05a) and Accept and Join (05b, 05b2); invites passed on as code + Hospital ID by Copy (plan 09) | Database tests; screens checked in the simulator in English, Hindi and Marathi; `scripts/join-check.mjs` and tapping through are your manual checks | Built |
 | Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10). Tapping an upcoming session on 29, or a one-day change on 20/29, opens 22 on that date and session (`?date=&session=`); an open session folds with Close and keeps its change (plan 11). Closed cards have no Change button; a cancelled session not yet over can be restored and a part with no session added for that date (22b, 22c; plan 12). Schedule (29) shows 7 days back to the window; a session card opens Session (30, interim: card, Change this session → 22, queue later) and its ⋮ menu opens 22 on one option (time, limit, cancel, restore), a greyed Not scheduled card adds one, the weekly rows open 21 (chevrons, one destination per card); no Coming up or Changes to one day; passed sessions show Time passed. The avatar opens an Account placeholder (plan 13). Staff reach the same day view from Doctor (20) → Schedule (20d, `/staff/doctor/[doctor]/schedule`, with matching `view/[session]` and `day` routes); 29 and 20d share `DoctorDays` (plan 14) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
-| Patients | Patients tab (11): first 20 A–Z and "N registered"; one search box for a 10-digit phone (everyone on it with their last visit, 11b, or No one on it, 11c) or an 8-character Patient ID; names are never searched. Patient (19): the card (phone with copy and call, address, date of birth or age, emergency contact) opens Edit Patient (19c); Visits (newest first, up to 20, status badges); Others on this number; Book opens coming soon until booking. New Patient (19b) and Edit share one form; Save shows similar names on the number (19d) and then reads Save as New Patient. Routes `/patients`, `/patients/new?phone=`, `/patients/[id]`, `/patients/[id]/edit` (plan 15). Allergies are left out for now | Database tests (61 in `04_patients.sql`); 11, 11b, 11c, 19, 19b, 19c checked in the simulator, 11b in Hindi and 19 in Marathi; saving and 19d are your manual checks | Built |
+| Patients | Patients tab (11): first 20 A–Z and "N registered"; one search box for a 10-digit phone (everyone on it with their last visit, 11b, or No one on it, 11c) or an 8-character Patient ID; names are never searched. Patient (19): the card (phone with copy and call, address, date of birth or age, emergency contact) opens Edit Patient (19c); Visits (newest first, up to 20, status badges); Others on this number; Book opens New Booking with the patient chosen, and a visit opens its slip. New Patient (19b) and Edit share one form; Save shows similar names on the number (19d) and then reads Save as New Patient. Routes `/patients`, `/patients/new?phone=`, `/patients/[id]`, `/patients/[id]/edit` (plan 15). Allergies are left out for now | Database tests (61 in `04_patients.sql`); 11, 11b, 11c, 19, 19b, 19c checked in the simulator, 11b in Hindi and 19 in Marathi; saving and 19d are your manual checks | Built |
+| Booking | New Booking (12): patient search → doctor → date → session cards (x/limit, Available/Full, next token), fee card, retry-safe Book. The slip (13) shows any booking: token, 6-character booking code, patient, doctor, session, phone, fee; Notify Patient (share sheet in the patient's language), Check In Now (today), Reschedule (12b, Current booking card) and Cancel (15, reason, note, notify). Bookings tab (28): date chips, phone/Patient ID search, doctor chips with counts, sessions in token order, Show all, live refetch on the today topic. Optional consultation fee per doctor on Edit Doctor (20b). Routes `/bookings`, `/bookings/new`, `/bookings/[id]` with `reschedule` and `cancel`, and the same under `/patients/book` and `/patients/booking/[id]` (plan 16) | Database tests (65 in `05_booking_queue.sql`, full suite 547); 12, 12b, 13, 15 and 28 checked in the simulator, a live update shown on 28, booking rows in Marathi; tapping through Book, Check In, Reschedule and Cancel are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
 | Other merchant screens | Approved designs in `design/merchant-mobile` (56 screens); flows and routes from plan 03 | None yet | Planned |
@@ -118,9 +119,8 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 | --- | --- |
 | `sign-in`, `register/`, `join/` (built), `(auth)/` | Welcome, sign-in, forgot password, register (owner, hospital, team, done), join (code, accept) |
 | `invite/[token]` | Deep-link target for a join link; waits for a web domain (plan 18) |
-| `(app)/(tabs)/` | Today, bookings, queue; patients (built: a stack, 11 plus `new`, `[patient]` and `[patient]/edit`); staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
-| `(app)/booking/` | New, confirm, booked |
-| `(app)/appointment/[id]/` | Detail, cancel, priority, follow-up |
+| `(app)/(tabs)/` | Today, queue; bookings (built: a stack, 28 plus `new`, `[appointment]`, `[appointment]/reschedule` and `[appointment]/cancel`); patients (built: a stack, 11 plus `new`, `[patient]`, `[patient]/edit`, `book` and `booking/[appointment]` with `reschedule` and `cancel`); staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
+| `(app)/appointment/[id]/` | Detail (10), priority, follow-up; cancel and reschedule are built under the tabs (plan 16) |
 | `(app)/session/[id]` | Session board, end session |
 | `(app)/account`, `settings/hospital` | Account and hospital settings |
 | `(display)/[hospital]` | Public display, full screen and read-only |
@@ -197,12 +197,12 @@ Every row belongs to one hospital, and the appointment is the anchor that later 
 | --- | --- | --- |
 | `hospitals` | The workspace and its settings | Status `active`, `suspended` or `closed`; own time zone, default Asia/Kolkata; unique display `code` |
 | `hospital_members` | One staff record per person per hospital | Role per hospital; a trigger keeps at least one active owner |
-| `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then; optional `chamber` (40 characters) |
+| `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then; optional `chamber` (40 characters) and `consultation_fee` (whole rupees, 0–100000; shown on bookings, no payment recorded) |
 | `invites` | Join link and 8-character code | 7-day expiry; one pending invite per email per hospital |
 | `schedule_blocks` | A doctor's weekly pattern | One active block per part per doctor; `name` holds the part code (`morning`, `afternoon`, `evening`); generates dated sessions |
 | `sessions` | One doctor, one date, one block | Holds `next_token`; optional token limit |
 | `patients` | A person at one hospital | One name per phone number; 8-character Patient ID, no I, L, O or U |
-| `appointments` | A token in a session | One active booking per patient per session; one `in_consultation` per session |
+| `appointments` | A token in a session | One active booking per patient per session; one `in_consultation` per session; a 6-character `booking_code`, unique per hospital (plan 16) |
 | `appointment_events` | Every status change | Add-only; who, when, from, to, why |
 | `consultation_notes` | The doctor's note for a visit | Staff can read, only that doctor can write, owners and admins cannot read |
 | `audit_log` | Edits to patients, staff, doctors, hospital settings, schedules and notes | Trigger-written; rows for notes are hidden from owners and admins |
@@ -343,7 +343,7 @@ Several phones act on one session at once, so every change locks first, checks s
 | --- | --- |
 | Double tap or retry on booking | Same `client_request_id` returns the first booking |
 | Two people press Done | One succeeds, the other gets `status_changed` |
-| Last token taken by another phone | `session_full`; the app suggests the next open session |
+| Last token taken by another phone | `session_full`; New Booking reloads the sessions, and a full card names the next open part. A session is full when booked, checked-in, with-doctor, not-here and Done bookings reach its limit (plan 16) |
 | Live message missed | Screens refetch on reconnect and on return to the foreground |
 | Lock held too long | `busy`, and the user tries again |
 | Connection lost | Cached data stays read-only; queue actions wait |

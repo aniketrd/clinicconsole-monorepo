@@ -43,7 +43,8 @@ export function PatientRow({ patient, caption, onPress, onBook }: PatientRowProp
         <Text variant="row-title" numberOfLines={2}>
           {patient.full_name}
         </Text>
-        <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+        {/* The Patient ID is never cut: the line wraps when the Book label is wide (Hindi). */}
+        <Text variant="caption" className="text-muted-foreground">
           {line}
         </Text>
         {caption ? (

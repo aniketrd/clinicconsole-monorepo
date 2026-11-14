@@ -196,3 +196,26 @@ Each doctor can have an optional consultation fee, shown on bookings.
 - **Routes table:** bookings and patients booking routes.
 - **Sequence diagram:** booking now includes the code.
 - **Public functions:** the `doctor_update` field is added.
+
+## Result
+
+Built on `plan-16-booking` (14 Nov 2026).
+
+- **Backend:** migration `booking_code_fee_capacity`.
+  - `appointments.booking_code` (6 characters, unique per hospital, existing rows backfilled, retried on a clash).
+  - `doctors.consultation_fee` through `doctor_update` (`invalid_fee`).
+  - Done bookings count toward a session's limit.
+  - 8 new tests; the full suite has 547 checks, all passing. The seed sets fees for Meera and Ravi.
+- **App:** `src/components/booking/` and `src/hooks/use-booking.ts`; routes in the Bookings and Patients stacks.
+  - Plan 15's Book buttons and visit rows now open booking.
+  - New Patient returns to New Booking (`?then=`).
+  - The fee field is on Edit Doctor. `/bookings?date=` opens a day.
+- **Checked in the simulator:** 12 (patient chosen), 13 (code, fee), 12b, 15 and 28; a booking made from the server appeared on an open Bookings tab; worst-case booking rows in Marathi.
+- **Found while stress-testing:** the Patient ID line on patient rows could be cut by the wider Hindi Book button. It now wraps.
+- **Differences from the design:**
+  - Status badges on 12 use a dot, not a bare word, per the badge rule.
+  - The doctor search box shows only when there are more than 3 doctors.
+
+## Remaining
+
+The tap-through checks are in `TODO.md` under Plan 16. Status stays approved until you report back.
