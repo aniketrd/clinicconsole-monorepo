@@ -103,9 +103,9 @@ export default function TabsLayout() {
             options={{
               href: visible.includes(name) ? undefined : null,
               title: t(`tabs.${name}`),
-              // Staff, Schedule, Patients and Bookings draw their own headers: the tab header on the
+              // Staff, Schedule, Patients, Bookings and Today draw their own headers: the tab header on the
               // list, inner ones on the screens on top.
-              headerShown: !["staff", "schedule", "patients", "bookings"].includes(name),
+              headerShown: !["staff", "schedule", "patients", "bookings", "today"].includes(name),
               tabBarIcon: ({ focused, color }) => (
                 <View
                   className={`h-[30px] w-16 items-center justify-center rounded-full ${

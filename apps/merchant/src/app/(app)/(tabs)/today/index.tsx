@@ -1,8 +1,6 @@
-import { useTranslation } from "react-i18next";
+import { TodayScreen } from "@/components/queue/today-screen";
 
-import { PlaceholderScreen } from "@/components/system/placeholder-screen";
-
+// 06 Today (plan 18).
 export default function TodayTab() {
-  const { t } = useTranslation();
-  return <PlaceholderScreen title={t("tabs.today")} />;
+  return <TodayScreen />;
 }

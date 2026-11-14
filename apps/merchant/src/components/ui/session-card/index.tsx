@@ -8,15 +8,16 @@ import { SpecialtyTile } from '@/components/ui/person-icon';
 import { SessionProgress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 
-type SessionStatus = 'live' | 'paused' | 'upcoming';
+type SessionStatus = 'live' | 'paused' | 'upcoming' | 'ended';
 
 const EDGES: Record<SessionStatus, string> = {
   live: 'border-x-[6px] border-live-edge',
   paused: 'border-x-[6px] border-paused-edge',
   upcoming: 'border-x-[6px] border-upcoming-edge',
+  ended: 'border-x-[6px] border-upcoming-edge',
 };
 
-const BADGES = { live: 'mint', paused: 'butter', upcoming: 'neutral' } as const;
+const BADGES = { live: 'mint', paused: 'butter', upcoming: 'neutral', ended: 'neutral' } as const;
 
 type SessionCardProps = {
   status: SessionStatus;
@@ -27,7 +28,8 @@ type SessionCardProps = {
   // "09:00 – 13:00"
   time: string;
   chamber: string;
-  counts: { done: number; waiting: number; booked: number; limit: number };
+  // limit null: no token limit, so the Booked tile has no "/limit" and the bar no free part.
+  counts: { done: number; waiting: number; booked: number; limit: number | null };
   countLabels: { done: string; waiting: string; booked: string };
   // Now-serving panel, next in line and session actions.
   children?: React.ReactNode;
@@ -108,25 +110,27 @@ function SessionCard({
           <Icon as={Clock} size="sm" className="text-muted-foreground" />
           <Text variant="body">{time}</Text>
         </View>
-        <View className="flex-row items-center gap-1.5">
-          <Icon as={DoorOpen} size="sm" className="text-muted-foreground" />
-          <Text variant="body" numberOfLines={1}>
-            {chamber}
-          </Text>
-        </View>
+        {chamber ? (
+          <View className="flex-row items-center gap-1.5">
+            <Icon as={DoorOpen} size="sm" className="text-muted-foreground" />
+            <Text variant="body" numberOfLines={1}>
+              {chamber}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <SessionProgress
         done={counts.done}
         waiting={counts.waiting}
         booked={counts.booked}
-        capacity={counts.limit}
+        capacity={counts.limit ?? 0}
       />
       <View className="flex-row gap-2">
         <CountTile value={counts.done} label={countLabels.done} tone="mint" />
         <CountTile value={counts.waiting} label={countLabels.waiting} tone="butter" />
         <CountTile
           value={counts.done + counts.waiting + counts.booked}
-          limit={counts.limit}
+          limit={counts.limit ?? undefined}
           label={countLabels.booked}
           tone="tint"
         />

@@ -654,7 +654,7 @@ export default function DesignSystemGallery() {
           </Section>
 
           <Section title="Session card">
-            {(["live", "paused", "upcoming"] as const).map((status) => (
+            {(["live", "paused", "upcoming", "ended"] as const).map((status) => (
               <SessionCard
                 key={status}
                 status={status}
@@ -664,7 +664,7 @@ export default function DesignSystemGallery() {
                 doctorName={s.doctor}
                 time="09:00 – 13:00"
                 chamber="101"
-                counts={status === "upcoming" ? { done: 0, waiting: 0, booked: 14, limit: 25 } : { done: 12, waiting: 8, booked: 4, limit: 35 }}
+                counts={status === "upcoming" ? { done: 0, waiting: 0, booked: 14, limit: 25 } : status === "ended" ? { done: 30, waiting: 0, booked: 0, limit: null } : { done: 12, waiting: 8, booked: 4, limit: 35 }}
                 countLabels={{ done: t("session.done"), waiting: t("session.waiting"), booked: t("session.booked") }}
               />
             ))}

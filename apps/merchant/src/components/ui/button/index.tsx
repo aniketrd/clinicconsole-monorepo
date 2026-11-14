@@ -42,6 +42,10 @@ const buttonStyle = tva({
       auth: 'min-h-14 px-[18px]',
       sm: 'min-h-10 gap-1.5 rounded-full px-3.5',
       icon: 'h-11 w-11 rounded-full',
+      // Today's session card actions (06): a 2 x 2 grid of 48pt tonal buttons.
+      card: 'min-h-12 gap-2 px-2.5',
+      // The live queue dock's secondary row (07): icon over a short label.
+      tile: 'min-h-14 flex-col gap-[3px] rounded-md px-1 py-1.5',
     },
   },
 });
@@ -67,6 +71,8 @@ const buttonSpinnerStyle = tva({
       auth: 'h-5 w-5',
       sm: 'h-4 w-4',
       icon: 'h-5 w-5',
+      card: 'h-[18px] w-[18px]',
+      tile: 'h-[18px] w-[18px]',
     },
   },
 });
@@ -88,6 +94,8 @@ const buttonIconStyle = tva({
       auth: 'h-5 w-5',
       sm: 'h-4 w-4',
       icon: 'h-5 w-5',
+      card: 'h-[18px] w-[18px]',
+      tile: 'h-[18px] w-[18px]',
     },
   },
 });
@@ -140,7 +148,8 @@ const ButtonText = React.forwardRef<
   IButtonTextProps
 >(({ className, ...props }, ref) => {
   const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
-  const type = typeClass(parentSize === 'sm' ? 'button-sm' : 'button', props.children);
+  // Dock tiles (07) use the 13px semibold label, so End Session fits four across.
+  const type = typeClass(parentSize === 'tile' ? 'badge' : parentSize === 'sm' ? 'button-sm' : 'button', props.children);
   // Devanagari sits high in its line box; nudge it to the optical centre.
   const nudge = detectScript(props.children) === 'devanagari' ? 'pt-[3px]' : '';
   return (
