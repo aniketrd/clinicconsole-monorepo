@@ -782,6 +782,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -802,6 +803,7 @@ export type Database = {
           is_custom?: boolean
           name?: string | null
           next_token?: number
+          paused_at?: string | null
           session_date: string
           start_time: string
           started_at?: string | null
@@ -822,6 +824,7 @@ export type Database = {
           is_custom?: boolean
           name?: string | null
           next_token?: number
+          paused_at?: string | null
           session_date?: string
           start_time?: string
           started_at?: string | null
@@ -976,7 +979,7 @@ export type Database = {
         }
       }
       call_next: {
-        Args: { p_session: string }
+        Args: { p_finish_current?: boolean; p_session: string }
         Returns: {
           booked_by: string
           booking_code: string
@@ -1877,6 +1880,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -1915,6 +1919,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -1948,6 +1953,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -1977,6 +1983,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -2007,6 +2014,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -2036,6 +2044,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
@@ -2065,6 +2074,7 @@ export type Database = {
           is_custom: boolean
           name: string | null
           next_token: number
+          paused_at: string | null
           session_date: string
           start_time: string
           started_at: string | null
