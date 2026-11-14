@@ -1,0 +1,445 @@
+import { FlashList, useMappingHelper, type ListRenderItemInfo } from "@shopify/flash-list";
+import { router, type Href } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { useTranslation } from "react-i18next";
+import { RefreshControl, useWindowDimensions, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+
+import { sessionPart } from "@/components/booking/booking-format";
+import { timeRange } from "@/components/doctor/doctor-format";
+import {
+  ArrowRight,
+  ChevronDown,
+  CircleStop,
+  CircleX,
+  ClipboardCheck,
+  Megaphone,
+  Pause,
+  Play,
+  Search,
+  UserPlus,
+} from "@/components/icons";
+import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
+import { BoardCard } from "@/components/queue/board-card";
+import { NowServing } from "@/components/queue/now-serving";
+import { QueueEntry } from "@/components/queue/queue-entry";
+import { useQueueAction } from "@/components/queue/use-queue-action";
+import { StatusScreen } from "@/components/system/status-screen";
+import { AppHeader } from "@/components/ui/app-header";
+import { Badge, BadgeText } from "@/components/ui/badge";
+import { BottomDock } from "@/components/ui/bottom-dock";
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { PressableScale } from "@/components/ui/pressable-scale";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Text } from "@/components/ui/text";
+import { checkIn } from "@/hooks/use-booking";
+import { useCurrentMember } from "@/hooks/use-current-member";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
+import { useTokenColors } from "@/hooks/use-token-colors";
+import {
+  boardStatus,
+  callNext,
+  markDone,
+  pauseSession,
+  resumeSession,
+  sortSessions,
+  startSession,
+  summarise,
+  useMinuteTick,
+  useTodayBoard,
+  type BoardRow,
+  type BoardSession,
+} from "@/hooks/use-today";
+import { errorMessage } from "@/lib/error-message";
+
+type Item =
+  | { type: "summary" }
+  | { type: "now" }
+  | { type: "search" }
+  | { type: "heading" }
+  | { type: "row"; row: BoardRow }
+  | { type: "empty" };
+
+// Index of the search item: it sticks under the header once it reaches the top (07b).
+const SEARCH_INDEX = 2;
+
+type SearchInput = ComponentRef<typeof InputField>;
+// InputField forwards React Native's TextInput.
+const focusInput = (input: SearchInput | null) => (input as unknown as { focus?: () => void } | null)?.focus?.();
+
+const openSlip = (row: BoardRow) => router.push(`/today/booking/${row.id}` as Href);
+
+// 07 Session Board: one session's queue, live. The session card and Now serving scroll
+// away; the search sticks under the header (07b); the dock stays (Call Next first).
+export function BoardScreen({ sessionId, find }: { sessionId: string; find: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { member } = useCurrentMember();
+  const board = useTodayBoard(member?.hospital_id);
+  const { busy, run } = useQueueAction();
+  const now = useMinuteTick();
+  const pull = usePullRefresh(board.refetch);
+  const [strong] = useTokenColors(["--color-strong"]);
+  const { height } = useWindowDimensions();
+  const [text, setText] = useState("");
+  const [othersOpen, setOthersOpen] = useState(false);
+
+  // FlashList draws the stuck search as a copy over the list, so focus goes to
+  // whichever copy is showing.
+  const cellInput = useRef<SearchInput>(null);
+  const stickyInput = useRef<SearchInput>(null);
+  const stuck = useRef(false);
+  const focusSearch = useCallback(() => {
+    focusInput((stuck.current ? stickyInput : cellInput).current);
+  }, []);
+
+  const sessions = useMemo(() => sortSessions(board.data ?? []), [board.data]);
+  const session = sessions.find((item) => item.id === sessionId);
+  const summary = session ? summarise(session) : null;
+  const status = summary?.status;
+  const ended = status === "ended";
+  const query = parsePatientQuery(text);
+
+  // Opened from Check In (06): focus the search once the board has drawn.
+  const found = Boolean(session);
+  useEffect(() => {
+    if (!find || !found) return;
+    const id = setTimeout(() => focusInput(cellInput.current), 350);
+    return () => clearTimeout(id);
+  }, [find, found]);
+
+  const rows = useMemo(() => {
+    if (!session || !summary) return [];
+    const list = ended ? [...(session.appointments ?? [])].sort((a, b) => a.token - b.token) : summary.nextInLine;
+    return list.filter((row) => matchesPatientQuery(query, row.patient));
+  }, [session, summary, ended, query]);
+
+  const items: Item[] = useMemo(
+    () => [
+      { type: "summary" },
+      { type: "now" },
+      { type: "search" },
+      { type: "heading" },
+      ...(rows.length ? rows.map((row) => ({ type: "row" as const, row })) : [{ type: "empty" as const }]),
+    ],
+    [rows],
+  );
+
+  const others = sessions.filter((item) => item.id !== sessionId);
+  const timeZone = board.timeZone ?? "Asia/Kolkata";
+  const key = (action: string) => `${action}:${sessionId}`;
+  const isBusy = (action: string) => busy === key(action);
+  const next = summary?.callOrder[0];
+
+  const renderItem = useCallback(
+    ({ item, target }: ListRenderItemInfo<Item>) => {
+      if (!session || !summary) return null;
+      switch (item.type) {
+        case "summary":
+          return (
+            <View className="pb-4">
+              <BoardCard session={session} summary={summary} today>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: othersOpen }}
+                  onPress={() => setOthersOpen((open) => !open)}
+                  className="min-h-10 flex-row items-center justify-between"
+                >
+                  <Text variant="label" className="text-strong">
+                    {t("board.otherSessions")}
+                  </Text>
+                  <Icon as={ChevronDown} size="md" className={`text-strong ${othersOpen ? "rotate-180" : ""}`} />
+                </PressableScale>
+                {othersOpen ? <OtherSessions others={others} /> : null}
+              </BoardCard>
+            </View>
+          );
+        case "now":
+          return (
+            <View className="pb-4">
+              <NowServing
+                status={summary.status}
+                row={summary.nowServing}
+                waiting={summary.waiting}
+                startTime={session.start_time}
+                pausedAt={session.paused_at}
+                endedAt={session.ended_at}
+                timeZone={timeZone}
+                now={now}
+                checkingOut={busy === `checkout:${session.id}`}
+                onCheckout={
+                  summary.nowServing
+                    ? () => run(`checkout:${session.id}`, () => markDone(summary.nowServing!.id), t("today.checkedOut"))
+                    : undefined
+                }
+              />
+            </View>
+          );
+        case "search":
+          return (
+            <View
+              className={`-mx-4 bg-background px-4 py-2 ${target === "StickyHeader" ? "border-b border-border" : ""}`}
+            >
+              <Input>
+                <InputIcon as={Search} />
+                <InputField
+                  ref={target === "StickyHeader" ? stickyInput : cellInput}
+                  value={text}
+                  onChangeText={setText}
+                  placeholder={t("board.search")}
+                  accessibilityLabel={t("board.search")}
+                  autoCorrect={false}
+                  autoComplete="off"
+                />
+                {text ? (
+                  <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
+                    <Icon as={CircleX} size="md" className="text-muted-foreground" />
+                  </InputSlot>
+                ) : null}
+              </Input>
+            </View>
+          );
+        case "heading":
+          return (
+            <View className="flex-row items-center justify-between pb-2 pt-2">
+              <Text variant="label">{ended ? t("board.visits") : t("session.nextInLine")}</Text>
+              {ended ? null : (
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("board.inOrder")}
+                </Text>
+              )}
+            </View>
+          );
+        case "row":
+          return (
+            <View className="pb-2">
+              <QueueEntry
+                row={item.row}
+                ended={ended}
+                busy={busy}
+                onOpen={openSlip}
+                onCheckIn={(row) => run(`check-in:${row.id}`, () => checkIn(row.id), t("booking.checkedIn"))}
+              />
+            </View>
+          );
+        case "empty":
+          return (
+            <Text variant="body" className="py-6 text-center text-muted-foreground">
+              {text.trim() ? t("patients.noMatch") : t("board.noOneWaiting")}
+            </Text>
+          );
+      }
+    },
+    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, t],
+  );
+
+  if (board.isLoading) {
+    return (
+      <Screen title={t("board.title")}>
+        <View className="gap-4 px-4 pt-3">
+          <Skeleton className="h-[260px] rounded-3xl" />
+          <Skeleton className="h-[88px] rounded-xl" />
+          <Skeleton className="h-[76px] rounded-xl" />
+        </View>
+      </Screen>
+    );
+  }
+  if (board.isError && !board.data) {
+    return (
+      <StatusScreen
+        title={t("common.somethingWrong")}
+        body={errorMessage(board.error, t)}
+        actionLabel={t("common.retry")}
+        onAction={() => void board.refetch()}
+      />
+    );
+  }
+  if (!session || !summary) {
+    return (
+      <StatusScreen
+        title={t("board.title")}
+        body={t("board.notFound")}
+        actionLabel={t("board.backToToday")}
+        onAction={() => router.dismissTo("/today" as Href)}
+      />
+    );
+  }
+
+  const dock = ended ? null : (
+    <BottomDock
+      primary={
+        status === "paused" ? (
+          <Button
+            variant="primary"
+            size="dock"
+            isDisabled={isBusy("resume")}
+            onPress={() => run(key("resume"), () => resumeSession(sessionId))}
+          >
+            {isBusy("resume") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
+            <ButtonText>{t("board.resume")}</ButtonText>
+          </Button>
+        ) : status === "upcoming" ? (
+          <Button
+            variant="primary"
+            size="dock"
+            isDisabled={isBusy("start")}
+            onPress={() => run(key("start"), () => startSession(sessionId))}
+          >
+            {isBusy("start") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
+            <ButtonText>{t("today.startSession")}</ButtonText>
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            size="dock"
+            className="min-h-14 justify-between"
+            isDisabled={!next || isBusy("call-next")}
+            onPress={() => run(key("call-next"), () => callNext(sessionId))}
+            accessibilityLabel={
+              next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
+            }
+          >
+            <View className="flex-1 flex-row items-center gap-2.5">
+              {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={Megaphone} />}
+              <View className="flex-1">
+                <ButtonText className="text-left">{t("today.callNext")}</ButtonText>
+                <Text variant="caption" numberOfLines={1} className="text-primary-foreground">
+                  {next ? t("board.callNextWho", { token: next.token, name: next.patient.full_name }) : t("board.nobodyCheckedIn")}
+                </Text>
+              </View>
+            </View>
+            <ButtonIcon as={ArrowRight} />
+          </Button>
+        )
+      }
+      secondary={
+        <>
+          <Button
+            variant="tonal"
+            size="tile"
+            className="flex-1"
+            onPress={() => router.push(`/today/walk-in?session=${sessionId}` as Href)}
+          >
+            <ButtonIcon as={UserPlus} />
+            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {t("today.walkIn")}
+            </ButtonText>
+          </Button>
+          <Button variant="tonal" size="tile" className="flex-1" onPress={focusSearch}>
+            <ButtonIcon as={ClipboardCheck} />
+            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {t("today.checkIn")}
+            </ButtonText>
+          </Button>
+          {status === "live" ? (
+            <Button
+              variant="tonal"
+              size="tile"
+              className="flex-1"
+              isDisabled={isBusy("pause")}
+              onPress={() => run(key("pause"), () => pauseSession(sessionId))}
+            >
+              {isBusy("pause") ? <ButtonSpinner /> : <ButtonIcon as={Pause} />}
+              <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                {t("board.pause")}
+              </ButtonText>
+            </Button>
+          ) : null}
+          {status === "live" || status === "paused" ? (
+            <Button
+              variant="destructive"
+              size="tile"
+              className="flex-1"
+              onPress={() => router.push(`/today/session/${sessionId}/end` as Href)}
+            >
+              <ButtonIcon as={CircleStop} />
+              <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                {t("board.endSession")}
+              </ButtonText>
+            </Button>
+          ) : null}
+        </>
+      }
+    />
+  );
+
+  return (
+    <Screen title={t("board.title")}>
+      <FlashList
+        data={items}
+        keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type)}
+        getItemType={(item) => item.type}
+        renderItem={renderItem}
+        extraData={`${i18n.language}|${now.getTime()}|${busy}|${text}|${othersOpen}`}
+        stickyHeaderIndices={[SEARCH_INDEX]}
+        onChangeStickyIndex={(current) => {
+          stuck.current = current === SEARCH_INDEX;
+        }}
+        // While searching, room below the rows keeps a stuck search from snapping back
+        // down as the list shrinks.
+        ListFooterComponent={text ? <View style={{ height }} /> : null}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        maintainVisibleContentPosition={{ disabled: true }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: ended ? 24 : 196 }}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />}
+      />
+      {dock}
+    </Screen>
+  );
+}
+
+function Screen({ title, children }: { title: string; children: React.ReactNode }) {
+  const { member } = useCurrentMember();
+  return (
+    <View className="flex-1 bg-background">
+      <AppHeader
+        variant="inner"
+        hospitalName={member?.hospital_name}
+        title={title}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace("/today" as Href))}
+        userName={member?.hospital_name}
+      />
+      {children}
+    </View>
+  );
+}
+
+const STATUS_BADGE = { live: "mint", paused: "butter", upcoming: "neutral", ended: "neutral" } as const;
+
+// "Other sessions today" (07): a tap opens that session's board in place.
+function OtherSessions({ others }: { others: BoardSession[] }) {
+  const { t } = useTranslation();
+  const { getMappingKey } = useMappingHelper();
+  return (
+    <Animated.View entering={FadeIn.duration(200)} className="gap-1">
+      {others.length ? (
+        others.map((other, index) => (
+          <PressableScale
+            key={getMappingKey(other.id, index)}
+            accessibilityRole="button"
+            onPress={() => router.replace(`/today/session/${other.id}` as Href)}
+            className="min-h-11 flex-row items-center gap-3"
+          >
+            <View className="flex-1">
+              <Text variant="label" numberOfLines={1}>
+                {other.doctor.full_name}
+              </Text>
+              <Text variant="caption" className="text-muted-foreground">
+                {`${t(`parts.${sessionPart(other)}`)} · ${timeRange(other.start_time, other.end_time)}`}
+              </Text>
+            </View>
+            <Badge variant={STATUS_BADGE[boardStatus(other)]} dot>
+              <BadgeText>{t(`enums.session_status.${other.status}`)}</BadgeText>
+            </Badge>
+          </PressableScale>
+        ))
+      ) : (
+        <Text variant="caption" className="text-muted-foreground">
+          {t("board.noOtherSessions")}
+        </Text>
+      )}
+    </Animated.View>
+  );
+}

@@ -121,6 +121,7 @@ export function useRefreshBookings() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["booking"] }),
         queryClient.invalidateQueries({ queryKey: ["bookings"] }),
+        queryClient.invalidateQueries({ queryKey: ["today-board"] }),
         queryClient.invalidateQueries({ queryKey: ["doctor-sessions"] }),
         queryClient.invalidateQueries({ queryKey: ["doctor-openings"] }),
         queryClient.invalidateQueries({ queryKey: ["day-session"] }),
@@ -131,8 +132,14 @@ export function useRefreshBookings() {
   );
 }
 
-export const bookAppointment = (sessionId: string, patientId: string, requestId: string) =>
-  callRpc("book_appointment", { p_session: sessionId, p_patient: patientId, p_client_request_id: requestId });
+// A walk-in (12d) books and checks in at once: checkInNow.
+export const bookAppointment = (sessionId: string, patientId: string, requestId: string, checkInNow = false) =>
+  callRpc("book_appointment", {
+    p_session: sessionId,
+    p_patient: patientId,
+    p_client_request_id: requestId,
+    p_check_in_now: checkInNow,
+  });
 
 export const rescheduleAppointment = (appointmentId: string, sessionId: string, requestId: string) =>
   callRpc("reschedule_appointment", {

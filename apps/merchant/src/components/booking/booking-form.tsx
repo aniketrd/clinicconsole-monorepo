@@ -15,6 +15,7 @@ import {
   CalendarX2,
   CircleAlert,
   CircleX,
+  ClipboardCheck,
   Clock,
   IndianRupee,
   Lock,
@@ -31,6 +32,7 @@ import {
   patientLine,
 } from "@/components/patient/patient-format";
 import { FamilyRow } from "@/components/patient/family-row";
+import { WalkInSession } from "@/components/booking/walk-in-session";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -56,6 +58,7 @@ import {
   type Booking,
 } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { useTodayBoard } from "@/hooks/use-today";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { hospitalDay, hospitalTime, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
 import { usePatient, usePatientSearch, usePatientsOnPhone } from "@/hooks/use-patients";
@@ -69,6 +72,8 @@ type BookingFormProps = {
   patientId?: string;
   // Reschedule (12b): the booking being moved.
   booking?: Booking;
+  // Walk In (12d, plan 18): this session today is locked in, and Book also checks in.
+  walkInSessionId?: string;
 };
 
 const toIsoDay = (date: Date) =>
@@ -77,7 +82,7 @@ const toIsoDay = (date: Date) =>
 // 12 New Booking and 12b Reschedule: patient (or the current booking), doctor, date,
 // session, fee, then Book or Reschedule. Book is retry-safe: one request id per
 // patient + session, reused on retry.
-export function BookingForm({ root, patientId, booking }: BookingFormProps) {
+export function BookingForm({ root, patientId, booking, walkInSessionId }: BookingFormProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
@@ -85,6 +90,9 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const doctors = useBookableDoctors(hospitalId);
   const refresh = useRefreshBookings();
   const rescheduling = Boolean(booking);
+  // Walk In: the session from the board, read from Today's query.
+  const todayBoard = useTodayBoard(walkInSessionId ? hospitalId : undefined);
+  const walkIn = walkInSessionId ? todayBoard.data?.find((session) => session.id === walkInSessionId) : undefined;
   const [muted] = useTokenColors(["--color-muted-foreground"]);
 
   // Patient (New Booking only), designs 12c and 12 (user, 14 Nov). Search by name, phone
@@ -124,8 +132,9 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const [doctorSearch, setDoctorSearch] = useState("");
   const [doctorChoice, setDoctorChoice] = useState<string | null | undefined>(undefined);
   const doctorList = doctors.data ?? [];
-  const chosenDoctor =
-    doctorChoice === undefined
+  const chosenDoctor = walkInSessionId
+    ? (walkIn?.doctor_id ?? null)
+    : doctorChoice === undefined
       ? (booking?.doctor_id ?? (doctorList.length === 1 ? doctorList[0].id : null))
       : doctorChoice;
   const doctor = doctorList.find((item) => item.id === chosenDoctor);
@@ -176,17 +185,18 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
 
+  const targetSession = walkInSessionId ? (walkIn ? { id: walkIn.id } : null) : chosenSession;
   const submit = async () => {
-    if (!chosenPatient || !chosenSession) return;
-    const key = `${chosenPatient}|${chosenSession.id}`;
+    if (!chosenPatient || !targetSession) return;
+    const key = `${chosenPatient}|${targetSession.id}`;
     if (request.current?.key !== key) request.current = { key, id: randomUUID() };
     setBusy(true);
     setError(null);
     setDuplicateId(null);
     try {
       const row = booking
-        ? await rescheduleAppointment(booking.id, chosenSession.id, request.current.id)
-        : await bookAppointment(chosenSession.id, chosenPatient, request.current.id);
+        ? await rescheduleAppointment(booking.id, targetSession.id, request.current.id)
+        : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId));
       await refresh(chosenPatient);
       router.replace(`${root}/${row.id}` as Href);
     } catch (caught) {
@@ -195,9 +205,10 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
         setError(t("booking.justFilled"));
         setSessionChoice(null);
         void sessions.refetch();
+        if (walkInSessionId) void todayBoard.refetch();
       } else if (code === "duplicate_booking") {
         setError(t("booking.alreadyBooked"));
-        setDuplicateId(await findActiveBooking(chosenSession.id, chosenPatient).catch(() => null));
+        setDuplicateId(await findActiveBooking(targetSession.id, chosenPatient).catch(() => null));
       } else {
         setError(errorMessage(caught, t));
       }
@@ -206,21 +217,33 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
     }
   };
 
-  const newBookingPath = root === "/bookings" ? "/bookings/new" : "/patients/book";
+  const newBookingPath = walkInSessionId
+    ? `/today/walk-in?session=${walkInSessionId}`
+    : root === "/bookings"
+      ? "/bookings/new"
+      : root === "/today/booking"
+        ? "/today/new"
+        : "/patients/book";
   const phone = query.kind === "phone" ? query.value : null;
 
   return (
     <InnerScreen
-      title={rescheduling ? t("booking.reschedule") : t("booking.newBooking")}
+      title={rescheduling ? t("booking.reschedule") : walkInSessionId ? t("walkIn.title") : t("booking.newBooking")}
       primary={
         <Button
           variant="primary"
           size="dock"
           onPress={submit}
-          isDisabled={!chosenPatient || !chosenSession || busy}
+          isDisabled={!chosenPatient || !targetSession || busy}
         >
-          {busy ? <ButtonSpinner /> : <ButtonIcon as={rescheduling ? CalendarSync : CalendarPlus} />}
-          <ButtonText>{rescheduling ? t("booking.reschedule") : t("booking.book")}</ButtonText>
+          {busy ? (
+            <ButtonSpinner />
+          ) : (
+            <ButtonIcon as={rescheduling ? CalendarSync : walkInSessionId ? ClipboardCheck : CalendarPlus} />
+          )}
+          <ButtonText>
+            {rescheduling ? t("booking.reschedule") : walkInSessionId ? t("walkIn.bookAndCheckIn") : t("booking.book")}
+          </ButtonText>
         </Button>
       }
     >
@@ -400,85 +423,91 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
         </View>
       )}
 
-      <View className="gap-2">
-        <View className="min-h-7 flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("booking.doctor")}
-          </Text>
-          {doctor ? (
-            <View className="flex-row items-center gap-1">
-              <Icon as={Lock} size="xs" className="text-muted-foreground" />
-              <Text variant="caption" className="text-muted-foreground">
-                {t("booking.chosen")}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        {doctor ? (
-          <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
-            <SpecialtyTile specialty={doctor.specialty_code ?? ""} />
-            <View className="flex-1 gap-0.5">
-              <Text variant="row-title" numberOfLines={2}>
-                {doctor.full_name}
-              </Text>
-              <Text variant="caption" className="text-muted-foreground">
-                {doctorCaption(t, doctor)}
-              </Text>
-              <OpeningLine text={openingLine(doctor.id)} days={hospital.data?.booking_window_days ?? 0} />
-            </View>
-            {rescheduling || doctorList.length > 1 ? (
-              <Button
-                variant="surface"
-                size="icon"
-                onPress={() => chooseDoctor(null)}
-                accessibilityLabel={t("booking.changeDoctor")}
-              >
-                <ButtonIcon as={X} />
-              </Button>
+      {walkInSessionId ? (
+        <WalkInSession session={walkIn} loading={todayBoard.isLoading} />
+      ) : null}
+
+      {walkInSessionId ? null : (
+        <View className="gap-2">
+          <View className="min-h-7 flex-row items-center justify-between gap-3">
+            <Text variant="section" accessibilityRole="header">
+              {t("booking.doctor")}
+            </Text>
+            {doctor ? (
+              <View className="flex-row items-center gap-1">
+                <Icon as={Lock} size="xs" className="text-muted-foreground" />
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("booking.chosen")}
+                </Text>
+              </View>
             ) : null}
           </View>
-        ) : (
-          <>
-            {doctorList.length > 3 ? (
-              <Input>
-                <InputIcon as={Search} />
-                <InputField
-                  value={doctorSearch}
-                  onChangeText={setDoctorSearch}
-                  placeholder={t("booking.searchDoctor")}
-                  accessibilityLabel={t("booking.searchDoctor")}
-                  autoCorrect={false}
-                />
-              </Input>
-            ) : null}
-            {doctors.isPending ? (
-              <Skeleton className="h-[92px] rounded-xl" />
-            ) : shownDoctors.length === 0 ? (
-              <Text variant="caption" className="text-muted-foreground">
-                {t("booking.noDoctors")}
-              </Text>
-            ) : (
-              shownDoctors.map((item) => (
-                <OptionCard
-                  key={item.id}
-                  title={item.full_name}
-                  caption={doctorCaption(t, item)}
-                  selected={false}
-                  className={openings.data && !nextOf(item.id) ? "opacity-60" : undefined}
-                  onPress={() => chooseDoctor(item.id)}
-                  leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
+          {doctor ? (
+            <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
+              <SpecialtyTile specialty={doctor.specialty_code ?? ""} />
+              <View className="flex-1 gap-0.5">
+                <Text variant="row-title" numberOfLines={2}>
+                  {doctor.full_name}
+                </Text>
+                <Text variant="caption" className="text-muted-foreground">
+                  {doctorCaption(t, doctor)}
+                </Text>
+                <OpeningLine text={openingLine(doctor.id)} days={hospital.data?.booking_window_days ?? 0} />
+              </View>
+              {rescheduling || doctorList.length > 1 ? (
+                <Button
+                  variant="surface"
+                  size="icon"
+                  onPress={() => chooseDoctor(null)}
+                  accessibilityLabel={t("booking.changeDoctor")}
                 >
-                  {openings.data ? (
-                    <OpeningLine text={openingLine(item.id)} days={hospital.data?.booking_window_days ?? 0} />
-                  ) : null}
-                </OptionCard>
-              ))
-            )}
-          </>
-        )}
-      </View>
+                  <ButtonIcon as={X} />
+                </Button>
+              ) : null}
+            </View>
+          ) : (
+            <>
+              {doctorList.length > 3 ? (
+                <Input>
+                  <InputIcon as={Search} />
+                  <InputField
+                    value={doctorSearch}
+                    onChangeText={setDoctorSearch}
+                    placeholder={t("booking.searchDoctor")}
+                    accessibilityLabel={t("booking.searchDoctor")}
+                    autoCorrect={false}
+                  />
+                </Input>
+              ) : null}
+              {doctors.isPending ? (
+                <Skeleton className="h-[92px] rounded-xl" />
+              ) : shownDoctors.length === 0 ? (
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("booking.noDoctors")}
+                </Text>
+              ) : (
+                shownDoctors.map((item) => (
+                  <OptionCard
+                    key={item.id}
+                    title={item.full_name}
+                    caption={doctorCaption(t, item)}
+                    selected={false}
+                    className={openings.data && !nextOf(item.id) ? "opacity-60" : undefined}
+                    onPress={() => chooseDoctor(item.id)}
+                    leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
+                  >
+                    {openings.data ? (
+                      <OpeningLine text={openingLine(item.id)} days={hospital.data?.booking_window_days ?? 0} />
+                    ) : null}
+                  </OptionCard>
+                ))
+              )}
+            </>
+          )}
+        </View>
+      )}
 
-      {chosenDoctor && day && today && last ? (
+      {!walkInSessionId && chosenDoctor && day && today && last ? (
         <>
           <View className="gap-2">
             <View className="flex-row items-center justify-between gap-3">

@@ -1,0 +1,9 @@
+import { useLocalSearchParams } from "expo-router";
+
+import { BoardScreen } from "@/components/queue/board-screen";
+
+// 07 Session Board. ?find=1 (Check In on Today) focuses the search.
+export default function SessionBoardScreen() {
+  const { session, find } = useLocalSearchParams<{ session: string; find?: string }>();
+  return <BoardScreen sessionId={session} find={find === "1"} />;
+}

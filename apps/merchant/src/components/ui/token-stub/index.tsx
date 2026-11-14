@@ -9,6 +9,8 @@ type TokenStubProps = {
   value: number;
   // The patient being served: peach, labelled NOW / अभी / आता.
   now?: boolean;
+  // Nobody with the doctor (06, 07): neutral, NOW over "--". value is ignored.
+  empty?: boolean;
   // hero is the token slip (Booked screen).
   size?: 'md' | 'hero';
   // The notches show the surface behind the stub.
@@ -21,20 +23,21 @@ type TokenStubProps = {
 function TokenStub({
   value,
   now = false,
+  empty = false,
   size = 'md',
   notchClassName = 'bg-card',
   className,
 }: TokenStubProps) {
   const { t, i18n } = useTranslation();
-  const label = now ? t('token.now') : t('token.label');
-  const number = formatToken(value, i18n.language);
+  const label = now || empty ? t('token.now') : t('token.label');
+  const number = empty ? '--' : formatToken(value, i18n.language);
   const hero = size === 'hero';
 
   return (
     <View
       accessible
       accessibilityLabel={`${label} ${number}`}
-      className={`items-center justify-center ${now ? 'bg-primary' : 'bg-tint'} ${
+      className={`items-center justify-center ${empty ? 'bg-neutral' : now ? 'bg-primary' : 'bg-tint'} ${
         hero
           ? 'min-w-[150px] rounded-2xl px-7 py-[18px]'
           : 'min-h-14 min-w-[52px] rounded-sm px-2 py-[3px]'

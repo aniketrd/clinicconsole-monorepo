@@ -58,7 +58,7 @@ select is((select status::text from public.sessions where id = tests.id('q')), '
 select is(tests.as_key('doctor', format('select public.call_next(%L)', tests.id('q'))), 'consultation_active', 'one patient in consultation per session');
 select is(tests.as_key('staff', format('select public.session_queue(%L)->%L->>%L', tests.id('q'), 'summary', 'now_serving')), '4', 'now serving');
 select tests.do_as('doctor', 'mark_done', 'q4');
-select is(tests.do_as('owner', 'mark_done', 'q1'), 'not_allowed', 'owners who aren''t the doctor can''t close visits');
+select is(tests.do_as('doctor2', 'mark_done', 'q1'), 'not_allowed', 'another doctor can''t close visits');
 select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('q'))), 'not_allowed', 'another doctor can''t call');
 
 -- Late with gap 2: token 3's turn is passed once token 4 has been called.
@@ -114,6 +114,32 @@ select tests.as_key('staff', format('select public.session_pause(%L)', tests.id(
 select is(tests.as_key('staff', format('select public.call_next(%L)', tests.id('pa'))), 'session_paused', 'call_next on a paused session is refused');
 select is(tests.as_key('staff', format('select (public.session_resume(%L)).status', tests.id('pa'))), 'live', 'resume');
 select is(tests.as_key('staff', format('select public.call_next(%L)', tests.id('pa'))), '(null)', 'nobody waiting returns nothing');
+select ok((select paused_at is null from public.sessions where id = tests.id('pa')), 'resume clears paused_at');
+select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
+select ok((select paused_at between now() - interval '1 minute' and now() from public.sessions where id = tests.id('pa')), 'pause records paused_at');
+
+-- Plan 18: owners and admins run the queue; Call Next can finish the current visit.
+select tests.new_session('oq', 'd1');
+select tests.many('oq', 3, 'oq', 'owner');
+select tests.check_in('oq' || n) from generate_series(1, 3) n;
+select is(tests.as_key('owner', format('select (public.session_start(%L)).status', tests.id('oq'))), 'live', 'an owner starts a session');
+select is(tests.as_key('admin', format('select (public.session_pause(%L)).status', tests.id('oq'))), 'paused', 'an admin pauses it');
+select is(tests.as_key('owner', format('select (public.session_resume(%L)).status', tests.id('oq'))), 'live', 'an owner resumes it');
+select is(tests.as_key('owner', format('select (public.call_next(%L)).token', tests.id('oq'))), '1', 'an owner calls next');
+select is(tests.as_key('admin', format('select public.call_next(%L)', tests.id('oq'))), 'consultation_active', 'without finishing, one patient at a time');
+select is(tests.as_key('admin', format('select (public.call_next(%L, true)).token', tests.id('oq'))), '2', 'finish and call: token 2 is called');
+select is(tests.status('oq1'), 'completed', 'and token 1 is done');
+select is((select string_agg(e.action, ',' order by e.id) from public.appointment_events e where e.appointment_id = tests.id('oq1')), 'book,check_in,call_next,done', 'the finished visit is logged as done');
+select is(tests.do_as('owner', 'mark_done', 'oq2'), 'completed', 'an owner closes a visit');
+select is(tests.do_as('admin', 'mark_not_here', 'oq3'), 'skipped', 'an admin marks not here');
+select tests.do_as('staff', 'return_to_queue', 'oq3');
+select tests.as_key('staff', format('select public.call_next(%L)', tests.id('oq')));
+select is(tests.as_key('staff', format('select public.call_next(%L, true)', tests.id('oq'))), '(null)', 'finish with nobody waiting returns nothing');
+select is(tests.status('oq3'), 'completed', 'but still finishes the visit');
+select is(tests.as_key('doctor2', format('select public.call_next(%L, true)', tests.id('oq'))), 'not_allowed', 'another doctor still can''t call');
+select is(tests.as_key('display', format('select public.session_pause(%L)', tests.id('oq'))), 'not_allowed', 'display can''t run a queue');
+select is(tests.as_key('owner_b', format('select public.session_pause(%L)', tests.id('oq'))), 'not_allowed', 'another hospital can''t either');
+select is(tests.as_key('admin', format($$select (public.session_end(%L, 'not_seen')).status$$, tests.id('oq'))), 'ended', 'an admin ends the session');
 
 -- Reschedule
 select tests.new_session('r1', 'd1');

@@ -251,3 +251,32 @@ Plan: [17-search-as-you-type.md](feature_prompts/frontend/merchant/17-search-as-
 - [ ] New Booking: type a name in the patient box; matching patients appear as radio cards.
 - [ ] Bookings: type a name; only that patient's rows stay.
 - [ ] Staff, Patients and Bookings scroll smoothly; pull to refresh works on each.
+
+## Plan 18 · Today and Session Board: manual check
+
+Plan: [18-today-and-session-board.md](feature_prompts/frontend/merchant/18-today-and-session-board.md). Dr Ravi Kumar's session today (Sun 15 Nov, IST) is live with 8 demo bookings: token 4 (priority) is with the doctor, 1, 2, 3 and 5 are waiting, 6–8 not arrived. Report what failed, or "all passed".
+
+**As `staff@`, on Today**
+- [ ] The card shows Live, Now serving token 4 with minutes counting up, and token 1 with Call Next.
+- [ ] Call Next on the card: token 4 becomes Done and token 1 is now serving (one tap).
+- [ ] Check In on a not-arrived row: it turns Checked In and Waiting goes up.
+- [ ] Pause Session: "Doctor on break / Paused 0 min ago"; after a minute it reads 1 min. Resume Session.
+- [ ] Checkout: "No one with the doctor / N waiting"; a "Visit done" toast.
+- [ ] Search "ravi": the card stays; "xyz": "No doctor or chamber matched".
+- [ ] Book (floating) opens New Booking; a slip opened from Today has Reschedule and Cancel that stay in Today.
+
+**Session Board (card → Session Board)**
+- [ ] Scroll down: the session card and Now serving scroll away; the search sticks under the header with a thin line, and rows pass under it.
+- [ ] Scrolled down, tap the dock's Check In: the stuck search gets focus with no scrolling. Type 2+ letters: rows narrow, the keyboard stays, and the search stays stuck.
+- [ ] Call Next in the dock shows "Token N · name" of the next patient, and calls them.
+- [ ] Other sessions today opens and closes (chevron flips).
+- [ ] Walk In: Walk In screen with the session locked and the next token; choose a patient, Book and Check In: the slip shows them checked in; the board lists them in call order.
+- [ ] Walk In → type a new phone → New Patient → Save: back on Walk In with that patient chosen.
+- [ ] End Session: the counts match the board; End Session returns to Today with the card under Ended and its final counts; its board is read-only (no dock).
+
+**As `owner@` (Sahyadri)**
+- [ ] Start, Pause, Call Next and End all work (no "not allowed").
+
+**Live and languages**
+- [ ] Two phones on Today: an action on one shows on the other within a couple of seconds.
+- [ ] Hindi and Marathi: Today, the board, Walk In and End Session read naturally (`today`, `board`, `walkIn`, `endSession` in `hi.json` and `mr.json`).

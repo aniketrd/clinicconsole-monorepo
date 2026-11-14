@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-17-search`, plan 17 (2026-11-14)
+Last checked against: branch `plan-18-today-board`, plan 18 (2026-11-15)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -23,9 +23,10 @@ This document is for engineers joining the project and anyone reviewing its desi
 | Doctors and schedules | From Staff Member (25c): Doctor (20) with late-arrival gap and the three weekly parts, Edit Doctor (20b) with the specialty sheet (20c), {Part} Session (21), Change a Day (22) with moving or cancelling booked patients; the doctor's own Schedule tab (29) reuses them (plan 10). Tapping an upcoming session on 29, or a one-day change on 20/29, opens 22 on that date and session (`?date=&session=`); an open session folds with Close and keeps its change (plan 11). Closed cards have no Change button; a cancelled session not yet over can be restored and a part with no session added for that date (22b, 22c; plan 12). Schedule (29) shows 7 days back to the window; a session card opens Session (30, interim: card, Change this session → 22, queue later) and its ⋮ menu opens 22 on one option (time, limit, cancel, restore), a greyed Not scheduled card adds one, the weekly rows open 21 (chevrons, one destination per card); no Coming up or Changes to one day; passed sessions show Time passed. The avatar opens an Account placeholder (plan 13). Staff reach the same day view from Doctor (20) → Schedule (20d, `/staff/doctor/[doctor]/schedule`, with matching `view/[session]` and `day` routes); 29 and 20d share `DoctorDays` (plan 14) | Database tests; screens checked in the simulator in English and Hindi; saving, applying and the pickers are your manual checks | Built |
 | Patients | Patients tab (11, FlashList): everyone A–Z, 20 more per scroll, and "N registered"; the search box filters as you type (plan 17): a name (anywhere, sound-alike across scripts), a phone start or a Patient ID start, through `search_patients` (trigram and prefix indexes, at most 20); a complete phone lists everyone on it with their last visit (11b) or offers New Patient (11c). Patient (19): the card (phone with copy and call, address, date of birth or age, emergency contact) opens Edit Patient (19c); Visits (newest first, up to 20, status badges); "Others on {phone}" as the same figure tiles and + Add as New Booking (`FamilyRow`; a tile opens that patient); Book opens New Booking with the patient chosen, and a visit opens its slip. New Patient (19b) and Edit share one form; Save shows similar names on the number (19d) and then reads Save as New Patient. Routes `/patients`, `/patients/new?phone=`, `/patients/[id]`, `/patients/[id]/edit` (plan 15). Allergies are left out for now | Database tests (61 in `04_patients.sql`); 11, 11b, 11c, 19, 19b, 19c checked in the simulator, 11b in Hindi and 19 in Marathi; saving and 19d are your manual checks | Built |
 | Booking | New Booking: find the patient by name, phone or Patient ID (12c), tap to lock them (12; × clears, and Book stays disabled without a patient), with the others on that number as figure tiles (first name, age; one tap switches) and a + Add tile, kept when no one else is on it → doctor cards with each one's next opening (`useDoctorOpenings`; none is greyed and last), locked the same way → doctor → date → session cards (x/limit, Available/Full, next token), fee card, retry-safe Book. The slip (13) shows any booking: token, 6-character booking code, patient, doctor, session, phone, fee; Notify Patient (share sheet in the patient's language), Check In Now (today), Reschedule (12b, Current booking card) and Cancel (15, reason, note, notify). Bookings tab (28): date chips, phone/Patient ID search, doctor chips with counts, sessions in token order, Show all, live refetch on the today topic. Optional consultation fee per doctor on Edit Doctor (20b). Routes `/bookings`, `/bookings/new`, `/bookings/[id]` with `reschedule` and `cancel`, and the same under `/patients/book` and `/patients/booking/[id]` (plan 16) | Database tests (65 in `05_booking_queue.sql`, full suite 547); 12, 12b, 13, 15 and 28 checked in the simulator, a live update shown on 28, booking rows in Marathi; tapping through Book, Check In, Reschedule and Cancel are your manual checks | Built |
+| Today and Session Board | Today (06, `/today`): every session of the hospital's day as a card (live, paused, upcoming, then ended; cancelled hidden) with status chips and counts, a doctor-or-chamber search, Now serving with Checkout, the next two in line with Call Next or Check In, and Walk In, Check In, Start/Pause/Resume and Session Board buttons; floating Book. Session Board (07, `/today/session/[id]`): the card with Other sessions today, Now serving, a name/phone/Patient ID search that sticks under the header when scrolled (07b), everyone next in line in call order, and a pinned dock (Call Next with the next token and name, Walk In, Check In, Pause, End Session). Call Next finishes the current visit and calls the next in one call. Walk In (12d) books and checks in; End Session (18b, interim) ends with waiting patients marked not seen. One select feeds both screens and refetches on the today topic. Owners and admins run the queue too (plan 18) | Database tests (83 in `05_booking_queue.sql`, full suite 578); 06, 07, 12d and 18b checked in the simulator with a live demo session; tapping through the actions, the sticky search and two-phone live updates are your manual checks | Built |
 | File storage | 2 private buckets, 5 MB limit | Rules tested in SQL; upload through the Storage API not tested | Partly built |
 | App shell | Expo SDK 58, gluestack, UniWind, Setu Light (plan 06a); Supabase client with sessions in chunked SecureStore, TanStack Query, Zustand, react-i18next, offline banner, access-removed and suspended states (plan 06) | Offline banner, access removed and suspended checked in the simulator (9 Nov) | Built |
-| Other merchant screens | Approved designs in `design/merchant-mobile` (56 screens); flows and routes from plan 03 | None yet | Planned |
+| Other merchant screens | Approved designs in `design/merchant-mobile` (61 screens); flows and routes from plan 03 | None yet | Planned |
 | Patient app, billing, exact time slots | Named as later growth | None yet | Planned |
 
 ## Goals and constraints
@@ -128,10 +129,9 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 | Route group | Screens |
 | --- | --- |
 | `sign-in`, `register/`, `join/` (built), `(auth)/` | Welcome, sign-in, forgot password, register (owner, hospital, team, done), join (code, accept) |
-| `invite/[token]` | Deep-link target for a join link; waits for a web domain (plan 18) |
-| `(app)/(tabs)/` | Today, queue; bookings (built: a stack, 28 plus `new`, `[appointment]`, `[appointment]/reschedule` and `[appointment]/cancel`); patients (built: a stack, 11 plus `new`, `[patient]`, `[patient]/edit`, `book` and `booking/[appointment]` with `reschedule` and `cancel`); staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
+| `invite/[token]` | Deep-link target for a join link; waits for a web domain (launch readiness) |
+| `(app)/(tabs)/` | Today (built: a stack, 06 plus `session/[session]` with `end`, `walk-in`, `new`, and `booking/[appointment]` with `reschedule` and `cancel`; plan 18), queue; bookings (built: a stack, 28 plus `new`, `[appointment]`, `[appointment]/reschedule` and `[appointment]/cancel`); patients (built: a stack, 11 plus `new`, `[patient]`, `[patient]/edit`, `book` and `booking/[appointment]` with `reschedule` and `cancel`); staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
 | `(app)/appointment/[id]/` | Detail (10), priority, follow-up; cancel and reschedule are built under the tabs (plan 16) |
-| `(app)/session/[id]` | Session board, end session |
 | `(app)/account`, `settings/hospital` | Account and hospital settings |
 | `(display)/[hospital]` | Public display, full screen and read-only |
 
@@ -168,13 +168,13 @@ Postgres is the application server: 48 functions in `public` are the whole API, 
 | Patients | 4 | `patient_create`, `patient_update`, `patient_archive`, `patient_unarchive` |
 | Booking | 3 | `book_appointment`, `reschedule_appointment`, `cancel_appointment` |
 | Front desk | 4 | `check_in`, `undo_check_in`, `mark_priority`, `return_to_queue` |
-| Doctor's room | 7 | `session_start`, `session_pause`, `session_resume`, `call_next`, `mark_done`, `mark_not_here`, `session_end` |
+| Doctor's room | 7 | `session_start`, `session_pause` (sets `paused_at`), `session_resume`, `call_next` (`p_finish_current` marks the patient with the doctor done first, in the same transaction; plan 18), `mark_done`, `mark_not_here`, `session_end`. The session's own doctor, staff, owners and admins may call them; other doctors can't (`private.queue_roles`, plan 18) |
 | Notes | 1 | `note_save` |
 | Read helpers | 5 | `find_patients`, `search_patients` (name, phone start, Patient ID start; plan 17), `session_queue`, `today_summary`, `display_board` |
 
 Write functions follow the same order: check the role, count the rate limit, lock, re-check under the lock, change the row, log the event. Functions that edit only the caller's own record take no lock; `member_touch` is rate-limited through `private.hit` like the rest. Errors return codes such as `session_full`, and the app translates them.
 
-Four invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, and `invite_accept` matches the invite to the caller's email. Two are open to `anon`: `invite_preview` needs the 32-byte link token (unused until the link route in plan 18), and `invite_check` (plan 09) answers only when the email, Hospital ID and 8-character code all match a pending invite at an active hospital. Every failure is the same `invite_invalid`, so it never reveals whether an email was invited; wrong codes are counted per hospital + email in `private.rate_limits` (signed-out callers have no user id), and after 10 in an hour that pair fails until the hour passes or New Code clears it.
+Four invite and onboarding functions do not start with `private.require_role`. `create_hospital` only needs a signed-in user, and `invite_accept` matches the invite to the caller's email. Two are open to `anon`: `invite_preview` needs the 32-byte link token (unused until the link route at launch readiness), and `invite_check` (plan 09) answers only when the email, Hospital ID and 8-character code all match a pending invite at an active hospital. Every failure is the same `invite_invalid`, so it never reveals whether an email was invited; wrong codes are counted per hospital + email in `private.rate_limits` (signed-out callers have no user id), and after 10 in an hour that pair fails until the hour passes or New Code clears it.
 
 ### Scheduled jobs
 
@@ -210,7 +210,7 @@ Every row belongs to one hospital, and the appointment is the anchor that later 
 | `doctors` | A bookable doctor | Can exist before the person joins; `member_id` stays null until then; optional `chamber` (40 characters) and `consultation_fee` (whole rupees, 0–100000; shown on bookings, no payment recorded) |
 | `invites` | Join link and 8-character code | 7-day expiry; one pending invite per email per hospital |
 | `schedule_blocks` | A doctor's weekly pattern | One active block per part per doctor; `name` holds the part code (`morning`, `afternoon`, `evening`); generates dated sessions |
-| `sessions` | One doctor, one date, one block | Holds `next_token`; optional token limit |
+| `sessions` | One doctor, one date, one block | Holds `next_token`; optional token limit; `paused_at` while paused (plan 18) |
 | `patients` | A person at one hospital | One name per phone number; 8-character Patient ID, no I, L, O or U |
 | `appointments` | A token in a session | One active booking per patient per session; one `in_consultation` per session; a 6-character `booking_code`, unique per hospital (plan 16) |
 | `appointment_events` | Every status change | Add-only; who, when, from, to, why |
@@ -241,7 +241,7 @@ A `live` or `paused` session can be cancelled only when no patient is with the d
 
 ### Queue order
 
-The order everywhere is `priority_at is null, priority_at, queue_key`. Priority patients come first in the order they were marked, then everyone else by key.
+The order everywhere is `priority_at is null, priority_at, queue_key`; Today and the Session Board work out the same order on the phone from their select (`byCallOrder` in `use-today.ts`). Priority patients come first in the order they were marked, then everyone else by key.
 
 | Case | Place in the queue |
 | --- | --- |
@@ -263,13 +263,13 @@ These five sequences cover the paths where order matters most. The database step
 
 ![Owner registration sequence](diagrams/09-owner-registration.svg)
 
-Sign-up and hospital creation are separate calls on purpose. A single function would need the service key in an Edge Function and would duplicate Supabase Auth. If the owner stops after sign-up, the next sign-in resumes at Hospital details. The app keeps one `client_request_id` per registration in saved storage until the summary, so a retry returns the same hospital. `create_hospital` also takes the optional address, state and PIN, and gives each hospital a short ID (`hospitals.code`, e.g. `PUN-SD-4221`: city, name initials, four digits) that is shown, never used for access. Invites added on the team step are saved as pending; nothing is emailed until custom SMTP (plan 18); they are shared from Staff → Pending (plan 09).
+Sign-up and hospital creation are separate calls on purpose. A single function would need the service key in an Edge Function and would duplicate Supabase Auth. If the owner stops after sign-up, the next sign-in resumes at Hospital details. The app keeps one `client_request_id` per registration in saved storage until the summary, so a retry returns the same hospital. `create_hospital` also takes the optional address, state and PIN, and gives each hospital a short ID (`hospitals.code`, e.g. `PUN-SD-4221`: city, name initials, four digits) that is shown, never used for access. Invites added on the team step are saved as pending; nothing is emailed until custom SMTP (launch readiness); they are shared from Staff → Pending (plan 09).
 
 ### Staff invite and join
 
 ![Staff invite and join sequence](diagrams/10-staff-invite.svg)
 
-The invitee types their email, the Hospital ID and the code on Join (05a); `invite_check` confirms them while signed out and says whether the email already has an account. A new person sets a password (05b) and an existing one signs in (05b2); then `invite_accept` runs signed in, and the email must match the invite. The hospital comes from the invite, so there is no picker. Both functions return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter. Until plan 18 the admin taps Copy on the pending invite (25b), which copies a short message with the Hospital ID and code, and pastes it wherever they like; the app opens no share sheet, and there is no link or email.
+The invitee types their email, the Hospital ID and the code on Join (05a); `invite_check` confirms them while signed out and says whether the email already has an account. A new person sets a password (05b) and an existing one signs in (05b2); then `invite_accept` runs signed in, and the email must match the invite. The hospital comes from the invite, so there is no picker. Both functions return `ok: false` instead of raising, because a raised error would roll back the wrong-attempt counter. Until launch readiness the admin taps Copy on the pending invite (25b), which copies a short message with the Hospital ID and code, and pastes it wherever they like; the app opens no share sheet, and there is no link or email.
 
 ### Booking race
 
