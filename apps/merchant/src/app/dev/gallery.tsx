@@ -13,6 +13,8 @@ import {
   Info,
   Lock,
   Mail,
+  Megaphone,
+  Pencil,
   Phone,
   TriangleAlert,
   UserPlus,
@@ -23,10 +25,11 @@ import { BookingRow } from "@/components/booking/booking-row";
 import { PatientRow } from "@/components/patient/patient-row";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
-import { Badge, BadgeText } from "@/components/ui/badge";
+import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { BottomDock, Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/components/ui/checkbox";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { ContactFooter } from "@/components/ui/contact-footer";
@@ -670,6 +673,10 @@ export default function DesignSystemGallery() {
             ))}
           </Section>
 
+          <Section title="Confirm sheet">
+            <ConfirmSheetDemo />
+          </Section>
+
           <Section title="Loading">
             <Skeleton className="h-16 rounded-xl" />
           </Section>
@@ -697,5 +704,68 @@ export default function DesignSystemGallery() {
         {splash === "off" ? null : <AppSplash leaving={splash === "leaving"} onShown={() => {}} />}
       </View>
     </>
+  );
+}
+
+// 08d and 08e: the Call Next confirm sheet with and without a note.
+function ConfirmSheetDemo() {
+  const { t } = useTranslation();
+  // ?confirm=note or ?confirm=none opens it, so it can be screenshotted.
+  const { confirm } = useLocalSearchParams<{ confirm?: string }>();
+  const [open, setOpen] = useState<"note" | "none" | null>(
+    confirm === "note" || confirm === "none" ? confirm : null,
+  );
+  const withNote = open === "note";
+  return (
+    <View className="gap-2">
+      <Button variant="tonal" onPress={() => setOpen("note")}>
+        <ButtonText>{t("confirm.doneAndCall", { next: 17 })}</ButtonText>
+      </Button>
+      <Button variant="tonal" onPress={() => setOpen("none")}>
+        <ButtonText>{t("confirm.callWithoutNote", { next: 17 })}</ButtonText>
+      </Button>
+      <ConfirmSheet
+        isOpen={open !== null}
+        onClose={() => setOpen(null)}
+        title={t("confirm.title", { now: 14, next: 17 })}
+        warning={withNote ? undefined : { title: t("confirm.noNoteTitle", { name: "Ramesh" }), body: t("confirm.noNoteBody") }}
+        rows={[
+          {
+            leading: <TokenStub value={14} now notchClassName="bg-tint-2" />,
+            title: "Ramesh Patil",
+            caption: t("confirm.markedDone"),
+            trailing: (
+              <Badge variant="mint">
+                <BadgeIcon as={Check} />
+                <BadgeText>{t("enums.appointment_status.completed")}</BadgeText>
+              </Badge>
+            ),
+          },
+          {
+            leading: <TokenStub value={17} notchClassName="bg-tint-2" />,
+            title: "Fatima Begum",
+            caption: "68 F",
+            trailing: (
+              <Badge variant="peach">
+                <BadgeText>{t("confirm.next")}</BadgeText>
+              </Badge>
+            ),
+          },
+        ]}
+        extra={
+          withNote ? (
+            <Text variant="caption" className="text-mint-foreground">
+              {t("confirm.noteAdded", { note: "Viral fever. Paracetamol 650…" })}
+            </Text>
+          ) : undefined
+        }
+        action={{
+          label: withNote ? t("confirm.doneAndCall", { next: 17 }) : t("confirm.callWithoutNote", { next: 17 }),
+          icon: Megaphone,
+          onPress: () => setOpen(null),
+        }}
+        cancel={{ label: withNote ? t("confirm.notYet") : t("confirm.addNote"), icon: withNote ? undefined : Pencil, onPress: () => setOpen(null) }}
+      />
+    </View>
   );
 }

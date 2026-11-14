@@ -35,7 +35,8 @@ function QueueRow({ token, now = false, name, meta, trailing, className }: Queue
           </Text>
         ) : null}
       </View>
-      {trailing}
+      {/* Badges are self-start by default; in a row they sit on its centre line. */}
+      {trailing ? <View className="self-center">{trailing}</View> : null}
     </View>
   );
 }

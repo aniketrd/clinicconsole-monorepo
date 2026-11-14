@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import {
   Baby,
   Bone,
+  CalendarArrowUp,
   CalendarSync,
   CircleX,
   Hospital,
@@ -14,6 +15,7 @@ import {
   Stethoscope,
   Sun,
   Sunset,
+  UserX,
   type LucideIcon,
 } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
@@ -102,9 +104,12 @@ function HospitalTile({ size = 'md' }: { size?: TileSize }) {
 }
 
 // 22 Move booked patients: Reschedule All (mint, moved) and Cancel All (rose, cancelled).
-const ACTION_TONES: Record<'reschedule' | 'cancel', Tone> = {
+// 18 End Session: Move to a later session (mint) and Mark Not Seen (rose).
+const ACTION_TONES: Record<'reschedule' | 'cancel' | 'move' | 'notSeen', Tone> = {
   reschedule: { icon: CalendarSync, bg: 'bg-mint', ink: 'text-mint-foreground' },
   cancel: { icon: CircleX, bg: 'bg-rose', ink: 'text-rose-foreground' },
+  move: { icon: CalendarArrowUp, bg: 'bg-mint', ink: 'text-mint-foreground' },
+  notSeen: { icon: UserX, bg: 'bg-rose', ink: 'text-rose-foreground' },
 };
 
 function ActionTile({ action, size = 'md' }: { action: keyof typeof ACTION_TONES; size?: TileSize }) {

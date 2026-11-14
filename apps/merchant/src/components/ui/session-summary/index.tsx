@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Divider } from '@/components/ui/divider';
 import { SessionTile } from '@/components/ui/person-icon';
+import { SessionProgress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 
 type SessionSummaryProps = {
@@ -19,24 +20,26 @@ type SessionSummaryProps = {
   labels: { done: string; waiting: string; booked: string };
   // Under a divider: 30's "Change this session" row.
   footer?: React.ReactNode;
+  // 08 My Queue: the 6px status edges of the session card.
+  status?: 'live' | 'paused' | 'upcoming' | 'ended';
 };
+
+const EDGES = {
+  live: 'border-x-[6px] border-live-edge',
+  paused: 'border-x-[6px] border-paused-edge',
+  upcoming: 'border-x-[6px] border-upcoming-edge',
+  ended: 'border-x-[6px] border-upcoming-edge',
+} as const;
 
 // 08 My Queue / 07 Session Board header card, first used by the interim session
 // screen (30): tile, name, times, badge; a progress bar (done : waiting : booked
 // not yet seen : free) and the Done / Waiting / Booked tiles.
-function SessionSummary({ part, title, lines, badge, done, waiting, booked, limit, labels, footer }: SessionSummaryProps) {
-  const capacity = Math.max(limit ?? booked, booked, 1);
+function SessionSummary({ part, title, lines, badge, done, waiting, booked, limit, labels, footer, status }: SessionSummaryProps) {
+  // Done, waiting and not yet seen; the progress bar works out the free part.
   const pending = Math.max(booked - done - waiting, 0);
-  const free = Math.max(capacity - booked, 0);
-  const segments = [
-    { flex: done, className: 'bg-mint-foreground' },
-    { flex: waiting, className: 'bg-butter-foreground' },
-    { flex: pending, className: 'bg-primary' },
-    { flex: free, className: 'bg-tonal' },
-  ].filter((segment) => segment.flex > 0);
 
   return (
-    <View className="w-full gap-3.5 rounded-2xl bg-card p-4 shadow-rest">
+    <View className={`w-full gap-3.5 rounded-2xl bg-card p-4 ${status ? `${EDGES[status]} shadow-card` : 'shadow-rest'}`}>
       <View className="flex-row items-start gap-3">
         <SessionTile part={part} size="lg" />
         <View className="flex-1 gap-0.5">
@@ -49,11 +52,7 @@ function SessionSummary({ part, title, lines, badge, done, waiting, booked, limi
         </View>
         {badge}
       </View>
-      <View className="h-2.5 flex-row gap-[3px]">
-        {(segments.length ? segments : [{ flex: 1, className: 'bg-tonal' }]).map((segment, index) => (
-          <View key={index} style={{ flex: segment.flex }} className={`h-full rounded-full ${segment.className}`} />
-        ))}
-      </View>
+      <SessionProgress done={done} waiting={waiting} booked={pending} capacity={limit ?? 0} />
       <View className="flex-row gap-2">
         <Count value={`${done}`} label={labels.done} tone="bg-mint" ink="text-mint-foreground" dot="bg-mint-foreground" />
         <Count value={`${waiting}`} label={labels.waiting} tone="bg-butter" ink="text-butter-foreground" dot="bg-butter-foreground" />
