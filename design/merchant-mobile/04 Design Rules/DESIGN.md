@@ -294,7 +294,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 09 | Public Display (TV) | Display |
 | 10 | Booking (detail) | Today |
 | 11, 11b, 11c | Patients: A–Z, search results, no match | Patients |
-| 12 | New Booking | Today |
+| 12, 12b | New Booking, Reschedule | Today, Bookings |
 | 13 | Booked (token slip) | Today |
 | 15 | Cancel Booking | Today |
 | 16 | Mark Priority | Today |
