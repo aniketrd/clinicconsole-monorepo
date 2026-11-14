@@ -324,3 +324,16 @@ Plan: [20-appointment-management.md](feature_prompts/frontend/merchant/20-appoin
 
 **As `ravi@` (doctor)**
 - [ ] Write a note, Done (confirm sheet), then open that visit's detail as `staff@`: the Doctor's note shows on 10c.
+
+## Plan 21 · Session Board for any session: manual check
+
+Plan: [21-session-board-any-day.md](feature_prompts/frontend/merchant/21-session-board-any-day.md). Report what failed, or "all passed".
+
+**As `ravi@` (doctor), Schedule tab**
+- [ ] Tap today's session card: the live Session Board, still in the Schedule tab; Call Next and Checkout work there; Back returns to Schedule.
+- [ ] Tap a later day's card: "Session" with Upcoming, the date, and Bookings (Booked); a booking opens Booking detail; Reschedule from there works and stays in Schedule.
+- [ ] Go back a few days (29c) and tap a session: the history (Ended, Visits with outcomes and times); a visit opens Booking detail.
+- [ ] The ⋮ menu and a Not scheduled card still open Change a Day (22).
+
+**As `staff@`, Staff → a doctor → Schedule (20d)**
+- [ ] The same three: today (live board with Walk In and End Session working), a later day, a past day.

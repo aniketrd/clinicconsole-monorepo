@@ -1,6 +1,6 @@
 # 21 · Session Board for any session
 
-Status: approved
+Status: done
 Scope: frontend (merchant)
 
 A follow-up to plans 18 (Session Board) and 20 (Booking detail). User report, 15 Nov 2026: a session card on Schedule opened the wrong screen, the interim Session (30), which still said "Queue coming soon".
@@ -107,3 +107,27 @@ Compare with 07, 07e and 07d. Then update the docs below, the Result and `TODO.m
 - Status table: the Doctors and schedules row (30 retired; cards open the board), and the Today and Session Board row (any session, three modes).
 - Planned routes: the `board/` sets under Schedule and Staff.
 - `Last checked against`.
+
+## Result
+
+Built on `plan-21-session-board-any-day` (15 Nov 2026). No backend change.
+
+- **App:**
+  - `useBoardSession` (one session by id, any date; the session's live topic) shares its select with `useTodayBoard`;
+  - `BoardScreen` takes `BoardPaths` (`TODAY_BOARD_PATHS`, `stackBoardPaths`) and three modes: live, upcoming (07e) and history (07d, with visit times);
+  - `BoardCard` shows the date off-day;
+  - read-only rows show a chevron;
+  - the `board/` route sets under Schedule and Staff → doctor (board, end, walk-in, new, and six booking screens);
+  - `BookingForm` takes `walkInPath`, and New Patient's return allow-list covers the board stacks;
+  - `DoctorDays` opens `board/`;
+  - `SessionView` (30), its two routes and its strings are removed; `myQueue.sessionName` replaces `sessionView.name`.
+- **Checked** in the simulator as `ravi@`, through the Schedule stack: today (live board, inside the Schedule tab), a later day (07e: Upcoming, "Mon, 16 Nov", Bookings with Booked) and a past session (07d: Ended, "Fri, 6 Nov", Visits with Done).
+
+  Fixed after comparing: read-only rows were missing the chevron. The seeded past visit has no call times, so its "10:45–11:02" doesn't show; real visits have them.
+- **Not checked by Claude:**
+  - tapping a card on 29 or 20d;
+  - Booking detail and its actions inside the Schedule and Staff stacks;
+  - Walk In and End from those stacks;
+  - Hindi and Marathi.
+
+  The tap-through checks are in `TODO.md`.
