@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 46 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026 |
+| **Status** | 53 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e added 15 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -79,7 +79,14 @@ ArogyaSetu React Mobile App - Design/
 | 06 | Today | Today |
 | 07 | Session Board: search reads "Name, phone or Patient ID" (14 Nov) | Today |
 | 07b | Session Board scrolled: session card and Now serving scroll away; the search sticks under the header (hairline when stuck); the dock's Check In focuses it (14 Nov) | Today |
-| 08 | My Queue (doctor home) | My queue |
+| 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
+| 08 | My Queue (doctor home); role pill DOCTOR (15 Nov) | My queue |
+| 08b | My Queue before Start: Upcoming card, "Not started · Starts at 09:00 · N checked in", dock with Start Session only (15 Nov) | My queue |
+| 08c | My Queue with no sessions left today: how the last one went, the next session, Open Schedule row (15 Nov) | My queue |
+| 08d | Call Next confirm sheet with a note: Done and Call 17 / Not Yet (15 Nov) | My queue / Today |
+| 08e | Call Next confirm sheet without a note: butter warning, Call 17 Without a Note / Add a Note (15 Nov) | My queue / Today |
+| 06b | Today for an owner-doctor: Today \| My queue switch, Today selected (15 Nov) | Today |
+| 06c | Today for an owner-doctor, My queue selected: 08's content, no Book button (15 Nov) | Today |
 | 09 | Public Display (TV, 1280px) | Display login |
 | 18 | End Session | My queue / Today |
 | 18b | End Session (interim, until 18): Notice, session counts, "When the session ends" (Done / Not seen / No-show rows), End Session + Keep Session Open after the content (14 Nov) | Today |
