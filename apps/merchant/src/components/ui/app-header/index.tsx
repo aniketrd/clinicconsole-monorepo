@@ -29,6 +29,10 @@ function BackButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+// Header text grows with the system text size only to 1.3x, like tab labels; past
+// that the brand, title and pills stop fitting one row (break-ui, plan 15).
+const HEADER_FONT_SCALE = 1.3;
+
 function LanguagePill({ onPress }: { onPress?: () => void }) {
   const { t, i18n } = useTranslation();
   return (
@@ -39,7 +43,7 @@ function LanguagePill({ onPress }: { onPress?: () => void }) {
       onPress={onPress}
       className="h-10 flex-row items-center gap-1 rounded-full bg-tint-2 px-3"
     >
-      <Text variant="button-sm">{i18n.language.split('-')[0].toUpperCase()}</Text>
+      <Text variant="button-sm" maxFontSizeMultiplier={HEADER_FONT_SCALE}>{i18n.language.split('-')[0].toUpperCase()}</Text>
       <Icon as={ChevronDown} size="sm" className="text-foreground" />
     </PressableScale>
   );
@@ -133,11 +137,11 @@ function AppHeader(props: AppHeaderProps) {
         <BackButton onPress={props.onBack} />
         <View className="flex-1">
           {props.hospitalName ? (
-            <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+            <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
               {props.hospitalName}
             </Text>
           ) : null}
-          <Text variant="inner-title" numberOfLines={1} accessibilityRole="header">
+          <Text variant="inner-title" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} accessibilityRole="header">
             {props.title}
           </Text>
         </View>
@@ -153,7 +157,7 @@ function AppHeader(props: AppHeaderProps) {
         <View className="flex-1">
           <Wordmark />
           {props.hospitalName ? (
-            <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+            <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
               {props.hospitalName}
             </Text>
           ) : null}
@@ -170,17 +174,17 @@ function AppHeader(props: AppHeaderProps) {
             accessibilityHint={props.titleHint}
             className="shrink"
           >
-            <Text variant="page-title" numberOfLines={1} accessibilityRole="header">
+            <Text variant="page-title" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} accessibilityRole="header">
               {props.title}
             </Text>
           </Pressable>
         ) : (
-          <Text variant="page-title" numberOfLines={1} accessibilityRole="header" className="shrink">
+          <Text variant="page-title" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} accessibilityRole="header" className="shrink">
             {props.title}
           </Text>
         )}
         {props.aside ? (
-          <Text variant="caption" className="text-muted-foreground">
+          <Text variant="caption" maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
             {props.aside}
           </Text>
         ) : null}

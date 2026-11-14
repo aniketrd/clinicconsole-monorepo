@@ -41,7 +41,7 @@ function Wordmark({ size = 'header' }: { size?: keyof typeof NAME_VARIANTS }) {
   const splash = size === 'splash';
   return (
     <View className="flex-row items-center gap-2" accessibilityRole="header">
-      <Text variant={NAME_VARIANTS[size]} className={size === 'header' ? '' : 'text-strong'}>
+      <Text variant={NAME_VARIANTS[size]} maxFontSizeMultiplier={1.3} className={size === 'header' ? '' : 'text-strong'}>
         ArogyaSetu
       </Text>
       <View
