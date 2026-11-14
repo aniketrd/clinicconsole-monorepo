@@ -220,7 +220,8 @@
     "part_exists": "यह सत्र पहले से बना है। उसी को बदलें।",
     "session_exists": "इस तारीख पर इस हिस्से का सत्र पहले से है।",
     "session_overlap": "ये समय उस दिन के दूसरे सत्र से टकराते हैं।",
-    "invalid_date": "यह तारीख अब बदली नहीं जा सकती।"
+    "invalid_date": "यह तारीख अब बदली नहीं जा सकती।",
+    "invalid_fee": "0 से 100000 के बीच शुल्क लिखें।"
   },
   "token": {
     "label": "टोकन",
@@ -457,7 +458,9 @@
     "specialtyName": "विशेषज्ञता का नाम",
     "specialtyNameRequired": "विशेषज्ञता का नाम लिखें।",
     "badgeTimePassed": "समय निकल गया",
-    "schedule": "समय-सारणी"
+    "schedule": "समय-सारणी",
+    "fee": "परामर्श शुल्क",
+    "feeHint": "बुकिंग और टोकन पर्ची पर दिखता है। खाली छोड़ने पर छिपा रहता है।"
   },
   "block": {
     "title": "{{part}} सत्र",
@@ -668,6 +671,86 @@
       "mother": "माँ",
       "father": "पिता",
       "other": "अन्य"
+    }
+  },
+  "booking": {
+    "newBooking": "नई बुकिंग",
+    "reschedule": "समय बदलें",
+    "bookedTitle": "बुक हो गया",
+    "cancelTitle": "बुकिंग रद्द करें",
+    "patient": "मरीज़",
+    "doctor": "डॉक्टर",
+    "date": "तारीख",
+    "session": "सत्र",
+    "currentBooking": "मौजूदा बुकिंग",
+    "searchDoctor": "डॉक्टर या विशेषज्ञता खोजें",
+    "onePatientOnNumber": "इस नंबर पर 1 मरीज़",
+    "patientsOnNumber": "इस नंबर पर {{n}} मरीज़",
+    "available": "उपलब्ध",
+    "full": "भरा हुआ",
+    "bookedOf": "{{booked}}/{{limit}} बुक",
+    "bookedCount": "{{booked}} बुक",
+    "nextToken": "अगला टोकन",
+    "fullNext": "सत्र भरा हुआ है। अगला खुला: {{part}}",
+    "fullNone": "सत्र भरा हुआ है।",
+    "noSessions": "इस दिन कोई सत्र नहीं",
+    "noDoctors": "कोई डॉक्टर नहीं मिला।",
+    "choosePatient": "मरीज़ चुनने के लिए फ़ोन नंबर या पेशेंट ID खोजें।",
+    "book": "बुक करें",
+    "consultationFee": "परामर्श शुल्क",
+    "opd": "OPD परामर्श · ₹{{fee}}",
+    "paidAtDesk": "काउंटर पर भुगतान",
+    "tokenSlip": "टोकन पर्ची",
+    "bookingCode": "बुकिंग कोड",
+    "confirmed": "पक्की",
+    "notify": "मरीज़ को बताएं",
+    "checkInNow": "अभी चेक इन करें",
+    "cancel": "रद्द करें",
+    "movedTo": "{{when}} पर बदला गया",
+    "openNew": "नई बुकिंग खोलें",
+    "alreadyBooked": "इस सत्र में पहले से बुक है।",
+    "openBooking": "बुकिंग खोलें",
+    "justFilled": "यह सत्र अभी भर गया। दूसरा चुनें।",
+    "releaseTitle": "टोकन {{token}} छोड़ दिया जाएगा",
+    "releaseBody": "आप जो सत्र चुनेंगे उसमें मरीज़ को नया टोकन मिलेगा। बदलाव दर्ज होता है।",
+    "cancelBody": "मरीज़ को {{part}} सत्र से हटा दिया जाता है और बदलाव दर्ज होता है।",
+    "reason": "कारण",
+    "note": "नोट",
+    "notePlaceholder": "वैकल्पिक। गतिविधि लॉग में सेव होता है",
+    "notifySwitch": "मरीज़ को बताएं",
+    "notifyCaption": "पक्का करने के बाद रद्द होने की सूचना भेजें",
+    "cancelBooking": "बुकिंग रद्द करें",
+    "keepBooking": "बुकिंग रखें",
+    "today": "आज",
+    "tomorrow": "कल",
+    "bookingsToday": "आज {{n}}",
+    "bookingsOn": "{{n}} बुक",
+    "allDoctors": "सभी डॉक्टर",
+    "showAll": "सभी {{n}} दिखाएं",
+    "noBookings": "इस दिन कोई बुकिंग नहीं",
+    "priority": "प्राथमिकता",
+    "now": "अभी",
+    "checkedIn": "चेक इन हो गया",
+    "notAvailable": "यह बुकिंग उपलब्ध नहीं है",
+    "shareSlip": "{{hospital}}\nटोकन {{token}} · {{doctor}}\n{{when}}\n{{patient}} · पेशेंट ID {{id}}\nबुकिंग कोड {{code}}",
+    "shareCancelled": "{{hospital}}\n{{when}} को {{doctor}} के साथ बुकिंग {{code}} (टोकन {{token}}) रद्द कर दी गई है।",
+    "reasons": {
+      "patient_request": {
+        "title": "मरीज़ का अनुरोध",
+        "body": "मरीज़ ने रद्द करने को कहा या फिर से बुक करेंगे"
+      },
+      "doctor_unavailable": {
+        "title": "डॉक्टर उपलब्ध नहीं",
+        "body": "छुट्टी पर या बुलावे पर गए"
+      },
+      "duplicate": {
+        "title": "दोहरी बुकिंग",
+        "body": "मरीज़ के पास पहले से टोकन है"
+      },
+      "other": {
+        "title": "अन्य",
+        "body": "नीचे नोट जोड़ें"
+      }
     }
   }
 }

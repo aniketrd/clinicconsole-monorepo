@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { z } from "zod";
 
-import { Check, CircleAlert, DoorOpen, FileBadge, GraduationCap, Lock, Mail, Stethoscope, User, X } from "@/components/icons";
+import { Check, CircleAlert, DoorOpen, FileBadge, GraduationCap, IndianRupee, Lock, Mail, Stethoscope, User, X } from "@/components/icons";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCardSkeleton } from "@/components/staff/person-card";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { useDoctor, useRefreshDoctor, useSpecialties } from "@/hooks/use-doctor"
 import { useStaffMembers } from "@/hooks/use-staff";
 import { errorMessage } from "@/lib/error-message";
 import { callRpc } from "@/lib/rpc";
+import { toLatinDigits } from "@/lib/format-date";
 import { useAuthStore } from "@/stores/auth-store";
 
 const schema = z
@@ -31,6 +32,8 @@ const schema = z
     qualification: z.string().trim().max(200, "errors.too_long"),
     registration: z.string().trim().max(200, "errors.too_long"),
     chamber: z.string().trim().max(40, "errors.too_long"),
+    // Whole rupees, optional (plan 16).
+    fee: z.string().refine((value) => value === "" || Number(value) <= 100000, "errors.invalid_fee"),
   })
   .superRefine((value, ctx) => {
     if (value.specialty === "other" && !value.specialtyOther) {
@@ -97,6 +100,7 @@ function DoctorForm({ doctor }: { doctor: Doctor }) {
       qualification: doctor.qualification ?? "",
       registration: doctor.registration_no ?? "",
       chamber: doctor.chamber ?? "",
+      fee: doctor.consultation_fee == null ? "" : String(doctor.consultation_fee),
     },
   });
   const specialty = useWatch({ control, name: "specialty" });
@@ -112,6 +116,7 @@ function DoctorForm({ doctor }: { doctor: Doctor }) {
           qualification: form.qualification || null,
           registration_no: form.registration || null,
           chamber: form.chamber || null,
+          consultation_fee: form.fee === "" ? null : Number(form.fee),
         },
       });
       await refresh();
@@ -303,12 +308,42 @@ function DoctorForm({ doctor }: { doctor: Doctor }) {
                 onBlur={onBlur}
                 autoCapitalize="characters"
                 autoCorrect={false}
-                returnKeyType="done"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => setFocus("fee")}
               />
             </Input>
           )}
         />
         <FieldError text={fieldText(errors.chamber, "fields.chamber")} />
+      </View>
+
+      <View className="gap-2">
+        <Text variant="label" nativeID="doctor-fee">
+          {t("doctor.fee")}
+        </Text>
+        <Controller
+          control={control}
+          name="fee"
+          render={({ field: { ref, value, onChange, onBlur } }) => (
+            <Input isInvalid={Boolean(errors.fee)} isDisabled={isSubmitting}>
+              <InputIcon as={IndianRupee} />
+              <InputField
+                ref={ref}
+                accessibilityLabelledBy="doctor-fee"
+                value={value}
+                onChangeText={(text) => onChange(toLatinDigits(text).replace(/[^0-9]/g, ""))}
+                onBlur={onBlur}
+                keyboardType="number-pad"
+                returnKeyType="done"
+              />
+            </Input>
+          )}
+        />
+        <Text variant="caption" className="text-muted-foreground">
+          {t("doctor.feeHint")}
+        </Text>
+        <FieldError text={errors.fee?.message ? t(errors.fee.message) : undefined} />
       </View>
 
       {errors.root?.message ? (
