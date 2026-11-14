@@ -97,8 +97,8 @@ ArogyaSetu React Mobile App - Design/
 ### Patients
 | # | Screen | Tab |
 | --- | --- | --- |
-| 11 | Patients: first 20 A–Z, search hint (13 Nov) | Patients |
-| 11b | Patients: search results on a number, last visit per row, Add Someone on This Number (13 Nov) | Patients |
+| 11 | Patients: everyone, "A–Z"; typing a name, phone or Patient ID shows "Matching “…”" and the header count reads "6 of 26" (14 Nov) | Patients |
+| 11b | Patients: search results on a number ("On {phone}", header "N of total"), last visit per row, Add Someone on This Number (14 Nov) | Patients |
 | 11c | Patients: no one on the number, New Patient with the phone filled in (13 Nov) | Patients |
 | 19 | Patient (view): card with phone and details → 19c (chevron), Visits, Others on this number, Book (13 Nov) | Patients |
 | 19b | New Patient (no allergies; blood group A+ … O−, Not known last; 13 Nov) | Patients |

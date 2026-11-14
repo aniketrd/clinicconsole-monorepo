@@ -1,7 +1,8 @@
+import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams, type Href } from "expo-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 
 import { Search, UserPlus } from "@/components/icons";
 import { isDoctor } from "@/components/staff/staff-look";
@@ -17,11 +18,18 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { usePendingInvites, useStaffMembers, type PendingInvite, type StaffMember } from "@/hooks/use-staff";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { errorMessage } from "@/lib/error-message";
 
 type Tab = "active" | "pending";
+type StaffListRow =
+  | { key: string; kind: "member"; person: StaffMember }
+  | { key: string; kind: "invite"; invite: PendingInvite };
+
+// Gaps between rows, as the old stack's gap-2.
+const RowGap = () => <View className="h-2" />;
 type Filter = "all" | "doctors" | "staff" | "admins" | "display";
 
 const FILTERS: Filter[] = ["all", "doctors", "staff", "admins", "display"];
@@ -57,7 +65,7 @@ function rank(person: Person) {
 }
 
 export default function StaffScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
   const staff = useStaffMembers(hospitalId);
@@ -90,12 +98,39 @@ export default function StaffScreen() {
   const failed = current.isError && !current.data;
   const count = active.length;
 
-  // Every row shows the email, doctors included (user, 10 Nov); the specialty is on 25.
-  const caption = (person: StaffMember) => person.email ?? "";
+  const pull = usePullRefresh(useCallback(() => Promise.all([staff.refetch(), invites.refetch()]), [staff, invites]));
 
-  const refresh = () => {
-    void Promise.all([staff.refetch(), invites.refetch()]);
-  };
+  // FlashList (plan 17): one row type, a person or a pending invite. Every row shows the
+  // email, doctors included (user, 10 Nov); the specialty is on 25.
+  const rows: StaffListRow[] =
+    tab === "active"
+      ? shownActive.map((person) => ({ key: person.member_id, kind: "member", person }))
+      : shownPending.map((invite) => ({ key: invite.id, kind: "invite", invite }));
+
+  const renderItem = useCallback(
+    ({ item }: { item: StaffListRow }) =>
+      item.kind === "member" ? (
+        <StaffRow
+          person={item.person}
+          name={item.person.full_name}
+          caption={item.person.email ?? ""}
+          onPress={() => router.push(`/staff/${item.person.member_id}` as Href)}
+        />
+      ) : (
+        <StaffRow
+          person={item.invite}
+          name={item.invite.full_name}
+          caption={item.invite.email}
+          onPress={() => router.push(`/staff/invite/${item.invite.id}` as Href)}
+          extraBadges={
+            <Badge variant="butter" dot>
+              <BadgeText>{t("staff.invited")}</BadgeText>
+            </Badge>
+          }
+        />
+      ),
+    [t],
+  );
 
   return (
     <View className="flex-1 bg-background">
@@ -106,14 +141,7 @@ export default function StaffScreen() {
         aside={staff.data ? (count === 1 ? t("staff.onePerson") : t("staff.people", { n: count })) : undefined}
         userName={member?.hospital_name}
       />
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-4 pb-28 pt-2"
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl refreshing={staff.isRefetching || invites.isRefetching} onRefresh={refresh} tintColor={strong} />
-        }
-      >
+      <View className="px-4 pb-3 pt-2">
         <Input>
           <InputIcon as={Search} />
           <InputField
@@ -126,78 +154,60 @@ export default function StaffScreen() {
             returnKeyType="search"
           />
         </Input>
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "active", label: t("staff.active", { n: active.length }) },
-            { value: "pending", label: t("staff.pending", { n: pending.length }) },
-          ]}
-        />
-        <ChipRow>
-          {FILTERS.map((value) => (
-            <Chip key={value} label={t(FILTER_LABELS[value])} selected={filter === value} onPress={() => setFilter(value)} />
-          ))}
-        </ChipRow>
-
-        {loading ? (
-          <View className="gap-2">
-            {[0, 1, 2, 3].map((key) => (
-              <Skeleton key={key} className="h-[88px] rounded-2xl" />
-            ))}
+      </View>
+      <FlashList
+        data={loading || failed ? [] : rows}
+        keyExtractor={(row) => row.key}
+        renderItem={renderItem}
+        extraData={i18n.language}
+        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={
+          <View className="gap-4 pb-4">
+            <Segmented
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "active", label: t("staff.active", { n: active.length }) },
+                { value: "pending", label: t("staff.pending", { n: pending.length }) },
+              ]}
+            />
+            <ChipRow>
+              {FILTERS.map((value) => (
+                <Chip key={value} label={t(FILTER_LABELS[value])} selected={filter === value} onPress={() => setFilter(value)} />
+              ))}
+            </ChipRow>
           </View>
-        ) : failed ? (
-          <Card className="items-start">
-            <Text variant="body">{errorMessage(current.error, t)}</Text>
-            <Button variant="tonal" size="sm" onPress={() => current.refetch()}>
-              <ButtonText>{t("common.retry")}</ButtonText>
-            </Button>
-          </Card>
-        ) : tab === "active" ? (
-          <List
-            empty={t("staff.noMatch")}
-            items={shownActive.map((person) => (
-              <StaffRow
-                key={person.member_id}
-                person={person}
-                name={person.full_name}
-                caption={caption(person)}
-                onPress={() => router.push(`/staff/${person.member_id}` as Href)}
-              />
-            ))}
-          />
-        ) : (
-          <List
-            empty={pending.length === 0 ? t("staff.noPending") : t("staff.noMatch")}
-            items={shownPending.map((invite: PendingInvite) => (
-              <StaffRow
-                key={invite.id}
-                person={invite}
-                name={invite.full_name}
-                caption={invite.email}
-                onPress={() => router.push(`/staff/invite/${invite.id}` as Href)}
-                extraBadges={
-                  <Badge variant="butter" dot>
-                    <BadgeText>{t("staff.invited")}</BadgeText>
-                  </Badge>
-                }
-              />
-            ))}
-          />
-        )}
-      </ScrollView>
+        }
+        ListEmptyComponent={
+          loading ? (
+            <View className="gap-2">
+              {[0, 1, 2, 3].map((key) => (
+                <Skeleton key={key} className="h-[88px] rounded-2xl" />
+              ))}
+            </View>
+          ) : failed ? (
+            <Card className="items-start">
+              <Text variant="body">{errorMessage(current.error, t)}</Text>
+              <Button variant="tonal" size="sm" onPress={() => void current.refetch()}>
+                <ButtonText>{t("common.retry")}</ButtonText>
+              </Button>
+            </Card>
+          ) : (
+            <Text variant="body" className="py-6 text-center text-muted-foreground">
+              {tab === "pending" && pending.length === 0 ? t("staff.noPending") : t("staff.noMatch")}
+            </Text>
+          )
+        }
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        maintainVisibleContentPosition={{ disabled: true }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 112 }}
+        refreshControl={
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />
+        }
+      />
       <Fab icon={UserPlus} accessibilityLabel={t("staff.addStaff")} onPress={() => router.push("/staff/add" as Href)} />
     </View>
   );
 }
 
-function List({ items, empty }: { items: React.ReactNode[]; empty: string }) {
-  if (items.length === 0) {
-    return (
-      <Text variant="body" className="py-6 text-center text-muted-foreground">
-        {empty}
-      </Text>
-    );
-  }
-  return <View className="gap-2">{items}</View>;
-}

@@ -589,12 +589,8 @@
   },
   "patients": {
     "registered": "{{n}} पंजीकृत",
-    "search": "फ़ोन नंबर या पेशेंट ID",
+    "search": "नाम, फ़ोन या पेशेंट ID",
     "clearSearch": "खोज साफ़ करें",
-    "azTitle": "मरीज़ A–Z",
-    "first20": "पहले 20",
-    "searchHint": "बाकी मरीज़ों के लिए फ़ोन नंबर या पेशेंट ID से खोजें।",
-    "incomplete": "फ़ोन के पूरे 10 अंक, या 8 अक्षरों की पेशेंट ID लिखें।",
     "onPhone": "{{phone}} पर",
     "onePerson": "1 व्यक्ति",
     "people": "{{n}} लोग",
@@ -671,7 +667,16 @@
       "mother": "माँ",
       "father": "पिता",
       "other": "अन्य"
-    }
+    },
+    "oneMatch": "1 मिलान",
+    "matches": "{{n}} मिलान",
+    "keepTyping": "नाम के 2 अक्षर, या फ़ोन या पेशेंट ID के 3 अंक लिखें।",
+    "noMatch": "कोई मरीज़ नहीं मिला",
+    "firstMatches": "पहले {{n}} दिखाए गए हैं। कम करने के लिए और लिखें।",
+    "searching": "खोज रहे हैं",
+    "ofTotal": "{{total}} में से {{n}}",
+    "sortedByName": "A–Z",
+    "matchingSorted": "“{{query}}” से मिलते"
   },
   "booking": {
     "newBooking": "नई बुकिंग",
@@ -695,7 +700,7 @@
     "fullNone": "सत्र भरा हुआ है।",
     "noSessions": "इस दिन कोई सत्र नहीं",
     "noDoctors": "कोई डॉक्टर नहीं मिला।",
-    "choosePatient": "मरीज़ चुनने के लिए फ़ोन नंबर या पेशेंट ID खोजें।",
+    "choosePatient": "मरीज़ चुनने के लिए नाम, फ़ोन या पेशेंट ID से खोजें।",
     "book": "बुक करें",
     "consultationFee": "परामर्श शुल्क",
     "opd": "OPD परामर्श · ₹{{fee}}",

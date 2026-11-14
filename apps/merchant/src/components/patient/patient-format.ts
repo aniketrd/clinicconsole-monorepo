@@ -69,28 +69,46 @@ export function cleanPhoneInput(text: string) {
 
 export type PatientQuery =
   | { kind: "empty" }
-  | { kind: "partial" }
+  // Under 2 letters or 3 digits: too little to search.
+  | { kind: "short" }
+  // A complete phone number: everyone on it (11b), or no one (11c).
   | { kind: "phone"; value: string }
-  | { kind: "id"; value: string }
-  | { kind: "invalid" };
+  // Anything else: a name (anywhere in it, sound-alike across scripts), the start of a
+  // phone, or the start of a Patient ID (plan 17). `code` is set when the text is a
+  // whole Patient ID, so a single exact match can be chosen at once.
+  | { kind: "search"; value: string; code: string | null };
 
-// The one search box (11): a 10-digit phone, or an 8-character Patient ID. Names are
-// never searched. Eight digits on their own read as an unfinished phone number.
+// The one search box (11, 12, 28).
 export function parsePatientQuery(text: string): PatientQuery {
-  const cleaned = toLatinDigits(text).toUpperCase().replace(/[\s()+\-]/g, "");
-  if (!cleaned) return { kind: "empty" };
+  const raw = toLatinDigits(text).trim();
+  if (!raw) return { kind: "empty" };
+  const compact = raw.toUpperCase().replace(/[\s()+\-]/g, "");
 
-  if (/^[0-9]+$/.test(cleaned)) {
-    let phone = cleaned;
+  if (/^[0-9]+$/.test(compact)) {
+    let phone = compact;
     if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
     else if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
-    if (phone.length < 10) return { kind: "partial" };
-    return phone.length === 10 && /^[6-9]/.test(phone) ? { kind: "phone", value: phone } : { kind: "invalid" };
+    if (phone.length === 10 && /^[6-9]/.test(phone)) return { kind: "phone", value: phone };
+    if (compact.length < 3) return { kind: "short" };
+    return { kind: "search", value: raw, code: PATIENT_ID.test(compact) ? compact : null };
   }
 
-  if (!/^[0-9A-Z]+$/.test(cleaned)) return { kind: "invalid" };
-  if (cleaned.length < 8) return { kind: "partial" };
-  return PATIENT_ID.test(cleaned) ? { kind: "id", value: cleaned } : { kind: "invalid" };
+  if (raw.replace(/\s/g, "").length < 2) return { kind: "short" };
+  return { kind: "search", value: raw, code: PATIENT_ID.test(compact) ? compact : null };
+}
+
+// Bookings (28) filters a loaded day the same way, without a server call.
+export function matchesPatientQuery(
+  query: PatientQuery,
+  patient: { full_name: string; phone: string; patient_code: string },
+): boolean {
+  if (query.kind === "empty" || query.kind === "short") return true;
+  if (query.kind === "phone") return patient.phone === query.value;
+  const compact = query.value.toUpperCase().replace(/[\s()+\-]/g, "");
+  if (/^[0-9]+$/.test(compact) && (patient.phone.startsWith(compact) || patient.patient_code.startsWith(compact))) return true;
+  if (patient.patient_code.startsWith(compact)) return true;
+  const name = (value: string) => value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+  return name(patient.full_name).includes(name(query.value));
 }
 
 // Stored codes; the screen shows "−" for the ASCII minus.

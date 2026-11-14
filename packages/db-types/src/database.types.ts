@@ -1814,6 +1814,47 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      search_patients: {
+        Args: { p_hospital: string; p_query: string }
+        Returns: {
+          address_line: string
+          age_recorded_on: string | null
+          age_years: number | null
+          allergies: string | null
+          alt_phone: string | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
+          blood_group: string | null
+          city: string
+          created_at: string
+          created_by: string
+          dob: string | null
+          email: string | null
+          emergency_name: string | null
+          emergency_phone: string | null
+          full_name: string
+          gender: Database["public"]["Enums"]["gender"]
+          guardian_name: string | null
+          guardian_relation: string | null
+          hospital_id: string
+          id: string
+          is_archived: boolean
+          name_key: string | null
+          name_phonetic: string
+          patient_code: string
+          phone: string
+          pin: string
+          preferred_language: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "patients"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       session_add_day: {
         Args: {
           p_date: string

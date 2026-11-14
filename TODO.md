@@ -241,3 +241,13 @@ Plan: [16-booking.md](feature_prompts/frontend/merchant/16-booking.md). Dr Meera
 
 **As `meera@` (doctor)**
 - [ ] Patients → Book works; there is no Bookings tab.
+
+## Plan 17 · Search as you type and FlashList: manual check
+
+Plan: [17-search-as-you-type.md](feature_prompts/frontend/merchant/17-search-as-you-type.md). Report what failed, or "all passed".
+
+- [ ] Patients: type a name letter by letter; the list narrows after 2 letters (e.g. "pa"), with a short pause.
+- [ ] Patients: scroll to the bottom of A–Z; the next 20 load (needs more than 20 patients).
+- [ ] New Booking: type a name in the patient box; matching patients appear as radio cards.
+- [ ] Bookings: type a name; only that patient's rows stay.
+- [ ] Staff, Patients and Bookings scroll smoothly; pull to refresh works on each.

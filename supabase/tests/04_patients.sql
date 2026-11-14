@@ -119,5 +119,25 @@ update public.appointments set status = 'completed' where id = tests.id('lv_a');
 select tests.book('lv_b', 'lv_f', 'lv');
 select is(tests.try('Kiran Joshee', '9844444441', 'male', 41)->'possible_duplicates'->0->>'last_visit',
           private.hospital_today(tests.id('a'))::text, 'the completed visit today is the last visit, not the future booking');
+-- Plan 17: search as you type
+create function tests.search(p_query text, p_as text default 'staff', p_hospital text default 'a') returns text language sql as $$
+  select tests.as_key(p_as, format('select coalesce(string_agg(full_name, %L order by full_name), %L) from public.search_patients(%L, %L)', ', ', 'none', tests.id(p_hospital), p_query))
+$$;
+select tests.patient('s1', 'Ramesh Patil', '9822044109', 'male', 54);
+select tests.patient('s2', 'Sunita Patil', '9822044109', 'female', 49);
+select tests.patient('s3', 'Vikas Deshmukh', '9423110982', 'male', 32);
+select ok(tests.search('pat') like '%Ramesh Patil%Sunita Patil%', 'a name part finds both Patils');
+select ok(tests.search('रमेश') like '%Ramesh Patil%', 'Devanagari finds the Latin name');
+select ok(tests.search('98220') like '%Ramesh Patil%' and tests.search('98220') not like '%Vikas%', 'digits match the start of the phone');
+select ok(tests.search('+91 9822044109') like '%Sunita Patil%', '+91 is dropped');
+select ok(tests.search(lower(left((select patient_code from public.patients where id = tests.id('s3')), 4))) like '%Vikas Deshmukh%', 'a lower-case Patient ID start finds the patient');
+select is(tests.search('p'), 'none', 'one letter returns nothing');
+select is(tests.search('98'), 'none', 'two digits return nothing');
+select is(tests.search('%_'), 'none', 'wildcards are not patterns');
+select is(tests.search('pat', 'display'), 'not_allowed', 'display logins cannot search');
+select is(tests.search('pat', 'staff', 'b'), 'not_allowed', 'another hospital is refused');
+select tests.as_key('staff', format($$select public.patient_archive(%L, 'test')$$, tests.id('s3')));
+select is(tests.search('vikas'), 'none', 'archived patients are hidden');
+
 select * from finish();
 rollback;

@@ -1,8 +1,9 @@
 import type { Database } from "@arogyasetu/db-types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import type { PatientQuery } from "@/components/patient/patient-format";
+import { useDebounced } from "@/hooks/use-debounced";
 import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
@@ -13,7 +14,8 @@ import { supabase } from "@/lib/supabase";
 
 export type Patient = Database["public"]["Tables"]["patients"]["Row"];
 
-const A_TO_Z_LIMIT = 20;
+// A–Z loads a page at a time as the list scrolls (plan 17); search returns at most 20.
+export const PAGE_SIZE = 20;
 const VISIT_LIMIT = 20;
 
 function throwIf(error: { message: string } | null) {
@@ -37,21 +39,24 @@ export function usePatientCount(hospitalId: string | undefined) {
   });
 }
 
-// 11: the first 20 patients, A to Z (user, 13 Nov 2026).
+// 11: every patient A to Z, a page at a time as the list scrolls (plan 17).
 export function usePatientsAZ(hospitalId: string | undefined) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["patients", hospitalId, "a-z"],
-    queryFn: async () => {
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
       const { data, error } = await supabase
         .from("patients")
         .select("*")
         .eq("hospital_id", hospitalId as string)
         .eq("is_archived", false)
         .order("full_name")
-        .limit(A_TO_Z_LIMIT);
+        .order("id")
+        .range(pageParam, pageParam + PAGE_SIZE - 1);
       throwIf(error);
       return data ?? [];
     },
+    getNextPageParam: (last, pages) => (last.length < PAGE_SIZE ? undefined : pages.length * PAGE_SIZE),
     enabled: Boolean(hospitalId),
   });
 }
@@ -76,15 +81,22 @@ async function lastVisits(patientIds: string[], today: string) {
 
 export type FoundPatient = Patient & { last_visit: string | null };
 
-// 11b/11c: everyone on a phone number, or the one Patient ID, with their last visit.
+// 11b/11c and typed searches: a complete phone lists everyone on it (find_patients);
+// anything else searches names, phone starts and Patient ID starts (search_patients,
+// at most 20), once typing pauses. Results stay on screen while the next ones load.
 export function usePatientSearch(hospitalId: string | undefined, query: PatientQuery) {
   const hospital = useHospitalSchedule(hospitalId);
   const timeZone = hospital.data?.time_zone;
-  const value = query.kind === "phone" || query.kind === "id" ? query.value : null;
-  return useQuery({
-    queryKey: ["patients", hospitalId, "search", value],
+  const typed = query.kind === "search" ? query.value : null;
+  const settled = useDebounced(typed);
+  const phone = query.kind === "phone" ? query.value : null;
+  const value = phone ?? (typed === null ? null : settled);
+  const result = useQuery({
+    queryKey: ["patients", hospitalId, "search", phone ? "phone" : "text", value],
     queryFn: async (): Promise<FoundPatient[]> => {
-      const found = await callRpc("find_patients", { p_hospital: hospitalId as string, p_query: value as string });
+      const found = phone
+        ? await callRpc("find_patients", { p_hospital: hospitalId as string, p_query: phone })
+        : await callRpc("search_patients", { p_hospital: hospitalId as string, p_query: value as string });
       const visits = await lastVisits(
         found.map((patient) => patient.id),
         hospitalDay(timeZone as string),
@@ -92,7 +104,12 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
       return found.map((patient) => ({ ...patient, last_visit: visits[patient.id] ?? null }));
     },
     enabled: Boolean(hospitalId && value && timeZone),
+    placeholderData: keepPreviousData,
   });
+  // Stale: the rows shown answer an earlier query (still typing, or the next search is in
+  // flight). Screens narrow them locally until the answer for this query arrives.
+  const stale = result.isPlaceholderData || (typed !== null && typed !== settled);
+  return { ...result, stale };
 }
 
 export function usePatient(patientId: string | undefined) {
