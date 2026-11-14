@@ -52,6 +52,8 @@ Numbers continue from plan 04a. This roadmap is plan 05.
 
 Screen IDs changed with the approved design (6 Nov 2026, 39 screens); the "What each feature covers" notes below still use the plan 03 names.
 
+Plan files moved past this table's numbers (11–17 went to schedules, patients, booking and search). Item 13, Today and session board, was built as plan 18 (`frontend/merchant/18-today-and-session-board.md`). Older plans that say "plan 18" mean item 18 here, launch readiness.
+
 ## Milestones
 
 - **M1, a clinic can set up:** plans 06 to 10. An owner registers, invites staff and sets schedules.

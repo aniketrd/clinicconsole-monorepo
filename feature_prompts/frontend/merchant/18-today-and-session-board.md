@@ -1,6 +1,6 @@
 # 18 · Today and the Session Board
 
-Status: approved
+Status: done
 Scope: frontend (merchant), with a backend migration
 
 Roadmap item 13 in `feature_prompts/product/merchant/05-v1-build-roadmap.md` ("Today and session board"). Plan numbers in this repo moved past the roadmap's, so this plan is file number 18. Until now, "plan 18" in the docs meant the roadmap's **launch readiness**. This plan renames those mentions to "launch readiness" (step 8).
@@ -271,3 +271,24 @@ Done when every test passes and the types show `paused_at` and `p_finish_current
 - Domain behaviour: Session states note `paused_at`. Queue order notes that the app computes the same order from the select.
 - Frontend architecture, Lists: the board's header exception.
 - "plan 18" → "launch readiness" throughout; `Last checked against` updated.
+
+## Result
+
+Built on `plan-18-today-board` (15 Nov 2026).
+
+- **Backend:** migration `20261114182844_today_board_queue.sql` adds `sessions.paused_at`, `private.queue_roles()` (staff, owner, admin; used by `open_queue_session`, `mark_done`, `mark_not_here` and `session_end`), and `call_next(p_session, p_finish_current)`. 21 new tests in `05_booking_queue.sql`; one old test changed from "owners can't close visits" to "another doctor can't". Full suite: 578 passed, races passed.
+- **App:** `use-today.ts` (one select, call order, counts, RPC wrappers, minute tick). `src/components/queue/`: `BoardCard`, `NowServing`, `QueueEntry`, `TodayCard`, `TodayScreen`, `BoardScreen`, `EndSession` and `useQueueAction`. `WalkInSession`, plus walk-in mode in `BookingForm`. The `/today` stack has the board, end, walk-in, new and booking routes.
+- **Component variants:** TokenStub `empty` (NOW over "--"); SessionCard `ended`, a null limit, and a hidden chamber when there is none; Button sizes `card` (48pt) and `tile` (icon over a 13px label); the done toast gains an `error` tone (alert icon plus the translated code) for one-tap queue errors.
+- **Differences from the plan text:**
+  - The board's header is `SessionCard` (via `BoardCard`), as drawn in 07, not `SessionSummary`.
+  - Ended cards aren't dimmed, to keep text contrast; their neutral badge and grey edges mark them.
+  - Today's chips hide statuses with no sessions, as the design shows only the ones present.
+  - Today's header shows the hospital's day, not the phone's.
+  - FlashList draws the stuck search as a separate copy. The board keeps a ref for each copy, focuses the visible one, and adds room below the rows while there's text, so a stuck search can't snap back mid-typing.
+  - New Patient returns to `/today/new` and `/today/walk-in?session=` as well, through an allow-list.
+- **Checked:** 06, 07 (at rest), 12d and 18b in the iOS simulator (Expo Go) against a live demo session. Fixed after comparing: the End Session tile label was cut off (tiles now use the 13px `badge` style), the Other sessions chevron, the missing chamber, and the header date.
+- **Not checked by Claude:**
+  - the scrolled board (07b) and tapping through the actions, because the simulator can't be scrolled or tapped from here;
+  - Hindi and Marathi screenshots and `break-ui`.
+
+  The first two are in `TODO.md`.
