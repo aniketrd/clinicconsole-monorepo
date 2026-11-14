@@ -15,7 +15,7 @@ The one way the app double-confirms a consequential action (approved 15 Nov 2026
 - The action button shows a spinner and is disabled until the server answers. On an error the sheet stays open with an error Notice.
 
 ## Where it is used
-- Call Next (08d with a note, 08e without), from My Queue, Today's card and the Session Board (plan 19).
+- Finishing a visit, for every role (plan 19): Checkout on Today's card and the Session Board, Done on My Queue, and Call Next when someone is with the doctor (08d with a note, 08e without). Call Next with nobody to finish calls straight away. Checkout and Done show one row ("Finish 14?", Done); only the doctor (My Queue) sees the note line and the no-note warning.
 - Later, in their own plans: End Session, Cancel booking, Reschedule and similar (examples in this folder).
 
 Not for actions repeated all day that are easy to undo (Check In, Pause, Resume): those get press feedback only.

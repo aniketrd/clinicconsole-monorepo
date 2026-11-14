@@ -41,11 +41,9 @@ import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
   callNext,
-  markDone,
   markNotHere,
   pauseSession,
   resumeSession,
-  saveNote,
   startSession,
   summarise,
   useMinuteTick,
@@ -95,7 +93,8 @@ export function MyQueue({ top, endHref, scheduleHref }: MyQueueProps) {
   const noteInput = useRef<NoteInput>(null);
   // The note belongs to one visit: typed text for another appointment is dropped.
   const [note, setNote] = useState<{ id: string | null; text: string }>({ id: null, text: "" });
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  // Done and Call Next (with someone with the doctor) confirm first, with the note check.
+  const [confirm, setConfirm] = useState<{ open: boolean; mode: "callNext" | "checkout" }>({ open: false, mode: "callNext" });
 
   const doctorId = doctor.data?.id;
   const timeZone = board.timeZone ?? "Asia/Kolkata";
@@ -124,13 +123,7 @@ export function MyQueue({ top, endHref, scheduleHref }: MyQueueProps) {
       ]
     : [];
 
-  const done = () =>
-    current &&
-    run(key("done"), async () => {
-      if (noteText.trim()) await saveNote(current.id, noteText.trim());
-      await markDone(current.id);
-      setNote({ id: null, text: "" });
-    }, t("today.checkedOut"));
+  const done = () => setConfirm({ open: true, mode: "checkout" });
 
   const renderItem = ({ item }: ListRenderItemInfo<Item>) => {
     if (!session || !summary) return null;
@@ -278,7 +271,7 @@ export function MyQueue({ top, endHref, scheduleHref }: MyQueueProps) {
               size="dock"
               className="min-h-14 justify-between"
               isDisabled={!next || isBusy("call-next")}
-              onPress={() => (current ? setConfirmOpen(true) : run(key("call-next"), () => callNext(session.id)))}
+              onPress={() => (current ? setConfirm({ open: true, mode: "callNext" }) : run(key("call-next"), () => callNext(session.id)))}
             >
               <View className="flex-1 flex-row items-center gap-2.5">
                 {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={Megaphone} />}
@@ -340,9 +333,10 @@ export function MyQueue({ top, endHref, scheduleHref }: MyQueueProps) {
       />
       {dock}
       <CallNextConfirm
-        isOpen={confirmOpen}
+        isOpen={confirm.open}
+        mode={confirm.mode}
         session={session}
-        onClose={() => setConfirmOpen(false)}
+        onClose={() => setConfirm((state) => ({ ...state, open: false }))}
         note={noteText}
         onAddNote={() => setTimeout(() => focusInput(noteInput.current), 200)}
         onCalled={() => setNote({ id: null, text: "" })}

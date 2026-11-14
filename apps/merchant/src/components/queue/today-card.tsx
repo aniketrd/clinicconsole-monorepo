@@ -13,7 +13,6 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Text } from "@/components/ui/text";
 import {
   callNext,
-  markDone,
   pauseSession,
   resumeSession,
   returnToQueue,
@@ -29,15 +28,16 @@ type TodayCardProps = {
   now: Date;
   busy: string | null;
   run: (key: string, action: () => Promise<unknown>, done?: string) => Promise<void>;
-  // Someone is with the doctor: the screen opens the Call Next confirm sheet (08d).
-  onConfirmCallNext: (session: BoardSession) => void;
+  // Finishing a visit (Checkout, or Call Next with someone with the doctor) asks first:
+  // the screen opens the confirm sheet (08d).
+  onConfirm: (session: BoardSession, mode: "callNext" | "checkout") => void;
 };
 
 const openSlip = (row: BoardRow) => router.push(`/today/booking/${row.id}` as Href);
 
 // One session on Today (06): the card, Now serving, the next two in line and the
 // session's actions. Ended sessions keep their counts and open the board only.
-function TodayCardBase({ session, timeZone, now, busy, run, onConfirmCallNext }: TodayCardProps) {
+function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCardProps) {
   const { t } = useTranslation();
   const { getMappingKey } = useMappingHelper();
   const summary = summarise(session);
@@ -71,11 +71,7 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirmCallNext }:
         timeZone={timeZone}
         now={now}
         checkingOut={isBusy("checkout")}
-        onCheckout={
-          summary.nowServing
-            ? () => run(key("checkout"), () => markDone(summary.nowServing!.id), t("today.checkedOut"))
-            : undefined
-        }
+        onCheckout={summary.nowServing ? () => onConfirm(session, "checkout") : undefined}
       />
       {!ended && next.length ? (
         <View className="gap-2">
@@ -90,7 +86,7 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirmCallNext }:
               onCheckIn={(item) => run(`check-in:${item.id}`, () => checkIn(item.id), t("booking.checkedIn"))}
               onReturn={(item) => run(`return:${item.id}`, () => returnToQueue(item.id), t("board.returned"))}
               onCallNext={() =>
-                summary.nowServing ? onConfirmCallNext(session) : run(key("call-next"), () => callNext(session.id))
+                summary.nowServing ? onConfirm(session, "callNext") : run(key("call-next"), () => callNext(session.id))
               }
             />
           ))}

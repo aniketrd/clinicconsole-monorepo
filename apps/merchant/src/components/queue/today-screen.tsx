@@ -109,8 +109,15 @@ function SessionsView({ top }: { top: React.ReactNode }) {
   const [filter, setFilter] = useState<Filter>("all");
   // Call Next with someone with the doctor asks first (08d); the session stays set while
   // the sheet closes so it can animate out.
-  const [confirming, setConfirming] = useState<{ open: boolean; id: string | null }>({ open: false, id: null });
-  const onConfirmCallNext = useCallback((session: BoardSession) => setConfirming({ open: true, id: session.id }), []);
+  const [confirming, setConfirming] = useState<{ open: boolean; id: string | null; mode: "callNext" | "checkout" }>({
+    open: false,
+    id: null,
+    mode: "callNext",
+  });
+  const onConfirm = useCallback(
+    (session: BoardSession, mode: "callNext" | "checkout") => setConfirming({ open: true, id: session.id, mode }),
+    [],
+  );
 
   const sessions = useMemo(() => sortSessions(board.data ?? []), [board.data]);
   const needle = text.trim().toLowerCase();
@@ -132,10 +139,10 @@ function SessionsView({ top }: { top: React.ReactNode }) {
         now={now}
         busy={busy}
         run={run}
-        onConfirmCallNext={onConfirmCallNext}
+        onConfirm={onConfirm}
       />
     ),
-    [timeZone, now, busy, run, onConfirmCallNext],
+    [timeZone, now, busy, run, onConfirm],
   );
 
   const header = sessions.length ? (
@@ -216,6 +223,7 @@ function SessionsView({ top }: { top: React.ReactNode }) {
       />
       <CallNextConfirm
         isOpen={confirming.open}
+        mode={confirming.mode}
         session={sessions.find((session) => session.id === confirming.id) ?? null}
         onClose={() => setConfirming((state) => ({ ...state, open: false }))}
       />

@@ -42,7 +42,7 @@ Call Next gets the app's new standard confirmation, a sheet that says who is fin
 
   It replaces plan 18's interim 18b for staff too.
 
-**Confirmation standard (user, 15 Nov):** `05 Design System/components/ConfirmSheet/README.md` and DESIGN.md §5 "Confirm sheet". In this plan, only Call Next uses it. End Session, Cancel and Reschedule adopt it in their own plans.
+**Confirmation standard (user, 15 Nov; widened after the build, see Result):** `05 Design System/components/ConfirmSheet/README.md` and DESIGN.md §5 "Confirm sheet". In this plan, only Call Next uses it. End Session, Cancel and Reschedule adopt it in their own plans.
 - The trigger is Call Next, on My Queue, Today's card and the Session Board. The sheet opens **only when someone is with the doctor**. With nobody to finish, Call Next calls straight away, as now.
 - Title: "Finish {now} and call {next}?". With nobody waiting, it reads "Finish {now}?", the next row is left out, and the action reads "Done".
 - The summary card:
@@ -248,6 +248,7 @@ Built on `plan-19-doctors-queue` (15 Nov 2026). No backend change.
   - the confirm sheet in the gallery (08e).
 
   Fixed after comparing: progress colours, the minutes in the meta line, and badge alignment in the sheet and in every queue row (`QueueRow` centres its trailing slot; Badge is `self-start`).
+- **Follow-up (user, 15 Nov):** confirmation is consistent across roles: Checkout (Today's card, the board) and Done (My Queue) open the same sheet in a `checkout` mode ("Finish 14?", one Done row, `mark_done`), as Call Next does when someone is with the doctor. Calling with nobody to finish still goes straight through. Only the doctor sees the note line and the no-note warning.
 - **Not checked by Claude:**
   - tapping through Call Next, Done, Not Here and Return;
   - 08b and 08c live;

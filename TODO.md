@@ -290,13 +290,14 @@ Plan: [19-doctors-queue.md](feature_prompts/frontend/merchant/19-doctors-queue.m
 - [ ] Tap Call Next with no note: the sheet (08e) with "No note for …"; Add a Note closes it and puts the cursor in the note box.
 - [ ] Type a note, tap Call Next: the sheet (08d) shows "Note added"; Done and Call N: the next patient is now serving, and the note box is empty.
 - [ ] Double-tap Call Next quickly: the sheet opens but doesn't confirm by itself.
-- [ ] Done (with a note): "Visit done"; the panel shows "No one with the doctor"; then Call Next calls straight away (no sheet).
+- [ ] Done: the sheet "Finish N?" (no-note warning when the box is empty); confirm: "Visit done", the panel shows "No one with the doctor"; then Call Next calls straight away (no sheet).
 - [ ] Not Here: the patient leaves Now serving and shows "Not here" in the list.
 - [ ] Pause, then Resume; End Session opens 18 with Mark Not Seen only (no later session today); End: My Queue shows "No more sessions today" with the next session and Open Schedule.
 
 **As `staff@`, Session Board**
 - [ ] A not-here patient shows "… · Not here" and Return; Return puts them back in call order.
 - [ ] Call Next while someone is with the doctor opens the sheet without the note warning.
+- [ ] Checkout on Now serving (board and Today's card) opens "Finish N?" with no note section; confirming marks the visit done.
 
 **Owner-doctor**
 - [ ] As `owner@` (Sahyadri), turn on "I am also a doctor here" (and give that doctor a session today): Today shows Today | My queue; My queue shows the owner's session and no Book button.

@@ -9,12 +9,15 @@ import { ConfirmSheet, type ConfirmRow } from "@/components/ui/confirm-sheet";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { useDoneToast } from "@/hooks/use-done-toast";
-import { callNext, saveNote, summarise, type BoardSession } from "@/hooks/use-today";
+import { callNext, markDone, saveNote, summarise, type BoardSession } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/error-message";
 import { formatToken } from "@/lib/format-token";
 
 type CallNextConfirmProps = {
   isOpen: boolean;
+  // callNext: finish the patient with the doctor and call the next (Call Next).
+  // checkout: finish the visit only (Checkout on Today and the board, Done on My Queue).
+  mode?: "callNext" | "checkout";
   // The session asking; the parent keeps it after closing so the sheet can animate out.
   session: BoardSession | null;
   onClose: () => void;
@@ -26,10 +29,18 @@ type CallNextConfirmProps = {
   onCalled?: () => void;
 };
 
-// 08d / 08e: before Call Next finishes the patient with the doctor, say who is done,
-// whether there's a note, and who is called. Saves the note first, then
-// call_next(p_finish_current).
-export function CallNextConfirm({ isOpen, session, onClose, note, onAddNote, onCalled }: CallNextConfirmProps) {
+// 08d / 08e: before a visit is finished (Call Next, Checkout, Done), say who is done,
+// whether there's a note (the doctor only), and who is called next. Every role gets it
+// (user, 15 Nov). Saves the note first, then call_next(p_finish_current) or mark_done.
+export function CallNextConfirm({
+  isOpen,
+  mode = "callNext",
+  session,
+  onClose,
+  note,
+  onAddNote,
+  onCalled,
+}: CallNextConfirmProps) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useDoneToast();
@@ -38,7 +49,7 @@ export function CallNextConfirm({ isOpen, session, onClose, note, onAddNote, onC
 
   const summary = session ? summarise(session) : null;
   const current = summary?.nowServing ?? null;
-  const next = summary?.callOrder[0] ?? null;
+  const next = mode === "callNext" ? (summary?.callOrder[0] ?? null) : null;
   const token = (value: number) => formatToken(value, i18n.language);
   const noteCheck = onAddNote !== undefined;
   const text = note?.trim() ?? "";
@@ -56,7 +67,8 @@ export function CallNextConfirm({ isOpen, session, onClose, note, onAddNote, onC
     setError(null);
     try {
       if (text) await saveNote(current.id, text);
-      await callNext(session.id);
+      if (mode === "callNext") await callNext(session.id);
+      else await markDone(current.id);
       await queryClient.invalidateQueries({ queryKey: ["today-board"] });
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
       onCalled?.();
