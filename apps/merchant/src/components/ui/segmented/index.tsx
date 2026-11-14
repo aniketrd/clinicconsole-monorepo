@@ -48,6 +48,8 @@ function Segmented<T extends string>({
             <Text
               variant={pill ? 'badge' : 'button-sm'}
               numberOfLines={1}
+              // A control, like tab labels: grows only to 1.3x.
+              maxFontSizeMultiplier={1.3}
               // Devanagari sits high in its line box; nudge it to the optical centre.
               className={`${selected ? 'text-strong' : pill ? 'text-muted-foreground' : 'text-foreground'} ${
                 detectScript(option.label) === 'devanagari' ? 'pt-[3px]' : ''

@@ -29,11 +29,12 @@ const PATIENT_TONES: Record<PatientGroup, { bg: string; ink: string }> = {
   senior: { bg: 'bg-lilac', ink: '--color-lilac-foreground' },
 };
 
-function PatientIcon({ group }: { group: PatientGroup }) {
+// md: list rows (11, 19 Others); lg: the Patient card (19).
+function PatientIcon({ group, size = 'md' }: { group: PatientGroup; size?: 'md' | 'lg' }) {
   const tone = PATIENT_TONES[group];
   const [ink] = useTokenColors([tone.ink]);
   return (
-    <View className={`h-12 w-12 items-center justify-center rounded-full ${tone.bg}`}>
+    <View className={`${size === 'lg' ? 'h-16 w-16' : 'h-12 w-12'} items-center justify-center rounded-full ${tone.bg}`}>
       <PersonFigure group={group} size={24} color={ink} />
     </View>
   );

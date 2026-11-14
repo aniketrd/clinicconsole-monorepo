@@ -108,5 +108,16 @@ select tests.patient('p2b', 'Sunita', '9866666661', 'female', 30);
 select is(tests.as_key('owner', format('select public.patient_unarchive(%L)', tests.id('p2'))), 'duplicate_patient', 'unarchiving refuses a name now in use');
 
 select is(tests.as_key('staff', format('select public.patient_update(%L, %L::jsonb)', tests.id('p1'), '{"pin": "1"}')), 'invalid_pin', 'patient_update validates');
+
+-- Plan 15: last_visit counts completed visits up to today only
+select tests.patient('lv', 'Kiran Joshi', '9844444441', 'male', 40);
+select tests.new_session('lv_s', 'd1');
+select tests.new_session('lv_f', 'd1', 2);
+select tests.book('lv_a', 'lv_s', 'lv');
+select is(tests.try('Kiran Joshee', '9844444441', 'male', 41)->'possible_duplicates'->0->>'last_visit', null, 'a booked visit isn''t a last visit');
+update public.appointments set status = 'completed' where id = tests.id('lv_a');
+select tests.book('lv_b', 'lv_f', 'lv');
+select is(tests.try('Kiran Joshee', '9844444441', 'male', 41)->'possible_duplicates'->0->>'last_visit',
+          private.hospital_today(tests.id('a'))::text, 'the completed visit today is the last visit, not the future booking');
 select * from finish();
 rollback;

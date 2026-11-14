@@ -193,3 +193,30 @@ Plan: [14-staff-doctor-day-view.md](feature_prompts/frontend/merchant/14-staff-d
 
 **As `meera@`**
 - [ ] Schedule tab unchanged (title → Today, weekly rows); her own Doctor screen's Schedule button returns to the Schedule tab.
+
+## Plan 15 · Patients: manual check
+
+Plan: [15-patients.md](feature_prompts/frontend/merchant/15-patients.md). The demo hospital has the Patil family on 98220 44109 (Ramesh, Sunita, Aarav, Kamla) and Riya Patel. Report what failed, or "all passed".
+
+**As `staff@`, Patients tab**
+- [ ] Type `98220 44109`: five people, Ramesh "Last visit" 7 days ago, Sunita a month ago, the rest "No visits yet". ⓧ clears back to the A–Z list.
+- [ ] Type a Patient ID from a row in lower case without the dash: that one patient. `ZZZZZZZZ`: "No patient with ID".
+- [ ] Type `98000 00099`: No one on it; New Patient opens with the phone filled in.
+- [ ] Book (rows and on Patient) opens Coming soon.
+
+**Patient and edit**
+- [ ] Open Ramesh: scroll to Others on this number (Sunita, Aarav, Kamla, Riya) and Add Someone on This Number; Book at the end.
+- [ ] Copy shows "Copied"; Call opens the dialler (on a phone).
+- [ ] Tap the card: Edit Patient. Change the city, Save: back on Patient with the new city and a "Saved" toast.
+- [ ] Pick a date of birth: the age follows. Type an age: the date clears.
+- [ ] Type a phone digit by digit: all digits stay; an 11th turns the field red with "Enter a 10-digit mobile number…". Paste `+91 98220 44109`: becomes 9822044109.
+
+**New patient and the duplicate check (19d)**
+- [ ] From 98220 44109, Add Someone: Riya Patil, Female, age 4, an address, guardian Sunita / Mother, Save. "Is this them?" shows Riya Patel; the button reads Save as New Patient and creates Riya Patil.
+- [ ] Repeat with the exact name "Riya Patil": opens her record with "Already registered".
+- [ ] Age 30: Guardian folds to "Only needed for patients under 18". Age 10 with no guardian: field errors under Guardian.
+- [ ] Save with everything empty: a message under each required field.
+
+**Also**
+- [ ] As `meera@` (doctor): the Patients tab works the same.
+- [ ] Hindi and Marathi patient strings read naturally (`patients` in `hi.json`, `mr.json`).

@@ -19,6 +19,7 @@ import {
   UserRound,
   X,
 } from "@/components/icons";
+import { PatientRow } from "@/components/patient/patient-row";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
 import { Badge, BadgeText } from "@/components/ui/badge";
@@ -164,6 +165,54 @@ const TYPE_STYLES: TypeVariant[] = [
   "badge",
 ];
 
+type GalleryPatient = {
+  patient: {
+    full_name: string;
+    gender: "male" | "female" | "other";
+    patient_code: string;
+    dob: string | null;
+    age_years: number | null;
+    age_recorded_on: string | null;
+  };
+  caption?: string;
+};
+
+const DEMO_PATIENTS: GalleryPatient[] = [
+  {
+    patient: { full_name: "Ramesh Patil", gender: "male", patient_code: "K7M2X9QA", dob: null, age_years: 54, age_recorded_on: null },
+    caption: "98220 44109",
+  },
+];
+
+// Worst realistic values within the schema (full_name up to 120 characters, age 0–130).
+const WORST_PATIENTS: GalleryPatient[] = [
+  {
+    patient: {
+      full_name: "Venkata Satyanarayana Lakshminarasimha Subrahmanya Sharma Chakravarthula",
+      gender: "male",
+      patient_code: "WWWWMMMM",
+      dob: null,
+      age_years: 104,
+      age_recorded_on: null,
+    },
+    caption: "Last visit 28 Sept",
+  },
+  {
+    patient: { full_name: "Jo", gender: "other", patient_code: "K7M2X9QA", dob: null, age_years: 0, age_recorded_on: null },
+  },
+  {
+    patient: {
+      full_name: "सौ. रुक्मिणीबाई ज्ञानेश्वर देशपांडे-कुलकर्णी",
+      gender: "female",
+      patient_code: "M3T9L2QR",
+      dob: "1953-02-28",
+      age_years: null,
+      age_recorded_on: null,
+    },
+    caption: "पिछली विज़िट 12 अक्टू॰",
+  },
+];
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   // ?section=Buttons shows one section, so each can be screenshotted.
   const { section } = useLocalSearchParams<{ section?: string }>();
@@ -205,7 +254,8 @@ export default function DesignSystemGallery() {
     return () => clearTimeout(timer);
   }, [splash]);
   // ?lang=hi switches the app language, for screenshots without tapping.
-  const { lang } = useLocalSearchParams<{ lang?: string }>();
+  // ?data=worst swaps the patient rows for worst-case data (break-ui, plan 15).
+  const { lang, data } = useLocalSearchParams<{ lang?: string; data?: string }>();
   useEffect(() => {
     const match = LANGUAGES.find((value) => value === lang);
     if (match) setLanguage(match);
@@ -494,7 +544,11 @@ export default function DesignSystemGallery() {
               <PatientIcon group="woman" />
               <PatientIcon group="child" />
               <PatientIcon group="senior" />
+              <PatientIcon group="man" size="lg" />
             </View>
+            {(data === "worst" ? WORST_PATIENTS : DEMO_PATIENTS).map((row) => (
+              <PatientRow key={row.patient.patient_code} {...row} onPress={() => {}} onBook={() => {}} />
+            ))}
             <View className="flex-row flex-wrap gap-3">
               <SpecialtyTile specialty="general_medicine" />
               <SpecialtyTile specialty="pediatrics" />
