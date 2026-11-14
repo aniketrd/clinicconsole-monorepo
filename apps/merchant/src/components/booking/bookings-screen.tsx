@@ -7,7 +7,7 @@ import { RefreshControl, View } from "react-native";
 import { bookingDays, sessionPart } from "@/components/booking/booking-format";
 import { BookingRow } from "@/components/booking/booking-row";
 import { timeRange } from "@/components/doctor/doctor-format";
-import { ChevronDown, CircleX, Search } from "@/components/icons";
+import { CalendarPlus, ChevronDown, CircleX, Search } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { AppHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
@@ -212,7 +212,7 @@ export function BookingsScreen() {
           <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />
         }
       />
-      <Fab accessibilityLabel={t("booking.newBooking")} onPress={() => router.push("/bookings/new" as Href)} />
+      <Fab icon={CalendarPlus} label={t("booking.book")} accessibilityLabel={t("booking.newBooking")} onPress={() => router.push("/bookings/new" as Href)} />
     </View>
   );
 }

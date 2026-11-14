@@ -230,7 +230,7 @@ export default function PatientsScreen() {
           }
         />
       </View>
-      <Fab icon={UserPlus} accessibilityLabel={t("patients.newPatient")} onPress={() => newPatient()} />
+      <Fab icon={UserPlus} label={t("common.add")} accessibilityLabel={t("patients.newPatient")} onPress={() => newPatient()} />
     </View>
   );
 }

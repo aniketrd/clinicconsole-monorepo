@@ -20,6 +20,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { TokenStub } from "@/components/ui/token-stub";
 import { checkIn, useBooking, useRefreshBookings, type Booking } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useHospitalSchedule } from "@/hooks/use-doctor";
@@ -146,23 +147,22 @@ function Slip({ booking, root }: { booking: Booking; root: string }) {
       </View>
 
       <Card variant="focus" className="gap-0 overflow-hidden p-0">
-        <View className="flex-row items-end justify-between gap-3 bg-tint px-[18px] pb-4 pt-[18px]">
-          <View className="flex-1">
+        {/* The app's token stub, with the visit's date and session beside it (13, A3). */}
+        <View className="flex-row items-center justify-between gap-3 px-[18px] pb-4 pt-[18px]">
+          <TokenStub value={booking.token} size="hero" notchClassName="bg-card" />
+          <View className="flex-1 items-end gap-1">
             <Text variant="caption" numberOfLines={1} className="text-strong">
               {hospitalName}
             </Text>
-            <Text variant="caption" className="mt-2 text-muted-foreground">
-              {t("token.label")}
+            <Text variant="inner-title" className="text-right">
+              {dayLabel(t, booking.session.session_date, today, i18n.language)}
             </Text>
-            <Text variant="token-hero" className="text-strong">
-              {formatToken(booking.token, i18n.language)}
+            <Text variant="caption" className="text-right text-muted-foreground">
+              {`${t(`parts.${sessionPart(booking.session)}`)} · ${timeRange(booking.session.start_time, booking.session.end_time)}`}
             </Text>
-          </View>
-          <View className="items-end">
-            <Text variant="caption" className="text-muted-foreground">
-              {t("booking.bookingCode")}
+            <Text variant="caption" className="mt-1 text-muted-foreground">
+              {t("booking.codeShort")} <Text variant="label">{formatBookingCode(booking.booking_code)}</Text>
             </Text>
-            <Text variant="row-title">{formatBookingCode(booking.booking_code)}</Text>
           </View>
         </View>
         <View className="mx-3.5 border-t-2 border-dashed border-border" />
@@ -182,16 +182,6 @@ function Slip({ booking, root }: { booking: Booking; root: string }) {
             ]
               .filter(Boolean)
               .join(" · ")}
-          />
-          <Divider />
-          <SlipRow
-            leading={
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-tint">
-                <Icon as={CalendarDays} size="lg" className="text-strong" />
-              </View>
-            }
-            title={dayLabel(t, booking.session.session_date, today, i18n.language)}
-            caption={`${t(`parts.${sessionPart(booking.session)}`)} · ${timeRange(booking.session.start_time, booking.session.end_time)}`}
           />
         </View>
       </Card>

@@ -692,7 +692,7 @@ export default function DesignSystemGallery() {
           }
         />
         <View className="absolute bottom-60 right-0">
-          <Fab accessibilityLabel={s.inner} onPress={() => {}} />
+          <Fab label="Add" accessibilityLabel={s.inner} onPress={() => {}} />
         </View>
         {splash === "off" ? null : <AppSplash leaving={splash === "leaving"} onShown={() => {}} />}
       </View>

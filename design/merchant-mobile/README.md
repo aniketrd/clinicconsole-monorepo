@@ -85,9 +85,10 @@ ArogyaSetu React Mobile App - Design/
 ### Bookings
 | # | Screen | Tab |
 | --- | --- | --- |
-| 12 | New Booking (fee from the doctor; hidden when none) | Today / Bookings |
+| 12 | New Booking: patient and doctor chosen and locked (× clears); the others on the number show as figure tiles (first name, age; one tap to switch) under "Others on {phone}" ("No one else on {phone}" when alone), with a + Add tile; doctor cards show their next opening; fee from the doctor (14 Nov) | Today / Bookings |
+| 12c | New Booking: choosing the patient by name, phone or Patient ID; Book disabled until chosen (14 Nov) | Today / Bookings |
 | 12b | Reschedule: Current booking card (patient, token, doctor, session), then doctor, date, session (13 Nov) | Bookings |
-| 13 | Booked (token slip): booking code, Check In Now for today, Reschedule → 12b, Cancel → 15 (13 Nov) | |
+| 13 | Booked (token slip): token stub with the date and session beside it, booking code, Check In Now for today, Reschedule → 12b, Cancel → 15 (13 Nov) | |
 | 10 | Booking (detail) | |
 | 15 | Cancel Booking | |
 | 16 | Mark Priority | |
@@ -100,7 +101,7 @@ ArogyaSetu React Mobile App - Design/
 | 11 | Patients: everyone, "A–Z"; typing a name, phone or Patient ID shows "Matching “…”" and the header count reads "6 of 26" (14 Nov) | Patients |
 | 11b | Patients: search results on a number ("On {phone}", header "N of total"), last visit per row, Add Someone on This Number (14 Nov) | Patients |
 | 11c | Patients: no one on the number, New Patient with the phone filled in (13 Nov) | Patients |
-| 19 | Patient (view): card with phone and details → 19c (chevron), Visits, Others on this number, Book (13 Nov) | Patients |
+| 19 | Patient (view): card with phone and details → 19c (chevron), Visits, "Others on {phone}" with figure tiles and + Add (as on 12; a tile opens that patient), floating Book (14 Nov) | Patients |
 | 19b | New Patient (no allergies; blood group A+ … O−, Not known last; 13 Nov) | Patients |
 | 19c | Edit Patient | Patients |
 | 19d | New Patient: possible duplicate after Save, Is this them? card, Save as New Patient (13 Nov) | Patients |
