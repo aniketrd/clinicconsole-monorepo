@@ -7,21 +7,17 @@ import { dayDate, dayMonth, hhmm } from "@/components/doctor/doctor-format";
 import {
   Cake,
   CalendarPlus,
-  CalendarSync,
-  Check,
   ChevronRight,
-  CircleX,
   Copy,
   Droplet,
   MapPin,
   Phone,
   Siren,
-  TimerOff,
   UserPlus,
-  UserX,
   type LucideIcon,
 } from "@/components/icons";
 import { ageOf, bloodLabel, formatPhone, patientGroup, patientLine } from "@/components/patient/patient-format";
+import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { PatientRow } from "@/components/patient/patient-row";
 import { StatusScreen } from "@/components/system/status-screen";
 import { InnerScreen } from "@/components/staff/inner-screen";
@@ -47,8 +43,8 @@ import {
 import { errorMessage } from "@/lib/error-message";
 import { formatDate } from "@/lib/format-date";
 
-// Booking (12) is a later plan.
-const book = () => router.push("/coming-soon" as Href);
+// New Booking (12) with this patient chosen (plan 16).
+const book = (id: string) => router.push(`/patients/book?patient=${id}` as Href);
 
 // 19 Patient: the card (phone and details) opens Edit Patient (19c), then Visits,
 // Others on this number, and Book.
@@ -71,7 +67,7 @@ export function PatientView({ patientId }: { patientId: string }) {
     <InnerScreen
       title={t("patients.patientTitle")}
       primary={
-        <Button variant="primary" size="dock" onPress={book}>
+        <Button variant="primary" size="dock" onPress={() => book(patientId)}>
           <ButtonIcon as={CalendarPlus} />
           <ButtonText>{t("patients.book")}</ButtonText>
         </Button>
@@ -228,7 +224,12 @@ function VisitRow({ visit, today, locale }: { visit: PatientVisit; today: string
   const doctor = [visit.doctor.full_name, visit.follow_up_of_id ? t("patients.followUp") : null].filter(Boolean).join(" · ");
 
   return (
-    <View className="flex-row items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-card">
+    <PressableScale
+      accessibilityRole="button"
+      onPress={() => router.push(`/patients/booking/${visit.id}` as Href)}
+      pressedScale={0.98}
+      className="w-full flex-row items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-card"
+    >
       <TokenStub value={visit.token} />
       <View className="flex-1 gap-0.5">
         <Text variant="label" numberOfLines={2}>{`${date} · ${part}`}</Text>
@@ -238,73 +239,10 @@ function VisitRow({ visit, today, locale }: { visit: PatientVisit; today: string
       </View>
       {/* Badge aligns itself to the start; the row centres it, as designed. */}
       <View className="justify-center self-stretch">
-        <VisitBadge status={visit.status} />
+        <BookingStatusBadge status={visit.status} />
       </View>
-    </View>
+    </PressableScale>
   );
-}
-
-// Status colours by meaning (badge/index.tsx): mint done, butter waiting, neutral
-// upcoming or over, rose cancelled, peach with the doctor now.
-function VisitBadge({ status }: { status: PatientVisit["status"] }) {
-  const { t } = useTranslation();
-  const label = t(`enums.appointment_status.${status}`);
-  switch (status) {
-    case "completed":
-      return (
-        <Badge variant="mint">
-          <BadgeIcon as={Check} />
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "cancelled":
-      return (
-        <Badge variant="rose">
-          <BadgeIcon as={CircleX} />
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "rescheduled":
-      return (
-        <Badge variant="neutral">
-          <BadgeIcon as={CalendarSync} />
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "no_show":
-      return (
-        <Badge variant="neutral">
-          <BadgeIcon as={UserX} />
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "not_seen":
-      return (
-        <Badge variant="neutral">
-          <BadgeIcon as={TimerOff} />
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "checked_in":
-    case "skipped":
-      return (
-        <Badge variant="butter" dot>
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    case "in_consultation":
-      return (
-        <Badge variant="peach" dot>
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-    default:
-      return (
-        <Badge variant="neutral" dot>
-          <BadgeText>{label}</BadgeText>
-        </Badge>
-      );
-  }
 }
 
 function Others({ patient }: { patient: Patient }) {
@@ -322,7 +260,7 @@ function Others({ patient }: { patient: Patient }) {
               key={other.id}
               patient={other}
               onPress={() => router.push(`/patients/${other.id}` as Href)}
-              onBook={book}
+              onBook={() => book(other.id)}
             />
           ))}
         </>
