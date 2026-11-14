@@ -21,6 +21,7 @@ import {
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
+import { CallNextConfirm } from "@/components/queue/call-next-confirm";
 import { NowServing } from "@/components/queue/now-serving";
 import { QueueEntry } from "@/components/queue/queue-entry";
 import { useQueueAction } from "@/components/queue/use-queue-action";
@@ -41,9 +42,9 @@ import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
   callNext,
-  markDone,
   pauseSession,
   resumeSession,
+  returnToQueue,
   sortSessions,
   startSession,
   summarise,
@@ -84,6 +85,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
   const { height } = useWindowDimensions();
   const [text, setText] = useState("");
   const [othersOpen, setOthersOpen] = useState(false);
+  const [confirm, setConfirm] = useState<{ open: boolean; mode: "callNext" | "checkout" }>({ open: false, mode: "callNext" });
 
   // FlashList draws the stuck search as a copy over the list, so focus goes to
   // whichever copy is showing.
@@ -168,11 +170,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
                 timeZone={timeZone}
                 now={now}
                 checkingOut={busy === `checkout:${session.id}`}
-                onCheckout={
-                  summary.nowServing
-                    ? () => run(`checkout:${session.id}`, () => markDone(summary.nowServing!.id), t("today.checkedOut"))
-                    : undefined
-                }
+                onCheckout={summary.nowServing ? () => setConfirm({ open: true, mode: "checkout" }) : undefined}
               />
             </View>
           );
@@ -220,6 +218,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
                 busy={busy}
                 onOpen={openSlip}
                 onCheckIn={(row) => run(`check-in:${row.id}`, () => checkIn(row.id), t("booking.checkedIn"))}
+                onReturn={(row) => run(`return:${row.id}`, () => returnToQueue(row.id), t("board.returned"))}
               />
             </View>
           );
@@ -295,7 +294,9 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
             size="dock"
             className="min-h-14 justify-between"
             isDisabled={!next || isBusy("call-next")}
-            onPress={() => run(key("call-next"), () => callNext(sessionId))}
+            onPress={() =>
+              summary.nowServing ? setConfirm({ open: true, mode: "callNext" }) : run(key("call-next"), () => callNext(sessionId))
+            }
             accessibilityLabel={
               next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
             }
@@ -386,6 +387,12 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />}
       />
       {dock}
+      <CallNextConfirm
+        isOpen={confirm.open}
+        mode={confirm.mode}
+        session={session}
+        onClose={() => setConfirm((state) => ({ ...state, open: false }))}
+      />
     </Screen>
   );
 }

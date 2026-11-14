@@ -10,6 +10,7 @@ export { default as BadgeCheck } from "lucide-react-native/icons/badge-check";
 export { default as Bone } from "lucide-react-native/icons/bone";
 export { default as Cake } from "lucide-react-native/icons/cake";
 export { default as Calendar } from "lucide-react-native/icons/calendar";
+export { default as CalendarArrowUp } from "lucide-react-native/icons/calendar-arrow-up";
 export { default as CalendarClock } from "lucide-react-native/icons/calendar-clock";
 export { default as CalendarDays } from "lucide-react-native/icons/calendar-days";
 export { default as CalendarPlus } from "lucide-react-native/icons/calendar-plus";

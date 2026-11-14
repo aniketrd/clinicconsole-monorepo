@@ -25,7 +25,7 @@ async function fetchTodayBoard(hospitalId: string, day: string) {
       `id, doctor_id, session_date, start_time, end_time, name, status, token_limit, next_token, started_at, paused_at, ended_at,
        block:schedule_blocks(name),
        doctor:doctors!inner(id, full_name, specialty_code, specialty_other, chamber, consultation_fee),
-       appointments(id, token, status, booking_code, priority_at, priority_reason, queue_key, is_late, checked_in_at, called_at,
+       appointments(id, token, status, booking_code, priority_at, priority_reason, queue_key, is_late, checked_in_at, called_at, visit_reason,
          patient:patients!inner(${PATIENT_FIELDS}))`,
     )
     .eq("hospital_id", hospitalId)
@@ -131,5 +131,49 @@ export const resumeSession = (sessionId: string) => callRpc("session_resume", { 
 // Finishes whoever is with the doctor and calls the next patient, in one transaction.
 export const callNext = (sessionId: string) => callRpc("call_next", { p_session: sessionId, p_finish_current: true });
 export const markDone = (appointmentId: string) => callRpc("mark_done", { p_appointment: appointmentId });
-export const endSession = (sessionId: string) =>
-  callRpc("session_end", { p_session: sessionId, p_waiting_action: "not_seen" });
+export const markNotHere = (appointmentId: string) => callRpc("mark_not_here", { p_appointment: appointmentId });
+export const returnToQueue = (appointmentId: string) => callRpc("return_to_queue", { p_appointment: appointmentId });
+// The doctor's note; only that doctor may write it (plan 19: saved when the visit closes).
+export const saveNote = (appointmentId: string, body: string) =>
+  callRpc("note_save", { p_appointment: appointmentId, p_body: body });
+// 18: waiting patients move to another session today (they go first), or are not seen.
+export const endSession = (sessionId: string, moveTo?: string | null) =>
+  callRpc("session_end", {
+    p_session: sessionId,
+    p_waiting_action: moveTo ? "move" : "not_seen",
+    p_move_to_session: moveTo ?? undefined,
+  });
+
+// End Session's suggestion: the doctor's next session today that is still to come.
+export function nextSessionToday(sessions: BoardSession[], session: BoardSession, now: string) {
+  return (
+    sessions
+      .filter(
+        (other) =>
+          other.id !== session.id &&
+          other.doctor_id === session.doctor_id &&
+          other.status === "scheduled" &&
+          other.start_time >= session.start_time &&
+          other.end_time.slice(0, 5) > now,
+      )
+      .sort((a, b) => a.start_time.localeCompare(b.start_time))[0] ?? null
+  );
+}
+
+// "3 past visits": completed visits before today (plan 19, Now seeing).
+export function usePastVisits(patientId: string | undefined, today: string | undefined) {
+  return useQuery({
+    queryKey: ["past-visits", patientId, today],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("appointments")
+        .select("id, session:sessions!inner(session_date)", { count: "exact", head: true })
+        .eq("patient_id", patientId as string)
+        .eq("status", "completed")
+        .lt("session.session_date", today as string);
+      throwIf(error);
+      return count ?? 0;
+    },
+    enabled: Boolean(patientId && today),
+  });
+}
