@@ -75,6 +75,7 @@ export type Database = {
       appointments: {
         Row: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -102,6 +103,7 @@ export type Database = {
         }
         Insert: {
           booked_by: string
+          booking_code: string
           called_at?: string | null
           cancel_note?: string | null
           cancel_reason?: Database["public"]["Enums"]["cancel_reason"] | null
@@ -131,6 +133,7 @@ export type Database = {
         }
         Update: {
           booked_by?: string
+          booking_code?: string
           called_at?: string | null
           cancel_note?: string | null
           cancel_reason?: Database["public"]["Enums"]["cancel_reason"] | null
@@ -310,6 +313,7 @@ export type Database = {
       doctors: {
         Row: {
           chamber: string | null
+          consultation_fee: number | null
           created_at: string
           full_name: string
           hospital_id: string
@@ -326,6 +330,7 @@ export type Database = {
         }
         Insert: {
           chamber?: string | null
+          consultation_fee?: number | null
           created_at?: string
           full_name: string
           hospital_id: string
@@ -342,6 +347,7 @@ export type Database = {
         }
         Update: {
           chamber?: string | null
+          consultation_fee?: number | null
           created_at?: string
           full_name?: string
           hospital_id?: string
@@ -936,6 +942,7 @@ export type Database = {
         }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -972,6 +979,7 @@ export type Database = {
         Args: { p_session: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1012,6 +1020,7 @@ export type Database = {
         }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1048,6 +1057,7 @@ export type Database = {
         Args: { p_appointment: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1133,6 +1143,7 @@ export type Database = {
         Args: { p_doctor: string; p_fields: Json }
         Returns: {
           chamber: string | null
+          consultation_fee: number | null
           created_at: string
           full_name: string
           hospital_id: string
@@ -1393,6 +1404,7 @@ export type Database = {
         Args: { p_appointment: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1429,6 +1441,7 @@ export type Database = {
         Args: { p_appointment: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1469,6 +1482,7 @@ export type Database = {
         }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1730,6 +1744,7 @@ export type Database = {
         }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -1766,6 +1781,7 @@ export type Database = {
         Args: { p_appointment: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
@@ -2026,6 +2042,7 @@ export type Database = {
         Args: { p_hospital: string; p_on: boolean }
         Returns: {
           chamber: string | null
+          consultation_fee: number | null
           created_at: string
           full_name: string
           hospital_id: string
@@ -2101,6 +2118,7 @@ export type Database = {
         Args: { p_appointment: string }
         Returns: {
           booked_by: string
+          booking_code: string
           called_at: string | null
           cancel_note: string | null
           cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null

@@ -24,8 +24,8 @@ import { errorMessage } from "@/lib/error-message";
 const openPatient = (id: string) => router.push(`/patients/${id}` as Href);
 const newPatient = (phone?: string) =>
   router.push((phone ? `/patients/new?phone=${phone}` : "/patients/new") as Href);
-// Booking (12) is a later plan.
-const book = () => router.push("/coming-soon" as Href);
+// New Booking (12) with this patient chosen (plan 16).
+const book = (id: string) => router.push(`/patients/book?patient=${id}` as Href);
 
 // 11 Patients: the first 20 A–Z; a phone number lists everyone on it (11b) or offers a
 // new patient (11c); a Patient ID finds that one patient. Names are never searched.
@@ -155,7 +155,7 @@ function AToZ({ loading, patients }: { loading: boolean; patients: Patient[] }) 
           patient={patient}
           caption={formatPhone(patient.phone)}
           onPress={() => openPatient(patient.id)}
-          onBook={book}
+          onBook={() => book(patient.id)}
         />
       ))}
       <Text variant="caption" className="px-4 pt-2 text-center text-muted-foreground">
@@ -217,7 +217,7 @@ function Results({ loading, patients, phone, id, locale }: ResultsProps) {
           patient={patient}
           caption={lastVisit(patient.last_visit)}
           onPress={() => openPatient(patient.id)}
-          onBook={book}
+          onBook={() => book(patient.id)}
         />
       ))}
       {phone ? <AddButton label={t("patients.addOnNumber")} onPress={() => newPatient(phone)} /> : null}

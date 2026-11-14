@@ -19,6 +19,7 @@ import {
   UserRound,
   X,
 } from "@/components/icons";
+import { BookingRow } from "@/components/booking/booking-row";
 import { PatientRow } from "@/components/patient/patient-row";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
@@ -211,6 +212,34 @@ const WORST_PATIENTS: GalleryPatient[] = [
     },
     caption: "पिछली विज़िट 12 अक्टू॰",
   },
+];
+
+type GalleryBooking = Parameters<typeof BookingRow>[0]["row"];
+const galleryPatient = (full_name: string, gender: "male" | "female" | "other", age: number) => ({
+  id: full_name,
+  full_name,
+  gender,
+  dob: null,
+  age_years: age,
+  age_recorded_on: null,
+  phone: "9822044109",
+  patient_code: "K7M2X9QA",
+  preferred_language: "en",
+});
+const DEMO_BOOKINGS: GalleryBooking[] = [
+  { id: "b1", token: 14, status: "in_consultation", priority_at: null, patient: galleryPatient("Ramesh Patil", "male", 54) },
+];
+// Worst case: a 3-digit token, the longest realistic name, priority, every status width.
+const WORST_BOOKINGS: GalleryBooking[] = [
+  {
+    id: "w1",
+    token: 128,
+    status: "checked_in",
+    priority_at: "2026-11-14T09:00:00Z",
+    patient: galleryPatient("Venkata Satyanarayana Lakshminarasimha Subrahmanya Sharma Chakravarthula", "male", 104),
+  },
+  { id: "w2", token: 7, status: "rescheduled", priority_at: null, patient: galleryPatient("Jo", "other", 0) },
+  { id: "w3", token: 99, status: "not_seen", priority_at: "2026-11-14T09:00:00Z", patient: galleryPatient("सौ. रुक्मिणीबाई ज्ञानेश्वर देशपांडे-कुलकर्णी", "female", 73) },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -565,6 +594,12 @@ export default function DesignSystemGallery() {
               <RoleTile role="display" size="row" />
               <SpecialtyTile specialty="pediatrics" size="hero" />
             </View>
+          </Section>
+
+          <Section title="Booking rows">
+            {(data === "worst" ? WORST_BOOKINGS : DEMO_BOOKINGS).map((row) => (
+              <BookingRow key={row.id} row={row} onPress={() => {}} />
+            ))}
           </Section>
 
           <Section title="Option cards">

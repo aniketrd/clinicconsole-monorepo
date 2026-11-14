@@ -220,3 +220,24 @@ Plan: [15-patients.md](feature_prompts/frontend/merchant/15-patients.md). The de
 **Also**
 - [ ] As `meera@` (doctor): the Patients tab works the same.
 - [ ] Hindi and Marathi patient strings read naturally (`patients` in `hi.json`, `mr.json`).
+
+## Plan 16 · Booking: manual check
+
+Plan: [16-booking.md](feature_prompts/frontend/merchant/16-booking.md). Dr Meera's fee is ₹500 and Dr Ravi's ₹400. Two test bookings exist on Mon 16 Nov (Ramesh token 1, Sunita token 2, Meera Morning). Report what failed, or "all passed".
+
+**As `staff@`**
+- [ ] Patients → Ramesh → Book: New Booking with Ramesh chosen. Pick Dr Meera, a date and a session ("Next token" shows), then Book: the slip with token, booking code and ₹500.
+- [ ] Book the same patient into the same session again: "Already booked in this session." and Open booking.
+- [ ] For a booking today: Check In Now changes the badge to Checked In and the button goes away.
+- [ ] Reschedule: the Current booking card, pick another session: a new slip with a new token. The old slip says "Moved to …" with Open new booking.
+- [ ] Cancel with a reason and Notify on: the share sheet opens, and the slip shows Cancelled.
+- [ ] Notify Patient on a slip opens the share sheet with the slip text (in Hindi for a Hindi-speaking patient).
+- [ ] Bookings tab: date chips, doctor chips with counts, Show all on a long session, phone search; a row opens the slip; + opens New Booking.
+- [ ] New Booking: type a new phone number, tap New Patient, save: back on New Booking with that patient chosen.
+- [ ] A full session (limit reached, Done counts) is greyed with "Next open: …".
+
+**As `owner@`**
+- [ ] Staff → Meera → Edit Doctor: Consultation fee at the end; set 450, save; New Booking and the slip show ₹450. Clear it: the fee cards disappear.
+
+**As `meera@` (doctor)**
+- [ ] Patients → Book works; there is no Bookings tab.

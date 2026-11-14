@@ -17,8 +17,9 @@ export const PART_DEFAULTS: Record<Part, { start: string; end: string }> = {
   evening: { start: "17:00", end: "20:00" },
 };
 
-// Appointments that hold a place in a session ("{booked}/{limit} booked").
-const HOLDING = ["booked", "checked_in", "in_consultation", "skipped", "completed"];
+// Appointments that hold a place in a session ("{booked}/{limit} booked"). The server
+// counts the same ones toward the token limit (plan 16).
+export const HOLDING = ["booked", "checked_in", "in_consultation", "skipped", "completed"];
 
 function throwIf(error: { message: string } | null) {
   if (error) throw new AppError("unknown", error.message);
@@ -117,7 +118,7 @@ async function fetchSessions(doctorId: string, from: string, to: string) {
   const { data, error } = await supabase
     .from("sessions")
     .select(
-      "id, block_id, session_date, start_time, end_time, name, token_limit, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
+      "id, block_id, session_date, start_time, end_time, name, token_limit, next_token, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
     )
     .eq("doctor_id", doctorId)
     .gte("session_date", from)
@@ -147,7 +148,7 @@ export function useDaySession(sessionId: string | undefined) {
       const { data, error } = await supabase
         .from("sessions")
         .select(
-          "id, doctor_id, block_id, session_date, start_time, end_time, name, token_limit, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
+          "id, doctor_id, block_id, session_date, start_time, end_time, name, token_limit, next_token, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
         )
         .eq("id", sessionId as string)
         .maybeSingle();

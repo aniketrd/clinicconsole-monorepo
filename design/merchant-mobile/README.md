@@ -85,8 +85,9 @@ ArogyaSetu React Mobile App - Design/
 ### Bookings
 | # | Screen | Tab |
 | --- | --- | --- |
-| 12 | New Booking | Today / Bookings |
-| 13 | Booked (token slip) | |
+| 12 | New Booking (fee from the doctor; hidden when none) | Today / Bookings |
+| 12b | Reschedule: Current booking card (patient, token, doctor, session), then doctor, date, session (13 Nov) | Bookings |
+| 13 | Booked (token slip): booking code, Check In Now for today, Reschedule → 12b, Cancel → 15 (13 Nov) | |
 | 10 | Booking (detail) | |
 | 15 | Cancel Booking | |
 | 16 | Mark Priority | |
@@ -109,7 +110,7 @@ ArogyaSetu React Mobile App - Design/
 | --- | --- | --- |
 | 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening (→ 21), Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
 | 20d | Doctor's days (staff): doctor card + the same day view as 29 (no weekly rows) | Staff (from 20) |
-| 20b | Edit Doctor (name, read-only email, specialty, qualification, reg. no., chamber) | Staff / Schedule |
+| 20b | Edit Doctor (name, read-only email, specialty, qualification, reg. no., chamber, consultation fee; 13 Nov) | Staff / Schedule |
 | 20c | Specialty sheet | Staff / Schedule |
 | 21 | {Part} Session: days, times, token limit, Delete Session | Staff / Schedule |
 | 22 | Change a Day: tap a session to change it, move or cancel booked patients | Staff / Schedule |

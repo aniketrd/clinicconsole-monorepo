@@ -109,12 +109,14 @@ type PatientFormProps = {
   patient?: Patient;
   // From a search (11b/11c): the phone is filled in.
   initialPhone?: string;
+  // New Booking's path: after saving, go back there with this patient chosen (plan 16).
+  then?: string;
 };
 
 // 19b New Patient and 19c Edit Patient. Save asks the server, which answers saved,
 // already registered (same phone and name), or possible duplicates (19d): similar
 // names on the number, shown above Save, which then reads Save as New Patient.
-export function PatientForm({ patient, initialPhone }: PatientFormProps) {
+export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
@@ -193,7 +195,7 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
           router.back();
         } else {
           toast(result.kind === "existing" ? t("patients.alreadyRegistered") : t("patients.saved"));
-          router.replace(`/patients/${result.patient.id}` as Href);
+          router.replace((then ? `${then}?patient=${result.patient.id}` : `/patients/${result.patient.id}`) as Href);
         }
       } catch (error) {
         setError("root", { message: errorMessage(error, t) });

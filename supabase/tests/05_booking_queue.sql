@@ -152,5 +152,26 @@ select is(tests.as_key('admin', format('select public.book_appointment(%L, %L, g
 
 -- History only grows
 select ok((select count(*) from public.appointment_events) >= (select count(*) from public.appointments), 'every appointment has history');
+-- Plan 16: booking codes
+select ok((select booking_code from public.appointments where session_id = tests.id('s1') limit 1) ~ '^[0-9A-HJKMNP-TV-Z]{6}$', 'a booking gets a 6-character code');
+select is(tests.as_key('staff', format($$select (public.book_appointment(%1$L, %2$L, '00000000-0000-4000-8000-0000000000aa')).booking_code$$, tests.id('s1'), tests.id('p'))),
+          (select booking_code from public.appointments where client_request_id = '00000000-0000-4000-8000-0000000000aa'), 'a retry returns the same code');
+select is((select count(distinct booking_code) from public.appointments where hospital_id = tests.id('a')),
+          (select count(*) from public.appointments where hospital_id = tests.id('a')), 'codes are unique in the hospital');
+
+-- Plan 16: Done bookings count toward the token limit
+select tests.new_session('done_lim', 'd1', 0, 2::smallint);
+select tests.many('dl', 2, 'done_lim');
+update public.appointments set status = 'completed' where id = tests.id('dl1');
+select tests.patient('dlx', 'After Done', '9811114444');
+select is(tests.as_key('staff', format('select public.book_appointment(%L, %L, gen_random_uuid())', tests.id('done_lim'), tests.id('dlx'))), 'session_full', 'a Done booking still holds its place');
+
+-- Plan 16: consultation fee
+select is(tests.as_key('owner', format($$select (public.doctor_update(%L, '{"consultation_fee": "500"}')).consultation_fee$$, tests.id('d1'))), '500', 'owners set a fee');
+select is(tests.as_key('owner', format($$select (public.doctor_update(%L, '{"consultation_fee": "५००"}')).consultation_fee$$, tests.id('d1'))), '500', 'Devanagari digits are converted');
+select is(tests.as_key('owner', format($$select coalesce((public.doctor_update(%L, '{"consultation_fee": ""}')).consultation_fee::text, 'none')$$, tests.id('d1'))), 'none', 'blank clears the fee');
+select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "abc"}')$$, tests.id('d1'))), 'invalid_fee', 'letters are refused');
+select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "200000"}')$$, tests.id('d1'))), 'invalid_fee', 'over 100000 is refused');
+
 select * from finish();
 rollback;

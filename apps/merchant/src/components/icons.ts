@@ -14,6 +14,7 @@ export { default as CalendarClock } from "lucide-react-native/icons/calendar-clo
 export { default as CalendarDays } from "lucide-react-native/icons/calendar-days";
 export { default as CalendarPlus } from "lucide-react-native/icons/calendar-plus";
 export { default as CalendarSync } from "lucide-react-native/icons/calendar-sync";
+export { default as CalendarX2 } from "lucide-react-native/icons/calendar-x-2";
 export { default as Check } from "lucide-react-native/icons/check";
 export { default as ChevronDown } from "lucide-react-native/icons/chevron-down";
 export { default as ChevronRight } from "lucide-react-native/icons/chevron-right";
@@ -26,6 +27,7 @@ export { default as Copy } from "lucide-react-native/icons/copy";
 export { default as Crown } from "lucide-react-native/icons/crown";
 export { default as DoorOpen } from "lucide-react-native/icons/door-open";
 export { default as Droplet } from "lucide-react-native/icons/droplet";
+export { default as Ellipsis } from "lucide-react-native/icons/ellipsis";
 export { default as EllipsisVertical } from "lucide-react-native/icons/ellipsis-vertical";
 export { default as Eye } from "lucide-react-native/icons/eye";
 export { default as EyeOff } from "lucide-react-native/icons/eye-off";
@@ -34,6 +36,7 @@ export { default as GraduationCap } from "lucide-react-native/icons/graduation-c
 export { default as Headset } from "lucide-react-native/icons/headset";
 export { default as Hospital } from "lucide-react-native/icons/hospital";
 export { default as IdCard } from "lucide-react-native/icons/id-card";
+export { default as IndianRupee } from "lucide-react-native/icons/indian-rupee";
 export { default as Info } from "lucide-react-native/icons/info";
 export { default as KeyRound } from "lucide-react-native/icons/key-round";
 export { default as Landmark } from "lucide-react-native/icons/landmark";

@@ -220,7 +220,8 @@
     "part_exists": "This session is already set up. Edit it instead.",
     "session_exists": "This part already has a session on this date.",
     "session_overlap": "These times overlap another session that day.",
-    "invalid_date": "This date can no longer be changed."
+    "invalid_date": "This date can no longer be changed.",
+    "invalid_fee": "Enter a fee from 0 to 100000."
   },
   "token": {
     "label": "Token",
@@ -457,7 +458,9 @@
     "specialtyName": "Specialty name",
     "specialtyNameRequired": "Enter the specialty name.",
     "badgeTimePassed": "Time passed",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "fee": "Consultation fee",
+    "feeHint": "Shown on bookings and token slips. Blank hides it."
   },
   "block": {
     "title": "{{part}} Session",
@@ -669,5 +672,86 @@
       "father": "Father",
       "other": "Other"
     }
+  },
+  "booking": {
+    "newBooking": "New Booking",
+    "reschedule": "Reschedule",
+    "bookedTitle": "Booked",
+    "cancelTitle": "Cancel Booking",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "date": "Date",
+    "session": "Session",
+    "currentBooking": "Current booking",
+    "searchDoctor": "Search doctor or specialty",
+    "onePatientOnNumber": "1 patient on this number",
+    "patientsOnNumber": "{{n}} patients on this number",
+    "available": "Available",
+    "full": "Full",
+    "bookedOf": "{{booked}}/{{limit}} booked",
+    "bookedCount": "{{booked}} booked",
+    "nextToken": "Next token",
+    "fullNext": "Session is full. Next open: {{part}}",
+    "fullNone": "Session is full.",
+    "noSessions": "No sessions on this day",
+    "noDoctors": "No doctors match.",
+    "choosePatient": "Search a phone number or Patient ID to choose the patient.",
+    "book": "Book",
+    "consultationFee": "Consultation fee",
+    "opd": "OPD Consultation · ₹{{fee}}",
+    "paidAtDesk": "Paid at the desk",
+    "tokenSlip": "Token slip",
+    "bookingCode": "Booking code",
+    "confirmed": "Confirmed",
+    "notify": "Notify Patient",
+    "checkInNow": "Check In Now",
+    "cancel": "Cancel",
+    "movedTo": "Moved to {{when}}",
+    "openNew": "Open new booking",
+    "alreadyBooked": "Already booked in this session.",
+    "openBooking": "Open booking",
+    "justFilled": "This session just filled. Pick another.",
+    "releaseTitle": "Token {{token}} will be released",
+    "releaseBody": "The patient gets a new token in the session you pick. The change is logged.",
+    "cancelBody": "The patient is removed from the {{part}} session and the change is logged.",
+    "reason": "Reason",
+    "note": "Note",
+    "notePlaceholder": "Optional. Saved in the activity log",
+    "notifySwitch": "Notify patient",
+    "notifyCaption": "Share the cancellation after confirming",
+    "cancelBooking": "Cancel Booking",
+    "keepBooking": "Keep Booking",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "bookingsToday": "{{n}} today",
+    "bookingsOn": "{{n}} booked",
+    "allDoctors": "All doctors",
+    "showAll": "Show all {{n}}",
+    "noBookings": "No bookings on this day",
+    "priority": "Priority",
+    "now": "Now",
+    "checkedIn": "Checked in",
+    "notAvailable": "This booking isn't available",
+    "shareSlip": "{{hospital}}\nToken {{token}} · {{doctor}}\n{{when}}\n{{patient}} · Patient ID {{id}}\nBooking code {{code}}",
+    "shareCancelled": "{{hospital}}\nBooking {{code}} (token {{token}}) with {{doctor}} on {{when}} is cancelled.",
+    "reasons": {
+      "patient_request": {
+        "title": "Patient Request",
+        "body": "Patient asked to cancel or will rebook"
+      },
+      "doctor_unavailable": {
+        "title": "Doctor Unavailable",
+        "body": "On leave or called away"
+      },
+      "duplicate": {
+        "title": "Duplicate Booking",
+        "body": "Patient already has a token"
+      },
+      "other": {
+        "title": "Other",
+        "body": "Add a note below"
+      }
+    },
+    "bookingSection": "Booking"
   }
 }

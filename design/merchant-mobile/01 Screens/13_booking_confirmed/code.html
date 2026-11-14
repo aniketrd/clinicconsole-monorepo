@@ -365,14 +365,14 @@ textarea.input{padding:14px;min-height:96px;resize:none;display:block;width:100%
 </style>
 </head>
 <body>
-<div class="app has-tabs has-qdock2">
+<div class="app has-tabs has-qdock2" style="--extra:56px">
 <header class="appbar" style="gap:10px"><a class="circle-btn" href="#" aria-label="Back"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><div class="titles"><div class="ctx">CareWell Health Centre</div><h1 style="font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Booked</h1></div><button class="avatar" aria-label="Account" style="background:var(--avatar)"><svg style="width:20px;height:20px;color:#FFF7F0" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></button></header>
-<main class="screen" style="gap:16px;padding-top:12px">
+<main class="screen" style="gap:16px;padding-top:12px;padding-bottom:300px">
   <div class="row between"><b class="section-h">Token slip</b><span class="badge mint"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>Confirmed</span></div>
   <section class="card" style="border-color:transparent;padding:0;box-shadow:var(--shadow-card);overflow:hidden">
     <div style="background:var(--tint);padding:18px 18px 16px;display:flex;align-items:flex-end;justify-content:space-between">
       <span><span class="caption" style="display:block;color:var(--strong);font-weight:600">CareWell Health Centre</span><span class="caption" style="display:block;margin-top:8px">Token</span><b class="num" style="font-size:64px;line-height:64px;font-weight:800;color:var(--strong);letter-spacing:-.03em">19</b></span>
-      <span style="text-align:right"><span class="caption" style="display:block">Booking ID</span><b class="num" style="font-size:15px">CNF-2026-98421</b></span>
+      <span style="text-align:right"><span class="caption" style="display:block">Booking code</span><b class="num" style="font-size:17px;letter-spacing:.02em">R4HX-9M</b></span>
     </div>
     <div style="position:relative;height:0;border-top:2px dashed #E6D3C3;margin:0 14px"></div>
     <div class="list" style="padding:14px 18px 16px">
@@ -387,6 +387,7 @@ textarea.input{padding:14px;min-height:96px;resize:none;display:block;width:100%
       <div class="grow"><b class="num" style="font-size:15px;display:block">OPD Consultation · ₹500</b><span class="caption">Paid at the desk</span></div></div></section>
 </main><div class="qdock"><section class="inner stack-sm" aria-label="Actions">
   <button class="btn btn-primary" style="min-height:52px"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg>Notify Patient</button>
+  <button class="btn" style="min-height:48px;font-size:15px;background:#F3ECE5;color:var(--ink)"><svg style="width:18px;height:18px;color:var(--strong)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m16 11 2 2 4-4"></path><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>Check In Now</button>
   <div class="grid2">
     <button class="btn" style="min-height:48px;font-size:15px;background:#F3ECE5;color:var(--ink)"><svg style="width:18px;height:18px;color:var(--strong)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h5"></path><path d="M17.5 17.5 16 16.3V14"></path><circle cx="16" cy="16" r="6"></circle></svg>Reschedule</button>
     <button class="btn btn-danger" style="min-height:48px;font-size:15px"><svg style="width:18px;height:18px;color:var(--rose-ink)" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>Cancel</button>
