@@ -575,17 +575,6 @@
     "sessionOptions": "{{part}} चे पर्याय",
     "backToToday": "आजच्या दिवसावर परत जाते"
   },
-  "sessionView": {
-    "title": "सत्र",
-    "name": "{{part}} सत्र",
-    "done": "पूर्ण",
-    "waiting": "प्रतीक्षेत",
-    "booked": "बुक",
-    "soonTitle": "रांग लवकरच येत आहे",
-    "soonBody": "या सत्राचे चेक-इन, पुढील बोलावणे आणि रुग्णांची यादी पुढच्या अपडेटमध्ये येईल.",
-    "notFound": "हे सत्र उपलब्ध नाही.",
-    "changeSession": "हे सत्र बदला"
-  },
   "account": {
     "title": "खाते"
   },
@@ -820,7 +809,12 @@
     "notFound": "हे सत्र आजच्या यादीत नाही.",
     "backToToday": "आजवर परत जा",
     "return": "परत आणा",
-    "returned": "रांगेत परत जोडले"
+    "returned": "रांगेत परत जोडले",
+    "titleAny": "सत्र",
+    "bookings": "बुकिंग",
+    "byToken": "टोकनच्या क्रमाने",
+    "checkedInAt": "{{time}} वाजता चेक इन",
+    "noBookings": "बुकिंग नाही"
   },
   "walkIn": {
     "title": "वॉक इन",
@@ -880,7 +874,8 @@
     "nextSession": "पुढील: {{day}} · {{part}}, {{time}}",
     "openSchedule": "वेळापत्रक उघडा",
     "switchToday": "आज",
-    "switchQueue": "माझी रांग"
+    "switchQueue": "माझी रांग",
+    "sessionName": "{{part}} सत्र"
   },
   "detail": {
     "title": "बुकिंग",

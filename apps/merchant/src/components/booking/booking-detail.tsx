@@ -129,7 +129,7 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
   const go = (path: string) => router.push(`${root}/${booking.id}/${path}` as Href);
   const followUp = () =>
     router.push(
-      `${NEW_BOOKING[root] ?? "/bookings/new"}?patient=${booking.patient_id}&doctor=${booking.doctor_id}&followUp=${booking.id}&from=${booking.session.session_date}` as Href,
+      `${NEW_BOOKING[root] ?? root.replace(/\/booking$/, "/new")}?patient=${booking.patient_id}&doctor=${booking.doctor_id}&followUp=${booking.id}&from=${booking.session.session_date}` as Href,
     );
 
   // Buttons by status (plan 20): only what the server allows.

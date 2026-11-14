@@ -6,7 +6,7 @@ import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
-import { todayTopic } from "@/lib/topics";
+import { sessionTopic, todayTopic } from "@/lib/topics";
 
 // Today (06) and the Session Board (07), plan 18. One select feeds both screens; the
 // queue order is the server's (priority_at is null, priority_at, queue_key). Patient
@@ -18,15 +18,17 @@ function throwIf(error: { message: string } | null) {
 
 const PATIENT_FIELDS = "id, full_name, gender, dob, age_years, age_recorded_on, phone, patient_code, preferred_language";
 
+const BOARD_FIELDS = `id, doctor_id, session_date, start_time, end_time, name, status, token_limit, next_token, started_at, paused_at, ended_at,
+       block:schedule_blocks(name),
+       doctor:doctors!inner(id, full_name, specialty_code, specialty_other, chamber, consultation_fee),
+       appointments(id, token, status, booking_code, priority_at, priority_reason, queue_key, is_late, checked_in_at, called_at, completed_at, visit_reason,
+         patient:patients!inner(${PATIENT_FIELDS}))`;
+
 async function fetchTodayBoard(hospitalId: string, day: string) {
   const { data, error } = await supabase
     .from("sessions")
     .select(
-      `id, doctor_id, session_date, start_time, end_time, name, status, token_limit, next_token, started_at, paused_at, ended_at,
-       block:schedule_blocks(name),
-       doctor:doctors!inner(id, full_name, specialty_code, specialty_other, chamber, consultation_fee),
-       appointments(id, token, status, booking_code, priority_at, priority_reason, queue_key, is_late, checked_in_at, called_at, visit_reason,
-         patient:patients!inner(${PATIENT_FIELDS}))`,
+      BOARD_FIELDS,
     )
     .eq("hospital_id", hospitalId)
     .eq("session_date", day)
@@ -110,6 +112,28 @@ export function useTodayBoard(hospitalId: string | undefined) {
   });
   useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null, [["today-board", hospitalId]]);
   return { ...query, isLoading: query.isLoading || schedule.isLoading, timeZone, day };
+}
+
+// One session by id, any date (plan 21): the board for a later day (07e) or a past one
+// (07d). Under the today-board key, so every queue invalidation refreshes it too.
+async function fetchBoardSession(sessionId: string) {
+  const { data, error } = await supabase.from("sessions").select(BOARD_FIELDS).eq("id", sessionId).maybeSingle();
+  throwIf(error);
+  if (!data) throw new AppError("not_found");
+  return data;
+}
+
+export function useBoardSession(hospitalId: string | undefined, sessionId: string | undefined) {
+  const query = useQuery({
+    queryKey: ["today-board", "session", sessionId],
+    queryFn: () => fetchBoardSession(sessionId as string),
+    enabled: Boolean(sessionId),
+  });
+  // Every change to this session's bookings, whatever its date (sessionTopic).
+  useLiveUpdates(hospitalId && sessionId ? sessionTopic(hospitalId, sessionId) : null, [
+    ["today-board", "session", sessionId],
+  ]);
+  return query;
 }
 
 // Re-renders once a minute, for "4 min" and "Paused 12 min ago".

@@ -76,6 +76,8 @@ type BookingFormProps = {
   booking?: Booking;
   // Walk In (12d, plan 18): this session today is locked in, and Book also checks in.
   walkInSessionId?: string;
+  // Walk In from a board outside Today (plan 21): where New Patient returns to.
+  walkInPath?: string;
   // Book Follow-up (10c, plan 20): the doctor is chosen, the booking links to the visit,
   // and the date opens 7 days after the visit's date.
   doctorId?: string;
@@ -89,7 +91,16 @@ const toIsoDay = (date: Date) =>
 // 12 New Booking and 12b Reschedule: patient (or the current booking), doctor, date,
 // session, fee, then Book or Reschedule. Book is retry-safe: one request id per
 // patient + session, reused on retry.
-export function BookingForm({ root, patientId, booking, walkInSessionId, doctorId, followUpOf, followUpFrom }: BookingFormProps) {
+export function BookingForm({
+  root,
+  patientId,
+  booking,
+  walkInSessionId,
+  walkInPath,
+  doctorId,
+  followUpOf,
+  followUpFrom,
+}: BookingFormProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
@@ -234,12 +245,12 @@ export function BookingForm({ root, patientId, booking, walkInSessionId, doctorI
   };
 
   const newBookingPath = walkInSessionId
-    ? `/today/walk-in?session=${walkInSessionId}`
+    ? (walkInPath ?? `/today/walk-in?session=${walkInSessionId}`)
     : root === "/bookings"
       ? "/bookings/new"
-      : root === "/today/booking"
-        ? "/today/new"
-        : "/patients/book";
+      : root === "/patients/booking"
+        ? "/patients/book"
+        : root.replace(/\/booking$/, "/new");
   const phone = query.kind === "phone" ? query.value : null;
 
   return (

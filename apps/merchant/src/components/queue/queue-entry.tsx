@@ -1,11 +1,13 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
-import { Check, ClipboardCheck, Megaphone, RotateCcw, Star } from "@/components/icons";
+import { Check, ChevronRight, ClipboardCheck, Megaphone, RotateCcw, Star } from "@/components/icons";
 import { ageGender, ageOf } from "@/components/patient/patient-format";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { QueueRow } from "@/components/ui/queue-row";
 import type { BoardRow } from "@/hooks/use-today";
@@ -25,6 +27,8 @@ type QueueEntryProps = {
   onReturn?: (row: BoardRow) => void;
   // My Queue (08): badges only, no buttons.
   readOnly?: boolean;
+  // Session history (07d): the visit times, appended to the meta line.
+  detail?: string;
 };
 
 // One patient in Next in line: tapping opens the slip (13). Trailing: Call Next, Check
@@ -39,6 +43,7 @@ function QueueEntryBase({
   onCallNext,
   onReturn,
   readOnly = false,
+  detail,
 }: QueueEntryProps) {
   const { t } = useTranslation();
   const name = row.patient.full_name;
@@ -50,13 +55,20 @@ function QueueEntryBase({
       ? t(`enums.priority_reason.${row.priority_reason}`)
       : null,
     skipped && onReturn && !readOnly && !ended ? t("enums.appointment_status.skipped") : null,
+    detail ?? null,
   ]
     .filter(Boolean)
     .join(" · ");
 
   let trailing: React.ReactNode;
   if (ended) {
-    trailing = <BookingStatusBadge status={row.status} />;
+    // Read-only boards (07d, 07e): the status, then a chevron to Booking detail.
+    trailing = (
+      <View className="flex-row items-center gap-1.5">
+        <BookingStatusBadge status={row.status} />
+        <Icon as={ChevronRight} size="md" className="text-muted-foreground" />
+      </View>
+    );
   } else if (callNext && onCallNext) {
     trailing = (
       <Button

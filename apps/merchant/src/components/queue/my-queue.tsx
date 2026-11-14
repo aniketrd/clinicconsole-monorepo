@@ -134,7 +134,7 @@ export function MyQueue({ top, endHref, scheduleHref }: MyQueueProps) {
             <SessionSummary
               part={sessionPart(session)}
               status={summary.status}
-              title={t("sessionView.name", { part: t(`parts.${sessionPart(session)}`) })}
+              title={t("myQueue.sessionName", { part: t(`parts.${sessionPart(session)}`) })}
               lines={[
                 [
                   timeRange(session.start_time, session.end_time),
