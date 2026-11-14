@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 53 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e added 15 Nov 2026 |
+| **Status** | 56 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -97,9 +97,12 @@ ArogyaSetu React Mobile App - Design/
 | 12 | New Booking: patient and doctor chosen and locked (× clears); the others on the number show as figure tiles (first name, age; one tap to switch) under "Others on {phone}" ("No one else on {phone}" when alone), with a + Add tile; doctor cards show their next opening; fee from the doctor (14 Nov) | Today / Bookings |
 | 12c | New Booking: choosing the patient by name, phone or Patient ID; Book disabled until chosen (14 Nov) | Today / Bookings |
 | 12d | Walk In: New Booking from a session; the doctor and today's session are one locked Session card (next token, "checked in on Book"); Book and Check In after the content (14 Nov) | Today |
+| 12e | Reschedule confirm sheet: "Move Ramesh to Tue, 10 Nov?" (15 Nov) | Bookings |
 | 12b | Reschedule: Current booking card (patient, token, doctor, session), then doctor, date, session (13 Nov) | Bookings |
 | 13 | Booked (token slip): token stub with the date and session beside it, booking code, Check In Now for today, Reschedule → 12b, Cancel → 15 (13 Nov) | |
-| 10 | Booking (detail) | |
+| 10 | Booking (detail), with the doctor: Checkout only, buttons after the content (15 Nov) | Today / Bookings / Patients |
+| 10b | Booking, checked in: Mark Priority, Notify Patient, Cancel (15 Nov) | Today / Bookings / Patients |
+| 10c | Booking, done: the doctor's note, Book Follow-up, Notify Patient (15 Nov) | Today / Bookings / Patients |
 | 15 | Cancel Booking | |
 | 16 | Mark Priority | |
 | 17 | Checkout + follow-up | |
