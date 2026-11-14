@@ -57,13 +57,14 @@ export const patientLine = (
   patient: AgeFields & { gender: Gender; patient_code: string },
 ) => `${ageGender(t, patient.gender, ageOf(patient))} · ${t("patients.idShort")} ${formatPatientId(patient.patient_code)}`;
 
-// Digits as typed, Devanagari converted, separators dropped, at most 10. A pasted
-// +91 or leading 0 is dropped first, so "+91 98220 44109" keeps the right digits.
+// Digits as typed, Devanagari converted, separators dropped. A pasted +91 or leading 0
+// on a 10-digit number is dropped; anything else longer is kept, so the form can say
+// it's too long instead of quietly cutting digits.
 export function cleanPhoneInput(text: string) {
-  let digits = toLatinDigits(text).replace(/[^0-9]/g, "");
-  if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
-  else if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits.slice(0, 10);
+  const digits = toLatinDigits(text).replace(/[^0-9]/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits;
 }
 
 export type PatientQuery =

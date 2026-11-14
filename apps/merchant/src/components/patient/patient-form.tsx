@@ -154,7 +154,10 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
     },
   });
 
-  const [fullName, phone, age, dob] = useWatch({ control, name: ["fullName", "phone", "age", "dob"] });
+  const [fullName, phone, age, dob, emergencyPhone] = useWatch({
+    control,
+    name: ["fullName", "phone", "age", "dob", "emergencyPhone"],
+  });
   const minor = isMinor(formAge({ age, dob }));
 
   // A new name or phone is a new question for the duplicate check.
@@ -199,6 +202,8 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
 
   const fieldText = (error: FormFieldError | undefined, field: string) =>
     error?.message ? t(error.message, { field: t(field) }) : undefined;
+  // More than 10 digits is wrong at once; say so while typing rather than on Save.
+  const tooLong = (value: string) => (value.length > 10 ? t("patients.phoneInvalid") : undefined);
 
   const asNew = Boolean(matches && matches.length > 0);
 
@@ -268,12 +273,12 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
             )}
           />
         </Field>
-        <Field label={t("patients.phone")} error={fieldText(errors.phone, "patients.phone")}>
+        <Field label={t("patients.phone")} error={tooLong(phone) ?? fieldText(errors.phone, "patients.phone")}>
           <Controller
             control={control}
             name="phone"
             render={({ field: { ref, value, onChange, onBlur } }) => (
-              <Input variant="field" isInvalid={Boolean(errors.phone)} isDisabled={isSubmitting}>
+              <Input variant="field" isInvalid={Boolean(errors.phone) || phone.length > 10} isDisabled={isSubmitting}>
                 <InputIcon as={Phone} />
                 <InputField
                   ref={ref}
@@ -540,12 +545,12 @@ export function PatientForm({ patient, initialPhone }: PatientFormProps) {
             )}
           />
         </Field>
-        <Field label={t("patients.phone")} error={fieldText(errors.emergencyPhone, "patients.phone")}>
+        <Field label={t("patients.phone")} error={tooLong(emergencyPhone) ?? fieldText(errors.emergencyPhone, "patients.phone")}>
           <Controller
             control={control}
             name="emergencyPhone"
             render={({ field: { ref, value, onChange, onBlur } }) => (
-              <Input variant="field" isInvalid={Boolean(errors.emergencyPhone)} isDisabled={isSubmitting}>
+              <Input variant="field" isInvalid={Boolean(errors.emergencyPhone) || emergencyPhone.length > 10} isDisabled={isSubmitting}>
                 <InputIcon as={Phone} />
                 <InputField
                   ref={ref}

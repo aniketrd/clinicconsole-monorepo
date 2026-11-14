@@ -211,7 +211,7 @@ Built on `plan-15-patients` (13 Nov 2026) in eight commits: designs, plan, backe
 - Checked in the simulator against 11, 11b, 11c, 19, 19b and 19c; 11b in Hindi, 19 in Marathi.
 - Matches the design: the age field reads "54 years" at rest (digits while typing); the date-of-birth placeholder uses Input's colour.
 - break-ui (`/dev/gallery?section=People%20and%20tiles&data=worst`): names wrap to 2 lines in rows, the 19d match and visit rows (similar names differ at the end); age 0 reads "<1"; English "Other" replaces "O"; the app header, Segmented and the row Book button cap at 1.3× text size. Still cut at the largest accessibility size: long captions, the search value and section titles (shared Input and section styles; later).
-- Phone fields show plain digits and stop at 10; a pasted +91 or 0 is dropped (the formatted value cut the last digit while typing).
+- Phone fields show plain digits as typed; more than 10 shows the error at once instead of cutting digits; a pasted +91 or 0 on a 10-digit number is dropped (the formatted value used to cut the last digit while typing).
 - `/patients?q=` starts with a search (used for simulator checks; also usable by booking).
 
 ## Remaining
