@@ -292,6 +292,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 06 | Today | Staff / Owner |
 | 07 | Session Board | Staff / Owner |
 | 08 | My Queue | Doctor |
+| 10b, 10c | Booking detail: checked in, done (actions by status) | Today, Bookings, Patients |
+| 12e | Reschedule confirm sheet | Bookings |
 | 08b, 08c | My Queue: before Start, no sessions left today | Doctor |
 | 08d, 08e | Call Next confirm sheet: with a note, without a note | Doctor, Today, board |
 | 06b, 06c | Today for an owner or admin who is also a doctor: Today \| My queue switch | Owner / Admin |

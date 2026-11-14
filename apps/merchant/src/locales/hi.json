@@ -100,7 +100,8 @@
     "priority_reason": {
       "emergency": "आपातकाल",
       "elderly": "वृद्ध",
-      "other": "अन्य"
+      "other": "अन्य",
+      "pregnancy": "गर्भावस्था"
     },
     "session_status": {
       "scheduled": "आगामी",
@@ -769,7 +770,11 @@
     "othersOn": "{{phone}} पर अन्य",
     "codeShort": "कोड",
     "bookPatient": "{{name}} को बुक करें",
-    "noOthersOn": "{{phone}} पर और कोई नहीं"
+    "noOthersOn": "{{phone}} पर और कोई नहीं",
+    "rescheduleConfirm": "{{name}} को {{day}} पर ले जाएँ?",
+    "moved": "बदला",
+    "newToken": "नया टोकन",
+    "newBadge": "नया"
   },
   "today": {
     "search": "डॉक्टर या कमरा खोजें",
@@ -876,5 +881,63 @@
     "openSchedule": "शेड्यूल खोलें",
     "switchToday": "आज",
     "switchQueue": "मेरी कतार"
+  },
+  "detail": {
+    "title": "बुकिंग",
+    "token": "टोकन",
+    "patientsAhead": "आगे मरीज़",
+    "checkedOut": "चेकआउट",
+    "doctorsNote": "डॉक्टर का नोट",
+    "status": "स्थिति",
+    "now": "अभी",
+    "stepBooked": "बुक हुआ",
+    "stepCheckedIn": "चेक इन",
+    "stepConsult": "डॉक्टर के पास",
+    "stepCheckout": "चेकआउट",
+    "markPriority": "प्राथमिकता दें",
+    "bookFollowUp": "फ़ॉलो-अप बुक करें"
+  },
+  "priority": {
+    "title": "प्राथमिकता दें",
+    "goesNext": "टोकन {{token}} अगला होगा",
+    "goesNextBody": "मौजूदा परामर्श के बाद बुलाया जाएगा। कतार और डिस्प्ले तुरंत बदलेंगे।",
+    "booking": "बुकिंग",
+    "aheadNow_one": "अभी {{count}} आगे प्रतीक्षा में",
+    "aheadNow_other": "अभी {{count}} आगे प्रतीक्षा में",
+    "reason": "कारण",
+    "reasons": {
+      "emergency": "आपातकाल",
+      "elderly": "वृद्ध या चलने में कठिनाई",
+      "pregnancy": "गर्भावस्था या शिशु",
+      "other": "अन्य"
+    },
+    "reasonHelp": {
+      "emergency": "तेज़ दर्द, साँस फूलना या बेहोशी",
+      "elderly": "65+ उम्र या चलने में मदद चाहिए",
+      "pregnancy": "गर्भवती माँ या शिशु",
+      "other": "नीचे नोट जोड़ें"
+    },
+    "note": "नोट",
+    "notePlaceholder": "वैकल्पिक",
+    "notePlaceholderOther": "उन्हें पहले क्यों देखा जाए",
+    "noteRequired": "अन्य के लिए नोट जोड़ें।",
+    "prioritize": "प्राथमिकता दें",
+    "keepOrder": "कतार वैसी रखें",
+    "done": "टोकन {{token}} अगला होगा"
+  },
+  "checkout": {
+    "title": "चेकआउट",
+    "opd": "ओपीडी परामर्श",
+    "collect": "काउंटर पर लें",
+    "due": "बाकी",
+    "followUp": "फ़ॉलो-अप बुक करें",
+    "followUpHelp_one": "वही डॉक्टर। {{count}} दिन बाद सुझाया",
+    "followUpHelp_other": "वही डॉक्टर। {{count}} दिन बाद सुझाया",
+    "followUpDate": "फ़ॉलो-अप की तारीख",
+    "plusDays_one": "+{{count}} दिन",
+    "plusDays_other": "+{{count}} दिन",
+    "checkoutAndFollowUp": "चेकआउट और फ़ॉलो-अप बुक करें",
+    "doneWithFollowUp": "विज़िट पूरी · फ़ॉलो-अप बुक",
+    "followUpFailed": "विज़िट पूरी हुई, पर फ़ॉलो-अप बुक नहीं हुआ।"
   }
 }

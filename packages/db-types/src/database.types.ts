@@ -2225,7 +2225,7 @@ export type Database = {
       invite_status: "pending" | "accepted" | "revoked"
       member_role: "owner" | "admin" | "doctor" | "staff" | "display"
       member_status: "active" | "deactivated"
-      priority_reason: "emergency" | "elderly" | "other"
+      priority_reason: "emergency" | "elderly" | "pregnancy" | "other"
       session_status: "scheduled" | "live" | "paused" | "ended" | "cancelled"
       verification_status: "unverified" | "pending" | "verified" | "rejected"
     }
@@ -2378,7 +2378,7 @@ export const Constants = {
       invite_status: ["pending", "accepted", "revoked"],
       member_role: ["owner", "admin", "doctor", "staff", "display"],
       member_status: ["active", "deactivated"],
-      priority_reason: ["emergency", "elderly", "other"],
+      priority_reason: ["emergency", "elderly", "pregnancy", "other"],
       session_status: ["scheduled", "live", "paused", "ended", "cancelled"],
       verification_status: ["unverified", "pending", "verified", "rejected"],
     },

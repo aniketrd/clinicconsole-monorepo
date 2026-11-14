@@ -141,6 +141,16 @@ select is(tests.as_key('display', format('select public.session_pause(%L)', test
 select is(tests.as_key('owner_b', format('select public.session_pause(%L)', tests.id('oq'))), 'not_allowed', 'another hospital can''t either');
 select is(tests.as_key('admin', format($$select (public.session_end(%L, 'not_seen')).status$$, tests.id('oq'))), 'ended', 'an admin ends the session');
 
+-- Plan 20: priority reasons. Pregnancy or Infant exists; Other needs a note.
+select tests.new_session('pr', 'd2');
+select tests.many('pr', 3, 'pr', 'owner');
+select tests.check_in('pr' || n) from generate_series(1, 3) n;
+select is(tests.as_key('staff', format($$select (public.mark_priority(%L, 'pregnancy')).priority_reason$$, tests.id('pr1'))), 'pregnancy', 'pregnancy is a priority reason');
+select is(tests.as_key('staff', format($$select public.mark_priority(%L, 'other')$$, tests.id('pr2'))), 'required:priority_note', 'other without a note is refused');
+select is(tests.as_key('staff', format($$select public.mark_priority(%L, 'other', '  ')$$, tests.id('pr2'))), 'required:priority_note', 'a blank note counts as none');
+select is(tests.as_key('staff', format($$select (public.mark_priority(%L, 'other', 'Post-surgery check')).priority_note$$, tests.id('pr2'))), 'Post-surgery check', 'other with a note is kept');
+select is(tests.as_key('staff', format($$select (public.mark_priority(%L, 'elderly')).priority_note$$, tests.id('pr3'))), '(null)', 'the other reasons keep the note optional');
+
 -- Reschedule
 select tests.new_session('r1', 'd1');
 select tests.new_session('r2', 'd1', 1);

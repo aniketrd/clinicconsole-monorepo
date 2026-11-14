@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { BookingView } from "@/components/booking/booking-view";
+import { BookingDetail } from "@/components/booking/booking-detail";
 
-// 13 Booked: the token slip.
-export default function BookingScreen() {
+// 10 Booking detail: every booking opens here (plan 20).
+export default function BookingDetailScreen() {
   const { appointment } = useLocalSearchParams<{ appointment: string }>();
-  return <BookingView id={appointment} root="/today/booking" />;
+  return <BookingDetail id={appointment} root="/today/booking" />;
 }

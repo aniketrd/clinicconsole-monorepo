@@ -100,7 +100,8 @@
     "priority_reason": {
       "emergency": "Emergency",
       "elderly": "Elderly",
-      "other": "Other"
+      "other": "Other",
+      "pregnancy": "Pregnancy"
     },
     "session_status": {
       "scheduled": "Upcoming",
@@ -769,7 +770,11 @@
     "othersOn": "Others on {{phone}}",
     "codeShort": "Code",
     "bookPatient": "Book {{name}}",
-    "noOthersOn": "No one else on {{phone}}"
+    "noOthersOn": "No one else on {{phone}}",
+    "rescheduleConfirm": "Move {{name}} to {{day}}?",
+    "moved": "Moved",
+    "newToken": "New token",
+    "newBadge": "New"
   },
   "today": {
     "search": "Search doctor or chamber",
@@ -876,5 +881,63 @@
     "openSchedule": "Open Schedule",
     "switchToday": "Today",
     "switchQueue": "My queue"
+  },
+  "detail": {
+    "title": "Booking",
+    "token": "Token",
+    "patientsAhead": "Patients ahead",
+    "checkedOut": "Checked out",
+    "doctorsNote": "Doctor's note",
+    "status": "Status",
+    "now": "Now",
+    "stepBooked": "Booked",
+    "stepCheckedIn": "Checked In",
+    "stepConsult": "In Consultation",
+    "stepCheckout": "Checkout",
+    "markPriority": "Mark Priority",
+    "bookFollowUp": "Book Follow-up"
+  },
+  "priority": {
+    "title": "Mark Priority",
+    "goesNext": "Token {{token}} goes next",
+    "goesNextBody": "Called after the current consultation. Queue and display update at once.",
+    "booking": "Booking",
+    "aheadNow_one": "{{count}} waiting ahead now",
+    "aheadNow_other": "{{count}} waiting ahead now",
+    "reason": "Reason",
+    "reasons": {
+      "emergency": "Emergency",
+      "elderly": "Elderly or Mobility",
+      "pregnancy": "Pregnancy or Infant",
+      "other": "Other"
+    },
+    "reasonHelp": {
+      "emergency": "Severe pain, breathlessness or fainting",
+      "elderly": "Age 65+ or needs walking help",
+      "pregnancy": "Expecting mother or a baby",
+      "other": "Add a note below"
+    },
+    "note": "Note",
+    "notePlaceholder": "Optional",
+    "notePlaceholderOther": "Why they should go next",
+    "noteRequired": "Add a note for Other.",
+    "prioritize": "Prioritize",
+    "keepOrder": "Keep Queue Order",
+    "done": "Token {{token}} goes next"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "opd": "OPD Consultation",
+    "collect": "Collect at the desk",
+    "due": "Due",
+    "followUp": "Book follow-up",
+    "followUpHelp_one": "Same doctor. Suggested in {{count}} day",
+    "followUpHelp_other": "Same doctor. Suggested in {{count}} days",
+    "followUpDate": "Follow-up date",
+    "plusDays_one": "+{{count}} day",
+    "plusDays_other": "+{{count}} days",
+    "checkoutAndFollowUp": "Checkout and Book Follow-up",
+    "doneWithFollowUp": "Visit done · follow-up booked",
+    "followUpFailed": "The visit is done, but the follow-up wasn't booked."
   }
 }

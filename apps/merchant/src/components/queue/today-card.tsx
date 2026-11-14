@@ -71,7 +71,12 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCa
         timeZone={timeZone}
         now={now}
         checkingOut={isBusy("checkout")}
-        onCheckout={summary.nowServing ? () => onConfirm(session, "checkout") : undefined}
+        // Staff, owners and admins check out on 17, which is the confirmation (plan 20).
+        onCheckout={
+          summary.nowServing
+            ? () => router.push(`/today/booking/${summary.nowServing!.id}/checkout` as Href)
+            : undefined
+        }
       />
       {!ended && next.length ? (
         <View className="gap-2">

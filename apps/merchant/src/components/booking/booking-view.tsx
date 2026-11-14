@@ -28,8 +28,8 @@ import { useDoneToast } from "@/hooks/use-done-toast";
 import { errorMessage } from "@/lib/error-message";
 import { formatToken } from "@/lib/format-token";
 
-// 13 Booked: the token slip for any booking, in any state. Bookings rows (28) and a
-// patient's Visits (19) open it too until Booking detail (10) is built.
+// 13 Booked: the token slip, opened right after a booking or reschedule (plan 20); every
+// other tap opens Booking detail (10).
 export function BookingView({ id, root }: { id: string; root: string }) {
   const { t } = useTranslation();
   const booking = useBooking(id);

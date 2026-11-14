@@ -304,3 +304,23 @@ Plan: [19-doctors-queue.md](feature_prompts/frontend/merchant/19-doctors-queue.m
 
 **Live**
 - [ ] Doctor's phone and reception's phone: Call Next on one updates the other within a couple of seconds.
+
+## Plan 20 · Appointment management: manual check
+
+Plan: [20-appointment-management.md](feature_prompts/frontend/merchant/20-appointment-management.md). Use Dr Ravi Kumar's demo session today. Report what failed, or "all passed".
+
+**As `staff@`**
+- [ ] A row on the board, on Today's card, in Bookings and in a patient's visits opens Booking detail (10), with buttons matching its status.
+- [ ] A checked-in patient → Mark Priority: pick Pregnancy or Infant → Prioritize: back on 10 with the Priority badge; the board lists them next with "· Pregnancy" in the row.
+- [ ] Mark Priority with Other and no note: "Add a note for Other." under the box; add one and it saves.
+- [ ] Checkout on Now serving (board) opens 17 with the fee and Due; Checkout: "Visit done", Now serving clears.
+- [ ] Checkout with Book follow-up on: the strip opens 7 days ahead with "+N days"; pick a session; Checkout and Book Follow-up: "Visit done · follow-up booked"; the new booking appears that day.
+- [ ] A finished visit's detail (10c) → Book Follow-up: New Booking with the patient and doctor locked, opening 7 days after the visit.
+- [ ] Reschedule a booked patient: after picking a session, Reschedule opens "Move N to …?" with Moved and New rows; Reschedule opens the new slip.
+- [ ] New Booking still ends on the slip (13), with Notify Patient and Check In Now.
+
+**As `owner@`**
+- [ ] 17 shows no Doctor's note section (notes are hidden from owners).
+
+**As `ravi@` (doctor)**
+- [ ] Write a note, Done (confirm sheet), then open that visit's detail as `staff@`: the Doctor's note shows on 10c.
