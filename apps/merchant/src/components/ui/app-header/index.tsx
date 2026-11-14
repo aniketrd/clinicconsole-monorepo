@@ -184,7 +184,13 @@ function AppHeader(props: AppHeaderProps) {
           </Text>
         )}
         {props.aside ? (
-          <Text variant="caption" maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
+          // Fixed-width digits so a changing count doesn't jitter.
+          <Text
+            variant="caption"
+            maxFontSizeMultiplier={HEADER_FONT_SCALE}
+            className="text-muted-foreground"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
             {props.aside}
           </Text>
         ) : null}

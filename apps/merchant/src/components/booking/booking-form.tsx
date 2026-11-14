@@ -2,7 +2,7 @@ import { randomUUID } from "expo-crypto";
 import { router, type Href } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { bookingDays, formatFee, sessionLine, sessionPart } from "@/components/booking/booking-format";
 import { SessionOption } from "@/components/booking/session-option";
@@ -18,7 +18,7 @@ import {
   Search,
   UserPlus,
 } from "@/components/icons";
-import { ageOf, formatPhone, parsePatientQuery, patientGroup, patientLine } from "@/components/patient/patient-format";
+import { ageOf, formatPhone, matchesPatientQuery, parsePatientQuery, patientGroup, patientLine } from "@/components/patient/patient-format";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -43,6 +43,7 @@ import {
   type Booking,
 } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { useTokenColors } from "@/hooks/use-token-colors";
 import { hospitalDay, hospitalTime, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
 import { usePatient, usePatientSearch } from "@/hooks/use-patients";
 import { AppError } from "@/lib/app-error";
@@ -71,6 +72,7 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const doctors = useBookableDoctors(hospitalId);
   const refresh = useRefreshBookings();
   const rescheduling = Boolean(booking);
+  const [muted] = useTokenColors(["--color-muted-foreground"]);
 
   // Patient (New Booking only). The search starts on the given patient's phone.
   const given = usePatient(rescheduling ? undefined : patientId);
@@ -79,7 +81,10 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const query = parsePatientQuery(text);
   const search = usePatientSearch(hospitalId, query);
   const [patientChoice, setPatientChoice] = useState<string | null>(null);
-  const found = search.data ?? [];
+  // While typing, earlier matches narrow at once; the server's answer then replaces them.
+  const found = search.stale
+    ? (search.data ?? []).filter((patient) => matchesPatientQuery(query, patient))
+    : (search.data ?? []);
   // A whole Patient ID typed in: its single exact match is chosen at once.
   const exact = query.kind === "search" && query.code ? found.filter((p) => p.patient_code === query.code) : [];
   const autoPatient = exact.length === 1 ? exact[0].id : (given.data?.id ?? null);
@@ -221,7 +226,14 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
       ) : (
         <Section title={t("booking.patient")}>
           <Input>
-            <InputIcon as={Search} />
+            {/* While a search runs the magnifier becomes a spinner in the same slot. */}
+            {(query.kind === "search" || query.kind === "phone") && search.isFetching ? (
+              <View className="h-5 w-5 items-center justify-center">
+                <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
+              </View>
+            ) : (
+              <InputIcon as={Search} />
+            )}
             <InputField
               value={text}
               onChangeText={setTyped}
@@ -232,7 +244,8 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
             />
           </Input>
           {query.kind === "phone" || query.kind === "search" ? (
-            search.isPending ? (
+            // No skeleton swap while typing (emil-design-eng).
+            search.isPending && !search.data ? (
               <Skeleton className="h-[76px] rounded-xl" />
             ) : (
               <>

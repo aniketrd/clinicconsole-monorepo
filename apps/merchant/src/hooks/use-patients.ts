@@ -91,7 +91,7 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
   const settled = useDebounced(typed);
   const phone = query.kind === "phone" ? query.value : null;
   const value = phone ?? (typed === null ? null : settled);
-  return useQuery({
+  const result = useQuery({
     queryKey: ["patients", hospitalId, "search", phone ? "phone" : "text", value],
     queryFn: async (): Promise<FoundPatient[]> => {
       const found = phone
@@ -106,6 +106,10 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
     enabled: Boolean(hospitalId && value && timeZone),
     placeholderData: keepPreviousData,
   });
+  // Stale: the rows shown answer an earlier query (still typing, or the next search is in
+  // flight). Screens narrow them locally until the answer for this query arrives.
+  const stale = result.isPlaceholderData || (typed !== null && typed !== settled);
+  return { ...result, stale };
 }
 
 export function usePatient(patientId: string | undefined) {

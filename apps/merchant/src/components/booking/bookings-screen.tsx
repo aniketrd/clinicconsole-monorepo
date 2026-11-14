@@ -24,6 +24,7 @@ import { useDayBookings, type DayBooking, type DayBookingSession } from "@/hooks
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { errorMessage } from "@/lib/error-message";
 import { todayTopic } from "@/lib/topics";
@@ -59,6 +60,7 @@ export function BookingsScreen() {
   const [doctorFilter, setDoctorFilter] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [strong] = useTokenColors(["--color-strong"]);
+  const pull = usePullRefresh(bookings.refetch);
 
   useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null, [["bookings", hospitalId]]);
 
@@ -110,37 +112,10 @@ export function BookingsScreen() {
     [t],
   );
 
-  const header = (
-    <View className="gap-4 pb-4">
-      {day ? (
-        <DateChipStrip
-          days={days}
-          value={day}
-          onChange={(key) => {
-            setDayChoice(key);
-            setDoctorFilter(null);
-            setExpanded([]);
-          }}
-          scrollTo={day}
-        />
-      ) : null}
-      <Input>
-        <InputIcon as={Search} />
-        <InputField
-          value={text}
-          onChangeText={setText}
-          placeholder={t("patients.search")}
-          accessibilityLabel={t("patients.search")}
-          autoCorrect={false}
-          autoComplete="off"
-        />
-        {text ? (
-          <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-            <Icon as={CircleX} size="md" className="text-muted-foreground" />
-          </InputSlot>
-        ) : null}
-      </Input>
-      {doctors.size > 1 ? (
+  // Doctor filter chips scroll with the list; none when the day has one doctor.
+  const header =
+    doctors.size > 1 ? (
+    <View className="pb-4">
         <ChipRow>
           <Chip label={t("booking.allDoctors")} selected={!doctorFilter} onPress={() => setDoctorFilter(null)} />
           {[...doctors.entries()].map(([id, doctor]) => (
@@ -153,9 +128,8 @@ export function BookingsScreen() {
             />
           ))}
         </ChipRow>
-      ) : null}
     </View>
-  );
+    ) : null;
 
   const empty = bookings.isPending ? (
     <View className="gap-2">
@@ -191,6 +165,37 @@ export function BookingsScreen() {
         }
         userName={member?.hospital_name}
       />
+      {/* Dates and search stay put above the list, as designed (28). */}
+      <View className="gap-4 px-4 pb-3 pt-2">
+        {day ? (
+          <DateChipStrip
+            days={days}
+            value={day}
+            onChange={(key) => {
+              setDayChoice(key);
+              setDoctorFilter(null);
+              setExpanded([]);
+            }}
+            scrollTo={day}
+          />
+        ) : null}
+        <Input>
+          <InputIcon as={Search} />
+          <InputField
+            value={text}
+            onChangeText={setText}
+            placeholder={t("patients.search")}
+            accessibilityLabel={t("patients.search")}
+            autoCorrect={false}
+            autoComplete="off"
+          />
+          {text ? (
+            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
+              <Icon as={CircleX} size="md" className="text-muted-foreground" />
+            </InputSlot>
+          ) : null}
+        </Input>
+      </View>
       <FlashList
         data={bookings.isPending || (bookings.isError && !bookings.data) ? [] : items}
         keyExtractor={(item) => item.key}
@@ -201,9 +206,10 @@ export function BookingsScreen() {
         ListEmptyComponent={empty}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 112 }}
+        maintainVisibleContentPosition={{ disabled: true }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 112 }}
         refreshControl={
-          <RefreshControl refreshing={bookings.isRefetching} onRefresh={() => void bookings.refetch()} tintColor={strong} />
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />
         }
       />
       <Fab accessibilityLabel={t("booking.newBooking")} onPress={() => router.push("/bookings/new" as Href)} />

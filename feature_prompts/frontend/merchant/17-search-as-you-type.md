@@ -32,7 +32,7 @@ The three list screens (Patients, Bookings, Staff) move to FlashList, as AGENTS.
   - Rows show the phone line, as on 11.
 - **New Booking (12):** the patient section uses the same search. Matches are radio cards; Add Someone appears only for a full phone.
 - **Bookings (28):** the box filters the day's rows locally by phone start, Patient ID start or name. There's no server call, since the day is already loaded.
-- **Typing speed:** the server search waits until typing pauses for 250 ms. Results stay on screen while the next ones load.
+- **Typing speed:** the server search waits until typing pauses for 150 ms (user, 14 Nov; was 250). Results stay on screen while the next ones load.
 - **Placeholder:** "Name, phone or Patient ID" in en, hi and mr.
 - **FlashList, one rule for the app (user, 14 Nov 2026):**
   - **Rule:** a screen whose main content is a list of server data renders it with FlashList (`@shopify/flash-list` 2.3.2, already installed). Short, fixed choices inside forms keep plain rows: reasons, sessions, the doctor picker, and Visits and Others on a patient (capped at 20).
@@ -54,7 +54,7 @@ The three list screens (Patients, Bookings, Staff) move to FlashList, as AGENTS.
 ## Steps
 
 1. **Migration** `search_patients`: the function, the trigram indexes and the tests. Apply it, run the tests, regenerate the types.
-2. **Query parsing:** `parsePatientQuery` adds `name` and `prefix` kinds next to `phone` and `id`. `usePatientSearch` calls `search_patients` for prefix and name queries (with the 250 ms wait) and `find_patients` for a complete phone or ID.
+2. **Query parsing:** `parsePatientQuery` adds `name` and `prefix` kinds next to `phone` and `id`. `usePatientSearch` calls `search_patients` for prefix and name queries (after a 150 ms pause) and `find_patients` for a complete phone or ID.
 3. **Patients (11):** new matching states, captions and strings.
 4. **New Booking (12) and Bookings (28):** the same.
 5. **FlashList:** Patients (11) with paging, Bookings (28) flattened, Staff (23). Screenshot each one, before and after, to show the look is unchanged.
@@ -87,7 +87,7 @@ Built on `plan-17-search` (14 Nov 2026).
 
 - **Backend:** `search_patients` (a role check, at most 20, A–Z). `pg_trgm` GIN indexes on `name_key` and `name_phonetic`; `text_pattern_ops` indexes for phone and Patient ID starts, confirmed used by the query planner (the database's collation stops plain indexes serving prefix searches). 11 new tests; `04_patients.sql` 72 passed.
 - **App:**
-  - `parsePatientQuery` now has `empty`, `short`, `phone` and `search`, plus `matchesPatientQuery` for the Bookings filter. `useDebounced` waits 250 ms.
+  - `parsePatientQuery` now has `empty`, `short`, `phone` and `search`, plus `matchesPatientQuery` for the Bookings filter. `useDebounced` waits 150 ms.
   - Patients A–Z is an infinite query, 20 per page.
   - Patients, Bookings and Staff are FlashLists: header items in `ListHeaderComponent`, `keyExtractor`, `getItemType` on Bookings, memoized `renderItem` with `extraData`.
 - **Recorded:** FlashList practices in AGENTS.md (Who owns what) and the design document (Frontend architecture, "Lists"), from the FlashList v2 docs.

@@ -591,7 +591,6 @@
     "registered": "{{n}} registered",
     "search": "Name, phone or Patient ID",
     "clearSearch": "Clear search",
-    "azTitle": "Patients A–Z",
     "onPhone": "On {{phone}}",
     "onePerson": "1 person",
     "people": "{{n}} people",
@@ -669,12 +668,15 @@
       "father": "Father",
       "other": "Other"
     },
-    "results": "Results",
     "oneMatch": "1 match",
     "matches": "{{n}} matches",
     "keepTyping": "Type 2 letters of a name, or 3 digits of a phone or Patient ID.",
     "noMatch": "No patients match",
-    "firstMatches": "Showing the first {{n}}. Type more to narrow it down."
+    "firstMatches": "Showing the first {{n}}. Type more to narrow it down.",
+    "searching": "Searching",
+    "ofTotal": "{{n}} of {{total}}",
+    "sortedByName": "A–Z",
+    "matchingSorted": "Matching “{{query}}”"
   },
   "booking": {
     "newBooking": "New Booking",

@@ -591,7 +591,6 @@
     "registered": "{{n}} पंजीकृत",
     "search": "नाम, फ़ोन या पेशेंट ID",
     "clearSearch": "खोज साफ़ करें",
-    "azTitle": "मरीज़ A–Z",
     "onPhone": "{{phone}} पर",
     "onePerson": "1 व्यक्ति",
     "people": "{{n}} लोग",
@@ -669,12 +668,15 @@
       "father": "पिता",
       "other": "अन्य"
     },
-    "results": "परिणाम",
     "oneMatch": "1 मिलान",
     "matches": "{{n}} मिलान",
     "keepTyping": "नाम के 2 अक्षर, या फ़ोन या पेशेंट ID के 3 अंक लिखें।",
     "noMatch": "कोई मरीज़ नहीं मिला",
-    "firstMatches": "पहले {{n}} दिखाए गए हैं। कम करने के लिए और लिखें।"
+    "firstMatches": "पहले {{n}} दिखाए गए हैं। कम करने के लिए और लिखें।",
+    "searching": "खोज रहे हैं",
+    "ofTotal": "{{total}} में से {{n}}",
+    "sortedByName": "A–Z",
+    "matchingSorted": "“{{query}}” से मिलते"
   },
   "booking": {
     "newBooking": "नई बुकिंग",

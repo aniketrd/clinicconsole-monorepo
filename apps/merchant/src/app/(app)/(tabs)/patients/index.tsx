@@ -6,7 +6,7 @@ import { ActivityIndicator, RefreshControl, View } from "react-native";
 
 import { dayMonth } from "@/components/doctor/doctor-format";
 import { CircleX, Info, Search, UserPlus } from "@/components/icons";
-import { formatPhone, parsePatientQuery } from "@/components/patient/patient-format";
+import { formatPhone, matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { PatientRow } from "@/components/patient/patient-row";
 import { AppHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
@@ -18,6 +18,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/compo
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { PAGE_SIZE, usePatientCount, usePatientSearch, usePatientsAZ, type FoundPatient, type Patient } from "@/hooks/use-patients";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { errorMessage } from "@/lib/error-message";
@@ -51,13 +52,24 @@ export default function PatientsScreen() {
   const [strong, muted] = useTokenColors(["--color-strong", "--color-muted-foreground"]);
 
   const phone = query.kind === "phone" ? query.value : null;
-  const rows: (Patient | FoundPatient)[] = searching ? (search.data ?? []) : (az.data?.pages.flat() ?? []);
-  const loading = searching ? search.isPending : az.isPending;
+  // While typing, the rows already on screen narrow at once by the same rules (name,
+  // phone start, Patient ID start); the server's answer then fills in the rest, sound-alike
+  // names included. Nothing stale, nothing jumps. Skeletons only on the first load.
+  const azRows = az.data?.pages.flat();
+  const waiting = searching && (search.data === undefined || search.stale);
+  const rows: (Patient | FoundPatient)[] = !searching
+    ? (azRows ?? [])
+    : waiting
+      ? (search.data ?? azRows ?? []).filter((patient) => matchesPatientQuery(query, patient))
+      : (search.data ?? []);
+  const loading = rows.length === 0 && (searching ? search.isPending : az.isPending);
   const failed = searching ? search.isError && !search.data : az.isError && !az.data;
 
-  const refresh = () => {
-    void Promise.all([count.refetch(), searching ? search.refetch() : az.refetch()]);
-  };
+  const refresh = useCallback(
+    () => Promise.all([count.refetch(), searching ? search.refetch() : az.refetch()]),
+    [count, searching, search, az],
+  );
+  const pull = usePullRefresh(refresh);
 
   // FlashList: renderItem is memoized, and what it reads outside `data` (the phone
   // searched, the language) goes in extraData so recycled rows redraw.
@@ -79,56 +91,23 @@ export default function PatientsScreen() {
     [phone, t, i18n.language],
   );
 
-  const sectionTitle = phone
-    ? t("patients.onPhone", { phone: formatPhone(phone) })
-    : searching
-      ? t("patients.results")
-      : t("patients.azTitle");
-  const sectionAside = searching
-    ? phone
-      ? rows.length === 1
-        ? t("patients.onePerson")
-        : t("patients.people", { n: rows.length })
-      : rows.length === 1
-        ? t("patients.oneMatch")
-        : t("patients.matches", { n: rows.length })
-    : undefined;
-
+  // Above the list: 11b's "On {phone}" for a complete phone, else one quiet line saying
+  // what the list holds, "A–Z" or "Matching “pat”". The count
+  // lives only in the header.
   const header = (
-    <View className="gap-4 pb-2">
-      <Input>
-        <InputIcon as={Search} />
-        <InputField
-          value={text}
-          onChangeText={setText}
-          placeholder={t("patients.search")}
-          accessibilityLabel={t("patients.search")}
-          autoCorrect={false}
-          autoComplete="off"
-          returnKeyType="search"
-        />
-        {text ? (
-          <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-            <Icon as={CircleX} size="md" className="text-muted-foreground" />
-          </InputSlot>
-        ) : null}
-      </Input>
-      {query.kind === "short" ? (
-        <Text variant="caption" className="px-1 text-muted-foreground">
-          {t("patients.keepTyping")}
-        </Text>
-      ) : null}
-      {!loading && !failed && rows.length > 0 ? (
-        <View className="min-h-7 flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header" className="flex-1" numberOfLines={1}>
-            {sectionTitle}
+    <View className="pb-2">
+      {!failed && rows.length > 0 ? (
+        phone ? (
+          <Text variant="section" accessibilityRole="header" numberOfLines={1}>
+            {t("patients.onPhone", { phone: formatPhone(phone) })}
           </Text>
-          {sectionAside ? (
-            <Text variant="caption" className="text-muted-foreground">
-              {sectionAside}
-            </Text>
-          ) : null}
-        </View>
+        ) : (
+          <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+            {searching && query.kind === "search"
+              ? t("patients.matchingSorted", { query: query.value })
+              : t("patients.sortedByName")}
+          </Text>
+        )
       ) : null}
     </View>
   );
@@ -142,7 +121,7 @@ export default function PatientsScreen() {
   ) : failed ? (
     <Card className="items-start gap-3">
       <Text variant="body">{errorMessage(searching ? search.error : az.error, t)}</Text>
-      <Button variant="tonal" size="sm" onPress={refresh}>
+      <Button variant="tonal" size="sm" onPress={() => void refresh()}>
         <ButtonText>{t("common.retry")}</ButtonText>
       </Button>
     </Card>
@@ -182,33 +161,75 @@ export default function PatientsScreen() {
         variant="tab"
         hospitalName={member?.hospital_name}
         title={t("tabs.patients")}
-        aside={count.data != null ? t("patients.registered", { n: count.data.toLocaleString("en-IN") }) : undefined}
+        // One number in one place: the total, or "6 of 26" while searching.
+        aside={
+          count.data == null
+            ? undefined
+            : searching && !failed
+              ? t("patients.ofTotal", {
+                  n: rows.length >= PAGE_SIZE && !phone ? `${PAGE_SIZE}+` : rows.length,
+                  total: count.data.toLocaleString("en-IN"),
+                })
+              : t("patients.registered", { n: count.data.toLocaleString("en-IN") })
+        }
         userName={member?.hospital_name}
       />
-      <FlashList
-        data={loading || failed ? [] : rows}
-        keyExtractor={(patient) => patient.id}
-        renderItem={renderItem}
-        extraData={`${phone ?? ""}|${i18n.language}`}
-        ItemSeparatorComponent={RowGap}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        ListFooterComponent={footer}
-        onEndReached={() => {
-          if (!searching && az.hasNextPage && !az.isFetchingNextPage) void az.fetchNextPage();
-        }}
-        onEndReachedThreshold={0.5}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 112 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={searching ? search.isRefetching : az.isRefetching && !az.isFetchingNextPage}
-            onRefresh={refresh}
-            tintColor={strong}
+      {/* The search box stays put above the list, so it never scrolls away. */}
+      <View className="px-4 pb-3 pt-2">
+        <Input>
+          {/* While a search runs the magnifier becomes a spinner in the same slot, so nothing moves. */}
+          {searching && waiting ? (
+            <View className="h-5 w-5 items-center justify-center">
+              <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
+            </View>
+          ) : (
+            <InputIcon as={Search} />
+          )}
+          <InputField
+            value={text}
+            onChangeText={setText}
+            placeholder={t("patients.search")}
+            accessibilityLabel={t("patients.search")}
+            autoCorrect={false}
+            autoComplete="off"
+            returnKeyType="search"
           />
-        }
-      />
+          {text ? (
+            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
+              <Icon as={CircleX} size="md" className="text-muted-foreground" />
+            </InputSlot>
+          ) : null}
+        </Input>
+      </View>
+      <View className="flex-1">
+        <FlashList
+          data={loading || failed ? [] : rows}
+          keyExtractor={(patient) => patient.id}
+          renderItem={renderItem}
+          extraData={`${phone ?? ""}|${i18n.language}`}
+          ItemSeparatorComponent={RowGap}
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          ListFooterComponent={footer}
+          onEndReached={() => {
+            if (!searching && az.hasNextPage && !az.isFetchingNextPage) void az.fetchNextPage();
+          }}
+          onEndReachedThreshold={0.5}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          // Results replace one another; holding the old scroll anchor would scroll the
+          // list away as it shrinks (plan 17).
+          maintainVisibleContentPosition={{ disabled: true }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 112 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={pull.refreshing}
+              onRefresh={pull.onRefresh}
+              tintColor={strong}
+            />
+          }
+        />
+      </View>
       <Fab icon={UserPlus} accessibilityLabel={t("patients.newPatient")} onPress={() => newPatient()} />
     </View>
   );

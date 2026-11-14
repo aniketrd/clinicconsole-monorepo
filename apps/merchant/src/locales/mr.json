@@ -591,7 +591,6 @@
     "registered": "{{n}} नोंदणीकृत",
     "search": "नाव, फोन किंवा पेशंट ID",
     "clearSearch": "शोध साफ करा",
-    "azTitle": "रुग्ण A–Z",
     "onPhone": "{{phone}} वर",
     "onePerson": "1 व्यक्ती",
     "people": "{{n}} व्यक्ती",
@@ -669,12 +668,15 @@
       "father": "वडील",
       "other": "इतर"
     },
-    "results": "निकाल",
     "oneMatch": "1 जुळणारा",
     "matches": "{{n}} जुळणारे",
     "keepTyping": "नावाची 2 अक्षरे, किंवा फोन किंवा पेशंट ID चे 3 अंक लिहा.",
     "noMatch": "कोणताही रुग्ण जुळला नाही",
-    "firstMatches": "पहिले {{n}} दाखवले. कमी करण्यासाठी आणखी लिहा."
+    "firstMatches": "पहिले {{n}} दाखवले. कमी करण्यासाठी आणखी लिहा.",
+    "searching": "शोधत आहे",
+    "ofTotal": "{{total}} पैकी {{n}}",
+    "sortedByName": "A–Z",
+    "matchingSorted": "“{{query}}” शी जुळणारे"
   },
   "booking": {
     "newBooking": "नवीन बुकिंग",

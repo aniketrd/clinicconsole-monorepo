@@ -18,6 +18,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { usePendingInvites, useStaffMembers, type PendingInvite, type StaffMember } from "@/hooks/use-staff";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { errorMessage } from "@/lib/error-message";
@@ -97,9 +98,7 @@ export default function StaffScreen() {
   const failed = current.isError && !current.data;
   const count = active.length;
 
-  const refresh = () => {
-    void Promise.all([staff.refetch(), invites.refetch()]);
-  };
+  const pull = usePullRefresh(useCallback(() => Promise.all([staff.refetch(), invites.refetch()]), [staff, invites]));
 
   // FlashList (plan 17): one row type, a person or a pending invite. Every row shows the
   // email, doctors included (user, 10 Nov); the specialty is on 25.
@@ -142,6 +141,20 @@ export default function StaffScreen() {
         aside={staff.data ? (count === 1 ? t("staff.onePerson") : t("staff.people", { n: count })) : undefined}
         userName={member?.hospital_name}
       />
+      <View className="px-4 pb-3 pt-2">
+        <Input>
+          <InputIcon as={Search} />
+          <InputField
+            value={search}
+            onChangeText={setSearch}
+            placeholder={t("staff.search")}
+            accessibilityLabel={t("staff.search")}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+          />
+        </Input>
+      </View>
       <FlashList
         data={loading || failed ? [] : rows}
         keyExtractor={(row) => row.key}
@@ -150,18 +163,6 @@ export default function StaffScreen() {
         ItemSeparatorComponent={RowGap}
         ListHeaderComponent={
           <View className="gap-4 pb-4">
-            <Input>
-              <InputIcon as={Search} />
-              <InputField
-                value={search}
-                onChangeText={setSearch}
-                placeholder={t("staff.search")}
-                accessibilityLabel={t("staff.search")}
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="search"
-              />
-            </Input>
             <Segmented
               value={tab}
               onChange={setTab}
@@ -199,9 +200,10 @@ export default function StaffScreen() {
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 112 }}
+        maintainVisibleContentPosition={{ disabled: true }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 112 }}
         refreshControl={
-          <RefreshControl refreshing={staff.isRefetching || invites.isRefetching} onRefresh={refresh} tintColor={strong} />
+          <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />
         }
       />
       <Fab icon={UserPlus} accessibilityLabel={t("staff.addStaff")} onPress={() => router.push("/staff/add" as Href)} />
