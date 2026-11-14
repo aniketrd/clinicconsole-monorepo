@@ -40,7 +40,9 @@ async function fetchBooking(id: string) {
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      `id, token, status, booking_code, session_id, patient_id, doctor_id, rescheduled_to_id,
+      `id, token, status, booking_code, session_id, patient_id, doctor_id, rescheduled_to_id, follow_up_of_id,
+       priority_at, priority_reason, priority_note, checked_in_at, called_at, completed_at,
+       events:appointment_events(action, at, to_status),
        patient:patients!inner(${PATIENT_FIELDS}),
        doctor:doctors!inner(${DOCTOR_FIELDS}),
        session:sessions!inner(id, session_date, start_time, end_time, name, status, block:schedule_blocks(name))`,
@@ -133,13 +135,45 @@ export function useRefreshBookings() {
 }
 
 // A walk-in (12d) books and checks in at once: checkInNow.
-export const bookAppointment = (sessionId: string, patientId: string, requestId: string, checkInNow = false) =>
+// A walk-in (12d) books and checks in at once; a follow-up (17, 10c) links to the visit.
+export const bookAppointment = (
+  sessionId: string,
+  patientId: string,
+  requestId: string,
+  checkInNow = false,
+  followUpOf?: string | null,
+) =>
   callRpc("book_appointment", {
     p_session: sessionId,
     p_patient: patientId,
     p_client_request_id: requestId,
     p_check_in_now: checkInNow,
+    p_follow_up_of: followUpOf ?? undefined,
   });
+
+// 16 Mark Priority: Other needs a note (the server refuses it without one).
+export const markPriority = (
+  appointmentId: string,
+  reason: "emergency" | "elderly" | "pregnancy" | "other",
+  note: string | null,
+) => callRpc("mark_priority", { p_appointment: appointmentId, p_reason: reason, p_note: note ?? undefined });
+
+// 10c and 17: the doctor's note. Empty for owners and admins (their row rule hides notes).
+export function useBookingNote(appointmentId: string | undefined) {
+  return useQuery({
+    queryKey: ["booking-note", appointmentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("consultation_notes")
+        .select("body")
+        .eq("appointment_id", appointmentId as string)
+        .maybeSingle();
+      throwIf(error);
+      return data?.body ?? null;
+    },
+    enabled: Boolean(appointmentId),
+  });
+}
 
 export const rescheduleAppointment = (appointmentId: string, sessionId: string, requestId: string) =>
   callRpc("reschedule_appointment", {

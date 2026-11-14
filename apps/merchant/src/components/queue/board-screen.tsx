@@ -170,7 +170,12 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
                 timeZone={timeZone}
                 now={now}
                 checkingOut={busy === `checkout:${session.id}`}
-                onCheckout={summary.nowServing ? () => setConfirm({ open: true, mode: "checkout" }) : undefined}
+                // 17 is the confirmation (plan 20).
+                onCheckout={
+                  summary.nowServing
+                    ? () => router.push(`/today/booking/${summary.nowServing!.id}/checkout` as Href)
+                    : undefined
+                }
               />
             </View>
           );

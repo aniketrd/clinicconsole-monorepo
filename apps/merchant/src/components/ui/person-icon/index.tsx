@@ -2,11 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 
 import {
+  Activity,
   Baby,
   Bone,
   CalendarArrowUp,
   CalendarSync,
   CircleX,
+  Ellipsis,
   Hospital,
   IdCard,
   Monitor,
@@ -126,4 +128,16 @@ function SessionTile({
   return <Tile tone={SESSION_TONES[part]} size={size} />;
 }
 
-export { ActionTile, HospitalTile, PatientIcon, RoleTile, SessionTile, SpecialtyTile, type StaffRole };
+// 16 Mark Priority: Emergency (rose), Pregnancy or Infant (butter), Other (neutral).
+// Elderly or Mobility uses the senior patient figure (PatientIcon group "senior").
+const PRIORITY_TONES: Record<'emergency' | 'pregnancy' | 'other', Tone> = {
+  emergency: { icon: Activity, bg: 'bg-rose', ink: 'text-rose-foreground' },
+  pregnancy: { icon: Baby, bg: 'bg-butter', ink: 'text-butter-foreground' },
+  other: { icon: Ellipsis, bg: 'bg-neutral', ink: 'text-neutral-foreground' },
+};
+
+function PriorityTile({ reason, size = 'md' }: { reason: keyof typeof PRIORITY_TONES; size?: TileSize }) {
+  return <Tile tone={PRIORITY_TONES[reason]} size={size} />;
+}
+
+export { ActionTile, HospitalTile, PatientIcon, PriorityTile, RoleTile, SessionTile, SpecialtyTile, type StaffRole };

@@ -43,9 +43,16 @@ function QueueEntryBase({
   const { t } = useTranslation();
   const name = row.patient.full_name;
   const skipped = row.status === "skipped";
-  const meta = `${ageGender(t, row.patient.gender, ageOf(row.patient))}${
-    skipped && onReturn && !readOnly && !ended ? ` · ${t("enums.appointment_status.skipped")}` : ""
-  }`;
+  // "68 F · Elderly" for a priority patient (07); "61 F · Not here" next to Return (07c).
+  const meta = [
+    ageGender(t, row.patient.gender, ageOf(row.patient)),
+    row.priority_at && row.priority_reason && row.status === "checked_in"
+      ? t(`enums.priority_reason.${row.priority_reason}`)
+      : null,
+    skipped && onReturn && !readOnly && !ended ? t("enums.appointment_status.skipped") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   let trailing: React.ReactNode;
   if (ended) {

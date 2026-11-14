@@ -47,6 +47,8 @@ import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
+import { ConfirmSheet } from "@/components/ui/confirm-sheet";
+import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import {
   bookAppointment,
   findActiveBooking,
@@ -74,6 +76,11 @@ type BookingFormProps = {
   booking?: Booking;
   // Walk In (12d, plan 18): this session today is locked in, and Book also checks in.
   walkInSessionId?: string;
+  // Book Follow-up (10c, plan 20): the doctor is chosen, the booking links to the visit,
+  // and the date opens 7 days after the visit's date.
+  doctorId?: string;
+  followUpOf?: string;
+  followUpFrom?: string;
 };
 
 const toIsoDay = (date: Date) =>
@@ -82,7 +89,7 @@ const toIsoDay = (date: Date) =>
 // 12 New Booking and 12b Reschedule: patient (or the current booking), doctor, date,
 // session, fee, then Book or Reschedule. Book is retry-safe: one request id per
 // patient + session, reused on retry.
-export function BookingForm({ root, patientId, booking, walkInSessionId }: BookingFormProps) {
+export function BookingForm({ root, patientId, booking, walkInSessionId, doctorId, followUpOf, followUpFrom }: BookingFormProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const hospitalId = member?.hospital_id;
@@ -135,7 +142,7 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
   const chosenDoctor = walkInSessionId
     ? (walkIn?.doctor_id ?? null)
     : doctorChoice === undefined
-      ? (booking?.doctor_id ?? (doctorList.length === 1 ? doctorList[0].id : null))
+      ? (booking?.doctor_id ?? doctorId ?? (doctorList.length === 1 ? doctorList[0].id : null))
       : doctorChoice;
   const doctor = doctorList.find((item) => item.id === chosenDoctor);
   const needle = doctorSearch.trim().toLowerCase();
@@ -155,8 +162,15 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
   };
 
   // Date: opens on the chosen doctor's next opening, else today.
-  const [dayChoice, setDayChoice] = useState<string | null>(null);
-  const day = dayChoice ?? (chosenDoctor ? nextOf(chosenDoctor)?.session_date : undefined) ?? today;
+  // A follow-up opens 7 days after the visit (inside the booking window).
+  const [dayChoice, setDayChoice] = useState<string | null>(() => {
+    if (!followUpFrom) return null;
+    const date = new Date(`${followUpFrom}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + 7);
+    return date.toISOString().slice(0, 10);
+  });
+  const clampedChoice = dayChoice && last && dayChoice > last ? last : dayChoice;
+  const day = clampedChoice ?? (chosenDoctor ? nextOf(chosenDoctor)?.session_date : undefined) ?? today;
   const chooseDoctor = (id: string | null) => {
     setDoctorChoice(id);
     setDayChoice(null);
@@ -184,6 +198,8 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
+  // 12e: Reschedule asks first, showing what moves (plan 20).
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const targetSession = walkInSessionId ? (walkIn ? { id: walkIn.id } : null) : chosenSession;
   const submit = async () => {
@@ -196,9 +212,9 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
     try {
       const row = booking
         ? await rescheduleAppointment(booking.id, targetSession.id, request.current.id)
-        : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId));
+        : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId), followUpOf);
       await refresh(chosenPatient);
-      router.replace(`${root}/${row.id}` as Href);
+      router.replace(`${root}/${row.id}/slip` as Href);
     } catch (caught) {
       const code = caught instanceof AppError ? caught.code : "unknown";
       if (code === "session_full") {
@@ -233,7 +249,7 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
         <Button
           variant="primary"
           size="dock"
-          onPress={submit}
+          onPress={rescheduling ? () => setConfirmOpen(true) : submit}
           isDisabled={!chosenPatient || !targetSession || busy}
         >
           {busy ? (
@@ -586,6 +602,48 @@ export function BookingForm({ root, patientId, booking, walkInSessionId }: Booki
             ) : null}
           </NoticeBody>
         </Notice>
+      ) : null}
+      {booking && chosenSession && today ? (
+        <ConfirmSheet
+          isOpen={confirmOpen}
+          onClose={() => setConfirmOpen(false)}
+          title={t("booking.rescheduleConfirm", {
+            name: booking.patient.full_name.split(/\s+/)[0],
+            day: dayLabel(t, chosenSession.session_date, today, i18n.language),
+          })}
+          rows={[
+            {
+              leading: <TokenStub value={booking.token} notchClassName="bg-tint-2" />,
+              title: sessionLine(t, booking.session, today, i18n.language),
+              caption: booking.doctor.full_name,
+              trailing: (
+                <Badge variant="neutral">
+                  <BadgeIcon as={CalendarSync} />
+                  <BadgeText>{t("booking.moved")}</BadgeText>
+                </Badge>
+              ),
+            },
+            {
+              leading: <TokenStub value={chosenSession.next_token} notchClassName="bg-tint-2" />,
+              title: sessionLine(t, { ...chosenSession, block: null }, today, i18n.language),
+              caption: t("booking.newToken"),
+              trailing: (
+                <Badge variant="mint">
+                  <BadgeText>{t("booking.newBadge")}</BadgeText>
+                </Badge>
+              ),
+            },
+          ]}
+          error={error}
+          action={{
+            label: t("booking.reschedule"),
+            icon: CalendarSync,
+            busy,
+            // Success leaves for the slip; a failure keeps the sheet open with the error.
+            onPress: () => void submit(),
+          }}
+          cancel={{ label: t("confirm.notYet"), onPress: () => setConfirmOpen(false) }}
+        />
       ) : null}
     </InnerScreen>
   );
