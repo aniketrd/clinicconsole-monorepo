@@ -22,7 +22,8 @@ type PatientRowProps = {
   // The third line: the phone on 11, the last visit on 11b; none on 19.
   caption?: string;
   onPress: () => void;
-  onBook: () => void;
+  // Book on list rows (11, 11b); none on 19's other patients on the number.
+  onBook?: () => void;
 };
 
 // One patient on Patients (11, 11b) and in 19's Others on this number: figure tile,
@@ -53,10 +54,12 @@ export function PatientRow({ patient, caption, onPress, onBook }: PatientRowProp
           </Text>
         ) : null}
       </View>
-      <Button variant="add" size="sm" onPress={onBook} hitSlop={HIT_SLOP} accessibilityLabel={`${t("patients.book")}, ${patient.full_name}`}>
-        <ButtonIcon as={CalendarPlus} />
-        <ButtonText maxFontSizeMultiplier={1.3}>{t("patients.book")}</ButtonText>
-      </Button>
+      {onBook ? (
+        <Button variant="add" size="sm" onPress={onBook} hitSlop={HIT_SLOP} accessibilityLabel={`${t("patients.book")}, ${patient.full_name}`}>
+          <ButtonIcon as={CalendarPlus} />
+          <ButtonText maxFontSizeMultiplier={1.3}>{t("patients.book")}</ButtonText>
+        </Button>
+      ) : null}
     </PressableScale>
   );
 }

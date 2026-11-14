@@ -18,10 +18,11 @@ import {
 } from "@/components/icons";
 import { ageOf, bloodLabel, formatPhone, patientGroup, patientLine } from "@/components/patient/patient-format";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
-import { PatientRow } from "@/components/patient/patient-row";
+import { FamilyRow } from "@/components/patient/family-row";
 import { StatusScreen } from "@/components/system/status-screen";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
@@ -64,19 +65,18 @@ export function PatientView({ patientId }: { patientId: string }) {
   }
 
   return (
-    <InnerScreen
-      title={t("patients.patientTitle")}
-      primary={
-        <Button variant="primary" size="dock" onPress={() => book(patientId)}>
-          <ButtonIcon as={CalendarPlus} />
-          <ButtonText>{t("patients.book")}</ButtonText>
-        </Button>
-      }
-    >
-      {patient.data ? <PatientCard patient={patient.data} /> : <Skeleton className="h-[300px] rounded-2xl" />}
-      <Visits patientId={patientId} />
-      {patient.data ? <Others patient={patient.data} /> : null}
-    </InnerScreen>
+    <View className="flex-1">
+      <InnerScreen
+        title={t("patients.patientTitle")}
+      >
+        {patient.data ? <PatientCard patient={patient.data} /> : <Skeleton className="h-[300px] rounded-2xl" />}
+        <Visits patientId={patientId} />
+        {patient.data ? <Others patient={patient.data} /> : null}
+        {/* Room for the floating Book button, so the last row is never covered. */}
+        <View className="h-20" />
+      </InnerScreen>
+      <Fab icon={CalendarPlus} label={t("booking.book")} accessibilityLabel={t("booking.bookPatient", { name: patient.data?.full_name ?? "" })} onPress={() => book(patientId)} />
+    </View>
   );
 }
 
@@ -250,30 +250,15 @@ function Others({ patient }: { patient: Patient }) {
   const others = usePatientsOnPhone(patient.hospital_id, patient.phone, patient.id);
   return (
     <View className="gap-2">
-      {others.data && others.data.length > 0 ? (
-        <>
-          <Text variant="section" accessibilityRole="header">
-            {t("patients.others")}
-          </Text>
-          {others.data.map((other) => (
-            <PatientRow
-              key={other.id}
-              patient={other}
-              onPress={() => router.push(`/patients/${other.id}` as Href)}
-              onBook={() => book(other.id)}
-            />
-          ))}
-        </>
-      ) : null}
-      <Button
-        variant="add"
-        size="dock"
-        hitSlop={HIT_SLOP}
-        onPress={() => router.push(`/patients/new?phone=${patient.phone}` as Href)}
-      >
-        <ButtonIcon as={UserPlus} />
-        <ButtonText>{t("patients.addOnNumber")}</ButtonText>
-      </Button>
+      {/* Same heading with or without others, then the tiles shared with New Booking. */}
+      <Text variant="section" accessibilityRole="header">
+        {t("booking.othersOn", { phone: formatPhone(patient.phone) })}
+      </Text>
+      <FamilyRow
+        others={others.data ?? []}
+        onPick={(other) => router.push(`/patients/${other.id}` as Href)}
+        onAdd={() => router.push(`/patients/new?phone=${patient.phone}` as Href)}
+      />
     </View>
   );
 }

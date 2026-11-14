@@ -122,6 +122,7 @@ export function useRefreshBookings() {
         queryClient.invalidateQueries({ queryKey: ["booking"] }),
         queryClient.invalidateQueries({ queryKey: ["bookings"] }),
         queryClient.invalidateQueries({ queryKey: ["doctor-sessions"] }),
+        queryClient.invalidateQueries({ queryKey: ["doctor-openings"] }),
         queryClient.invalidateQueries({ queryKey: ["day-session"] }),
         patientId ? queryClient.invalidateQueries({ queryKey: ["patient", patientId] }) : null,
         queryClient.invalidateQueries({ queryKey: ["patients"] }),
@@ -159,4 +160,60 @@ export async function findActiveBooking(sessionId: string, patientId: string) {
     .maybeSingle();
   throwIf(error);
   return data?.id ?? null;
+}
+
+export type Opening = {
+  session_date: string;
+  start_time: string;
+  name: string | null;
+  block: { name: string | null } | null;
+  // Places left, or null when the session has no limit.
+  left: number | null;
+};
+
+// 12: each doctor's next bookable session between two hospital days: open (scheduled,
+// live, paused), not over yet, and not full (HOLDING counts toward the limit, as the
+// server does).
+export function useDoctorOpenings(
+  hospitalId: string | undefined,
+  from: string | undefined,
+  to: string | undefined,
+  now: string,
+  // Reschedule (12b): the session being moved from is not an opening.
+  excludeSessionId?: string,
+) {
+  return useQuery({
+    queryKey: ["doctor-openings", hospitalId, from, to, excludeSessionId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sessions")
+        .select("id, doctor_id, session_date, start_time, end_time, name, token_limit, block:schedule_blocks(name), appointments(status)")
+        .eq("hospital_id", hospitalId as string)
+        .in("status", ["scheduled", "live", "paused"])
+        .gte("session_date", from as string)
+        .lte("session_date", to as string)
+        .order("session_date")
+        .order("start_time");
+      throwIf(error);
+      return data ?? [];
+    },
+    enabled: Boolean(hospitalId && from && to),
+    select: (rows) => {
+      const openings: Record<string, Opening> = {};
+      for (const row of rows) {
+        if (openings[row.doctor_id] || row.id === excludeSessionId) continue;
+        if (row.session_date === from && row.end_time.slice(0, 5) <= now) continue;
+        const booked = (row.appointments ?? []).filter((a) => HOLDING.includes(a.status)).length;
+        if (row.token_limit != null && booked >= row.token_limit) continue;
+        openings[row.doctor_id] = {
+          session_date: row.session_date,
+          start_time: row.start_time,
+          name: row.name,
+          block: row.block,
+          left: row.token_limit == null ? null : row.token_limit - booked,
+        };
+      }
+      return openings;
+    },
+  });
 }

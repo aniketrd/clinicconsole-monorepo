@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Plus, type LucideIcon } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { PressableScale } from '@/components/ui/pressable-scale';
 
 type BottomDockProps = {
@@ -32,23 +33,29 @@ function BottomDock({ primary, secondary, aboveTabBar = true }: BottomDockProps)
 }
 
 type FabProps = {
+  // One short verb: "Book", "Add". The icon says what is added.
+  label: string;
   accessibilityLabel: string;
   onPress: () => void;
-  // Plus by default; Add Staff (23) uses UserPlus.
   icon?: LucideIcon;
 };
 
-// The round + button: New Booking, New Patient, Add Staff. Bottom-right,
-// above the tab bar.
-function Fab({ accessibilityLabel, onPress, icon = Plus }: FabProps) {
+// The floating action, the same on every screen that has one (Today, Bookings,
+// Patients, Patient, Staff): bottom-right above the tab bar, a peach pill with an icon
+// and one short verb. Press feedback only, no other motion: it is used all day
+// (emil-design-eng). The label grows with Hindi and Marathi and caps at 1.3x text size.
+function Fab({ label, accessibilityLabel, onPress, icon = Plus }: FabProps) {
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="absolute bottom-4 right-4 h-[62px] w-[62px] items-center justify-center rounded-full bg-primary shadow-fab"
+      className="absolute bottom-4 right-4 min-h-[58px] flex-row items-center gap-2.5 rounded-full bg-primary pl-[18px] pr-[22px] shadow-fab"
     >
-      <Icon as={icon} size="xl" className="text-primary-foreground" />
+      <Icon as={icon} size="lg" className="text-primary-foreground" />
+      <Text variant="button" maxFontSizeMultiplier={1.3} numberOfLines={1} className="text-primary-foreground">
+        {label}
+      </Text>
     </PressableScale>
   );
 }

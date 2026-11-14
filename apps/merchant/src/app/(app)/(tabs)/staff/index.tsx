@@ -206,7 +206,7 @@ export default function StaffScreen() {
           <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />
         }
       />
-      <Fab icon={UserPlus} accessibilityLabel={t("staff.addStaff")} onPress={() => router.push("/staff/add" as Href)} />
+      <Fab icon={UserPlus} label={t("common.add")} accessibilityLabel={t("staff.addStaff")} onPress={() => router.push("/staff/add" as Href)} />
     </View>
   );
 }

@@ -15,7 +15,8 @@
     "contactUs": "Contact us",
     "done": "Done",
     "selectTime": "Select time",
-    "selectDate": "Select date"
+    "selectDate": "Select date",
+    "add": "Add"
   },
   "tabs": {
     "today": "Today",
@@ -700,7 +701,7 @@
     "fullNone": "Session is full.",
     "noSessions": "No sessions on this day",
     "noDoctors": "No doctors match.",
-    "choosePatient": "Search by name, phone or Patient ID to choose the patient.",
+    "choosePatient": "Search by name, phone or Patient ID.",
     "book": "Book",
     "consultationFee": "Consultation fee",
     "opd": "OPD Consultation · ₹{{fee}}",
@@ -757,6 +758,17 @@
         "body": "Add a note below"
       }
     },
-    "bookingSection": "Booking"
+    "bookingSection": "Booking",
+    "chosen": "Chosen",
+    "changePatient": "Change patient",
+    "matchingTap": "Matching “{{query}}” · tap to choose",
+    "nextOpening": "{{when}}, {{left}} left",
+    "noOpenings": "No openings in the next {{n}} days",
+    "changeDoctor": "Change doctor",
+    "add": "Add",
+    "othersOn": "Others on {{phone}}",
+    "codeShort": "Code",
+    "bookPatient": "Book {{name}}",
+    "noOthersOn": "No one else on {{phone}}"
   }
 }

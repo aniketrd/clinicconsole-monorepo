@@ -15,7 +15,8 @@
     "contactUs": "संपर्क करें",
     "done": "हो गया",
     "selectTime": "समय चुनें",
-    "selectDate": "तारीख़ चुनें"
+    "selectDate": "तारीख़ चुनें",
+    "add": "जोड़ें"
   },
   "tabs": {
     "today": "आज",
@@ -700,7 +701,7 @@
     "fullNone": "सत्र भरा हुआ है।",
     "noSessions": "इस दिन कोई सत्र नहीं",
     "noDoctors": "कोई डॉक्टर नहीं मिला।",
-    "choosePatient": "मरीज़ चुनने के लिए नाम, फ़ोन या पेशेंट ID से खोजें।",
+    "choosePatient": "नाम, फ़ोन या पेशेंट ID से खोजें।",
     "book": "बुक करें",
     "consultationFee": "परामर्श शुल्क",
     "opd": "OPD परामर्श · ₹{{fee}}",
@@ -757,6 +758,17 @@
         "body": "नीचे नोट जोड़ें"
       }
     },
-    "bookingSection": "बुकिंग"
+    "bookingSection": "बुकिंग",
+    "chosen": "चुना गया",
+    "changePatient": "मरीज़ बदलें",
+    "matchingTap": "“{{query}}” से मिलते · चुनने के लिए टैप करें",
+    "nextOpening": "{{when}}, {{left}} बाकी",
+    "noOpenings": "अगले {{n}} दिनों में कोई जगह नहीं",
+    "changeDoctor": "डॉक्टर बदलें",
+    "add": "जोड़ें",
+    "othersOn": "{{phone}} पर अन्य",
+    "codeShort": "कोड",
+    "bookPatient": "{{name}} को बुक करें",
+    "noOthersOn": "{{phone}} पर और कोई नहीं"
   }
 }

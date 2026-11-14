@@ -4,28 +4,40 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
-import { bookingDays, formatFee, sessionLine, sessionPart } from "@/components/booking/booking-format";
+import { bookingDays, dayLabel, formatFee, sessionLine, sessionPart } from "@/components/booking/booking-format";
 import { SessionOption } from "@/components/booking/session-option";
 import { dayDate, specialtyName } from "@/components/doctor/doctor-format";
 import {
+  Calendar,
   CalendarDays,
   CalendarPlus,
   CalendarSync,
   CalendarX2,
   CircleAlert,
+  CircleX,
   Clock,
   IndianRupee,
+  Lock,
   Search,
   UserPlus,
+  X,
 } from "@/components/icons";
-import { ageOf, formatPhone, matchesPatientQuery, parsePatientQuery, patientGroup, patientLine } from "@/components/patient/patient-format";
+import {
+  ageOf,
+  formatPhone,
+  matchesPatientQuery,
+  parsePatientQuery,
+  patientGroup,
+  patientLine,
+} from "@/components/patient/patient-format";
+import { FamilyRow } from "@/components/patient/family-row";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { DateTimePicker, DateTimePickerIcon, DateTimePickerTrigger } from "@/components/ui/date-time-picker";
 import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon } from "@/components/ui/input";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
@@ -38,6 +50,7 @@ import {
   findActiveBooking,
   rescheduleAppointment,
   useBookableDoctors,
+  useDoctorOpenings,
   useRefreshBookings,
   type BookableDoctor,
   type Booking,
@@ -45,7 +58,7 @@ import {
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { hospitalDay, hospitalTime, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
-import { usePatient, usePatientSearch } from "@/hooks/use-patients";
+import { usePatient, usePatientSearch, usePatientsOnPhone } from "@/hooks/use-patients";
 import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
 
@@ -74,43 +87,73 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const rescheduling = Boolean(booking);
   const [muted] = useTokenColors(["--color-muted-foreground"]);
 
-  // Patient (New Booking only). The search starts on the given patient's phone.
-  const given = usePatient(rescheduling ? undefined : patientId);
-  const [typed, setTyped] = useState<string | null>(null);
-  const text = typed ?? given.data?.phone ?? "";
+  // Patient (New Booking only), designs 12c and 12 (user, 14 Nov). Search by name, phone
+  // or Patient ID (12c); tapping a card locks that patient (12): Book is enabled, and the
+  // others on the same number show below with Add Someone. × clears the patient, and Book
+  // waits again. Opened from Book on a patient, that patient starts locked.
+  const [patientChoice, setPatientChoice] = useState<string | null>(rescheduling ? null : (patientId ?? null));
+  const chosen = usePatient(patientChoice ?? undefined);
+  const others = usePatientsOnPhone(hospitalId, chosen.data?.phone, patientChoice ?? "");
+  const [text, setText] = useState("");
   const query = parsePatientQuery(text);
-  const search = usePatientSearch(hospitalId, query);
-  const [patientChoice, setPatientChoice] = useState<string | null>(null);
+  const search = usePatientSearch(hospitalId, patientChoice ? { kind: "empty" } : query);
+  const active = !patientChoice && (query.kind === "phone" || query.kind === "search");
   // While typing, earlier matches narrow at once; the server's answer then replaces them.
-  const found = search.stale
-    ? (search.data ?? []).filter((patient) => matchesPatientQuery(query, patient))
-    : (search.data ?? []);
-  // A whole Patient ID typed in: its single exact match is chosen at once.
-  const exact = query.kind === "search" && query.code ? found.filter((p) => p.patient_code === query.code) : [];
-  const autoPatient = exact.length === 1 ? exact[0].id : (given.data?.id ?? null);
-  const chosenPatient = booking?.patient_id ?? (found.some((p) => p.id === patientChoice) ? patientChoice : autoPatient);
+  const found = !active
+    ? []
+    : search.stale
+      ? (search.data ?? []).filter((patient) => matchesPatientQuery(query, patient))
+      : (search.data ?? []);
+  const chosenPatient = booking?.patient_id ?? (chosen.data ? chosen.data.id : null);
+  const choose = (id: string | null) => {
+    setPatientChoice(id);
+    setText("");
+  };
 
-  // Doctor: the booking's doctor when rescheduling, the only doctor when there is one.
-  const [doctorSearch, setDoctorSearch] = useState("");
-  const [doctorChoice, setDoctorChoice] = useState<string | null>(null);
-  const doctorList = doctors.data ?? [];
-  const chosenDoctor =
-    doctorChoice ?? booking?.doctor_id ?? (doctorList.length === 1 ? doctorList[0].id : null);
-  const doctor = doctorList.find((item) => item.id === chosenDoctor);
-  const needle = doctorSearch.trim().toLowerCase();
-  const shownDoctors = needle
-    ? doctorList.filter((item) =>
-        `${item.full_name} ${specialtyName(t, item) ?? ""}`.toLowerCase().includes(needle),
-      )
-    : doctorList;
-
-  // Date: today to the end of the booking window.
+  // Date range: today to the end of the booking window.
   const tz = hospital.data?.time_zone;
   const today = tz ? hospitalDay(tz) : undefined;
   const last = tz && hospital.data ? hospitalDay(tz, hospital.data.booking_window_days) : undefined;
-  const [dayChoice, setDayChoice] = useState<string | null>(null);
-  const day = dayChoice ?? today;
   const days = tz && hospital.data ? bookingDays(t, tz, hospital.data.booking_window_days, i18n.language) : [];
+  const openings = useDoctorOpenings(hospitalId, today, last, tz ? hospitalTime(tz) : "00:00", booking?.session_id);
+
+  // Doctor (designs 12c, 12): cards show each doctor's next opening; those with none are
+  // greyed and listed last. Choosing one locks it into a single card (× changes it). The
+  // booking's doctor when rescheduling, or a hospital's only doctor, starts locked.
+  // undefined = not touched yet (use those defaults); null = cleared with ×.
+  const [doctorSearch, setDoctorSearch] = useState("");
+  const [doctorChoice, setDoctorChoice] = useState<string | null | undefined>(undefined);
+  const doctorList = doctors.data ?? [];
+  const chosenDoctor =
+    doctorChoice === undefined
+      ? (booking?.doctor_id ?? (doctorList.length === 1 ? doctorList[0].id : null))
+      : doctorChoice;
+  const doctor = doctorList.find((item) => item.id === chosenDoctor);
+  const needle = doctorSearch.trim().toLowerCase();
+  const nextOf = (id: string) => openings.data?.[id];
+  const shownDoctors = (
+    needle
+      ? doctorList.filter((item) => `${item.full_name} ${specialtyName(t, item) ?? ""}`.toLowerCase().includes(needle))
+      : doctorList
+  )
+    .slice()
+    .sort((a, b) => Number(!nextOf(a.id)) - Number(!nextOf(b.id)));
+  const openingLine = (id: string) => {
+    const next = nextOf(id);
+    if (!next || !today) return null;
+    const when = `${dayLabel(t, next.session_date, today, i18n.language).split(",")[0]} · ${t(`parts.${sessionPart(next)}`)}`;
+    return next.left == null ? when : t("booking.nextOpening", { when, left: next.left });
+  };
+
+  // Date: opens on the chosen doctor's next opening, else today.
+  const [dayChoice, setDayChoice] = useState<string | null>(null);
+  const day = dayChoice ?? (chosenDoctor ? nextOf(chosenDoctor)?.session_date : undefined) ?? today;
+  const chooseDoctor = (id: string | null) => {
+    setDoctorChoice(id);
+    setDayChoice(null);
+    setSessionChoice(null);
+    setDoctorSearch("");
+  };
 
   // Sessions open for booking that day: not cancelled or ended, not over yet, and not
   // the one being moved from.
@@ -224,117 +267,216 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
           </Section>
         </>
       ) : (
-        <Section title={t("booking.patient")}>
-          <Input>
-            {/* While a search runs the magnifier becomes a spinner in the same slot. */}
-            {(query.kind === "search" || query.kind === "phone") && search.isFetching ? (
-              <View className="h-5 w-5 items-center justify-center">
-                <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
-              </View>
-            ) : (
-              <InputIcon as={Search} />
-            )}
-            <InputField
-              value={text}
-              onChangeText={setTyped}
-              placeholder={t("patients.search")}
-              accessibilityLabel={t("patients.search")}
-              autoCorrect={false}
-              autoComplete="off"
-            />
-          </Input>
-          {query.kind === "phone" || query.kind === "search" ? (
-            // No skeleton swap while typing (emil-design-eng).
-            search.isPending && !search.data ? (
-              <Skeleton className="h-[76px] rounded-xl" />
-            ) : (
-              <>
-                {found.length > 0 ? (
-                  <Text variant="caption" className="text-muted-foreground">
-                    {phone
-                      ? found.length === 1
-                        ? t("booking.onePatientOnNumber")
-                        : t("booking.patientsOnNumber", { n: found.length })
-                      : found.length === 1
-                        ? t("patients.oneMatch")
-                        : t("patients.matches", { n: found.length })}
-                  </Text>
-                ) : null}
-                {found.length === 0 ? (
-                  <Text variant="caption" className="text-muted-foreground">
-                    {phone ? t("patients.noOneOn", { phone: formatPhone(phone) }) : t("patients.noMatch")}
-                  </Text>
-                ) : null}
-                {found.map((patient) => (
-                  <OptionCard
-                    key={patient.id}
-                    title={patient.full_name}
-                    caption={patientLine(t, patient)}
-                    titleLines={2}
-                    selected={patient.id === chosenPatient}
-                    onPress={() => setPatientChoice(patient.id)}
-                    leading={<PatientIcon group={patientGroup(patient.gender, ageOf(patient))} />}
-                  />
-                ))}
-                {phone ? (
-                  <Button
-                    variant="add"
-                    size="dock"
-                    onPress={() =>
-                      router.push(
-                        `/patients/new?phone=${phone}&then=${encodeURIComponent(newBookingPath)}` as Href,
-                      )
-                    }
-                  >
-                    <ButtonIcon as={UserPlus} />
-                    <ButtonText>{found.length ? t("patients.addOnNumber") : t("patients.newPatient")}</ButtonText>
-                  </Button>
-                ) : null}
-              </>
-            )
-          ) : (
-            <Text variant="caption" className="text-muted-foreground">
-              {query.kind === "short" ? t("patients.keepTyping") : t("booking.choosePatient")}
+        <View className="gap-2">
+          <View className="min-h-7 flex-row items-center justify-between gap-3">
+            <Text variant="section" accessibilityRole="header">
+              {t("booking.patient")}
             </Text>
+            {chosen.data ? (
+              <View className="flex-row items-center gap-1">
+                <Icon as={Lock} size="xs" className="text-muted-foreground" />
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("booking.chosen")}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {patientChoice && chosen.data ? (
+            <>
+              <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
+                <PatientIcon group={patientGroup(chosen.data.gender, ageOf(chosen.data))} />
+                <View className="flex-1 gap-0.5">
+                  <Text variant="row-title" numberOfLines={2}>
+                    {chosen.data.full_name}
+                  </Text>
+                  <Text variant="caption" className="text-muted-foreground">
+                    {patientLine(t, chosen.data)}
+                  </Text>
+                  <Text variant="caption" className="text-muted-foreground">
+                    {formatPhone(chosen.data.phone)}
+                  </Text>
+                </View>
+                <Button
+                  variant="surface"
+                  size="icon"
+                  onPress={() => choose(null)}
+                  accessibilityLabel={t("booking.changePatient")}
+                >
+                  <ButtonIcon as={X} />
+                </Button>
+              </View>
+              {/* The others on the number as figure tiles (first name, age; one tap switches),
+                  then + Add; the row stays, with only + Add, when no one else is on it (design 12). */}
+              <Text variant="caption" className="mt-1 text-muted-foreground">
+                {others.data && others.data.length > 0
+                  ? t("booking.othersOn", { phone: formatPhone(chosen.data.phone) })
+                  : t("booking.noOthersOn", { phone: formatPhone(chosen.data.phone) })}
+              </Text>
+              <FamilyRow
+                others={others.data ?? []}
+                onPick={(patient) => choose(patient.id)}
+                onAdd={() =>
+                  router.push(`/patients/new?phone=${chosen.data?.phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
+                }
+              />
+            </>
+          ) : patientChoice && chosen.isPending ? (
+            <Skeleton className="h-[92px] rounded-xl" />
+          ) : (
+            <>
+              <Input>
+                {/* While a search runs the magnifier becomes a spinner in the same slot. */}
+                {active && search.isFetching ? (
+                  <View className="h-5 w-5 items-center justify-center">
+                    <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
+                  </View>
+                ) : (
+                  <InputIcon as={Search} />
+                )}
+                <InputField
+                  value={text}
+                  onChangeText={setText}
+                  placeholder={t("patients.search")}
+                  accessibilityLabel={t("patients.search")}
+                  autoCorrect={false}
+                  autoComplete="off"
+                />
+                {text ? (
+                  <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
+                    <Icon as={CircleX} size="md" className="text-muted-foreground" />
+                  </InputSlot>
+                ) : null}
+              </Input>
+              {active ? (
+                search.isPending && !search.data ? (
+                  <Skeleton className="h-[92px] rounded-xl" />
+                ) : found.length === 0 ? (
+                  <>
+                    <Text variant="caption" className="text-muted-foreground">
+                      {phone ? t("patients.noOneOn", { phone: formatPhone(phone) }) : t("patients.noMatch")}
+                    </Text>
+                    {phone ? (
+                      <Button
+                        variant="add"
+                        size="dock"
+                        onPress={() =>
+                          router.push(`/patients/new?phone=${phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
+                        }
+                      >
+                        <ButtonIcon as={UserPlus} />
+                        <ButtonText>{t("patients.newPatient")}</ButtonText>
+                      </Button>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <Text variant="caption" className="text-muted-foreground">
+                      {t("booking.matchingTap", { query: query.kind === "search" ? query.value : formatPhone(phone ?? "") })}
+                    </Text>
+                    {found.map((patient) => (
+                      <OptionCard
+                        key={patient.id}
+                        title={patient.full_name}
+                        caption={patientLine(t, patient)}
+                        titleLines={2}
+                        selected={false}
+                        onPress={() => choose(patient.id)}
+                        leading={<PatientIcon group={patientGroup(patient.gender, ageOf(patient))} />}
+                      >
+                        <Text variant="caption" className="text-muted-foreground">
+                          {formatPhone(patient.phone)}
+                        </Text>
+                      </OptionCard>
+                    ))}
+                  </>
+                )
+              ) : (
+                <Text variant="caption" className="text-muted-foreground">
+                  {query.kind === "short" ? t("patients.keepTyping") : t("booking.choosePatient")}
+                </Text>
+              )}
+            </>
           )}
-        </Section>
+        </View>
       )}
 
-      <Section title={t("booking.doctor")}>
-        {doctorList.length > 3 ? (
-          <Input>
-            <InputIcon as={Search} />
-            <InputField
-              value={doctorSearch}
-              onChangeText={setDoctorSearch}
-              placeholder={t("booking.searchDoctor")}
-              accessibilityLabel={t("booking.searchDoctor")}
-              autoCorrect={false}
-            />
-          </Input>
-        ) : null}
-        {doctors.isPending ? (
-          <Skeleton className="h-[76px] rounded-xl" />
-        ) : shownDoctors.length === 0 ? (
-          <Text variant="caption" className="text-muted-foreground">
-            {t("booking.noDoctors")}
+      <View className="gap-2">
+        <View className="min-h-7 flex-row items-center justify-between gap-3">
+          <Text variant="section" accessibilityRole="header">
+            {t("booking.doctor")}
           </Text>
+          {doctor ? (
+            <View className="flex-row items-center gap-1">
+              <Icon as={Lock} size="xs" className="text-muted-foreground" />
+              <Text variant="caption" className="text-muted-foreground">
+                {t("booking.chosen")}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {doctor ? (
+          <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
+            <SpecialtyTile specialty={doctor.specialty_code ?? ""} />
+            <View className="flex-1 gap-0.5">
+              <Text variant="row-title" numberOfLines={2}>
+                {doctor.full_name}
+              </Text>
+              <Text variant="caption" className="text-muted-foreground">
+                {doctorCaption(t, doctor)}
+              </Text>
+              <OpeningLine text={openingLine(doctor.id)} days={hospital.data?.booking_window_days ?? 0} />
+            </View>
+            {rescheduling || doctorList.length > 1 ? (
+              <Button
+                variant="surface"
+                size="icon"
+                onPress={() => chooseDoctor(null)}
+                accessibilityLabel={t("booking.changeDoctor")}
+              >
+                <ButtonIcon as={X} />
+              </Button>
+            ) : null}
+          </View>
         ) : (
-          shownDoctors.map((item) => (
-            <OptionCard
-              key={item.id}
-              title={item.full_name}
-              caption={doctorCaption(t, item)}
-              selected={item.id === chosenDoctor}
-              onPress={() => {
-                setDoctorChoice(item.id);
-                setSessionChoice(null);
-              }}
-              leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
-            />
-          ))
+          <>
+            {doctorList.length > 3 ? (
+              <Input>
+                <InputIcon as={Search} />
+                <InputField
+                  value={doctorSearch}
+                  onChangeText={setDoctorSearch}
+                  placeholder={t("booking.searchDoctor")}
+                  accessibilityLabel={t("booking.searchDoctor")}
+                  autoCorrect={false}
+                />
+              </Input>
+            ) : null}
+            {doctors.isPending ? (
+              <Skeleton className="h-[92px] rounded-xl" />
+            ) : shownDoctors.length === 0 ? (
+              <Text variant="caption" className="text-muted-foreground">
+                {t("booking.noDoctors")}
+              </Text>
+            ) : (
+              shownDoctors.map((item) => (
+                <OptionCard
+                  key={item.id}
+                  title={item.full_name}
+                  caption={doctorCaption(t, item)}
+                  selected={false}
+                  className={openings.data && !nextOf(item.id) ? "opacity-60" : undefined}
+                  onPress={() => chooseDoctor(item.id)}
+                  leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
+                >
+                  {openings.data ? (
+                    <OpeningLine text={openingLine(item.id)} days={hospital.data?.booking_window_days ?? 0} />
+                  ) : null}
+                </OptionCard>
+              ))
+            )}
+          </>
         )}
-      </Section>
+      </View>
 
       {chosenDoctor && day && today && last ? (
         <>
@@ -424,6 +566,19 @@ function doctorCaption(t: ReturnType<typeof useTranslation>["t"], doctor: Bookab
   return [specialtyName(t, doctor), doctor.chamber ? t("doctor.chamber", { chamber: doctor.chamber }) : null]
     .filter(Boolean)
     .join(" · ");
+}
+
+// A doctor's next opening: mint (available) with a calendar, or muted when none.
+function OpeningLine({ text, days }: { text: string | null; days: number }) {
+  const { t } = useTranslation();
+  return (
+    <View className="mt-1 flex-row items-center gap-1.5">
+      <Icon as={Calendar} size="xs" className={text ? "text-mint-foreground" : "text-muted-foreground"} />
+      <Text variant="caption" className={text ? "text-mint-foreground" : "text-muted-foreground"}>
+        {text ?? t("booking.noOpenings", { n: days })}
+      </Text>
+    </View>
+  );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
