@@ -1,13 +1,14 @@
+import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams, type Href } from "expo-router";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 
 import { bookingDays, sessionPart } from "@/components/booking/booking-format";
 import { BookingRow } from "@/components/booking/booking-row";
 import { timeRange } from "@/components/doctor/doctor-format";
 import { ChevronDown, CircleX, Search } from "@/components/icons";
-import { parsePatientQuery } from "@/components/patient/patient-format";
+import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { AppHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
@@ -29,9 +30,17 @@ import { todayTopic } from "@/lib/topics";
 
 const FIRST_ROWS = 5;
 
-// 28 Bookings: a day's bookings by session, in token order. Date chips, the patient
-// search, doctor chips with counts; rows open the slip (13); + opens New Booking (12).
-// Every booking change in the hospital arrives on the today topic and refetches.
+// The day flattened for FlashList: a session's header, its rows, then "Show all N".
+// Each kind recycles from its own pool (getItemType).
+type Item =
+  | { type: "session"; key: string; session: DayBookingSession; first: boolean }
+  | { type: "row"; key: string; row: DayBooking }
+  | { type: "more"; key: string; sessionId: string; total: number };
+
+// 28 Bookings, a FlashList (plan 17): a day's bookings by session, in token order. Date
+// chips, the patient search (name, phone or Patient ID, filtered on the phone), doctor
+// chips with counts; rows open the slip (13); + opens New Booking (12). Every booking
+// change in the hospital arrives on the today topic and refetches.
 export function BookingsScreen() {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
@@ -55,15 +64,8 @@ export function BookingsScreen() {
 
   const days = tz && hospital.data ? bookingDays(t, tz, hospital.data.booking_window_days, i18n.language) : [];
   const sessions = bookings.data ?? [];
-
-  // The search narrows to one patient by phone or Patient ID once complete.
   const query = parsePatientQuery(text);
-  const matches = (row: DayBooking) =>
-    query.kind === "phone"
-      ? row.patient.phone === query.value
-      : query.kind === "id"
-        ? row.patient.patient_code === query.value
-        : true;
+  const filtering = query.kind === "phone" || query.kind === "search";
 
   const doctors = new Map<string, { name: string; count: number }>();
   for (const session of sessions) {
@@ -73,10 +75,106 @@ export function BookingsScreen() {
   }
   const total = sessions.reduce((sum, session) => sum + session.booked, 0);
 
-  const shown = sessions
-    .filter((session) => !doctorFilter || session.doctor_id === doctorFilter)
-    .map((session) => ({ ...session, rows: session.appointments.filter(matches) }))
-    .filter((session) => session.rows.length > 0);
+  const items: Item[] = [];
+  for (const session of sessions) {
+    if (doctorFilter && session.doctor_id !== doctorFilter) continue;
+    const rows = session.appointments.filter((row) => matchesPatientQuery(query, row.patient));
+    if (rows.length === 0) continue;
+    items.push({ type: "session", key: `s-${session.id}`, session, first: items.length === 0 });
+    const open = filtering || expanded.includes(session.id);
+    for (const row of open ? rows : rows.slice(0, FIRST_ROWS)) items.push({ type: "row", key: row.id, row });
+    if (!open && rows.length > FIRST_ROWS) {
+      items.push({ type: "more", key: `m-${session.id}`, sessionId: session.id, total: rows.length });
+    }
+  }
+
+  const renderItem = useCallback(
+    ({ item }: { item: Item }) =>
+      item.type === "session" ? (
+        <SessionHeader session={item.session} first={item.first} />
+      ) : item.type === "row" ? (
+        <View className="pb-2">
+          <BookingRow row={item.row} onPress={() => router.push(`/bookings/${item.row.id}` as Href)} />
+        </View>
+      ) : (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-center"
+          onPress={() => setExpanded((list) => [...list, item.sessionId])}
+        >
+          <ButtonText>{t("booking.showAll", { n: item.total })}</ButtonText>
+          <ButtonIcon as={ChevronDown} />
+        </Button>
+      ),
+    [t],
+  );
+
+  const header = (
+    <View className="gap-4 pb-4">
+      {day ? (
+        <DateChipStrip
+          days={days}
+          value={day}
+          onChange={(key) => {
+            setDayChoice(key);
+            setDoctorFilter(null);
+            setExpanded([]);
+          }}
+          scrollTo={day}
+        />
+      ) : null}
+      <Input>
+        <InputIcon as={Search} />
+        <InputField
+          value={text}
+          onChangeText={setText}
+          placeholder={t("patients.search")}
+          accessibilityLabel={t("patients.search")}
+          autoCorrect={false}
+          autoComplete="off"
+        />
+        {text ? (
+          <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
+            <Icon as={CircleX} size="md" className="text-muted-foreground" />
+          </InputSlot>
+        ) : null}
+      </Input>
+      {doctors.size > 1 ? (
+        <ChipRow>
+          <Chip label={t("booking.allDoctors")} selected={!doctorFilter} onPress={() => setDoctorFilter(null)} />
+          {[...doctors.entries()].map(([id, doctor]) => (
+            <Chip
+              key={id}
+              label={doctor.name}
+              count={doctor.count}
+              selected={doctorFilter === id}
+              onPress={() => setDoctorFilter(id)}
+            />
+          ))}
+        </ChipRow>
+      ) : null}
+    </View>
+  );
+
+  const empty = bookings.isPending ? (
+    <View className="gap-2">
+      {[0, 1, 2].map((key) => (
+        <Skeleton key={key} className="h-[76px] rounded-2xl" />
+      ))}
+    </View>
+  ) : bookings.isError && !bookings.data ? (
+    <Card className="items-start gap-3">
+      <Text variant="body">{errorMessage(bookings.error, t)}</Text>
+      <Button variant="tonal" size="sm" onPress={() => void bookings.refetch()}>
+        <ButtonText>{t("common.retry")}</ButtonText>
+      </Button>
+    </Card>
+  ) : (
+    <Text variant="body" className="py-6 text-center text-muted-foreground">
+      {sessions.length && filtering ? t("patients.noMatch") : t("booking.noBookings")}
+    </Text>
+  );
 
   return (
     <View className="flex-1 bg-background">
@@ -93,137 +191,47 @@ export function BookingsScreen() {
         }
         userName={member?.hospital_name}
       />
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-4 pb-28 pt-2"
+      <FlashList
+        data={bookings.isPending || (bookings.isError && !bookings.data) ? [] : items}
+        keyExtractor={(item) => item.key}
+        getItemType={(item) => item.type}
+        renderItem={renderItem}
+        extraData={i18n.language}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 112 }}
         refreshControl={
           <RefreshControl refreshing={bookings.isRefetching} onRefresh={() => void bookings.refetch()} tintColor={strong} />
         }
-      >
-        {day ? (
-          <DateChipStrip
-            days={days}
-            value={day}
-            onChange={(key) => {
-              setDayChoice(key);
-              setDoctorFilter(null);
-              setExpanded([]);
-            }}
-            scrollTo={day}
-          />
-        ) : null}
-
-        <Input>
-          <InputIcon as={Search} />
-          <InputField
-            value={text}
-            onChangeText={setText}
-            placeholder={t("patients.search")}
-            accessibilityLabel={t("patients.search")}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoComplete="off"
-          />
-          {text ? (
-            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-              <Icon as={CircleX} size="md" className="text-muted-foreground" />
-            </InputSlot>
-          ) : null}
-        </Input>
-
-        {doctors.size > 1 ? (
-          <ChipRow>
-            <Chip label={t("booking.allDoctors")} selected={!doctorFilter} onPress={() => setDoctorFilter(null)} />
-            {[...doctors.entries()].map(([id, doctor]) => (
-              <Chip
-                key={id}
-                label={doctor.name}
-                count={doctor.count}
-                selected={doctorFilter === id}
-                onPress={() => setDoctorFilter(id)}
-              />
-            ))}
-          </ChipRow>
-        ) : null}
-
-        {bookings.isPending ? (
-          <View className="gap-2">
-            {[0, 1, 2].map((key) => (
-              <Skeleton key={key} className="h-[76px] rounded-2xl" />
-            ))}
-          </View>
-        ) : bookings.isError && !bookings.data ? (
-          <Card className="items-start gap-3">
-            <Text variant="body">{errorMessage(bookings.error, t)}</Text>
-            <Button variant="tonal" size="sm" onPress={() => bookings.refetch()}>
-              <ButtonText>{t("common.retry")}</ButtonText>
-            </Button>
-          </Card>
-        ) : shown.length === 0 ? (
-          <Text variant="body" className="py-6 text-center text-muted-foreground">
-            {sessions.length && text ? t("patients.incomplete") : t("booking.noBookings")}
-          </Text>
-        ) : (
-          shown.map((session) => (
-            <SessionGroup
-              key={session.id}
-              session={session}
-              rows={session.rows}
-              expanded={expanded.includes(session.id) || query.kind === "phone" || query.kind === "id"}
-              onExpand={() => setExpanded((list) => [...list, session.id])}
-            />
-          ))
-        )}
-      </ScrollView>
+      />
       <Fab accessibilityLabel={t("booking.newBooking")} onPress={() => router.push("/bookings/new" as Href)} />
     </View>
   );
 }
 
-function SessionGroup({
-  session,
-  rows,
-  expanded,
-  onExpand,
-}: {
-  session: DayBookingSession;
-  rows: DayBooking[];
-  expanded: boolean;
-  onExpand: () => void;
-}) {
+// A session's heading in the list: doctor tile, name, part and times, "x/limit booked".
+function SessionHeader({ session, first }: { session: DayBookingSession; first: boolean }) {
   const { t } = useTranslation();
-  const visible = expanded ? rows : rows.slice(0, FIRST_ROWS);
   const count =
     session.token_limit == null
       ? t("booking.bookedCount", { booked: session.booked })
       : t("booking.bookedOf", { booked: session.booked, limit: session.token_limit });
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center gap-3">
-        <SpecialtyTile specialty={session.doctor.specialty_code ?? ""} size="sm" />
-        <View className="flex-1">
-          <Text variant="row-title" numberOfLines={1}>
-            {session.doctor.full_name}
-          </Text>
-          <Text variant="caption" className="text-muted-foreground">
-            {`${t(`parts.${sessionPart(session)}`)} · ${timeRange(session.start_time, session.end_time)}`}
-          </Text>
-        </View>
+    <View className={`flex-row items-center gap-3 pb-2 ${first ? "" : "pt-4"}`}>
+      <SpecialtyTile specialty={session.doctor.specialty_code ?? ""} size="sm" />
+      <View className="flex-1">
+        <Text variant="row-title" numberOfLines={1}>
+          {session.doctor.full_name}
+        </Text>
         <Text variant="caption" className="text-muted-foreground">
-          {count}
+          {`${t(`parts.${sessionPart(session)}`)} · ${timeRange(session.start_time, session.end_time)}`}
         </Text>
       </View>
-      {visible.map((row) => (
-        <BookingRow key={row.id} row={row} onPress={() => router.push(`/bookings/${row.id}` as Href)} />
-      ))}
-      {visible.length < rows.length ? (
-        <Button variant="ghost" size="sm" className="self-center" onPress={onExpand}>
-          <ButtonText>{t("booking.showAll", { n: rows.length })}</ButtonText>
-          <ButtonIcon as={ChevronDown} />
-        </Button>
-      ) : null}
+      <Text variant="caption" className="text-muted-foreground">
+        {count}
+      </Text>
     </View>
   );
 }
-

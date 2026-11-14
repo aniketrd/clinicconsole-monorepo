@@ -80,7 +80,9 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
   const search = usePatientSearch(hospitalId, query);
   const [patientChoice, setPatientChoice] = useState<string | null>(null);
   const found = search.data ?? [];
-  const autoPatient = query.kind === "id" && found.length === 1 ? found[0].id : (given.data?.id ?? null);
+  // A whole Patient ID typed in: its single exact match is chosen at once.
+  const exact = query.kind === "search" && query.code ? found.filter((p) => p.patient_code === query.code) : [];
+  const autoPatient = exact.length === 1 ? exact[0].id : (given.data?.id ?? null);
   const chosenPatient = booking?.patient_id ?? (found.some((p) => p.id === patientChoice) ? patientChoice : autoPatient);
 
   // Doctor: the booking's doctor when rescheduling, the only doctor when there is one.
@@ -225,26 +227,29 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
               onChangeText={setTyped}
               placeholder={t("patients.search")}
               accessibilityLabel={t("patients.search")}
-              autoCapitalize="characters"
               autoCorrect={false}
               autoComplete="off"
             />
           </Input>
-          {query.kind === "phone" || query.kind === "id" ? (
+          {query.kind === "phone" || query.kind === "search" ? (
             search.isPending ? (
               <Skeleton className="h-[76px] rounded-xl" />
             ) : (
               <>
-                {found.length > 0 && phone ? (
+                {found.length > 0 ? (
                   <Text variant="caption" className="text-muted-foreground">
-                    {found.length === 1
-                      ? t("booking.onePatientOnNumber")
-                      : t("booking.patientsOnNumber", { n: found.length })}
+                    {phone
+                      ? found.length === 1
+                        ? t("booking.onePatientOnNumber")
+                        : t("booking.patientsOnNumber", { n: found.length })
+                      : found.length === 1
+                        ? t("patients.oneMatch")
+                        : t("patients.matches", { n: found.length })}
                   </Text>
                 ) : null}
                 {found.length === 0 ? (
                   <Text variant="caption" className="text-muted-foreground">
-                    {phone ? t("patients.noOneOn", { phone: formatPhone(phone) }) : t("patients.noIdBody")}
+                    {phone ? t("patients.noOneOn", { phone: formatPhone(phone) }) : t("patients.noMatch")}
                   </Text>
                 ) : null}
                 {found.map((patient) => (
@@ -276,7 +281,7 @@ export function BookingForm({ root, patientId, booking }: BookingFormProps) {
             )
           ) : (
             <Text variant="caption" className="text-muted-foreground">
-              {query.kind === "invalid" ? t("patients.incomplete") : t("booking.choosePatient")}
+              {query.kind === "short" ? t("patients.keepTyping") : t("booking.choosePatient")}
             </Text>
           )}
         </Section>

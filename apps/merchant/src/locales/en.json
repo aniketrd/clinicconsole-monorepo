@@ -589,12 +589,9 @@
   },
   "patients": {
     "registered": "{{n}} registered",
-    "search": "Phone number or Patient ID",
+    "search": "Name, phone or Patient ID",
     "clearSearch": "Clear search",
     "azTitle": "Patients A–Z",
-    "first20": "First 20",
-    "searchHint": "Search a phone number or Patient ID to find others.",
-    "incomplete": "Type all 10 digits of the phone, or the 8-character Patient ID.",
     "onPhone": "On {{phone}}",
     "onePerson": "1 person",
     "people": "{{n}} people",
@@ -671,7 +668,13 @@
       "mother": "Mother",
       "father": "Father",
       "other": "Other"
-    }
+    },
+    "results": "Results",
+    "oneMatch": "1 match",
+    "matches": "{{n}} matches",
+    "keepTyping": "Type 2 letters of a name, or 3 digits of a phone or Patient ID.",
+    "noMatch": "No patients match",
+    "firstMatches": "Showing the first {{n}}. Type more to narrow it down."
   },
   "booking": {
     "newBooking": "New Booking",
@@ -695,7 +698,7 @@
     "fullNone": "Session is full.",
     "noSessions": "No sessions on this day",
     "noDoctors": "No doctors match.",
-    "choosePatient": "Search a phone number or Patient ID to choose the patient.",
+    "choosePatient": "Search by name, phone or Patient ID to choose the patient.",
     "book": "Book",
     "consultationFee": "Consultation fee",
     "opd": "OPD Consultation · ₹{{fee}}",

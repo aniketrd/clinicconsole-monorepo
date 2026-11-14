@@ -80,3 +80,21 @@ The three list screens (Patients, Bookings, Staff) move to FlashList, as AGENTS.
 ## Design document updates
 
 - **Patients row:** the new search. **Public functions:** `search_patients`. **Status:** plan 17 done.
+
+## Result
+
+Built on `plan-17-search` (14 Nov 2026).
+
+- **Backend:** `search_patients` (a role check, at most 20, A–Z). `pg_trgm` GIN indexes on `name_key` and `name_phonetic`; `text_pattern_ops` indexes for phone and Patient ID starts, confirmed used by the query planner (the database's collation stops plain indexes serving prefix searches). 11 new tests; `04_patients.sql` 72 passed.
+- **App:**
+  - `parsePatientQuery` now has `empty`, `short`, `phone` and `search`, plus `matchesPatientQuery` for the Bookings filter. `useDebounced` waits 250 ms.
+  - Patients A–Z is an infinite query, 20 per page.
+  - Patients, Bookings and Staff are FlashLists: header items in `ListHeaderComponent`, `keyExtractor`, `getItemType` on Bookings, memoized `renderItem` with `extraData`.
+- **Recorded:** FlashList practices in AGENTS.md (Who owns what) and the design document (Frontend architecture, "Lists"), from the FlashList v2 docs.
+- **Checked in the simulator:**
+  - "pat": 6 matches, including Riya Patel (sound-alike);
+  - "रमेश": Ramesh Iyer and Ramesh Patil;
+  - "98220": everyone on numbers starting 98220;
+  - "c74y": Ramesh Patil.
+  - Staff, Patients A–Z and Bookings look unchanged on FlashList.
+- **Not checked:** scrolling to load the next page of A–Z (the demo hospital has 26 patients, and I can't scroll the simulator), and typing in New Booking. Both are in TODO.md.
