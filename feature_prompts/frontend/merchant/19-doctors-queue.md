@@ -1,6 +1,6 @@
 # 19 · The doctor's queue
 
-Status: approved
+Status: done
 Scope: frontend (merchant)
 
 Roadmap item 14 (`feature_prompts/product/merchant/05-v1-build-roadmap.md`, "Doctor's queue"). It builds on plan 18 (`frontend/merchant/18-today-and-session-board.md`), whose data hook, queue components and board it reuses.
@@ -20,7 +20,7 @@ Call Next gets the app's new standard confirmation, a sheet that says who is fin
 ## Decisions
 
 **Screens** in `design/merchant-mobile/01 Screens/`, approved 15 Nov 2026:
-- **08 My Queue** (approved 6 Nov; the role pill now reads DOCTOR in `code.html`):
+- **08 My Queue** (approved 6 Nov; the header keeps the brand STAFF pill, which is the app name, not the role):
   - the part session card;
   - Now serving with "{age} {gender} · ID … · N past visits", the visit reason, a note box, then **Done** and **Not Here**;
   - Next in line (badges only, no buttons);
@@ -226,3 +226,32 @@ To check it, sign in as `meera@` (a doctor). Give Dr Meera's session today some 
 - Planned routes: the `queue/` stack.
 - Frontend architecture: the ConfirmSheet standard in the design system paragraph.
 - `Last checked against`.
+
+## Result
+
+Built on `plan-19-doctors-queue` (15 Nov 2026). No backend change.
+
+- **Design:** 06b, 06c, 07c, 08b–08e; the ConfirmSheet standard (DESIGN.md §5, `05 Design System/components/ConfirmSheet`). The STAFF pill stays the brand on every header. The DOCTOR and OWNER pills drawn at first were a mistake and were reverted.
+- **App:**
+  - `ConfirmSheet` (UI, with a gallery demo `?section=Confirm%20sheet&confirm=note|none`) and `CallNextConfirm`;
+  - `MyQueue` with `NowSeeing` and the 08c empty state;
+  - End Session rebuilt to 18 for both routes;
+  - Return on not-here rows (board and Today's card);
+  - the Today | My queue switch;
+  - the `queue/` stack with `end`.
+  - Component variants: Textarea `note`; SessionSummary `status` edges, now drawn with the shared `SessionProgress` (session colours, which also corrects 30's card); ActionTile `move` and `notSeen`; QueueEntry `readOnly` and `onReturn`.
+- **Differences from the plan text:**
+  - My Queue relies on React Compiler (on in `app.json`) instead of hand-written `useMemo` and `useCallback`, which the compiler's lint rejected.
+  - Now seeing shows no minutes, as drawn in 08.
+- **Checked:**
+  - in the simulator as `ravi@`: 08 live and 18 (Mark Not Seen only), both compared with the design;
+  - the confirm sheet in the gallery (08e).
+
+  Fixed after comparing: progress colours, the minutes in the meta line, and badge alignment in the sheet and in every queue row (`QueueRow` centres its trailing slot; Badge is `self-start`).
+- **Not checked by Claude:**
+  - tapping through Call Next, Done, Not Here and Return;
+  - 08b and 08c live;
+  - the owner-doctor switch (the demo owner isn't a doctor);
+  - Hindi and Marathi screenshots, and `break-ui`.
+
+  The tap-through checks are in `TODO.md`.

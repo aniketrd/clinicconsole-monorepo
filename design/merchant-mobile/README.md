@@ -80,7 +80,7 @@ ArogyaSetu React Mobile App - Design/
 | 07 | Session Board: search reads "Name, phone or Patient ID" (14 Nov) | Today |
 | 07b | Session Board scrolled: session card and Now serving scroll away; the search sticks under the header (hairline when stuck); the dock's Check In focuses it (14 Nov) | Today |
 | 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
-| 08 | My Queue (doctor home); role pill DOCTOR (15 Nov) | My queue |
+| 08 | My Queue (doctor home) | My queue |
 | 08b | My Queue before Start: Upcoming card, "Not started · Starts at 09:00 · N checked in", dock with Start Session only (15 Nov) | My queue |
 | 08c | My Queue with no sessions left today: how the last one went, the next session, Open Schedule row (15 Nov) | My queue |
 | 08d | Call Next confirm sheet with a note: Done and Call 17 / Not Yet (15 Nov) | My queue / Today |

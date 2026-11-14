@@ -280,3 +280,26 @@ Plan: [18-today-and-session-board.md](feature_prompts/frontend/merchant/18-today
 **Live and languages**
 - [ ] Two phones on Today: an action on one shows on the other within a couple of seconds.
 - [ ] Hindi and Marathi: Today, the board, Walk In and End Session read naturally (`today`, `board`, `walkIn`, `endSession` in `hi.json` and `mr.json`).
+
+## Plan 19 · The doctor's queue: manual check
+
+Plan: [19-doctors-queue.md](feature_prompts/frontend/merchant/19-doctors-queue.md). Dr Ravi Kumar's demo session today is live (token 4 with the doctor). Report what failed, or "all passed".
+
+**As `ravi@` (doctor), My queue tab**
+- [ ] My Queue matches 08: part card with Live, Now serving with the note box, Done and Not Here, Next in line with badges only, and the dock.
+- [ ] Tap Call Next with no note: the sheet (08e) with "No note for …"; Add a Note closes it and puts the cursor in the note box.
+- [ ] Type a note, tap Call Next: the sheet (08d) shows "Note added"; Done and Call N: the next patient is now serving, and the note box is empty.
+- [ ] Double-tap Call Next quickly: the sheet opens but doesn't confirm by itself.
+- [ ] Done (with a note): "Visit done"; the panel shows "No one with the doctor"; then Call Next calls straight away (no sheet).
+- [ ] Not Here: the patient leaves Now serving and shows "Not here" in the list.
+- [ ] Pause, then Resume; End Session opens 18 with Mark Not Seen only (no later session today); End: My Queue shows "No more sessions today" with the next session and Open Schedule.
+
+**As `staff@`, Session Board**
+- [ ] A not-here patient shows "… · Not here" and Return; Return puts them back in call order.
+- [ ] Call Next while someone is with the doctor opens the sheet without the note warning.
+
+**Owner-doctor**
+- [ ] As `owner@` (Sahyadri), turn on "I am also a doctor here" (and give that doctor a session today): Today shows Today | My queue; My queue shows the owner's session and no Book button.
+
+**Live**
+- [ ] Doctor's phone and reception's phone: Call Next on one updates the other within a couple of seconds.
