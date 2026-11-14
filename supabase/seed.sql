@@ -173,3 +173,9 @@ begin
     update public.sessions set next_token = next_token + 1 where id = v_session;
   end loop;
 end $$;
+
+-- Plan 16: consultation fees for the demo doctors (shown on New Booking and the slip).
+update public.doctors d set consultation_fee = f.fee
+  from (values ('Dr Meera Iyer', 500), ('Dr Ravi Kumar', 400)) as f(name, fee)
+ where d.full_name = f.name and d.consultation_fee is null
+   and d.hospital_id = (select id from public.hospitals where name = 'Sahyadri Demo Hospital');
