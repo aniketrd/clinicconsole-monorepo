@@ -2,7 +2,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
-import { Check, ClipboardCheck, Megaphone, Star } from "@/components/icons";
+import { Check, ClipboardCheck, Megaphone, RotateCcw, Star } from "@/components/icons";
 import { ageGender, ageOf } from "@/components/patient/patient-format";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
@@ -21,14 +21,31 @@ type QueueEntryProps = {
   onOpen: (row: BoardRow) => void;
   onCheckIn: (row: BoardRow) => void;
   onCallNext?: () => void;
+  // The board (07c): a not-here row gets Return.
+  onReturn?: (row: BoardRow) => void;
+  // My Queue (08): badges only, no buttons.
+  readOnly?: boolean;
 };
 
 // One patient in Next in line: tapping opens the slip (13). Trailing: Call Next, Check
 // In for a booking, or a badge (Priority, Checked In, Not here).
-function QueueEntryBase({ row, callNext = false, ended = false, busy, onOpen, onCheckIn, onCallNext }: QueueEntryProps) {
+function QueueEntryBase({
+  row,
+  callNext = false,
+  ended = false,
+  busy,
+  onOpen,
+  onCheckIn,
+  onCallNext,
+  onReturn,
+  readOnly = false,
+}: QueueEntryProps) {
   const { t } = useTranslation();
   const name = row.patient.full_name;
-  const meta = ageGender(t, row.patient.gender, ageOf(row.patient));
+  const skipped = row.status === "skipped";
+  const meta = `${ageGender(t, row.patient.gender, ageOf(row.patient))}${
+    skipped && onReturn && !readOnly && !ended ? ` · ${t("enums.appointment_status.skipped")}` : ""
+  }`;
 
   let trailing: React.ReactNode;
   if (ended) {
@@ -47,7 +64,21 @@ function QueueEntryBase({ row, callNext = false, ended = false, busy, onOpen, on
         <ButtonText maxFontSizeMultiplier={1.3}>{t("today.callNext")}</ButtonText>
       </Button>
     );
-  } else if (row.status === "booked") {
+  } else if (skipped && onReturn && !readOnly) {
+    trailing = (
+      <Button
+        variant="add"
+        size="sm"
+        onPress={() => onReturn(row)}
+        isDisabled={busy === `return:${row.id}`}
+        hitSlop={HIT_SLOP}
+        accessibilityLabel={`${t("board.return")}, ${name}`}
+      >
+        {busy === `return:${row.id}` ? <ButtonSpinner /> : <ButtonIcon as={RotateCcw} />}
+        <ButtonText maxFontSizeMultiplier={1.3}>{t("board.return")}</ButtonText>
+      </Button>
+    );
+  } else if (row.status === "booked" && !readOnly) {
     trailing = (
       <Button
         variant="add"
@@ -68,6 +99,13 @@ function QueueEntryBase({ row, callNext = false, ended = false, busy, onOpen, on
         <BadgeText>{t("today.priority")}</BadgeText>
       </Badge>
     );
+  } else if (row.status === "checked_in" && readOnly) {
+    // The doctor's view (08): checked-in patients are waiting for them.
+    trailing = (
+      <Badge variant="butter" dot>
+        <BadgeText>{t("session.waiting")}</BadgeText>
+      </Badge>
+    );
   } else if (row.status === "checked_in") {
     trailing = (
       <Badge variant="mint">
@@ -79,13 +117,16 @@ function QueueEntryBase({ row, callNext = false, ended = false, busy, onOpen, on
     trailing = <BookingStatusBadge status={row.status} />;
   }
 
+  const card = <QueueRow token={row.token} name={name} meta={meta} trailing={trailing} />;
+  // My Queue rows open nothing, so the doctor can't jump away mid-visit.
+  if (readOnly) return card;
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${t("token.label")} ${row.token}, ${name}`}
       onPress={() => onOpen(row)}
     >
-      <QueueRow token={row.token} name={name} meta={meta} trailing={trailing} />
+      {card}
     </PressableScale>
   );
 }

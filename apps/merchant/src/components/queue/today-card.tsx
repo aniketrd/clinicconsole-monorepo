@@ -16,6 +16,7 @@ import {
   markDone,
   pauseSession,
   resumeSession,
+  returnToQueue,
   startSession,
   summarise,
   type BoardRow,
@@ -28,13 +29,15 @@ type TodayCardProps = {
   now: Date;
   busy: string | null;
   run: (key: string, action: () => Promise<unknown>, done?: string) => Promise<void>;
+  // Someone is with the doctor: the screen opens the Call Next confirm sheet (08d).
+  onConfirmCallNext: (session: BoardSession) => void;
 };
 
 const openSlip = (row: BoardRow) => router.push(`/today/booking/${row.id}` as Href);
 
 // One session on Today (06): the card, Now serving, the next two in line and the
 // session's actions. Ended sessions keep their counts and open the board only.
-function TodayCardBase({ session, timeZone, now, busy, run }: TodayCardProps) {
+function TodayCardBase({ session, timeZone, now, busy, run, onConfirmCallNext }: TodayCardProps) {
   const { t } = useTranslation();
   const { getMappingKey } = useMappingHelper();
   const summary = summarise(session);
@@ -85,7 +88,10 @@ function TodayCardBase({ session, timeZone, now, busy, run }: TodayCardProps) {
               busy={busy === key("call-next") ? "call-next" : busy}
               onOpen={openSlip}
               onCheckIn={(item) => run(`check-in:${item.id}`, () => checkIn(item.id), t("booking.checkedIn"))}
-              onCallNext={() => run(key("call-next"), () => callNext(session.id))}
+              onReturn={(item) => run(`return:${item.id}`, () => returnToQueue(item.id), t("board.returned"))}
+              onCallNext={() =>
+                summary.nowServing ? onConfirmCallNext(session) : run(key("call-next"), () => callNext(session.id))
+              }
             />
           ))}
         </View>

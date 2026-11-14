@@ -1,35 +1,48 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { sessionPart } from "@/components/booking/booking-format";
-import { timeRange } from "@/components/doctor/doctor-format";
-import { ArrowLeft, Check, CircleAlert, CircleStop, TimerOff, TriangleAlert, UserX, type LucideIcon } from "@/components/icons";
+import { hhmm, timeRange } from "@/components/doctor/doctor-format";
+import { ArrowLeft, CircleAlert, CircleStop, TriangleAlert } from "@/components/icons";
+import { QueueEntry } from "@/components/queue/queue-entry";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { StatusScreen } from "@/components/system/status-screen";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
-import { SpecialtyTile } from "@/components/ui/person-icon";
+import { OptionCard } from "@/components/ui/option-card";
+import { ActionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
-import { endSession, summarise, useTodayBoard } from "@/hooks/use-today";
-import { useQueryClient } from "@tanstack/react-query";
+import { hospitalTime } from "@/hooks/use-doctor";
+import { byCallOrder, endSession, nextSessionToday, summarise, useTodayBoard, type BoardRow } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/error-message";
 
-// 18b End Session (interim, until 18): what happens to everyone still in the session,
-// then End Session. session_end('not_seen'): with the doctor → done, checked in or not
-// here → not seen, never arrived → no-show. Moving them to another session comes with 18.
-export function EndSession({ sessionId }: { sessionId: string }) {
+type EndSessionProps = {
+  sessionId: string;
+  // Where to go once it has ended: Today, or My Queue.
+  doneHref: string;
+};
+
+const noop = () => {};
+
+// 18 End Session, for doctors and staff (plan 19): the counts, who is still waiting,
+// and what happens to them: moved to the doctor's next session today (they go first,
+// already checked in) or marked not seen. The patient with the doctor is marked done
+// and those who never arrived become no-shows (session_end).
+export function EndSession({ sessionId, doneHref }: EndSessionProps) {
   const { t } = useTranslation();
   const { member } = useCurrentMember();
   const board = useTodayBoard(member?.hospital_id);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // undefined = not touched: the suggestion (move when possible).
+  const [choice, setChoice] = useState<"move" | "not_seen" | undefined>(undefined);
 
   const session = board.data?.find((item) => item.id === sessionId);
   if (board.isLoading) {
@@ -45,25 +58,32 @@ export function EndSession({ sessionId }: { sessionId: string }) {
         title={t("endSession.title")}
         body={t("board.notFound")}
         actionLabel={t("board.backToToday")}
-        onAction={() => router.dismissTo("/today" as Href)}
+        onAction={() => router.dismissTo(doneHref as Href)}
       />
     );
   }
 
   const summary = summarise(session);
   const rows = session.appointments ?? [];
-  const waiting = rows.filter((row) => row.status === "checked_in" || row.status === "skipped").length;
-  const withDoctor = summary.nowServing;
+  const waitingRows: BoardRow[] = [
+    ...rows.filter((row) => row.status === "checked_in").sort(byCallOrder),
+    ...rows.filter((row) => row.status === "skipped").sort((a, b) => a.token - b.token),
+  ];
+  const waiting = waitingRows.length;
   const open = summary.status === "live" || summary.status === "paused";
+  const now = board.timeZone ? hospitalTime(board.timeZone) : "00:00";
+  const target = nextSessionToday(board.data ?? [], session, now);
+  const action = choice ?? (target ? "move" : "not_seen");
+  const moveTo = waiting && action === "move" && target ? target.id : null;
 
   const end = async () => {
     setBusy(true);
     setError(null);
     try {
-      await endSession(sessionId);
+      await endSession(sessionId, moveTo);
       await queryClient.invalidateQueries({ queryKey: ["today-board"] });
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      router.dismissTo("/today" as Href);
+      router.dismissTo(doneHref as Href);
     } catch (caught) {
       setError(errorMessage(caught, t));
       void board.refetch();
@@ -71,6 +91,12 @@ export function EndSession({ sessionId }: { sessionId: string }) {
       setBusy(false);
     }
   };
+
+  const part = (value: Parameters<typeof sessionPart>[0]) => t(`parts.${sessionPart(value)}`);
+  const captions = [
+    summary.nowServing ? t("endSession.withDoctor", { name: summary.nowServing.patient.full_name }) : null,
+    summary.notArrived ? t("endSession.noShows", { count: summary.notArrived }) : null,
+  ].filter(Boolean);
 
   return (
     <InnerScreen
@@ -94,7 +120,7 @@ export function EndSession({ sessionId }: { sessionId: string }) {
           <NoticeBody>
             <NoticeTitle>{t("endSession.stillWaiting", { count: waiting })}</NoticeTitle>
             <Text variant="body" className="text-butter-foreground">
-              {t("endSession.cantUndo")}
+              {t("endSession.chooseFirst")}
             </Text>
           </NoticeBody>
         </Notice>
@@ -109,10 +135,7 @@ export function EndSession({ sessionId }: { sessionId: string }) {
             <SpecialtyTile specialty={session.doctor.specialty_code ?? ""} />
             <View className="flex-1 gap-0.5">
               <Text variant="row-title">
-                {t("endSession.sessionTitle", {
-                  part: t(`parts.${sessionPart(session)}`),
-                  doctor: session.doctor.full_name,
-                })}
+                {t("endSession.sessionTitle", { part: part(session), doctor: session.doctor.full_name })}
               </Text>
               <Text variant="caption" className="text-muted-foreground">
                 {[
@@ -129,36 +152,54 @@ export function EndSession({ sessionId }: { sessionId: string }) {
             <Tile value={waiting} label={t("session.waiting")} tone="butter" />
             <Tile value={summary.notArrived} label={t("endSession.notArrived")} tone="neutral" />
           </View>
+          {captions.map((line) => (
+            <Text key={line} variant="caption" className="text-muted-foreground">
+              {line}
+            </Text>
+          ))}
         </Card>
       </View>
 
-      <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("endSession.whenEnds")}
-        </Text>
-        <Card className="gap-0 px-4 py-1.5">
-          {[
-            withDoctor
-              ? { icon: Check, tone: "mint" as const, label: t("enums.appointment_status.completed"), text: t("endSession.withDoctor", { name: withDoctor.patient.full_name }) }
-              : null,
-            waiting
-              ? { icon: TimerOff, tone: "neutral" as const, label: t("enums.appointment_status.not_seen"), text: t("endSession.waiting", { count: waiting }) }
-              : null,
-            summary.notArrived
-              ? { icon: UserX, tone: "neutral" as const, label: t("enums.appointment_status.no_show"), text: t("endSession.neverArrived", { count: summary.notArrived }) }
-              : null,
-          ]
-            .filter((line): line is Line => line !== null)
-            .map((line, index, lines) => (
-              <OutcomeRow key={line.label} line={line} last={index === lines.length - 1} />
-            ))}
-          {!withDoctor && !waiting && !summary.notArrived ? (
-            <Text variant="body" className="py-3 text-muted-foreground">
-              {t("endSession.nothingLeft")}
+      {waiting > 0 ? (
+        <>
+          <View className="gap-2">
+            <Text variant="section" accessibilityRole="header">
+              {t("endSession.waitingPatients")}
             </Text>
-          ) : null}
-        </Card>
-      </View>
+            {waitingRows.map((row) => (
+              <QueueEntry key={row.id} row={row} readOnly busy={null} onOpen={noop} onCheckIn={noop} />
+            ))}
+          </View>
+
+          <View className="gap-2" accessibilityRole="radiogroup">
+            <Text variant="section" accessibilityRole="header">
+              {t("endSession.moveWaiting")}
+            </Text>
+            {target ? (
+              <OptionCard
+                title={t("endSession.moveTo", { part: part(target) })}
+                selected={action === "move"}
+                onPress={() => setChoice("move")}
+                leading={<ActionTile action="move" />}
+              >
+                <Text variant="caption" className="text-muted-foreground">
+                  <Text variant="caption" className="text-mint-foreground">
+                    {t("endSession.suggested")}
+                  </Text>
+                  {` · ${t("endSession.moveCaption", { time: hhmm(target.start_time) })}`}
+                </Text>
+              </OptionCard>
+            ) : null}
+            <OptionCard
+              title={t("endSession.markNotSeen")}
+              caption={t("endSession.notSeenCaption")}
+              selected={action === "not_seen"}
+              onPress={() => setChoice("not_seen")}
+              leading={<ActionTile action="notSeen" />}
+            />
+          </View>
+        </>
+      ) : null}
 
       {error ? (
         <Notice variant="error">
@@ -169,22 +210,6 @@ export function EndSession({ sessionId }: { sessionId: string }) {
         </Notice>
       ) : null}
     </InnerScreen>
-  );
-}
-
-type Line = { icon: LucideIcon; tone: "mint" | "neutral"; label: string; text: string };
-
-function OutcomeRow({ line, last }: { line: Line; last: boolean }) {
-  return (
-    <View className={`min-h-[52px] flex-row items-center gap-3 py-2 ${last ? "" : "border-b border-border"}`}>
-      <Badge variant={line.tone}>
-        <BadgeIcon as={line.icon} />
-        <BadgeText>{line.label}</BadgeText>
-      </Badge>
-      <Text variant="body" className="flex-1">
-        {line.text}
-      </Text>
-    </View>
   );
 }
 

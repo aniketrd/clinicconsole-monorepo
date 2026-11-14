@@ -21,6 +21,7 @@ import {
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
+import { CallNextConfirm } from "@/components/queue/call-next-confirm";
 import { NowServing } from "@/components/queue/now-serving";
 import { QueueEntry } from "@/components/queue/queue-entry";
 import { useQueueAction } from "@/components/queue/use-queue-action";
@@ -44,6 +45,7 @@ import {
   markDone,
   pauseSession,
   resumeSession,
+  returnToQueue,
   sortSessions,
   startSession,
   summarise,
@@ -84,6 +86,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
   const { height } = useWindowDimensions();
   const [text, setText] = useState("");
   const [othersOpen, setOthersOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   // FlashList draws the stuck search as a copy over the list, so focus goes to
   // whichever copy is showing.
@@ -220,6 +223,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
                 busy={busy}
                 onOpen={openSlip}
                 onCheckIn={(row) => run(`check-in:${row.id}`, () => checkIn(row.id), t("booking.checkedIn"))}
+                onReturn={(row) => run(`return:${row.id}`, () => returnToQueue(row.id), t("board.returned"))}
               />
             </View>
           );
@@ -295,7 +299,9 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
             size="dock"
             className="min-h-14 justify-between"
             isDisabled={!next || isBusy("call-next")}
-            onPress={() => run(key("call-next"), () => callNext(sessionId))}
+            onPress={() =>
+              summary.nowServing ? setConfirmOpen(true) : run(key("call-next"), () => callNext(sessionId))
+            }
             accessibilityLabel={
               next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
             }
@@ -386,6 +392,7 @@ export function BoardScreen({ sessionId, find }: { sessionId: string; find: bool
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />}
       />
       {dock}
+      <CallNextConfirm isOpen={confirmOpen} session={session} onClose={() => setConfirmOpen(false)} />
     </Screen>
   );
 }
