@@ -1,6 +1,6 @@
 # 20 · Appointment management
 
-Status: approved
+Status: done
 Scope: frontend (merchant), with a small backend migration
 
 Roadmap item 15 (`feature_prompts/product/merchant/05-v1-build-roadmap.md`, "Appointment management"). It builds on plans 16 (booking: `BookingForm`, the slip, Reschedule, Cancel), 18 (Today, the board) and 19 (`ConfirmSheet`, `CallNextConfirm`).
@@ -171,3 +171,30 @@ Add strings in three languages and run `npm run i18n:check`. Run `break-ui` on 1
 - Planned routes: the `(app)/appointment/[id]/` row is replaced by the routes under each stack.
 - Data model: `priority_reason` adds `pregnancy`.
 - `Last checked against`.
+
+## Result
+
+Built on `plan-20-appointment-management` (15 Nov 2026).
+
+- **Backend:** `20261114211316_priority_pregnancy.sql` adds `pregnancy` to `priority_reason`, and `mark_priority` refuses Other without a note (`required:priority_note`, using `clean_text`'s required flag). There are 5 new tests; the full suite is 583, all passing.
+- **App:**
+  - `BookingDetail` (10, with `StatusTimeline`), `MarkPriority` (16) and `CheckoutVisit` (17);
+  - routes in all three stacks: `index` is now 10, and the slip moved to `slip`, with new `priority` and `checkout` routes;
+  - `BookingForm` gains the follow-up inputs (`doctorId`, `followUpOf`, `followUpFrom`) and the Reschedule confirm sheet (12e);
+  - Checkout on Today and the board opens 17;
+  - board rows show the priority reason in their meta;
+  - `PriorityTile`; new icons `Zap`, `NotebookPen`, `Activity`, `CalendarCheck`;
+  - about 90 new strings in three languages.
+- **Differences from the plan text:**
+  - The follow-up switch on 17 starts off, since most visits need none; 17 draws the "on" state.
+  - The Checked In badge on 10 is mint with a check, as on the board and in 10b. With the doctor stays the app's peach "With doctor", not 10's mint "In Consultation", for consistency with plan 16's badges.
+  - The "elderly" status label stays short ("Elderly") for row meta; 16 uses longer reason titles.
+- **Checked** in the simulator as `ravi@`: 10 checked in (10b), 10 with the doctor, 10 done (10c), 16 and 17, each compared with its design.
+
+  Fixed after comparing: the Checked In badge colour and alignment, the follow-up card's padding, and the day label on 17. The seed's past visits have no history events, so their Booked time shows "—"; real bookings always have one.
+- **Not checked by Claude:**
+  - tapping through Prioritize, Checkout with a follow-up, the Reschedule sheet and Book Follow-up;
+  - the owner's 17 without a note;
+  - Hindi and Marathi screenshots, and `break-ui`.
+
+  The tap-through checks are in `TODO.md`.
