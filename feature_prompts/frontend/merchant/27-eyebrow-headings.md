@@ -1,6 +1,6 @@
 # 27 · Eyebrow headings and role badge icons across the app
 
-Status: approved
+Status: done
 Scope: frontend (merchant)
 
 Builds on plan 26, which introduced the eyebrow `SectionHeading` and `RoleBadge` on Account and Hospital Settings. Branch `plan-27-eyebrow-headings`, made from `main`.
@@ -153,3 +153,11 @@ Then update `apps/merchant/AGENTS.md`, the design doc, the Result and `TODO.md`.
 - Frontend architecture: the section heading and sheet title pieces.
 - Status table: a note on the app-wide headings.
 - `Last checked against`.
+
+## Result
+
+Built on 16 Nov 2026.
+
+- **Design:** 61 screens with eyebrow section and sheet titles and role badge icons; DESIGN.md holds the icon table (plus `family` for "Others on {phone}" and the Type, End Session and Cancel sheets, found during the build).
+- **App:** `SECTION_ICONS` and `SHEET_ICONS` (`src/components/ui/section-heading/section-icons.ts`); `SectionHeading` takes a section key and a right note; new `SheetTitle` and `sheet-title` text style; 15 icons. `ConfirmSheet` (with `sheet`), `SheetSelect` (its field icon), the language sheet and the date picker use `SheetTitle`; `InfoList`, `ChoiceHeader`/`ChoiceGroup` and the local `Section` helpers use `SectionHeading`; about 40 screen headings converted, plus the board and Today list headings; Account and Hospital Settings switched to keys. Staff badges and the invite card use `RoleBadge`. No `Text variant="section"` section title is left.
+- **Checked:** typecheck, lint (0 errors, same 25 old warnings), i18n:check. Simulator as owner: Staff (role badges), New Booking (Patient, Doctor), Session Board history (Visits with "By token"). Hindi and the sheets are in `TODO.md`.

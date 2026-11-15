@@ -419,3 +419,12 @@ Plan: [26-account-and-settings.md](feature_prompts/frontend/merchant/26-account-
 - [ ] Request Closure: the button stays greyed until the name is typed exactly. After the request: "Closure requested", who asked and when; the hospital still works. Withdraw Request returns to the normal section.
 - [ ] Staff (`staff@`) and doctor (`ravi@`): no "I am also a doctor here"; Hospital Details is read-only with the Hospital ID. The doctor's My doctor profile opens the Schedule tab.
 
+## Plan 27 · Eyebrow headings and role badge icons: manual check
+
+Plan: [27-eyebrow-headings.md](feature_prompts/frontend/merchant/27-eyebrow-headings.md). Report what failed, or "all passed".
+
+- [ ] Today, Session Board, My Queue, Bookings, Booking, New Booking, Reschedule, Cancel, Mark Priority, Checkout, Patient, New/Edit Patient, Doctor, Change a Day, Schedule, Staff, Staff Member, Invite, Account, Hospital Settings: every section title is the icon + uppercase eyebrow; right-hand notes ("In order of call", "Chosen", "Required") stay on the same line.
+- [ ] Sheets (Checkout, Reschedule confirm, Request closure, Specialty and Type pickers, Language, date and time pickers): the title is centred and larger, with its icon.
+- [ ] हिंदी and मराठी: no title is uppercased or letter-spaced; long titles wrap without clipping.
+- [ ] Role badges show their icon on Staff, Staff Member, the invite card and Account.
+
