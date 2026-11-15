@@ -18,10 +18,8 @@ import {
   ClipboardCheck,
   Clock,
   IndianRupee,
-  Lock,
   Search,
   UserPlus,
-  X,
 } from "@/components/icons";
 import {
   ageOf,
@@ -251,6 +249,13 @@ export function BookingForm({
       : root === "/patients/booking"
         ? "/patients/book"
         : root.replace(/\/booking$/, "/new");
+  // New Patient inside this tab's stack, so the tab never changes mid-booking (plan 23).
+  const newPatientPath =
+    root === "/bookings"
+      ? "/bookings/new-patient"
+      : root === "/patients/booking"
+        ? "/patients/new"
+        : root.replace(/\/booking$/, "/new-patient");
   const phone = query.kind === "phone" ? query.value : null;
 
   return (
@@ -344,7 +349,7 @@ export function BookingForm({
                 others={others.data ?? []}
                 onPick={(patient) => choose(patient.id)}
                 onAdd={() =>
-                  router.push(`/patients/new?phone=${chosen.data?.phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
+                  router.push(`${newPatientPath}?phone=${chosen.data?.phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
                 }
               />
             </>
@@ -388,7 +393,7 @@ export function BookingForm({
                         variant="add"
                         size="dock"
                         onPress={() =>
-                          router.push(`/patients/new?phone=${phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
+                          router.push(`${newPatientPath}?phone=${phone}&then=${encodeURIComponent(newBookingPath)}` as Href)
                         }
                       >
                         <ButtonIcon as={UserPlus} />

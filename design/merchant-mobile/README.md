@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 61 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026 |
+| **Status** | 61 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23) |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -83,12 +83,12 @@ ArogyaSetu React Mobile App - Design/
 | 07e | Session Board, a later day: Upcoming card with the date, bookings by token (Booked), no dock (15 Nov) | Today / Schedule / Staff |
 | 07g | Session Board: a ⋮ on every row; View booking first, then only what that booking allows (Mark priority or Undo priority, Reschedule, Undo check-in, Cancel booking) (16 Nov) | Today / Schedule / Staff / My queue |
 | 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
-| 08 | My Queue: the Session Board seen by the doctor (15 Nov): My Queue tab header, part card, Now seeing (past visits, visit reason, note, Done, Not Here), the board's search, rows and dock | My queue |
+| 08 | My Queue: the Session Board seen by the doctor (15 Nov): My Queue tab header, part card, Now seeing (past visits, visit reason, note, Checkout (was Done, plan 23), Not Here), the board's search, rows and dock | My queue |
 | 08f | My Queue scrolled: search stuck under the header, rows as on the board (15 Nov) | My queue |
 | 08b | My Queue before Start: Upcoming card, "Not started · Starts at 09:00 · N checked in", dock with Start Session only (15 Nov) | My queue |
 | 08c | My Queue with no sessions left today: how the last one went, the next session, Open Schedule row (15 Nov) | My queue |
-| 08d | Call Next confirm sheet with a note: Done and Call 17 / Not Yet (15 Nov) | My queue / Today |
-| 08e | Call Next confirm sheet without a note: butter warning, Call 17 Without a Note / Add a Note (15 Nov) | My queue / Today |
+| 08d | **Retired 16 Nov (plan 23):** finishing is the Checkout sheet (17b). Was: Call Next confirm sheet with a note | |
+| 08e | **Retired 16 Nov (plan 23):** its no-note warning moved into 17b. Was: Call Next confirm sheet without a note | |
 | 06b | Today for an owner-doctor: Today \| My queue switch, Today selected (15 Nov) | Today |
 | 06c | Today for an owner-doctor, My queue selected: 08's content, no Book button (15 Nov) | Today |
 | 09 | Public Display (TV, 1280px) | Display login |
@@ -112,7 +112,8 @@ ArogyaSetu React Mobile App - Design/
 | 15b | Cancel Booking, reason chosen: the list folds to the chosen row with × and "Chosen" (16 Nov) | |
 | 16 | Mark Priority: compact one-line reasons (no captions), nothing chosen, Prioritize greyed until a reason is chosen; the note's placeholder carries the hint (16 Nov, plan 22) | |
 | 16b | Mark Priority, reason chosen: the list folds to the chosen row with × and "Chosen" (16 Nov) | |
-| 17 | Checkout + follow-up | |
+| 17 | Checkout sheet (16 Nov, plan 23): over the queue; staff view with the note read-only, fee Due, Book follow-up on with date and session; Checkout and Book Follow-up / Not yet | Today / Bookings / Patients |
+| 17b | Checkout sheet from Call Next, as the doctor (16 Nov): editable note, fee, follow-up off, Next row; Checkout · Call 4 / Not yet | My queue / Today |
 | 28 | Bookings | Bookings |
 
 ### Patients

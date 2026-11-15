@@ -365,3 +365,14 @@ Plan: [22-booking-slip-and-row-menu.md](feature_prompts/frontend/merchant/22-boo
 - [ ] A priority booking's Booking screen: the main button reads Undo Priority and works.
 - [ ] Schedule (29) and a doctor's days (20d): the session card's ⋮ starts with Session settings, which opens Change a Day with that session's card open.
 
+## Plan 23 · One Checkout: manual check
+
+Plan: [23-one-checkout.md](feature_prompts/frontend/merchant/23-one-checkout.md). Report what failed, or "all passed".
+
+- [ ] As `ravi@` (doctor), My queue: type a note, then Call Next. The Checkout sheet shows the note and "Checkout · Call N"; confirm: the patient is done with the note saved, the next is with the doctor, toast "Token X done · Y called".
+- [ ] As the doctor with an empty note: the sheet warns "No note for …"; Checkout still works.
+- [ ] As the doctor: Now seeing's Checkout (was Done) opens the same sheet without the Next row.
+- [ ] As `staff@`, Session Board: Call Next with someone with the doctor opens the sheet with the note read-only; turn on Book follow-up and pick a session: done, follow-up booked, next called.
+- [ ] Checkout from Now serving, Today's card and Booking (10): the same sheet. Swipe it down: nothing changes.
+- [ ] New Booking → New patient from Today, Bookings and a Session Board: the tab stays highlighted; Save returns to the booking with the patient chosen.
+

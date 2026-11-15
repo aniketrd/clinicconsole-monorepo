@@ -21,9 +21,8 @@ import {
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
-import { CallNextConfirm } from "@/components/queue/call-next-confirm";
 import { NowServing } from "@/components/queue/now-serving";
-import { focusNote, NowSeeing, type NoteInput } from "@/components/queue/now-seeing";
+import { NowSeeing, type NoteInput } from "@/components/queue/now-seeing";
 import { QueueEntry } from "@/components/queue/queue-entry";
 import { useQueueAction } from "@/components/queue/use-queue-action";
 import { StatusScreen } from "@/components/system/status-screen";
@@ -60,6 +59,7 @@ import {
   type BoardSession,
 } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/error-message";
+import { useNoteDraft } from "@/stores/note-draft";
 
 type Item =
   | { type: "summary" }
@@ -132,10 +132,8 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   const { height } = useWindowDimensions();
   const [text, setText] = useState("");
   const [othersOpen, setOthersOpen] = useState(false);
-  const [confirm, setConfirm] = useState<{ open: boolean; mode: "callNext" | "checkout" }>({ open: false, mode: "callNext" });
   const doctorView = viewer === "doctor";
   // The doctor's note belongs to one visit: typed text for another appointment is dropped.
-  const [note, setNote] = useState<{ id: string | null; text: string }>({ id: null, text: "" });
   const noteInput = useRef<NoteInput>(null);
 
   // FlashList draws the stuck search as a copy over the list, so focus goes to
@@ -168,7 +166,14 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   const ended = !live;
   const query = parsePatientQuery(text);
   const current = summary?.nowServing ?? null;
-  const noteText = note.id === current?.id ? note.text : "";
+  // The doctor's note draft, shared with the Checkout sheet (plan 23).
+  const noteText = useNoteDraft((state) => (current ? (state.drafts[current.id] ?? "") : ""));
+  const setDraft = useNoteDraft((state) => state.setDraft);
+  // Every finish is Checkout (plan 23): the sheet, in call next mode from Call Next.
+  const checkout = useCallback(
+    (id: string, next: boolean) => router.push(`${paths.bookingRoot}/${id}/checkout${next ? "?next=1" : ""}` as Href),
+    [paths.bookingRoot],
+  );
   const soundAlike = useSoundAlikeIds(member?.hospital_id, query);
 
   // Opened from Check In (06): focus the search once the board has drawn.
@@ -269,13 +274,13 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
                 <NowSeeing
                   row={current}
                   note={noteText}
-                  onNote={(value) => setNote({ id: current.id, text: value })}
+                  onNote={(value) => setDraft(current.id, value)}
                   inputRef={noteInput}
                   today={board.day}
                   busy={busy}
                   doneKey={`done:${session.id}`}
                   notHereKey={`not-here:${session.id}`}
-                  onDone={() => setConfirm({ open: true, mode: "checkout" })}
+                  onDone={() => checkout(current.id, false)}
                   onNotHere={() => run(`not-here:${session.id}`, () => markNotHere(current.id))}
                 />
               ) : (
@@ -289,12 +294,8 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
                 timeZone={timeZone}
                 now={now}
                 checkingOut={busy === `checkout:${session.id}`}
-                // 17 is the confirmation (plan 20).
-                onCheckout={
-                  summary.nowServing && !doctorView
-                    ? () => router.push(`${paths.bookingRoot}/${summary.nowServing!.id}/checkout` as Href)
-                    : undefined
-                }
+                // The Checkout sheet is the confirmation (plans 20, 23).
+                onCheckout={summary.nowServing && !doctorView ? () => checkout(summary.nowServing!.id, false) : undefined}
               />
               )}
             </View>
@@ -361,7 +362,7 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
           );
       }
     },
-    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, t],
+    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, checkout, setDraft, t],
   );
 
   const title = live ? t("board.title") : t("board.titleAny");
@@ -427,7 +428,7 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
             className="min-h-14 justify-between"
             isDisabled={!next || isBusy("call-next")}
             onPress={() =>
-              summary.nowServing ? setConfirm({ open: true, mode: "callNext" }) : run(key("call-next"), () => callNext(sessionId))
+              summary.nowServing ? checkout(summary.nowServing.id, true) : run(key("call-next"), () => callNext(sessionId))
             }
             accessibilityLabel={
               next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
@@ -518,16 +519,6 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />}
       />
       {dock}
-      <CallNextConfirm
-        isOpen={confirm.open}
-        mode={confirm.mode}
-        session={session}
-        onClose={() => setConfirm((state) => ({ ...state, open: false }))}
-        // Only the doctor writes notes, so only the doctor's view checks for one.
-        note={doctorView ? noteText : undefined}
-        onAddNote={doctorView ? () => setTimeout(() => focusNote(noteInput.current), 200) : undefined}
-        onCalled={doctorView ? () => setNote({ id: null, text: "" }) : undefined}
-      />
     </Screen>
   );
 }

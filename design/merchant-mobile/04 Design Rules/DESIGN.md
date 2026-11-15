@@ -193,7 +193,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Chevron** | A card or row that opens another screen is pressable as a whole and ends with a muted chevron (`ChevronRight`, `muted`), vertically centred, or level with the title on tall cards. One destination per card; no pencil icon buttons (user, 13 Nov 2026). Examples: 20 profile → 20b, 20 weekly parts → 21, 23 staff rows, 25c, 26, 29 Not scheduled → 22 Add Session, 29 weekly rows → 21, 30 "Change this session" → 22. |
 | **Booking screen (plan 22)** | One screen for a booking in every status, in the token slip layout (10, 10b–10d; 13 retired): status badge beside "Token slip", the ticket, phone row (Copy, Call, Notify), Status timeline, doctor's note once done, fee, then the next-step button and Reschedule + Cancel in fixed slots, greyed when not allowed. Queue rows (07g) add a ⋮: View booking first on every row, then the actions that booking allows (Mark priority, or Undo priority on a priority row; Reschedule; Undo check-in; Cancel booking, last, in rose). A priority booking's primary is Undo Priority. Session cards' ⋮ (29d) starts with Session settings (Change a Day, 22, on that session). |
 | **Menu (⋮)** | 29 session cards (29d): a muted vertical ⋮ (32pt, `HIT_SLOP`, tonal circle while open) beside the badge, only when the session can still change; the card itself opens 30. The menu is a white card (16 radius, `shadow-card`, no border) from the ⋮, 44pt rows with a `strong` icon and body text; a destructive item sits last, after a divider, in `rose-ink` with its icon. Only items that apply: upcoming → Change time, Change token limit, Cancel this date; live/paused → Change end time, Change token limit; cancelled and not over → Restore session. Each opens 22 on that option. Enters at 0.95 scale + fade, 160ms; exits 120ms. |
-| **Confirm sheet** | The standard double confirmation for consequential actions (user, 15 Nov 2026; `05 Design System/components/ConfirmSheet`). Bottom sheet: question title naming the result, optional butter warning, a `tint-2` summary card (one row per change, with the resulting status badge), then the action (`primary`, or `rose` when it ends, cancels or can't be undone) and a `tonal` way out. Enters 200ms ease-out, exits 150ms; the action ignores taps while it enters. Used whenever a visit is finished, for every role (user, 15 Nov): Checkout (Today, board), Done (My Queue) and Call Next with someone with the doctor (08d, 08e); calling with nobody to finish goes straight through. Only the doctor sees the note line and the no-note warning. Not for easily undone all-day actions (Check In, Pause). |
+| **Checkout sheet (plan 23)** | Every way a visit ends is **Checkout** and opens this sheet (17, 17b): a native form sheet over the queue (0.92 detent, grabber; swipe down cancels). Title "Checkout token 3?"; NOW row; the doctor's note (the session's doctor edits it, carried over from Now seeing, with the butter "No note for …" warning when empty; others read it on `selected-fill`); the fee Due card; Book follow-up with date and session; in call next mode (Call Next with someone with the doctor) the subtitle "Then token 4 is called" and a Next row; then the primary ("Checkout", "Checkout and Book Follow-up", "Checkout · Call 4") and a tonal "Not yet". The action ignores taps for 250ms. Calling with nobody to finish goes straight through. |
+| **Confirm sheet** | The standard double confirmation for consequential actions (user, 15 Nov 2026; `05 Design System/components/ConfirmSheet`). Bottom sheet: question title naming the result, optional butter warning, a `tint-2` summary card (one row per change, with the resulting status badge), then the action (`primary`, or `rose` when it ends, cancels or can't be undone) and a `tonal` way out. Enters 200ms ease-out, exits 150ms; the action ignores taps while it enters. Not for finishing a visit (that's the Checkout sheet) or for easily undone all-day actions (Check In, Pause). |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
 | **Contact us footer** | At the very bottom of every auth and onboarding screen. |
 
@@ -297,7 +298,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 10b, 10c | Booking detail: checked in, done (actions by status) | Today, Bookings, Patients |
 | 12e | Reschedule confirm sheet | Bookings |
 | 08b, 08c | My Queue: before Start, no sessions left today | Doctor |
-| 08d, 08e | Call Next confirm sheet: with a note, without a note | Doctor, Today, board |
+| 08d, 08e | Retired (plan 23): finishing is the Checkout sheet (17, 17b) | |
 | 06b, 06c | Today for an owner or admin who is also a doctor: Today \| My queue switch | Owner / Admin |
 | 07c | Session Board: a Not here row with Return | Staff / Owner |
 | 09 | Public Display (TV) | Display |
@@ -309,7 +310,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 15b | Cancel Booking, reason chosen | Today |
 | 16 | Mark Priority | Today |
 | 16b | Mark Priority, reason chosen | Today |
-| 17 | Checkout + follow-up | Today |
+| 17 | Checkout sheet (staff; follow-up on) | Today, board |
+| 17b | Checkout sheet from Call Next (doctor; editable note, Next row) | My queue, board |
 | 18 | End Session | My queue |
 | 19, 19b, 19c, 19d | Patient: view, new, edit, possible duplicate | Patients |
 | 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
