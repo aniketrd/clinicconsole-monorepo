@@ -157,9 +157,10 @@ select tests.new_session('r2', 'd1', 1);
 select tests.patient('rp', 'Rekha Shah', '9811115555');
 select tests.book('ra', 'r1', 'rp');
 select tests.check_in('ra');
-select is(tests.as_key('staff', format('select public.reschedule_appointment(%L, %L, gen_random_uuid())', tests.id('ra'), tests.id('r2'))), 'status_changed', 'reschedule from checked_in is refused');
-select tests.do_as('staff', 'undo_check_in', 'ra');
+-- Plan 22: a checked-in booking can be rescheduled; it leaves today's queue.
 select tests.put('ra2', tests.as_key('staff', format('select (public.reschedule_appointment(%L, %L, gen_random_uuid())).id', tests.id('ra'), tests.id('r2')))::uuid);
+select is(tests.status('ra2'), 'booked', 'a checked-in booking can be rescheduled; the new one is booked');
+select is((select count(*)::int from public.appointments where session_id = tests.id('r1') and status = 'checked_in'), 0, 'and the patient leaves today''s queue');
 select is(tests.status('ra'), 'rescheduled', 'the old booking is rescheduled');
 select is((select rescheduled_to_id from public.appointments where id = tests.id('ra')), tests.id('ra2'), 'and linked to the new one');
 
