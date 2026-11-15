@@ -70,6 +70,7 @@ select is(tests.do_as('doctor2', 'mark_done', 'q1'), 'not_allowed', 'another doc
 select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('q'))), 'not_allowed', 'another doctor can''t call');
 
 -- Late with gap 2: token 3's turn is passed once token 4 has been called.
+select tests.close_session('q');
 select tests.new_session('ex', 'd1');
 select tests.many('ex', 8, 'ex');
 select tests.check_in('ex' || n) from generate_series(1, 2) n;
@@ -107,6 +108,7 @@ select is((select queue_key is null and not is_late and priority_at is null from
 select is(tests.do_as('staff', 'check_in', 'ex8'), 'status_changed', 'stale phones get status_changed');
 
 -- Gap of 0 and doctor override
+select tests.close_session('ot');
 select tests.new_session('g0', 'd2');
 select tests.as_key('owner', format($$select public.doctor_update(%L, '{"late_arrival_gap": 0}')$$, tests.id('d2')));
 select tests.many('g', 4, 'g0');
@@ -116,6 +118,7 @@ select is(tests.check_in('g1'), 'checked_in', 'gap 0 arrival');
 select is(tests.queue('g0'), '1,3,4', 'gap 0 means next');
 
 -- Pause
+select tests.close_session('g0');
 select tests.new_session('pa', 'd2');
 select tests.as_key('staff', format('select public.session_start(%L)', tests.id('pa')));
 select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
@@ -126,7 +129,26 @@ select ok((select paused_at is null from public.sessions where id = tests.id('pa
 select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
 select ok((select paused_at between now() - interval '1 minute' and now() from public.sessions where id = tests.id('pa')), 'pause records paused_at');
 
+-- Plan 25: a doctor runs one session at a time; no pause with a patient inside.
+select tests.new_session('busy', 'd2');
+select is(tests.as_key('doctor2', format('select public.session_start(%L)', tests.id('busy'))), 'doctor_busy', 'a paused session keeps the doctor busy');
+select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('busy'))), 'doctor_busy', 'call next can''t start it either');
+select is((select status::text from public.sessions where id = tests.id('busy')), 'scheduled', 'and it stays scheduled');
+select tests.close_session('pa');
+select tests.new_session('pc', 'd2');
+select tests.many('pc', 2, 'pc', 'owner');
+select tests.check_in('pc1');
+select tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('pc')));
+select is(tests.as_key('doctor2', format('select public.session_start(%L)', tests.id('busy'))), 'doctor_busy', 'a live session keeps the doctor busy');
+select is(tests.as_key('doctor2', format('select public.session_pause(%L)', tests.id('pc'))), 'consultation_active', 'no pause with a patient inside');
+select tests.do_as('doctor2', 'mark_done', 'pc1');
+select is(tests.as_key('doctor2', format('select (public.session_pause(%L)).status', tests.id('pc'))), 'paused', 'after checkout the session pauses');
+select tests.close_session('pc');
+select is(tests.as_key('doctor2', format('select (public.session_start(%L)).status', tests.id('busy'))), 'live', 'once the other session ends, the next one starts');
+select tests.close_session('busy');
+
 -- Plan 18: owners and admins run the queue; Call Next can finish the current visit.
+select tests.close_session('ex');
 select tests.new_session('oq', 'd1');
 select tests.many('oq', 3, 'oq', 'owner');
 select tests.check_in('oq' || n) from generate_series(1, 3) n;
