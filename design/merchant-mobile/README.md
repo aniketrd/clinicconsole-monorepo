@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 61 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary) |
+| **Status** | 68 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary); 26 and 27 redesigned, 26b, 26c, 26d, 27b, 27c, 27d, 27e added 16 Nov 2026 (plan 26) |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -152,8 +152,15 @@ ArogyaSetu React Mobile App - Design/
 | 25 | Staff Member: active | Staff |
 | 25b | Staff Member: pending invite | Staff |
 | 25c | Staff Member: doctor (Profile and schedule row) | Staff |
-| 26 | Account (My doctor profile row for doctors; placeholder in the app until built) | avatar |
-| 27 | Hospital Settings | Account |
+| 26 | Account for owners and admins (16 Nov, plan 26; opens above the tabs, so no tab bar on 26–27e). Sections in one order for every role: My profile (card with email, mobile and role badges; the whole card opens Edit Profile, 26b), App preferences (Language and Appearance for this phone, the same segmented control; Appearance is Light \| Dark, Dark arrives with the dark theme), Clinical role (I am also a doctor here, My doctor profile), Hospital (Hospital Settings), Security and login (Change Password → 26c); Sign Out. Staff and doctors: 26d | avatar |
+| 26d | Account for staff and doctors, same order: My profile, App preferences, Clinical role (doctors: My doctor profile), Hospital (Hospital Details → 27e, read-only), Security and login | avatar |
+| 26b | Edit Profile: name; email locked ("Email changes come in a later update."); mobile number | Account |
+| 26c | Change Password: current, new ("At least 8 characters, with 1 number."), confirm | Account |
+| 27 | Hospital Settings (16 Nov, plan 26, owners and admins): Hospital profile (summary card with address, phone and registration numbers, opens 27b; Hospital ID with Copy, "Staff use it with their invite code to join."), Booking rules, Save; Close hospital for owners (a request). No hospital languages until the display plan uses them. No logo or certificate upload for now | Account |
+| 27b | Edit Hospital: name, type, address, city, PIN, phone; time zone locked; HFR ID and Clinical Establishment reg. no. (optional) | Hospital Settings |
+| 27c | Request closure (ConfirmSheet): a developer reviews every closure; type the hospital's name; Request Closure | Hospital Settings |
+| 27d | Hospital Settings with a closure requested: who asked and when, Withdraw Request | Hospital Settings |
+| 27e | Hospital Details, read-only for staff and doctors: Hospital profile (summary and Hospital ID with Copy), booking rules as values; "Owners and admins can change these." | Account |
 
 **Tabs by role:**
 - Owner / Admin: Today, Bookings, Staff, Patients

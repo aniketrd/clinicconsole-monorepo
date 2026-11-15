@@ -8,6 +8,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Svg } from 'react-native-svg';
 
+import { Crown, IdCard, Monitor, ShieldCheck, Stethoscope, type LucideIcon } from '@/components/icons';
+
 const SCOPE = 'BADGE';
 
 // Status colours mean one thing each: mint done/live, butter waiting,
@@ -172,8 +174,29 @@ const BadgeIcon = React.forwardRef<
   );
 });
 
+// Role badges (DESIGN.md "Role badges", plan 26): every role in its colour with its
+// icon, the same pairs as the role tiles. Labels come from the caller (translated).
+type Role = 'owner' | 'admin' | 'doctor' | 'staff' | 'display';
+const ROLE_BADGE: Record<Role, { variant: 'peach' | 'lilac' | 'sky' | 'mint' | 'neutral'; icon: LucideIcon }> = {
+  owner: { variant: 'peach', icon: Crown },
+  admin: { variant: 'lilac', icon: ShieldCheck },
+  doctor: { variant: 'sky', icon: Stethoscope },
+  staff: { variant: 'mint', icon: IdCard },
+  display: { variant: 'neutral', icon: Monitor },
+};
+
+function RoleBadge({ role, label }: { role: Role; label: string }) {
+  const { variant, icon } = ROLE_BADGE[role];
+  return (
+    <Badge variant={variant}>
+      <BadgeIcon as={icon} />
+      <BadgeText>{label}</BadgeText>
+    </Badge>
+  );
+}
+
 Badge.displayName = 'Badge';
 BadgeText.displayName = 'BadgeText';
 BadgeIcon.displayName = 'BadgeIcon';
 
-export { Badge, BadgeIcon, BadgeText };
+export { Badge, BadgeIcon, BadgeText, RoleBadge, type Role };

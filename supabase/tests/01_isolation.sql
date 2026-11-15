@@ -112,9 +112,18 @@ select is(tests.as_key('owner', format('select public.check_in(%L)', tests.id('a
 select is(tests.as_key('owner', format($$select public.hospital_update(%L, '{"city":"Thane"}')$$, tests.id('a'))), 'hospital_suspended', 'suspended: settings are refused');
 update public.hospitals set status = 'active' where id = tests.id('a');
 
-select is(tests.as_key('owner', format($$select public.hospital_close(%L, 'Wrong')$$, tests.id('a'))), 'name_mismatch', 'closing needs the hospital name');
-select is(tests.as_key('admin', format($$select public.hospital_close(%L, 'Asha Clinic')$$, tests.id('a'))), 'not_allowed', 'only owners close a hospital');
-select is(tests.as_key('owner', format($$select (public.hospital_close(%L, 'Asha Clinic')).status$$, tests.id('a'))), 'closed', 'an owner closes a hospital');
+-- Plan 26: closing is a request an owner makes; a developer closes the hospital.
+select is(tests.as_key('owner', format($$select public.hospital_request_close(%L, 'Wrong')$$, tests.id('a'))), 'name_mismatch', 'a closure request needs the hospital name');
+select is(tests.as_key('admin', format($$select public.hospital_request_close(%L, 'Asha Clinic')$$, tests.id('a'))), 'not_allowed', 'only owners request a closure');
+select is(tests.as_key('owner', format($$select (public.hospital_request_close(%L, 'Asha Clinic')).status$$, tests.id('a'))), 'active', 'a request leaves the hospital open');
+select ok((select close_requested_at is not null and close_requested_by = tests.id('owner') from public.hospitals where id = tests.id('a')), 'the request records who and when');
+select is(tests.as_key('owner', format('select (public.hospital_withdraw_close(%L)).close_requested_at', tests.id('a'))), '(null)', 'an owner withdraws the request');
+select throws_ok(format('select private.dev_close_hospital(%L)', tests.id('a')), 'P0001', 'no_close_request', 'a developer can only close a requested hospital');
+select ok(not has_function_privilege('authenticated', 'private.dev_close_hospital(uuid)', 'execute'), 'app users can''t run the developer close');
+select ok(not exists (select 1 from pg_proc where proname = 'hospital_close' and pronamespace = 'public'::regnamespace), 'the old direct close is gone');
+select tests.as_key('owner', format($$select public.hospital_request_close(%L, 'Asha Clinic')$$, tests.id('a')));
+select is((private.dev_close_hospital(tests.id('a'))).status::text, 'closed', 'a developer closes a requested hospital');
+select is((select closed_by from public.hospitals where id = tests.id('a')), tests.id('owner'), 'closed_by is the owner who asked');
 select is(tests.as_key('owner', 'select count(*) from public.hospitals'), '0', 'closed: members lose the hospital');
 select is(tests.as_key('owner', 'select count(*) from public.patients'), '0', 'closed: members lose patients');
 select is(tests.as_key('owner', format('select public.check_in(%L)', tests.id('ap'))), 'hospital_closed', 'closed: changes are refused');

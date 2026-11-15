@@ -190,7 +190,21 @@ insert into private.rate_limits select tests.id('busy'), 'create_hospital', priv
 select is(tests.as_key('busy', $$select public.create_hospital('Clinic', 'Pune', '9876543210', false, gen_random_uuid())$$), 'rate_limited', 'a 4th hospital in a day is rate limited');
 
 -- Own record and suspended-free basics
-select is(tests.as_key('staff', format($$select (public.member_update_self(%L, 'Asha S')).full_name$$, tests.id('a'))), 'Asha S', 'members edit their own name');
+select is(tests.as_key('staff', format($$select (public.member_update_self(%L, '{"full_name": "Asha S"}')).full_name$$, tests.id('a'))), 'Asha S', 'members edit their own name');
+-- Plan 26: an optional mobile; a rename also renames the doctor record.
+select is(tests.as_key('staff', format($$select (public.member_update_self(%L, '{"phone": "+91 98220 44109"}')).phone$$, tests.id('a'))), '9822044109', 'members save their mobile');
+select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{"phone": "12345"}')$$, tests.id('a'))), 'invalid_phone', 'a bad mobile is refused');
+select is(tests.as_key('staff', format($$select coalesce((public.member_update_self(%L, '{"phone": ""}')).phone, 'none')$$, tests.id('a'))), 'none', 'blank clears the mobile');
+select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{"role": "owner"}')$$, tests.id('a'))), 'unknown_field:role', 'only name and mobile can change');
+select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{"full_name": ""}')$$, tests.id('a'))), 'required:full_name', 'the name stays required');
+select tests.as_key('doctor2', format($$select public.member_update_self(%L, '{"full_name": "Dr Renamed"}')$$, tests.id('a')));
+select is((select d.full_name from public.doctors d join public.hospital_members m on m.id = d.member_id where m.user_id = tests.id('doctor2') and m.hospital_id = tests.id('a')), 'Dr Renamed', 'a rename renames the doctor record');
+-- Plan 26: registration numbers on the hospital.
+select is(tests.as_key('admin', format($$select (public.hospital_update(%L, '{"hfr_id": " IN2710000123 ", "cea_reg_no": "CEA/2021/8849"}')).hfr_id$$, tests.id('a'))), 'IN2710000123', 'owners (admin is an owner by now) save the HFR ID');
+select is((select cea_reg_no from public.hospitals where id = tests.id('a')), 'CEA/2021/8849', 'and the Clinical Establishment number');
+select is(tests.as_key('admin', format($$select public.hospital_update(%L, json_build_object('hfr_id', repeat('x', 41))::jsonb)$$, tests.id('a'))), 'too_long:hfr_id', 'the HFR ID is length-checked');
+select is(tests.as_key('admin', format($$select coalesce((public.hospital_update(%L, '{"hfr_id": ""}')).hfr_id, 'none')$$, tests.id('a'))), 'none', 'blank clears the HFR ID');
+select is(tests.as_key('staff', format($$select public.hospital_update(%L, '{"hfr_id": "X"}')$$, tests.id('a'))), 'not_allowed', 'staff can''t change hospital details');
 select is(tests.as_key('staff', format('select public.member_touch(%L)', tests.id('a'))), '', 'member_touch runs');
 select ok((select last_seen_at is not null from public.hospital_members where id = tests.id('m_staff')), 'last_seen_at recorded');
 -- Own memberships

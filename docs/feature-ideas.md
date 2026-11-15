@@ -44,3 +44,5 @@
 - Refuse overlapping times for Change Time and weekly edits too (plan 12 checks overlaps only when adding or restoring a session)
 - Offer to move patients back into a restored session (plan 12 reopens it empty)
 - Known allergies on patients: field on New/Edit Patient, allergy badge on Patient and wherever the patient is shown (column `patients.allergies` already exists; left out of plan 15)
+- Hospital languages (the stored `hospitals.languages`): which languages the waiting-room display cycles through, token slips and messages use, and maybe the patient preferred-language choices. Removed from Hospital Settings in plan 26 because nothing reads it yet
+- Make every screen use the eyebrow section headings and role badges with icons (DESIGN.md, plan 26)

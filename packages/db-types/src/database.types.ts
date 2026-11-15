@@ -397,6 +397,7 @@ export type Database = {
           hospital_id: string
           id: string
           last_seen_at: string | null
+          phone: string | null
           role: Database["public"]["Enums"]["member_role"]
           status: Database["public"]["Enums"]["member_status"]
           updated_at: string
@@ -409,6 +410,7 @@ export type Database = {
           hospital_id: string
           id?: string
           last_seen_at?: string | null
+          phone?: string | null
           role: Database["public"]["Enums"]["member_role"]
           status?: Database["public"]["Enums"]["member_status"]
           updated_at?: string
@@ -421,6 +423,7 @@ export type Database = {
           hospital_id?: string
           id?: string
           last_seen_at?: string | null
+          phone?: string | null
           role?: Database["public"]["Enums"]["member_role"]
           status?: Database["public"]["Enums"]["member_status"]
           updated_at?: string
@@ -440,13 +443,17 @@ export type Database = {
         Row: {
           address_line: string | null
           booking_window_days: number
+          cea_reg_no: string | null
           city: string
           client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
           created_at: string
           created_by: string
+          hfr_id: string | null
           id: string
           languages: string[]
           late_arrival_gap: number
@@ -466,13 +473,17 @@ export type Database = {
         Insert: {
           address_line?: string | null
           booking_window_days?: number
+          cea_reg_no?: string | null
           city: string
           client_request_id: string
+          close_requested_at?: string | null
+          close_requested_by?: string | null
           closed_at?: string | null
           closed_by?: string | null
           code: string
           created_at?: string
           created_by: string
+          hfr_id?: string | null
           id?: string
           languages?: string[]
           late_arrival_gap?: number
@@ -492,13 +503,17 @@ export type Database = {
         Update: {
           address_line?: string | null
           booking_window_days?: number
+          cea_reg_no?: string | null
           city?: string
           client_request_id?: string
+          close_requested_at?: string | null
+          close_requested_by?: string | null
           closed_at?: string | null
           closed_by?: string | null
           code?: string
           created_at?: string
           created_by?: string
+          hfr_id?: string | null
           id?: string
           languages?: string[]
           late_arrival_gap?: number
@@ -1152,13 +1167,17 @@ export type Database = {
         Returns: {
           address_line: string | null
           booking_window_days: number
+          cea_reg_no: string | null
           city: string
           client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
           created_at: string
           created_by: string
+          hfr_id: string | null
           id: string
           languages: string[]
           late_arrival_gap: number
@@ -1254,18 +1273,22 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      hospital_close: {
+      hospital_request_close: {
         Args: { p_confirm_name: string; p_hospital: string }
         Returns: {
           address_line: string | null
           booking_window_days: number
+          cea_reg_no: string | null
           city: string
           client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
           created_at: string
           created_by: string
+          hfr_id: string | null
           id: string
           languages: string[]
           late_arrival_gap: number
@@ -1294,13 +1317,56 @@ export type Database = {
         Returns: {
           address_line: string | null
           booking_window_days: number
+          cea_reg_no: string | null
           city: string
           client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
           created_at: string
           created_by: string
+          hfr_id: string | null
+          id: string
+          languages: string[]
+          late_arrival_gap: number
+          logo_path: string | null
+          name: string
+          name_local: Json | null
+          phone: string
+          pin: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["hospital_status"]
+          time_zone: string
+          type: Database["public"]["Enums"]["hospital_type"] | null
+          updated_at: string
+          verification_doc_path: string | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hospitals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hospital_withdraw_close: {
+        Args: { p_hospital: string }
+        Returns: {
+          address_line: string | null
+          booking_window_days: number
+          cea_reg_no: string | null
+          city: string
+          client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
+          closed_at: string | null
+          closed_by: string | null
+          code: string
+          created_at: string
+          created_by: string
+          hfr_id: string | null
           id: string
           languages: string[]
           late_arrival_gap: number
@@ -1575,6 +1641,7 @@ export type Database = {
           hospital_id: string
           id: string
           last_seen_at: string | null
+          phone: string | null
           role: Database["public"]["Enums"]["member_role"]
           status: Database["public"]["Enums"]["member_status"]
           updated_at: string
@@ -1596,6 +1663,7 @@ export type Database = {
           hospital_id: string
           id: string
           last_seen_at: string | null
+          phone: string | null
           role: Database["public"]["Enums"]["member_role"]
           status: Database["public"]["Enums"]["member_status"]
           updated_at: string
@@ -1620,6 +1688,7 @@ export type Database = {
           hospital_id: string
           id: string
           last_seen_at: string | null
+          phone: string | null
           role: Database["public"]["Enums"]["member_role"]
           status: Database["public"]["Enums"]["member_status"]
           updated_at: string
@@ -1634,7 +1703,7 @@ export type Database = {
       }
       member_touch: { Args: { p_hospital: string }; Returns: undefined }
       member_update_self: {
-        Args: { p_full_name: string; p_hospital: string }
+        Args: { p_fields: Json; p_hospital: string }
         Returns: {
           created_at: string
           deactivated_at: string | null
@@ -1642,6 +1711,7 @@ export type Database = {
           hospital_id: string
           id: string
           last_seen_at: string | null
+          phone: string | null
           role: Database["public"]["Enums"]["member_role"]
           status: Database["public"]["Enums"]["member_status"]
           updated_at: string
@@ -2222,13 +2292,17 @@ export type Database = {
         Returns: {
           address_line: string | null
           booking_window_days: number
+          cea_reg_no: string | null
           city: string
           client_request_id: string
+          close_requested_at: string | null
+          close_requested_by: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
           created_at: string
           created_by: string
+          hfr_id: string | null
           id: string
           languages: string[]
           late_arrival_gap: number
