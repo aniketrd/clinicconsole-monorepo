@@ -17,6 +17,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { ChoiceGroup } from "@/components/ui/option-card";
 import { PatientIcon, PriorityTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
@@ -117,9 +118,7 @@ export function MarkPriority({ id }: { id: string }) {
       </Notice>
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("priority.booking")}
-        </Text>
+        <SectionHeading section="booking" title={t("priority.booking")} />
         <Card className="gap-0 px-4 py-3.5">
           <View className="flex-row items-center gap-3">
             <PatientIcon group={patientGroup(data.patient.gender, ageOf(data.patient))} />
@@ -163,6 +162,7 @@ export function MarkPriority({ id }: { id: string }) {
 
       {/* Choose, then lock (16, 16b): nothing starts chosen; Other needs the note, so it focuses it. */}
       <ChoiceGroup
+        section="reason"
         title={t("priority.reason")}
         value={reason}
         onChange={(value) => {
@@ -180,9 +180,7 @@ export function MarkPriority({ id }: { id: string }) {
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between">
-          <Text variant="section" accessibilityRole="header">
-            {t("priority.note")}
-          </Text>
+          <SectionHeading section="note" title={t("priority.note")} />
           <Text variant="caption" className="text-muted-foreground">{`${note.length}/${NOTE_LIMIT}`}</Text>
         </View>
         <Textarea isInvalid={noteMissing}>

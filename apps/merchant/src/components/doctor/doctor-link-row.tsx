@@ -7,6 +7,7 @@ import { specialtyName } from "@/components/doctor/doctor-format";
 import { Icon } from "@/components/ui/icon";
 import { RoleTile } from "@/components/ui/person-icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useDoctor, useDoctorBlocks } from "@/hooks/use-doctor";
 
@@ -25,9 +26,7 @@ export function DoctorLinkRow({ doctorId }: { doctorId: string }) {
 
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {t("doctor.title")}
-      </Text>
+      <SectionHeading section="doctor" title={t("doctor.title")} />
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`${t("doctor.profileAndSchedule")}, ${caption}`}

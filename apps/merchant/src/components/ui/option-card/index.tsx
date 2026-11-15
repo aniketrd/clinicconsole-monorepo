@@ -9,6 +9,7 @@ import { Button, ButtonIcon } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { HospitalTile } from '@/components/ui/person-icon';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { SectionHeading, type SectionKey } from '@/components/ui/section-heading';
 import { Text } from '@/components/ui/text';
 
 type OptionCardProps = {
@@ -135,22 +136,23 @@ function Fold({ children }: { children: React.ReactNode }) {
 }
 
 // The section title, with "🔒 Chosen" once something is chosen (12, 15, 16).
-function ChoiceHeader({ title, chosen }: { title: string; chosen: boolean }) {
+function ChoiceHeader({ title, chosen, section }: { title: string; chosen: boolean; section?: SectionKey }) {
   const { t } = useTranslation();
   return (
-    <View className="min-h-7 flex-row items-center justify-between gap-3">
-      <Text variant="section" accessibilityRole="header">
-        {title}
-      </Text>
-      {chosen ? (
-        <View className="flex-row items-center gap-1">
-          <Icon as={Lock} size="xs" className="text-muted-foreground" />
-          <Text variant="caption" className="text-muted-foreground">
-            {t('booking.chosen')}
-          </Text>
-        </View>
-      ) : null}
-    </View>
+    <SectionHeading
+      title={title}
+      section={section}
+      right={
+        chosen ? (
+          <View className="flex-row items-center gap-1">
+            <Icon as={Lock} size="xs" className="text-muted-foreground" />
+            <Text variant="caption" className="text-muted-foreground">
+              {t('booking.chosen')}
+            </Text>
+          </View>
+        ) : null
+      }
+    />
   );
 }
 
@@ -215,6 +217,7 @@ type Choice<T extends string> = {
 
 type ChoiceGroupProps<T extends string> = {
   title: string;
+  section?: SectionKey;
   choices: Choice<T>[];
   value: T | null;
   onChange: (value: T | null) => void;
@@ -222,11 +225,11 @@ type ChoiceGroupProps<T extends string> = {
 };
 
 // A compact reason list that folds to the chosen row (15, 16). Nothing starts chosen.
-function ChoiceGroup<T extends string>({ title, choices, value, onChange, clearLabel }: ChoiceGroupProps<T>) {
+function ChoiceGroup<T extends string>({ title, section, choices, value, onChange, clearLabel }: ChoiceGroupProps<T>) {
   const chosen = choices.find((choice) => choice.value === value);
   return (
     <Animated.View layout={FOLD.layout} className="gap-2">
-      <ChoiceHeader title={title} chosen={Boolean(chosen)} />
+      <ChoiceHeader title={title} section={section} chosen={Boolean(chosen)} />
       {chosen ? (
         <ChosenCard
           key={chosen.value}

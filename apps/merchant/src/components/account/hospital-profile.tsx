@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
-import { BadgeCheck, ChevronRight, Clock, Copy, Hospital, IdCard } from "@/components/icons";
+import { BadgeCheck, ChevronRight, Clock, Copy, IdCard } from "@/components/icons";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
@@ -70,7 +70,7 @@ export function HospitalProfileSection({ hospital, editable }: { hospital: Hospi
 
   return (
     <View className="gap-2">
-      <SectionHeading icon={Hospital} title={t("hospitalSettings.profile")} />
+      <SectionHeading section="hospitalProfile" title={t("hospitalSettings.profile")} />
       {editable ? (
         <PressableScale
           pressedScale={0.98}

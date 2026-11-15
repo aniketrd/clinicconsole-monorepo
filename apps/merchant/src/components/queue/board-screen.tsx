@@ -33,6 +33,7 @@ import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { checkIn, clearPriority, undoCheckIn } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
@@ -345,13 +346,16 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
           );
         case "heading":
           return (
-            <View className="flex-row items-center justify-between pb-2 pt-2">
-              <Text variant="label">
-                {mode === "history" ? t("board.visits") : mode === "upcoming" ? t("board.bookings") : t("session.nextInLine")}
-              </Text>
-              <Text variant="caption" className="text-muted-foreground">
-                {live ? t("board.inOrder") : t("board.byToken")}
-              </Text>
+            <View className="pb-2 pt-2">
+              <SectionHeading
+                section={mode === "history" ? "visits" : mode === "upcoming" ? "bookings" : "nextInLine"}
+                title={mode === "history" ? t("board.visits") : mode === "upcoming" ? t("board.bookings") : t("session.nextInLine")}
+                right={
+                  <Text variant="caption" className="text-muted-foreground">
+                    {live ? t("board.inOrder") : t("board.byToken")}
+                  </Text>
+                }
+              />
             </View>
           );
         case "row":
@@ -387,15 +391,20 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
               accessibilityState={{ expanded: doneOpen }}
               onPress={() => setDoneOpen((open) => !open)}
               hitSlop={HIT_SLOP}
-              className="flex-row items-center justify-between pb-2 pt-4"
+              className="pb-2 pt-4"
             >
-              <Text variant="label">{t("board.doneToday")}</Text>
-              <View className="flex-row items-center gap-1.5">
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("board.doneCount", { count: item.count })}
-                </Text>
-                <Icon as={ChevronDown} size="sm" className={doneOpen ? "rotate-180 text-strong" : "text-muted-foreground"} />
-              </View>
+              <SectionHeading
+                section="doneToday"
+                title={t("board.doneToday")}
+                right={
+                  <View className="flex-row items-center gap-1.5">
+                    <Text variant="caption" className="text-muted-foreground">
+                      {t("board.doneCount", { count: item.count })}
+                    </Text>
+                    <Icon as={ChevronDown} size="sm" className={doneOpen ? "rotate-180 text-strong" : "text-muted-foreground"} />
+                  </View>
+                }
+              />
             </PressableScale>
           );
         case "doneRow":

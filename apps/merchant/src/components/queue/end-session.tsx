@@ -16,6 +16,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { OptionCard } from "@/components/ui/option-card";
 import { ActionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalTime } from "@/hooks/use-doctor";
@@ -127,9 +128,7 @@ export function EndSession({ sessionId, doneHref }: EndSessionProps) {
       ) : null}
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("endSession.session")}
-        </Text>
+        <SectionHeading section="session" title={t("endSession.session")} />
         <Card className="gap-3.5 p-4">
           <View className="flex-row items-start gap-3">
             <SpecialtyTile specialty={session.doctor.specialty_code ?? ""} />
@@ -163,18 +162,14 @@ export function EndSession({ sessionId, doneHref }: EndSessionProps) {
       {waiting > 0 ? (
         <>
           <View className="gap-2">
-            <Text variant="section" accessibilityRole="header">
-              {t("endSession.waitingPatients")}
-            </Text>
+            <SectionHeading section="waitingPatients" title={t("endSession.waitingPatients")} />
             {waitingRows.map((row) => (
               <QueueEntry key={row.id} row={row} readOnly busy={null} onOpen={noop} onCheckIn={noop} />
             ))}
           </View>
 
           <View className="gap-2" accessibilityRole="radiogroup">
-            <Text variant="section" accessibilityRole="header">
-              {t("endSession.moveWaiting")}
-            </Text>
+            <SectionHeading section="movePatients" title={t("endSession.moveWaiting")} />
             {target ? (
               <OptionCard
                 title={t("endSession.moveTo", { part: part(target) })}

@@ -149,6 +149,7 @@ export default function RegisterDone() {
           </Card>
 
           <InfoList
+            section="owner"
             title={t("register.owner")}
             rows={[
               ...(ownerName ? [{ key: "name", icon: UserRound, text: ownerName }] : []),
@@ -157,6 +158,7 @@ export default function RegisterDone() {
           />
 
           <InfoList
+            section="hospital"
             title={t("register.hospital")}
             rows={[
               { key: "name", icon: Hospital, text: data.name },
@@ -172,6 +174,7 @@ export default function RegisterDone() {
       {team.length > 0 ? (
         <>
           <InfoList
+            section="team"
             title={t("register.team")}
             rows={team.map((invite) => {
               const look = ROLE_LOOK[invite.role as keyof typeof ROLE_LOOK] ?? ROLE_LOOK.staff;

@@ -8,6 +8,7 @@ import { Badge, BadgeText } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { PartTag, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { summarise, type BoardSession } from "@/hooks/use-today";
 import { formatToken } from "@/lib/format-token";
@@ -21,9 +22,7 @@ export function WalkInSession({ session, loading }: { session: BoardSession | un
   return (
     <View className="gap-2">
       <View className="min-h-7 flex-row items-center justify-between gap-3">
-        <Text variant="section" accessibilityRole="header">
-          {t("walkIn.session")}
-        </Text>
+        <SectionHeading section="session" title={t("walkIn.session")} />
         <View className="flex-row items-center gap-1">
           <Icon as={Lock} size="xs" className="text-muted-foreground" />
           <Text variant="caption" className="text-muted-foreground">

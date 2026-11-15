@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Crown } from "@/components/icons";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import { RoleBadge } from "@/components/ui/badge";
 import { RoleTile, type StaffRole } from "@/components/ui/person-icon";
 
 // The parts of a member or invite that decide its tile and badges (23, 25).
@@ -25,29 +24,16 @@ export function StaffTile({ person, size }: { person: StaffLook; size: "row" | "
   return <RoleTile role={role} size={size} />;
 }
 
-// Doctor (sky), then the role (Staff mint, Admin lilac, Display neutral),
-// then Owner (peach with a crown). Extra badges, like Invited, come after.
+// Doctor, then the role (Staff, Admin, Display), then Owner, each with its role icon
+// (DESIGN.md "Role badges"). Extra badges, like Invited, come after.
 export function StaffBadges({ person, children }: { person: StaffLook; children?: React.ReactNode }) {
   const { t } = useTranslation();
   const roleBadge = BADGES[person.role as keyof typeof BADGES];
   return (
     <View className="flex-row flex-wrap gap-1.5">
-      {isDoctor(person) ? (
-        <Badge variant="sky">
-          <BadgeText>{t("enums.member_role.doctor")}</BadgeText>
-        </Badge>
-      ) : null}
-      {roleBadge ? (
-        <Badge variant={roleBadge}>
-          <BadgeText>{t(`enums.member_role.${person.role}`)}</BadgeText>
-        </Badge>
-      ) : null}
-      {person.role === "owner" ? (
-        <Badge variant="peach">
-          <BadgeIcon as={Crown} />
-          <BadgeText>{t("enums.member_role.owner")}</BadgeText>
-        </Badge>
-      ) : null}
+      {isDoctor(person) ? <RoleBadge role="doctor" label={t("enums.member_role.doctor")} /> : null}
+      {roleBadge ? <RoleBadge role={person.role as "staff" | "admin" | "display"} label={t(`enums.member_role.${person.role}`)} /> : null}
+      {person.role === "owner" ? <RoleBadge role="owner" label={t("enums.member_role.owner")} /> : null}
       {children}
     </View>
   );

@@ -16,7 +16,6 @@ import {
   Megaphone,
   Pencil,
   Phone,
-  Shield,
   TriangleAlert,
   UserPlus,
   UserRound,
@@ -31,7 +30,7 @@ import { BottomDock, Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionHeading, SheetTitle } from "@/components/ui/section-heading";
 import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/components/ui/checkbox";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { ContactFooter } from "@/components/ui/contact-footer";
@@ -676,7 +675,8 @@ export default function DesignSystemGallery() {
           </Section>
 
           <Section title="Section headings and role badges (plan 26)">
-            <SectionHeading icon={Shield} title={t("account.security")} />
+            <SectionHeading section="nextInLine" title={t("session.nextInLine")} right={<Text variant="caption" className="text-muted-foreground">{t("board.inOrder")}</Text>} />
+            <SheetTitle sheet="checkout" title={t("checkout.sheetTitle", { token: "3" })} />
             <View className="flex-row flex-wrap gap-1.5">
               {(["owner", "admin", "doctor", "staff", "display"] as const).map((role) => (
                 <RoleBadge key={role} role={role} label={t(`enums.member_role.${role}`)} />

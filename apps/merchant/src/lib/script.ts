@@ -11,6 +11,7 @@ export type TypeVariant =
   | "inner-title"
   | "section"
   | "section-eyebrow"
+  | "sheet-title"
   | "button"
   | "button-sm"
   | "row-title"
@@ -39,6 +40,7 @@ const TYPE_CLASSES: Record<TypeVariant, Record<Script, string>> = {
   "inner-title": { latin: "type-inner-title", devanagari: "type-inner-title-deva" },
   section: { latin: "type-section", devanagari: "type-section-deva" },
   "section-eyebrow": { latin: "type-section-eyebrow", devanagari: "type-section-eyebrow-deva" },
+  "sheet-title": { latin: "type-sheet-title", devanagari: "type-sheet-title-deva" },
   button: { latin: "type-button", devanagari: "type-button-deva" },
   "button-sm": { latin: "type-button-sm", devanagari: "type-button-sm-deva" },
   "row-title": { latin: "type-row-title", devanagari: "type-row-title-deva" },

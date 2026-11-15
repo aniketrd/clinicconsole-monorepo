@@ -41,6 +41,7 @@ import { ChoiceHeader, ChosenCard, Fold, OptionCard } from "@/components/ui/opti
 import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading, type SectionKey } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
@@ -297,7 +298,7 @@ export function BookingForm({
               </Text>
             </View>
           </View>
-          <Section title={t("booking.currentBooking")}>
+          <Section section="booking" title={t("booking.currentBooking")}>
             <Card className="gap-0 px-4 py-3.5">
               <View className="flex-row items-center gap-3">
                 <PatientIcon group={patientGroup(booking.patient.gender, ageOf(booking.patient))} />
@@ -328,7 +329,7 @@ export function BookingForm({
         </>
       ) : (
         <View className="gap-2">
-          <ChoiceHeader title={t("booking.patient")} chosen={Boolean(chosen.data)} />
+          <ChoiceHeader section="patient" title={t("booking.patient")} chosen={Boolean(chosen.data)} />
           {patientChoice && chosen.data ? (
             <>
               <ChosenCard
@@ -445,7 +446,7 @@ export function BookingForm({
 
       {walkInSessionId ? null : (
         <View className="gap-2">
-          <ChoiceHeader title={t("booking.doctor")} chosen={Boolean(doctor)} />
+          <ChoiceHeader section="doctor" title={t("booking.doctor")} chosen={Boolean(doctor)} />
           {doctor ? (
             <ChosenCard
               key={doctor.id}
@@ -504,9 +505,7 @@ export function BookingForm({
         <>
           <View className="gap-2">
             <View className="flex-row items-center justify-between gap-3">
-              <Text variant="section" accessibilityRole="header">
-                {t("booking.date")}
-              </Text>
+              <SectionHeading section="date" title={t("booking.date")} />
               <DateTimePicker
                 mode="date"
                 value={dayDate(day)}
@@ -535,7 +534,7 @@ export function BookingForm({
             />
           </View>
 
-          <Section title={t("booking.session")}>
+          <Section section="session" title={t("booking.session")}>
             {sessions.isPending ? (
               <Skeleton className="h-[96px] rounded-[18px]" />
             ) : open.length === 0 ? (
@@ -597,6 +596,7 @@ export function BookingForm({
             name: booking.patient.full_name.split(/\s+/)[0],
             day: dayLabel(t, chosenSession.session_date, today, i18n.language),
           })}
+          sheet="move"
           rows={[
             {
               leading: <TokenStub value={booking.token} notchClassName="bg-tint-2" />,
@@ -654,12 +654,10 @@ function OpeningLine({ text, days }: { text: string | null; days: number }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, section, children }: { title: string; section: SectionKey; children: React.ReactNode }) {
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {title}
-      </Text>
+      <SectionHeading section={section} title={title} />
       {children}
     </View>
   );

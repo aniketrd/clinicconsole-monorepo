@@ -30,7 +30,7 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import { SheetTitle } from '@/components/ui/section-heading';
 
 const SCOPE = 'DATE_TIME_PICKER';
 
@@ -423,9 +423,7 @@ function IOSDateTimePicker({
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
         <View className="w-full gap-3 pb-4">
-          <Text variant="section" accessibilityRole="header">
-            {title}
-          </Text>
+          <SheetTitle title={title} sheet={mode === 'time' ? 'time' : 'date'} />
           <View className="items-center">{picker}</View>
           <Button
             variant="primary"

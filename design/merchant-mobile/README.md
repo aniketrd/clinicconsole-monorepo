@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 68 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary); 26 and 27 redesigned, 26b, 26c, 26d, 27b, 27c, 27d, 27e added 16 Nov 2026 (plan 26) |
+| **Status** | 68 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary); 26 and 27 redesigned, 26b, 26c, 26d, 27b, 27c, 27d, 27e added 16 Nov 2026 (plan 26); 61 screens moved to eyebrow section and sheet titles with role badge icons 16 Nov 2026 (plan 27) |
 | **Languages** | English, हिंदी, मराठी |
 
 ---

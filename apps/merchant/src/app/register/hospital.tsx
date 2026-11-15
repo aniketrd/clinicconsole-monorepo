@@ -32,6 +32,7 @@ import { HospitalOption } from "@/components/ui/option-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Steps } from "@/components/ui/steps";
 import { SwitchRow } from "@/components/ui/switch";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember, type Membership } from "@/hooks/use-current-member";
 import { signOutAndClear } from "@/lib/clear-local-data";
@@ -188,6 +189,7 @@ export default function RegisterHospital() {
       />
 
       <InfoList
+        section="owner"
         title={t("register.owner")}
         completed
         rows={[
@@ -207,9 +209,7 @@ export default function RegisterHospital() {
         ) : (
           <>
             <View className="gap-2" accessibilityRole="radiogroup">
-              <Text variant="section" accessibilityRole="header">
-                {t("register.registeredHospitals")}
-              </Text>
+              <SectionHeading section="hospital" title={t("register.registeredHospitals")} />
               {existing.map((membership) => (
                 <HospitalOption
                   key={membership.member_id}
@@ -249,9 +249,7 @@ export default function RegisterHospital() {
       {header}
 
       <View className="gap-3.5">
-        <Text variant="section" accessibilityRole="header">
-          {t("register.hospital")}
-        </Text>
+        <SectionHeading section="hospital" title={t("register.hospital")} />
         <Field
           {...common}
           name="name"

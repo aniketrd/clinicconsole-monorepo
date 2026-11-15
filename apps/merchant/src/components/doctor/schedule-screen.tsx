@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Divider } from "@/components/ui/divider";
 import { Icon } from "@/components/ui/icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { PARTS, useDoctor, useDoctorBlocks, useRefreshDoctor, type Block, type Part } from "@/hooks/use-doctor";
@@ -69,9 +70,7 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
 
         {blocks.data ? (
           <View className="gap-2">
-            <Text variant="section" accessibilityRole="header">
-              {t("doctor.weekly")}
-            </Text>
+            <SectionHeading section="weeklySchedule" title={t("doctor.weekly")} />
             <Card className="gap-0 py-1">
               {PARTS.map((part, index) => (
                 <WeeklyRow

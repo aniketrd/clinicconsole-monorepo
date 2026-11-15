@@ -10,7 +10,7 @@ import {
   ActionsheetDragIndicatorWrapper,
 } from '@/components/ui/actionsheet';
 import { OptionCard } from '@/components/ui/option-card';
-import { Text } from '@/components/ui/text';
+import { SheetTitle } from '@/components/ui/section-heading';
 import { LANGUAGE_NAMES, LANGUAGES, useLanguageStore } from '@/stores/language-store';
 
 type LanguageSheetProps = {
@@ -32,9 +32,7 @@ function LanguageSheet({ isOpen, onClose }: LanguageSheetProps) {
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
         <View className="w-full gap-3 pb-4">
-          <Text variant="section" accessibilityRole="header">
-            {t('common.language')}
-          </Text>
+          <SheetTitle title={t('common.language')} sheet="language" />
           <View accessibilityRole="radiogroup" className="gap-2.5">
             {LANGUAGES.map((value) => (
               <OptionCard

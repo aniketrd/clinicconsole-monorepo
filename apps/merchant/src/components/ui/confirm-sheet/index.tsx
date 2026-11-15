@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/actionsheet';
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from '@/components/ui/notice';
+import { SheetTitle, type SheetKey } from '@/components/ui/section-heading';
 import { Text } from '@/components/ui/text';
 
 type ConfirmRow = {
@@ -27,6 +28,8 @@ type ConfirmSheetProps = {
   onClose: () => void;
   // A question that names the result: "Finish 14 and call 17?"
   title: string;
+  // The kind of sheet, for the title's icon (DESIGN.md "Section heading", plan 27).
+  sheet?: SheetKey;
   // Only when something deserves a second look: "No note for Ramesh".
   warning?: { title: string; body: string };
   rows: ConfirmRow[];
@@ -55,7 +58,7 @@ const GUARD_MS = 250;
 
 // The standard double confirmation (DESIGN.md §5, components/ConfirmSheet): what will
 // happen, an optional warning, then the action and a way out.
-function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, cancel, error, field }: ConfirmSheetProps) {
+function ConfirmSheet({ isOpen, onClose, title, sheet, warning, rows, extra, action, cancel, error, field }: ConfirmSheetProps) {
   // When the sheet last opened; taps on the action before GUARD_MS are ignored.
   const openedAt = useRef(0);
   useEffect(() => {
@@ -74,9 +77,7 @@ function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, ca
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
         <View className="w-full gap-3 pb-4">
-          <Text variant="section" accessibilityRole="header">
-            {title}
-          </Text>
+          <SheetTitle title={title} sheet={sheet} />
           {warning ? (
             <Notice variant="warning">
               <NoticeIcon as={TriangleAlert} />

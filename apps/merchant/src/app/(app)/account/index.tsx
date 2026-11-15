@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { SettingRow, SettingSection } from "@/components/account/setting-row";
-import { ChevronRight, Hospital, IdCard, LogOut, Shield, SlidersHorizontal, Stethoscope } from "@/components/icons";
+import { ChevronRight, LogOut } from "@/components/icons";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCardSkeleton } from "@/components/staff/person-card";
 import { RoleBadge } from "@/components/ui/badge";
@@ -79,7 +79,7 @@ export default function Account() {
   return (
     <InnerScreen title={t("account.title")}>
       <View className="gap-2">
-        <SectionHeading icon={IdCard} title={t("account.myProfile")} />
+        <SectionHeading section="myProfile" title={t("account.myProfile")} />
         {profile.isLoading ? (
           <PersonCardSkeleton />
         ) : (
@@ -121,7 +121,7 @@ export default function Account() {
         ) : null}
       </View>
 
-      <SettingSection icon={SlidersHorizontal} title={t("account.appPreferences")}>
+      <SettingSection section="appPreferences" title={t("account.appPreferences")}>
         <SettingRow
           setting="language"
           title={t("account.language")}
@@ -155,7 +155,7 @@ export default function Account() {
       </SettingSection>
 
       {runsHospital || role === "doctor" ? (
-        <SettingSection icon={Stethoscope} title={t("account.clinicalRole")}>
+        <SettingSection section="clinicalRole" title={t("account.clinicalRole")}>
           {runsHospital ? (
             <SettingRow
               setting="alsoDoctor"
@@ -182,7 +182,7 @@ export default function Account() {
         </SettingSection>
       ) : null}
 
-      <SettingSection icon={Hospital} title={t("account.hospital")}>
+      <SettingSection section="hospital" title={t("account.hospital")}>
         <SettingRow
           setting={runsHospital ? "hospitalSettings" : "hospitalDetails"}
           title={runsHospital ? t("account.hospitalSettings") : t("account.hospitalDetails")}
@@ -191,7 +191,7 @@ export default function Account() {
         />
       </SettingSection>
 
-      <SettingSection icon={Shield} title={t("account.security")}>
+      <SettingSection section="security" title={t("account.security")}>
         <SettingRow
           setting="password"
           title={t("account.changePassword")}

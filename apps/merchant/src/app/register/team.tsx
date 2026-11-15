@@ -31,6 +31,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Steps } from "@/components/ui/steps";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useRegisteredHospital } from "@/hooks/use-registration";
 import { AppError } from "@/lib/app-error";
@@ -142,6 +143,7 @@ export default function RegisterTeam() {
       />
 
       <InfoList
+        section="owner"
         title={t("register.owner")}
         completed
         rows={[
@@ -152,6 +154,7 @@ export default function RegisterTeam() {
 
       {data ? (
         <InfoList
+          section="hospital"
           title={t("register.hospital")}
           completed
           rows={[
@@ -174,9 +177,7 @@ export default function RegisterTeam() {
         <Skeleton className="h-40 rounded-2xl" />
       )}
 
-      <Text variant="section" accessibilityRole="header" className="mt-1">
-        {t("register.team")}
-      </Text>
+      <SectionHeading section="team" title={t("register.team")} />
 
       {fields.map((field, index) => {
         const fieldErrors = errors.members?.[index];

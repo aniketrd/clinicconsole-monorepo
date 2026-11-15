@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { HospitalClosure } from "@/components/account/hospital-closure";
 import { HospitalProfileSection } from "@/components/account/hospital-profile";
-import { CalendarClock, Check, X } from "@/components/icons";
+import { Check, X } from "@/components/icons";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { PersonCardSkeleton } from "@/components/staff/person-card";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
@@ -82,7 +82,7 @@ function HospitalSettings({ hospital, title, isOwner }: { hospital: HospitalProf
       <HospitalProfileSection hospital={hospital} editable />
 
       <View className="gap-2">
-        <SectionHeading icon={CalendarClock} title={t("hospitalSettings.bookingRules")} />
+        <SectionHeading section="bookingRules" title={t("hospitalSettings.bookingRules")} />
         <Card className="px-4 py-1">
           <RuleRow title={t("hospitalSettings.bookingWindow")} caption={t("hospitalSettings.bookingWindowHint", { count: bookingWindow })}>
             <Stepper
@@ -147,7 +147,7 @@ function HospitalDetails({ hospital, title }: { hospital: HospitalProfile; title
     <InnerScreen title={title}>
       <HospitalProfileSection hospital={hospital} editable={false} />
       <View className="gap-2">
-        <SectionHeading icon={CalendarClock} title={t("hospitalSettings.bookingRules")} />
+        <SectionHeading section="bookingRules" title={t("hospitalSettings.bookingRules")} />
         <Card className="px-4 py-1">
           <RuleRow title={t("hospitalSettings.bookingWindow")} caption={t("hospitalSettings.bookingWindowRead")}>
             <Text variant="section">{t("hospitalSettings.windowValue", { count: hospital.booking_window_days })}</Text>

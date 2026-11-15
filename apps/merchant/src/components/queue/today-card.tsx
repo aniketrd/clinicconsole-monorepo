@@ -19,6 +19,7 @@ import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { SessionProgress } from "@/components/ui/progress";
 import { SessionCard } from "@/components/ui/session-card";
 import { TokenStub } from "@/components/ui/token-stub";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import {
   callNext,
@@ -201,7 +202,7 @@ function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, othe
             />
             {firstTwo.length ? (
               <View className="gap-2">
-                <Text variant="label">{past ? t("board.visits") : t("board.bookings")}</Text>
+                <SectionHeading section={past ? "visits" : "bookings"} title={past ? t("board.visits") : t("board.bookings")} />
                 {firstTwo.map((row, index) => (
                   <QueueEntry
                     key={getMappingKey(row.id, index)}
@@ -231,7 +232,7 @@ function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, othe
             />
             {next.length ? (
               <View className="gap-2">
-                <Text variant="label">{t("session.nextInLine")}</Text>
+                <SectionHeading section="nextInLine" title={t("session.nextInLine")} />
                 {next.map((row, index) => (
                   <QueueEntry
                     key={getMappingKey(row.id, index)}

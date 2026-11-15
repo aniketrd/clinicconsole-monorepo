@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { ArrowLeft, Building, Check, CircleStop, Clock, Lock, TriangleAlert, Undo2 } from "@/components/icons";
+import { ArrowLeft, Building, Check, CircleStop, Clock, Lock, Undo2 } from "@/components/icons";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -61,7 +61,7 @@ export function HospitalClosure({ hospital }: { hospital: HospitalProfile }) {
   const requested = Boolean(hospital.close_requested_at);
   return (
     <View className="gap-2">
-      <SectionHeading icon={TriangleAlert} title={t("hospitalSettings.closeTitle")} />
+      <SectionHeading section="closeHospital" title={t("hospitalSettings.closeTitle")} />
       <Card className="gap-3">
         {requested ? (
           <>
@@ -102,6 +102,7 @@ export function HospitalClosure({ hospital }: { hospital: HospitalProfile }) {
         isOpen={open}
         onClose={() => setOpen(false)}
         title={t("hospitalSettings.sheetTitle", { name: hospital.name })}
+        sheet="askToClose"
         warning={{ title: t("hospitalSettings.sheetWarnTitle"), body: t("hospitalSettings.sheetWarnBody") }}
         rows={[
           {

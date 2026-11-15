@@ -1,19 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { CalendarClock, IdCard, Monitor, ShieldCheck, Stethoscope, UserCheck, type LucideIcon } from "@/components/icons";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import { CalendarClock, UserCheck } from "@/components/icons";
+import { RoleBadge, type Role } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { formatDayMonth } from "@/lib/format-date";
 
-const ROLE_BADGES: Record<string, { variant: "sky" | "mint" | "lilac" | "neutral"; icon: LucideIcon }> = {
-  doctor: { variant: "sky", icon: Stethoscope },
-  staff: { variant: "mint", icon: IdCard },
-  admin: { variant: "lilac", icon: ShieldCheck },
-  display: { variant: "neutral", icon: Monitor },
-};
+const INVITED_ROLES = ["doctor", "staff", "admin", "display"];
 
 type InviteCardProps = {
   caption: string;
@@ -28,7 +23,7 @@ type InviteCardProps = {
 // The tint invite card on Accept and Join (05b, 05b2) and Rejoin Hospital (02d).
 export function InviteCard({ caption, hospitalName, hospitalCity, role, invitedBy, expiresAt }: InviteCardProps) {
   const { t, i18n } = useTranslation();
-  const badge = ROLE_BADGES[role] ?? ROLE_BADGES.staff;
+  const badgeRole = (INVITED_ROLES.includes(role) ? role : "staff") as Role;
   return (
     <Card variant="tint" className="gap-2.5 p-[18px]">
       <Text variant="caption" className="text-muted-foreground">
@@ -43,10 +38,7 @@ export function InviteCard({ caption, hospitalName, hospitalCity, role, invitedB
         </Text>
       ) : null}
       <View className="mt-1 flex-row">
-        <Badge variant={badge.variant}>
-          <BadgeIcon as={badge.icon} />
-          <BadgeText>{t(`enums.member_role.${role}`)}</BadgeText>
-        </Badge>
+        <RoleBadge role={badgeRole} label={t(`enums.member_role.${role}`)} />
       </View>
       {invitedBy ? (
         <View className="flex-row items-start gap-1.5">
