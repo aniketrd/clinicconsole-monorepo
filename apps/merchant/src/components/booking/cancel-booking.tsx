@@ -18,6 +18,7 @@ import { ChoiceGroup } from "@/components/ui/option-card";
 import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
@@ -121,9 +122,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
       </View>
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("booking.bookingSection")}
-        </Text>
+        <SectionHeading section="booking" title={t("booking.bookingSection")} />
         <Card className="gap-0 px-4 py-3.5">
           <View className="flex-row items-center gap-3">
             <PatientIcon group={patientGroup(booking.patient.gender, ageOf(booking.patient))} />
@@ -161,6 +160,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
 
       {/* Choose, then lock (15, 15b): nothing starts chosen; the list folds to the reason. */}
       <ChoiceGroup
+        section="reason"
         title={t("booking.reason")}
         value={reason}
         onChange={setReason}
@@ -178,9 +178,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("booking.note")}
-          </Text>
+          <SectionHeading section="note" title={t("booking.note")} />
           <Text variant="caption" className="text-muted-foreground">{`${note.length}/${NOTE_LIMIT}`}</Text>
         </View>
         <Textarea isDisabled={busy}>

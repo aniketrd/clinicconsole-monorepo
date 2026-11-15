@@ -15,6 +15,7 @@ import { Icon } from "@/components/ui/icon";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import {
@@ -125,16 +126,17 @@ export function DoctorDays({ doctorId, base, toToday = 0 }: DoctorDaysProps) {
       />
 
       <View className="gap-2">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {dayTitle}
-          </Text>
-          {daySessions.length > 0 ? (
-            <Text variant="caption" className="text-muted-foreground">
-              {t("schedule.sessions", { count: daySessions.length })}
-            </Text>
-          ) : null}
-        </View>
+        <SectionHeading
+          section="day"
+          title={dayTitle}
+          right={
+            daySessions.length > 0 ? (
+              <Text variant="caption" className="text-muted-foreground">
+                {t("schedule.sessions", { count: daySessions.length })}
+              </Text>
+            ) : null
+          }
+        />
         {!showEmpty && daySessions.length === 0 ? (
           <Text variant="caption" className="text-muted-foreground">
             {t("schedule.noSessions")}

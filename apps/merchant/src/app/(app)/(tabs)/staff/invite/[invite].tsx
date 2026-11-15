@@ -13,6 +13,7 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Card } from "@/components/ui/card";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import type { StaffRole } from "@/components/ui/person-icon";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -141,9 +142,7 @@ export default function PendingInviteScreen() {
       />
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("staff.inviteCode")}
-        </Text>
+        <SectionHeading section="inviteCode" title={t("staff.inviteCode")} />
         <Card className="gap-3">
           <View className="flex-row items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-3.5">
             <Text variant="invite-code" className="shrink text-strong" selectable accessibilityLabel={invite.code.split("").join(" ")}>

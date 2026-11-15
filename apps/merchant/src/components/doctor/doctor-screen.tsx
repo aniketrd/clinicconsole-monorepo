@@ -16,6 +16,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { RoleTile } from "@/components/ui/person-icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
 import { Stepper } from "@/components/ui/stepper";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -142,9 +143,7 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
       </PressableScale>
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("doctor.lateArrivals")}
-        </Text>
+        <SectionHeading section="lateArrivals" title={t("doctor.lateArrivals")} />
         <Card className="flex-row items-center gap-3">
           <View className="flex-1 gap-0.5">
             <Text variant="row-title">{t("doctor.lateGap")}</Text>
@@ -165,9 +164,7 @@ export function DoctorScreen({ doctorId, base }: DoctorScreenProps) {
       </View>
 
       <View className="gap-2">
-        <Text variant="section" accessibilityRole="header">
-          {t("doctor.weekly")}
-        </Text>
+        <SectionHeading section="weeklySchedule" title={t("doctor.weekly")} />
         {PARTS.map((part) => (
           <PartCard
             key={part}

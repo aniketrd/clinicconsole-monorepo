@@ -16,6 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
@@ -98,9 +99,7 @@ export default function PatientsScreen() {
     <View className="pb-2">
       {!failed && rows.length > 0 ? (
         phone ? (
-          <Text variant="section" accessibilityRole="header" numberOfLines={1}>
-            {t("patients.onPhone", { phone: formatPhone(phone) })}
-          </Text>
+          <SectionHeading section="family" title={t("patients.onPhone", { phone: formatPhone(phone) })} />
         ) : (
           <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
             {searching && query.kind === "search"

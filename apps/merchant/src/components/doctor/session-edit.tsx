@@ -23,6 +23,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/compo
 import { RoleTile } from "@/components/ui/person-icon";
 import { Stepper } from "@/components/ui/stepper";
 import { SwitchRow } from "@/components/ui/switch";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -205,9 +206,7 @@ function SessionForm({ title, part, doctor, block }: { title: string; part: Part
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("block.days")}
-          </Text>
+          <SectionHeading section="days" title={t("block.days")} />
           {days.length > 0 ? (
             <Text variant="caption" className="text-muted-foreground">
               {t("block.dayCount", { count: days.length })}
@@ -220,9 +219,7 @@ function SessionForm({ title, part, doctor, block }: { title: string; part: Part
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("block.time")}
-          </Text>
+          <SectionHeading section="time" title={t("block.time")} />
           {timesOk ? (
             <Badge variant="neutral">
               <BadgeText>

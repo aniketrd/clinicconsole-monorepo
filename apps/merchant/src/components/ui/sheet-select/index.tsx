@@ -12,6 +12,7 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { OptionCard } from '@/components/ui/option-card';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { SheetTitle } from '@/components/ui/section-heading';
 import { Text } from '@/components/ui/text';
 
 type Option = { value: string; label: string };
@@ -63,9 +64,7 @@ function SheetSelect({ title, options, value, onChange, icon, placeholder, isInv
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
           <View className="w-full flex-shrink gap-3 pb-4">
-            <Text variant="section" accessibilityRole="header">
-              {title}
-            </Text>
+            <SheetTitle title={title} icon={icon} />
             <ScrollView accessibilityRole="radiogroup" contentContainerClassName="gap-2.5 pb-1">
               {options.map((option) => (
                 <OptionCard

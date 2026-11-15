@@ -94,6 +94,7 @@ export default function Rejoin() {
       ))}
 
       <InfoList
+        section="you"
         title={t("join.you")}
         rows={[
           ...(fullName ? [{ key: "name", icon: User, text: fullName }] : []),

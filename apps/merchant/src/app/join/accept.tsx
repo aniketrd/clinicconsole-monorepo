@@ -29,6 +29,7 @@ import { InfoList } from "@/components/ui/info-list";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { authErrorKey } from "@/lib/auth-error";
 import { rememberDevice, signOutAndClear } from "@/lib/clear-local-data";
@@ -188,6 +189,7 @@ export default function AcceptInvite() {
       />
 
       <InfoList
+        section="you"
         title={t("join.you")}
         rows={[
           { key: "name", icon: User, text: invite.full_name },
@@ -213,9 +215,7 @@ export default function AcceptInvite() {
         </View>
       ) : (
         <View className="gap-3.5">
-          <Text variant="section" accessibilityRole="header">
-            {t("join.password")}
-          </Text>
+          <SectionHeading section="password" title={t("join.password")} />
           {passwordField("password", t("join.newPassword"), Lock, false)}
           <View className="-mt-1.5">
             <HintLine>{t("join.passwordHint")}</HintLine>

@@ -11,6 +11,7 @@ import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
 import { Input, InputIcon, InputField } from "@/components/ui/input";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { toLatinDigits } from "@/lib/format-date";
 
@@ -68,9 +69,7 @@ export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, 
 
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {t("booking.consultationFee")}
-      </Text>
+      <SectionHeading section="consultationFee" title={t("booking.consultationFee")} />
       <Card className="gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-12 w-12 items-center justify-center rounded-full bg-butter">

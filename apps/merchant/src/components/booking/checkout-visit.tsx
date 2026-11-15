@@ -18,6 +18,7 @@ import { DateChipStrip, type DateChip } from "@/components/ui/date-chip-strip";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
+import { SectionHeading, SheetTitle } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
@@ -215,9 +216,7 @@ function Checkout({ booking }: { booking: Booking }) {
       keyboardShouldPersistTaps="handled"
     >
       <View className="gap-0.5">
-        <Text variant="section" accessibilityRole="header">
-          {t("checkout.sheetTitle", { token: token(booking.token) })}
-        </Text>
+        <SheetTitle title={t("checkout.sheetTitle", { token: token(booking.token) })} sheet="checkout" />
         {next ? (
           <Text variant="caption" className="text-muted-foreground">
             {t("checkout.thenCalled", { next: token(next.token) })}
@@ -241,9 +240,7 @@ function Checkout({ booking }: { booking: Booking }) {
       {isDoctor && !visitDone ? (
         <View className="gap-2">
           <View className="flex-row items-center justify-between">
-            <Text variant="section" accessibilityRole="header">
-              {t("detail.doctorsNote")}
-            </Text>
+            <SectionHeading section="doctorsNote" title={t("detail.doctorsNote")} />
             <Text variant="caption" className="text-muted-foreground">{`${noteText.length}/${NOTE_LIMIT}`}</Text>
           </View>
           <Textarea isDisabled={busy}>
@@ -269,9 +266,7 @@ function Checkout({ booking }: { booking: Booking }) {
         </View>
       ) : note.data ? (
         <View className="gap-2">
-          <Text variant="section" accessibilityRole="header">
-            {t("detail.doctorsNote")}
-          </Text>
+          <SectionHeading section="doctorsNote" title={t("detail.doctorsNote")} />
           <View className="rounded-2xl bg-selected-fill px-3.5 py-3">
             <Text variant="body">{note.data}</Text>
           </View>
@@ -305,9 +300,7 @@ function Checkout({ booking }: { booking: Booking }) {
       {followUp ? (
         <>
           <View className="gap-2">
-            <Text variant="section" accessibilityRole="header">
-              {t("checkout.followUpDate")}
-            </Text>
+            <SectionHeading section="followUpDate" title={t("checkout.followUpDate")} />
             <DateChipStrip
               days={days}
               value={day}
@@ -319,9 +312,7 @@ function Checkout({ booking }: { booking: Booking }) {
             />
           </View>
           <View className="gap-2">
-            <Text variant="section" accessibilityRole="header">
-              {t("booking.session")}
-            </Text>
+            <SectionHeading section="session" title={t("booking.session")} />
             {sessions.isPending ? (
               <Skeleton className="h-[96px] rounded-[18px]" />
             ) : open.length === 0 ? (

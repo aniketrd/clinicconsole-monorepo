@@ -6,6 +6,7 @@ import { Check, type LucideIcon } from '@/components/icons';
 import { Badge, BadgeIcon, BadgeText } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { SectionHeading, type SectionKey } from '@/components/ui/section-heading';
 import { Text } from '@/components/ui/text';
 
 export type InfoRow = {
@@ -22,25 +23,28 @@ type InfoListProps = {
   rows: InfoRow[];
   // Shows the mint "Completed" badge beside the title.
   completed?: boolean;
+  // The heading's icon (DESIGN.md "Section heading").
+  section?: SectionKey;
 };
 
 // A titled summary card (Owner, Hospital, Team on 04b–04d): icon rows split by
 // 1.5px dividers. The first row is the entry's name, so it is set heavier.
-function InfoList({ title, rows, completed = false }: InfoListProps) {
+function InfoList({ title, rows, completed = false, section }: InfoListProps) {
   const { t } = useTranslation();
   return (
     <View className="gap-2">
-      <View className="min-h-7 flex-row items-center justify-between gap-3">
-        <Text variant="section" accessibilityRole="header">
-          {title}
-        </Text>
-        {completed ? (
-          <Badge variant="mint">
-            <BadgeIcon as={Check} />
-            <BadgeText>{t('register.completed')}</BadgeText>
-          </Badge>
-        ) : null}
-      </View>
+      <SectionHeading
+        title={title}
+        section={section}
+        right={
+          completed ? (
+            <Badge variant="mint">
+              <BadgeIcon as={Check} />
+              <BadgeText>{t('register.completed')}</BadgeText>
+            </Badge>
+          ) : null
+        }
+      />
       <Card className="gap-0 px-4 py-3.5">
         {rows.map((row, index) => (
           <Fragment key={row.key}>

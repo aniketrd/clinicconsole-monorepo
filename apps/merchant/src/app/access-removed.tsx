@@ -40,6 +40,7 @@ export default function AccessRemoved() {
       </Text>
 
       <InfoList
+        section="you"
         title={t("join.you")}
         rows={[
           ...(fullName ? [{ key: "name", icon: User, text: fullName }] : []),

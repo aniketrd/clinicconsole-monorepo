@@ -39,6 +39,7 @@ import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeTitle } from "@/components/ui/notice";
 import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading, type SectionKey } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { checkIn, clearPriority, setFee, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
@@ -274,9 +275,7 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
       }
     >
       <View className="min-h-7 flex-row items-center justify-between gap-3">
-        <Text variant="section" accessibilityRole="header">
-          {t("booking.tokenSlip")}
-        </Text>
+        <SectionHeading section="tokenSlip" title={t("booking.tokenSlip")} />
         {badge}
       </View>
 
@@ -367,7 +366,7 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
       </View>
 
       {status === "completed" && note.data ? (
-        <Section title={t("detail.doctorsNote")}>
+        <Section section="doctorsNote" title={t("detail.doctorsNote")}>
           <Card className="flex-row items-start gap-3 px-4 py-3.5">
             <View className="h-12 w-12 items-center justify-center rounded-full bg-tint">
               <Icon as={NotebookPen} size="md" className="text-strong" />
@@ -379,7 +378,7 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
         </Section>
       ) : null}
 
-      <Section title={t("detail.status")}>
+      <Section section="status" title={t("detail.status")}>
         <StatusTimeline steps={timeline} />
       </Section>
 
@@ -428,12 +427,10 @@ function TicketRow({ leading, title, caption }: { leading: React.ReactNode; titl
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, section, children }: { title: string; section: SectionKey; children: React.ReactNode }) {
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {title}
-      </Text>
+      <SectionHeading section={section} title={title} />
       {children}
     </View>
   );

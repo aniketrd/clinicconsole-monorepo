@@ -7,9 +7,8 @@ import { Divider } from "@/components/ui/divider";
 import { Icon } from "@/components/ui/icon";
 import { SettingTile, type Setting } from "@/components/ui/person-icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionHeading, type SectionKey } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
-import type { LucideIcon } from "@/components/icons";
 
 type SettingRowProps = {
   setting: Setting;
@@ -54,11 +53,11 @@ export function SettingRow({ setting, title, caption, onPress, right, below }: S
 
 // A headed section (DESIGN.md "Section heading") holding rows in one white card,
 // split by dividers.
-export function SettingSection({ icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
+export function SettingSection({ section, title, children }: { section: SectionKey; title: string; children: React.ReactNode }) {
   const rows = (Array.isArray(children) ? children : [children]).filter(Boolean);
   return (
     <View className="gap-2">
-      <SectionHeading icon={icon} title={title} />
+      <SectionHeading section={section} title={title} />
       <Card className="px-4 py-1">
         {rows.map((row, index) => (
           <Fragment key={index}>

@@ -44,6 +44,7 @@ import { RadioList } from "@/components/ui/radio-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
 import { SwitchRow } from "@/components/ui/switch";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -405,9 +406,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd, i
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("changeDay.date")}
-          </Text>
+          <SectionHeading section="date" title={t("changeDay.date")} />
           <DateTimePicker
             mode="date"
             value={dayDate(selected)}
@@ -431,9 +430,7 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd, i
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("changeDay.sessions")}
-          </Text>
+          <SectionHeading section="sessions" title={t("changeDay.sessions")} />
           {!past && (missing.length > 0 || daySessions.some((session) => editable(session, tz))) ? (
             <Text variant="caption" className="text-muted-foreground">
               {t("changeDay.setEach")}
@@ -909,9 +906,7 @@ function BookedPatients({ session, part, move, targetName, disabled, onMove }: B
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">
-          <Text variant="section" accessibilityRole="header">
-            {t("changeDay.bookedIn", { part })}
-          </Text>
+          <SectionHeading section="bookedIn" title={t("changeDay.bookedIn", { part })} />
           {rows.length > 0 ? (
             <Text variant="caption" className="text-muted-foreground">
               {t("changeDay.shownOf", { shown: shown.length, count: rows.length })}
@@ -975,9 +970,7 @@ function BookedPatients({ session, part, move, targetName, disabled, onMove }: B
       </View>
 
       <View className="gap-2" accessibilityRole="radiogroup">
-        <Text variant="section" accessibilityRole="header">
-          {t("changeDay.movePatients")}
-        </Text>
+        <SectionHeading section="movePatients" title={t("changeDay.movePatients")} />
         {targetName ? (
           <OptionCard
             title={t("changeDay.rescheduleAll")}

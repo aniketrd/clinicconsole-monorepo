@@ -52,6 +52,7 @@ import { PatientIcon } from "@/components/ui/person-icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
 import { Segmented } from "@/components/ui/segmented";
 import { Chip } from "@/components/ui/chip";
+import { SectionHeading, type SectionKey } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -253,7 +254,7 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
         </Notice>
       ) : null}
 
-      <Section title={t("patients.basicDetails")} required>
+      <Section section="basicDetails" title={t("patients.basicDetails")} required>
         <Field label={t("patients.fullName")} error={fieldText(errors.fullName, "patients.fullName")}>
           <Controller
             control={control}
@@ -379,7 +380,7 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
         </Field>
       </Section>
 
-      <Section title={t("patients.address")} required>
+      <Section section="address" title={t("patients.address")} required>
         <Field label={t("patients.address")} error={fieldText(errors.address, "patients.address")}>
           <Controller
             control={control}
@@ -452,7 +453,7 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
       </Section>
 
       {minor ? (
-        <Section title={t("patients.guardian")} required>
+        <Section section="guardian" title={t("patients.guardian")} required>
           <Field label={t("patients.name")} error={fieldText(errors.guardianName, "patients.guardian")}>
             <Controller
               control={control}
@@ -506,7 +507,7 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
         </Card>
       )}
 
-      <Section title={t("patients.medical")}>
+      <Section section="medical" title={t("patients.medical")}>
         <Field label={t("patients.bloodGroup")}>
           <Controller
             control={control}
@@ -528,7 +529,7 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
         </Field>
       </Section>
 
-      <Section title={t("patients.emergency")}>
+      <Section section="emergencyContact" title={t("patients.emergency")}>
         <Field label={t("patients.name")} error={fieldText(errors.emergencyName, "patients.emergency")}>
           <Controller
             control={control}
@@ -592,18 +593,19 @@ function dayMonthYear(day: string, locale: string) {
   return `${dayMonth(day, locale)} ${day.slice(0, 4)}`;
 }
 
-function Section({ title, required = false, children }: { title: string; required?: boolean; children: React.ReactNode }) {
+function Section({ title, section, required = false, children }: { title: string; section: SectionKey; required?: boolean; children: React.ReactNode }) {
   const { t } = useTranslation();
   return (
     <View className="gap-2">
-      <View className="min-h-7 flex-row items-center justify-between gap-3">
-        <Text variant="section" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text variant="caption" className={required ? "text-strong" : "text-muted-foreground"}>
-          {required ? t("patients.required") : t("patients.optional")}
-        </Text>
-      </View>
+      <SectionHeading
+        section={section}
+        title={title}
+        right={
+          <Text variant="caption" className={required ? "text-strong" : "text-muted-foreground"}>
+            {required ? t("patients.required") : t("patients.optional")}
+          </Text>
+        }
+      />
       <Card className="gap-3.5">{children}</Card>
     </View>
   );

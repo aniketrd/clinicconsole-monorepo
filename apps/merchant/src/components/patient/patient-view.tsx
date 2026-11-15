@@ -29,6 +29,7 @@ import { Icon } from "@/components/ui/icon";
 import { PartTag, PatientIcon } from "@/components/ui/person-icon";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { useCurrentMember } from "@/hooks/use-current-member";
@@ -187,9 +188,7 @@ function Visits({ patientId }: { patientId: string }) {
 
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {t("patients.visits")}
-      </Text>
+      <SectionHeading section="visits" title={t("patients.visits")} />
       {visits.isPending ? (
         <Skeleton className="h-[76px] rounded-2xl" />
       ) : visits.isError ? (
@@ -258,9 +257,7 @@ function Others({ patient }: { patient: Patient }) {
   return (
     <View className="gap-2">
       {/* Same heading with or without others, then the tiles shared with New Booking. */}
-      <Text variant="section" accessibilityRole="header">
-        {t("booking.othersOn", { phone: formatPhone(patient.phone) })}
-      </Text>
+      <SectionHeading section="family" title={t("booking.othersOn", { phone: formatPhone(patient.phone) })} />
       <FamilyRow
         others={others.data ?? []}
         onPick={(other) => router.push(`/patients/${other.id}` as Href)}
