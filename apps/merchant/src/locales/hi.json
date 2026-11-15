@@ -672,7 +672,6 @@
   "booking": {
     "newBooking": "नई बुकिंग",
     "reschedule": "समय बदलें",
-    "bookedTitle": "बुक हो गया",
     "cancelTitle": "बुकिंग रद्द करें",
     "patient": "मरीज़",
     "doctor": "डॉक्टर",
@@ -880,9 +879,6 @@
   },
   "detail": {
     "title": "बुकिंग",
-    "token": "टोकन",
-    "patientsAhead": "आगे मरीज़",
-    "checkedOut": "चेकआउट",
     "doctorsNote": "डॉक्टर का नोट",
     "status": "स्थिति",
     "now": "अभी",
@@ -891,7 +887,12 @@
     "stepConsult": "डॉक्टर के पास",
     "stepCheckout": "चेकआउट",
     "markPriority": "प्राथमिकता दें",
-    "bookFollowUp": "फ़ॉलो-अप बुक करें"
+    "bookFollowUp": "फ़ॉलो-अप बुक करें",
+    "confirmed": "पक्का",
+    "bookAgain": "फिर से बुक करें",
+    "aheadCount_one": "आगे {{count}} मरीज़",
+    "aheadCount_other": "आगे {{count}} मरीज़",
+    "checkInUndone": "चेक इन हटाया गया"
   },
   "priority": {
     "title": "प्राथमिकता दें",
@@ -935,5 +936,12 @@
     "checkoutAndFollowUp": "चेकआउट और फ़ॉलो-अप बुक करें",
     "doneWithFollowUp": "विज़िट पूरी · फ़ॉलो-अप बुक",
     "followUpFailed": "विज़िट पूरी हुई, पर फ़ॉलो-अप बुक नहीं हुआ।"
+  },
+  "rowMenu": {
+    "label": "बुकिंग विकल्प, {{name}}",
+    "markPriority": "प्राथमिकता दें",
+    "reschedule": "समय बदलें",
+    "undoCheckIn": "चेक इन हटाएँ",
+    "cancel": "बुकिंग रद्द करें"
   }
 }

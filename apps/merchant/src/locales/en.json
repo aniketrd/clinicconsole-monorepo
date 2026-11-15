@@ -672,7 +672,6 @@
   "booking": {
     "newBooking": "New Booking",
     "reschedule": "Reschedule",
-    "bookedTitle": "Booked",
     "cancelTitle": "Cancel Booking",
     "patient": "Patient",
     "doctor": "Doctor",
@@ -880,9 +879,6 @@
   },
   "detail": {
     "title": "Booking",
-    "token": "Token",
-    "patientsAhead": "Patients ahead",
-    "checkedOut": "Checked out",
     "doctorsNote": "Doctor's note",
     "status": "Status",
     "now": "Now",
@@ -891,7 +887,12 @@
     "stepConsult": "In Consultation",
     "stepCheckout": "Checkout",
     "markPriority": "Mark Priority",
-    "bookFollowUp": "Book Follow-up"
+    "bookFollowUp": "Book Follow-up",
+    "confirmed": "Confirmed",
+    "bookAgain": "Book Again",
+    "aheadCount_one": "{{count}} patient ahead",
+    "aheadCount_other": "{{count}} patients ahead",
+    "checkInUndone": "Check-in undone"
   },
   "priority": {
     "title": "Mark Priority",
@@ -935,5 +936,12 @@
     "checkoutAndFollowUp": "Checkout and Book Follow-up",
     "doneWithFollowUp": "Visit done · follow-up booked",
     "followUpFailed": "The visit is done, but the follow-up wasn't booked."
+  },
+  "rowMenu": {
+    "label": "Booking options, {{name}}",
+    "markPriority": "Mark priority",
+    "reschedule": "Reschedule",
+    "undoCheckIn": "Undo check-in",
+    "cancel": "Cancel booking"
   }
 }

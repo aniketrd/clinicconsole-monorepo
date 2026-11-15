@@ -4,7 +4,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { checkIn } from "@/hooks/use-booking";
+import { checkIn, undoCheckIn } from "@/hooks/use-booking";
 import { ClipboardCheck, LayoutGrid, Pause, Play, UserPlus } from "@/components/icons";
 import { BoardCard } from "@/components/queue/board-card";
 import { NowServing } from "@/components/queue/now-serving";
@@ -90,6 +90,8 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCa
               onOpen={openSlip}
               onCheckIn={(item) => run(`check-in:${item.id}`, () => checkIn(item.id), t("booking.checkedIn"))}
               onReturn={(item) => run(`return:${item.id}`, () => returnToQueue(item.id), t("board.returned"))}
+              bookingRoot="/today/booking"
+              onUndoCheckIn={(item) => run(`undo:${item.id}`, () => undoCheckIn(item.id), t("detail.checkInUndone"))}
               onCallNext={() =>
                 summary.nowServing ? onConfirm(session, "callNext") : run(key("call-next"), () => callNext(session.id))
               }

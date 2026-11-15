@@ -225,7 +225,7 @@ export function BookingForm({
         ? await rescheduleAppointment(booking.id, targetSession.id, request.current.id)
         : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId), followUpOf);
       await refresh(chosenPatient);
-      router.replace(`${root}/${row.id}/slip` as Href);
+      router.replace(`${root}/${row.id}?booked=1` as Href);
     } catch (caught) {
       const code = caught instanceof AppError ? caught.code : "unknown";
       if (code === "session_full") {

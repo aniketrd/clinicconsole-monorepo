@@ -77,6 +77,7 @@ export { default as TimerOff } from "lucide-react-native/icons/timer-off";
 export { default as Trash } from "lucide-react-native/icons/trash";
 export { default as TriangleAlert } from "lucide-react-native/icons/triangle-alert";
 export { default as User } from "lucide-react-native/icons/user";
+export { default as Undo2 } from "lucide-react-native/icons/undo-2";
 export { default as UserCheck } from "lucide-react-native/icons/user-check";
 export { default as UserPlus } from "lucide-react-native/icons/user-plus";
 export { default as UserRound } from "lucide-react-native/icons/user-round";
