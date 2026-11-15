@@ -394,3 +394,14 @@ Plan: [24-fees-today-bookings-days.md](feature_prompts/frontend/merchant/24-fees
 - [ ] Live Session Board and My Queue: "Done today · N" under Next in line opens to the finished visits (latest first, with times); a row opens its booking.
 - [ ] Pick another day on Today, Bookings and Schedule, then press that tab: each shows today again.
 - [ ] A booking with the doctor shows a peach NOW stub on Bookings and in a patient's visits, as on the Booking screen and the board.
+
+## Plan 25 · Session controls: manual check
+
+Plan: [25-session-controls.md](feature_prompts/frontend/merchant/25-session-controls.md). As `staff@` and `ravi@`. Report what failed, or "all passed".
+
+- [ ] With a patient with the doctor: Today's short card and the board dock read Checkout ("Token 8 · then token 11"); Pause and End are greyed with "Pause and End: check out token 8 first". After Checkout, both work.
+- [ ] Today: open a live card: Walk In · Check In · Pause · End, then "Open Session Board ›". Pause it: the card stays in the same place, the button turns into Resume in the same slot, and Call Next greys. Resume brings it back.
+- [ ] Board and My Queue while paused: Resume in slot 3; Call Next greyed with "Paused · Resume to call next".
+- [ ] Give a doctor two sessions today. With the first live, the second's Start is greyed with "Dr X's Morning session is still running" and "Open that session ›", which opens the running one. After End, Start works.
+- [ ] Resume a session after its end time: "Past its end time · End when the last patient is seen" under the row; End works.
+- [ ] Same checks in हिंदी and मराठी: the four tile labels fit.
