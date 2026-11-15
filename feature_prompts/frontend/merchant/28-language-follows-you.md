@@ -1,6 +1,6 @@
 # 28 · The app follows your language, on any phone
 
-Status: approved
+Status: done
 Scope: frontend (merchant), with a backend migration
 
 Builds on plan 26 (Account's Language control) and plan 27. Branch `plan-28-language-follows-you`, made from `plan-27-eyebrow-headings`.
@@ -128,3 +128,13 @@ Run the Verification below. Then update:
 - Public functions: `member_update_self` (`app_language`) and `my_memberships` (returns it).
 - Status table: Account and hospital settings.
 - `Last checked against`.
+
+## Result
+
+Built on 16 Nov 2026.
+
+- **Design:** 02e (language sheet) added; the language pill gained its icon on 13 pre-sign-in screens and left 22 tab screens; Account's Language caption reads "Saved for you at this hospital".
+- **Backend:** migration `20261116180000_member_language`, pushed to dev; types regenerated. `hospital_members.app_language`; `member_update_self` takes `app_language`; `my_memberships` returns it. 4 new checks in `02_invites_staff.sql` (one member's other memberships aren't tested: the value is per row by design).
+- **App:** `useMemberLanguage` in the signed-in layout (applies the saved language whenever the record or its value changes, because memberships are cached for offline starts; saves the phone's choice on first sign-in) and `useSetAppLanguage` on Account (updates the cached memberships at once, then saves; a failure leaves the phone changed with a toast). The tab header has no language pill; the auth pill shows the language icon. Native picker locale and trigger, web picker label, Cancel/Confirm and placeholder, and the calendar's month names follow the app language.
+- **Checked:** typecheck, lint (0 errors, same 25 warnings), i18n:check, `scripts/db-test.sh` with races. Simulator as owner: no pill on Today; Account caption; first start saved "en"; with "hi" saved on the record the app opened in Hindi on an English phone, and back. The demo record is restored to "en".
+- **Found during the build:** the first version applied the saved language only once per record, so the cached value won at start-up; it now re-applies when the value changes.

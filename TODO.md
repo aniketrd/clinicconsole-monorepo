@@ -428,3 +428,14 @@ Plan: [27-eyebrow-headings.md](feature_prompts/frontend/merchant/27-eyebrow-head
 - [ ] हिंदी and मराठी: no title is uppercased or letter-spaced; long titles wrap without clipping.
 - [ ] Role badges show their icon on Staff, Staff Member, the invite card and Account.
 
+## Plan 28 · The app follows your language: manual check
+
+Plan: [28-language-follows-you.md](feature_prompts/frontend/merchant/28-language-follows-you.md). Report what failed, or "all passed".
+
+- [ ] Account → Language → हिंदी: the whole app changes at once. Sign out, set Sign In's switch to English, sign in again: the app opens in हिंदी.
+- [ ] Sign in on a second phone (or after reinstalling): it opens in your saved language.
+- [ ] Choose Hospital with two hospitals: each opens in the language saved for you there.
+- [ ] Tab headers (Today, Bookings, Patients, Staff, My Queue, Schedule) have no language pill. Join, Register and Choose Hospital show 文A EN ⌄, which opens the language sheet.
+- [ ] In हिंदी and मराठी, a date picker shows month and day names in that language; times stay 24-hour.
+- [ ] A staff login and the display login follow their saved language too.
+

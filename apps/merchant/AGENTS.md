@@ -36,6 +36,7 @@ Rules for the Expo app. Root `AGENTS.md` has the workflow, commands and project-
 
 ## Languages
 
+- The app language is saved per staff record (`hospital_members.app_language`, plan 28): `useMemberLanguage` (signed-in layout) applies it whenever the record or its value changes, and saves the phone's choice on first sign-in. Once signed in, change it only on Account through `useSetAppLanguage`; the language pill is for screens before sign-in. Pickers and calendars take the app locale.
 - `Text`, `Heading`, Button, Badge and Alert pick the font from the string through `src/lib/script.ts`, so typed names work on any screen. To add a script, add its range and class map there, plus its fonts and `.type-*-<script>` classes in `global.css`.
 - Devanagari styles are one step larger than English up to 17px, never below 14px, line height at least 1.5×, no letter-spacing or uppercase. Use `min-h-*`, never fixed heights, so layouts grow with text. System text scaling stays on; token stubs, badges, tab labels, the app header, Segmented labels and the row Book button cap at 1.3×.
 - Show tokens through `formatToken(value, locale)`: Devanagari digits in Hindi and Marathi, Latin otherwise. Dates and times go through `src/lib/format-date.ts` (Latin digits; Marathi defaults to Devanagari). Patient IDs and phone numbers stay Latin; Devanagari digits typed into them are converted on input.
