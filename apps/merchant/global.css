@@ -206,6 +206,9 @@
 /* Plan 26: section headings with an icon (DESIGN.md "Section heading"). Devanagari has no uppercase or tracking. */
 .type-section-eyebrow { font-family: var(--font-sans-bold); font-size: 13px; line-height: 18px; letter-spacing: 0.78px; text-transform: uppercase; }
 .type-section-eyebrow-deva { font-family: var(--font-deva-bold); font-size: 14px; line-height: 21px; }
+/* Plan 27: a sheet's own title, the eyebrow a step up (centred by SheetTitle). */
+.type-sheet-title { font-family: var(--font-sans-bold); font-size: 15px; line-height: 20px; letter-spacing: 0.75px; text-transform: uppercase; }
+.type-sheet-title-deva { font-family: var(--font-deva-bold); font-size: 16px; line-height: 24px; }
 .type-button { font-family: var(--font-sans-semibold); font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .type-button-deva { font-family: var(--font-deva-semibold); font-size: 17px; line-height: 26px; }
 .type-button-sm { font-family: var(--font-sans-semibold); font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
