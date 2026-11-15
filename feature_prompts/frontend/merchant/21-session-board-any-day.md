@@ -108,6 +108,36 @@ Compare with 07, 07e and 07d. Then update the docs below, the Result and `TODO.m
 - Planned routes: the `board/` sets under Schedule and Staff.
 - `Last checked against`.
 
+## Part 2 · My Queue is the Session Board seen by the doctor (user, 15 Nov)
+
+The user asked for one experience: "My Queue and the session should be almost the same, just a different user viewing it, plus doctor functions." Approved designs: **08** (updated), **08f** (scrolled), **08b** (before start; full dock row, Pause and End greyed).
+
+**Decisions**
+- `MyQueue` (`src/components/queue/my-queue.tsx`) keeps only two jobs:
+  - choosing the doctor's session: live or paused, else today's next, else 08c;
+  - rendering 08c.
+
+  For a session, it renders `BoardScreen` with `viewer="doctor"`.
+- `BoardScreen` gains `viewer: "staff" | "doctor"` and an optional `top` (the screen's fixed header). With `viewer="doctor"`:
+  - **top:** the "My Queue" tab header with the hospital's date (and Today's switch for owner-doctors);
+  - **session card:** `SessionSummary` (part card with status edges), not `BoardCard`;
+  - **Now panel:** `NowSeeing`, moved to its own file, with past visits, visit reason, a note saved when the visit closes, Done (confirm sheet in `checkout` mode) and Not Here.
+
+  When nobody is with the doctor, or the session is paused or not started, it uses the same `NowServing` panel as staff, without Checkout.
+  - The Call Next sheet passes the note and Add a Note.
+  - Everything else is shared: the sticky cross-script search, rows (Check In, Return, badges; tap → Booking detail), the dock and the live/paused rule.
+- **Paths:**
+  - **Queue stack:** a `board/` route set (`stackBoardPaths("/queue/board", "/queue")`): booking screens, walk-in, new, end, and other sessions' boards. `queue/end.tsx` is removed (End goes to `/queue/board/[id]/end`).
+  - **Today stack, owner-doctor switch:** `TODAY_BOARD_PATHS`.
+- My Queue rows are now tappable (they were read-only in plan 19): the same as the board, as asked.
+
+**Steps**
+1. Move `NowSeeing` to `src/components/queue/now-seeing.tsx`.
+2. Add `viewer` and `top` to `BoardScreen`; doctor mode as above.
+3. Slim `MyQueue` down to session choice, 08c and `BoardScreen`.
+4. Add the queue stack's `board/` routes; remove `queue/end.tsx`.
+5. Check 08, 08f and paused in the simulator as `ravi@`; update docs and `TODO.md`.
+
 ## Result
 
 Built on `plan-21-session-board-any-day` (15 Nov 2026). No backend change.
@@ -124,6 +154,9 @@ Built on `plan-21-session-board-any-day` (15 Nov 2026). No backend change.
 - **Checked** in the simulator as `ravi@`, through the Schedule stack: today (live board, inside the Schedule tab), a later day (07e: Upcoming, "Mon, 16 Nov", Bookings with Booked) and a past session (07d: Ended, "Fri, 6 Nov", Visits with Done).
 
   Fixed after comparing: read-only rows were missing the chevron. The seeded past visit has no call times, so its "10:45–11:02" doesn't show; real visits have them.
+- **Follow-up (user, 15 Nov), live and paused docks:** both skills (apple-design, emil-design-eng) recommended option B, applied to the board and My Queue. The primary is the next step (Start Session, Call Next, Resume Session); the row below never changes shape, with unavailable buttons greyed in place (Pause reads "Paused" while paused; End is greyed before the start). Checked in the simulator with the demo session paused, on both screens.
+- **Fix (user, 15 Nov): board search across scripts.** The board and Bookings (28) filtered loaded rows by plain text only, so "sunita" missed सुनीता. They now also accept `search_patients`' sound-alike matches (`useSoundAlikeIds` in `use-patients.ts`), as Patients does; stale answers are ignored. Checked on the server: "sunita" returns सुनीता देशमुख. Limit: at most 20 server matches per hospital.
+- **Part 2 built:** `NowSeeing` moved to `now-seeing.tsx`; `BoardScreen` takes `viewer` and `top` (doctor view: part card via `SessionSummary`, Now seeing, Done in the confirm sheet's checkout mode, Call Next with the note check); `MyQueue` now only picks the session and shows 08c; the queue stack has its `board/` routes and `queue/end.tsx` is gone; New Patient's allow-list covers `/queue/board`. Checked in the simulator as `ravi@`: My Queue live (08) and paused, both compared with the designs.
 - **Not checked by Claude:**
   - tapping a card on 29 or 20d;
   - Booking detail and its actions inside the Schedule and Staff stacks;
