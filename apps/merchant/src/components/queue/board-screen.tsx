@@ -37,7 +37,7 @@ import { PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import { checkIn, undoCheckIn } from "@/hooks/use-booking";
+import { checkIn, clearPriority, undoCheckIn } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useSoundAlikeIds } from "@/hooks/use-patients";
 import { hospitalTime } from "@/hooks/use-doctor";
@@ -346,7 +346,10 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
                 onCheckIn={(row) => run(`check-in:${row.id}`, () => checkIn(row.id), t("booking.checkedIn"))}
                 onReturn={(row) => run(`return:${row.id}`, () => returnToQueue(row.id), t("board.returned"))}
                 bookingRoot={paths.bookingRoot}
-                onUndoCheckIn={(row) => run(`undo:${row.id}`, () => undoCheckIn(row.id), t("detail.checkInUndone"))}
+                menuActions={{
+                  onUndoCheckIn: (row) => run(`undo:${row.id}`, () => undoCheckIn(row.id), t("detail.checkInUndone")),
+                  onUndoPriority: (row) => run(`unpriority:${row.id}`, () => clearPriority(row.id), t("detail.priorityRemoved")),
+                }}
               />
             </View>
           );

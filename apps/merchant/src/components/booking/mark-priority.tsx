@@ -4,51 +4,23 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { specialtyName } from "@/components/doctor/doctor-format";
-import {
-  ArrowLeft,
-  Check,
-  CircleAlert,
-  UsersRound,
-  Zap,
-} from "@/components/icons";
-import {
-  ageOf,
-  patientGroup,
-  patientLine,
-} from "@/components/patient/patient-format";
+import { ArrowLeft, Check, CircleAlert, UsersRound, Zap } from "@/components/icons";
+import { ageOf, patientGroup, patientLine } from "@/components/patient/patient-format";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { StatusScreen } from "@/components/system/status-screen";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
-import {
-  Button,
-  ButtonIcon,
-  ButtonSpinner,
-  ButtonText,
-} from "@/components/ui/button";
+import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field-error";
 import { Icon } from "@/components/ui/icon";
-import {
-  Notice,
-  NoticeBody,
-  NoticeIcon,
-  NoticeTitle,
-} from "@/components/ui/notice";
+import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { ChoiceGroup } from "@/components/ui/option-card";
-import {
-  PatientIcon,
-  PriorityTile,
-  SpecialtyTile,
-} from "@/components/ui/person-icon";
+import { PatientIcon, PriorityTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
-import {
-  markPriority,
-  useBooking,
-  useRefreshBookings,
-} from "@/hooks/use-booking";
+import { markPriority, useBooking, useRefreshBookings } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { summarise, useTodayBoard } from "@/hooks/use-today";
@@ -96,9 +68,7 @@ export function MarkPriority({ id }: { id: string }) {
   const data = booking.data;
   const token = formatToken(data.token, i18n.language);
   const live = board.data?.find((session) => session.id === data.session_id);
-  const ahead = live
-    ? summarise(live).callOrder.findIndex((row) => row.id === data.id)
-    : -1;
+  const ahead = live ? summarise(live).callOrder.findIndex((row) => row.id === data.id) : -1;
 
   const submit = async () => {
     if (!reason) return;
@@ -124,23 +94,13 @@ export function MarkPriority({ id }: { id: string }) {
     <InnerScreen
       title={t("priority.title")}
       primary={
-        <Button
-          variant="primary"
-          size="dock"
-          onPress={submit}
-          isDisabled={!reason || busy}
-        >
+        <Button variant="primary" size="dock" onPress={submit} isDisabled={!reason || busy}>
           {busy ? <ButtonSpinner /> : <ButtonIcon as={Zap} />}
           <ButtonText>{t("priority.prioritize")}</ButtonText>
         </Button>
       }
       secondary={
-        <Button
-          variant="tonal"
-          size="dock"
-          className="flex-1"
-          onPress={() => router.back()}
-        >
+        <Button variant="tonal" size="dock" className="flex-1" onPress={() => router.back()}>
           <ButtonIcon as={ArrowLeft} />
           <ButtonText>{t("priority.keepOrder")}</ButtonText>
         </Button>
@@ -162,9 +122,7 @@ export function MarkPriority({ id }: { id: string }) {
         </Text>
         <Card className="gap-0 px-4 py-3.5">
           <View className="flex-row items-center gap-3">
-            <PatientIcon
-              group={patientGroup(data.patient.gender, ageOf(data.patient))}
-            />
+            <PatientIcon group={patientGroup(data.patient.gender, ageOf(data.patient))} />
             <View className="flex-1 gap-0.5">
               <Text variant="row-title" numberOfLines={2}>
                 {data.patient.full_name}
@@ -183,12 +141,7 @@ export function MarkPriority({ id }: { id: string }) {
                 {data.doctor.full_name}
               </Text>
               <Text variant="caption" className="text-muted-foreground">
-                {[
-                  specialtyName(t, data.doctor),
-                  data.doctor.chamber
-                    ? t("doctor.chamber", { chamber: data.doctor.chamber })
-                    : null,
-                ]
+                {[specialtyName(t, data.doctor), data.doctor.chamber ? t("doctor.chamber", { chamber: data.doctor.chamber }) : null]
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
@@ -215,19 +168,13 @@ export function MarkPriority({ id }: { id: string }) {
         onChange={(value) => {
           setReason(value);
           setNoteMissing(false);
-          if (value === "other")
-            setTimeout(() => (noteInput.current as { focus?: () => void } | null)?.focus?.(), 220);
+          if (value === "other") setTimeout(() => (noteInput.current as { focus?: () => void } | null)?.focus?.(), 220);
         }}
         clearLabel={t("priority.changeReason")}
         choices={REASONS.map((value) => ({
           value,
           title: t(`priority.reasons.${value}`),
-          leading:
-            value === "elderly" ? (
-              <PatientIcon group="senior" size="xs" />
-            ) : (
-              <PriorityTile reason={value} size="xs" />
-            ),
+          leading: value === "elderly" ? <PatientIcon group="senior" size="xs" /> : <PriorityTile reason={value} size="xs" />,
         }))}
       />
 
@@ -236,10 +183,7 @@ export function MarkPriority({ id }: { id: string }) {
           <Text variant="section" accessibilityRole="header">
             {t("priority.note")}
           </Text>
-          <Text
-            variant="caption"
-            className="text-muted-foreground"
-          >{`${note.length}/${NOTE_LIMIT}`}</Text>
+          <Text variant="caption" className="text-muted-foreground">{`${note.length}/${NOTE_LIMIT}`}</Text>
         </View>
         <Textarea isInvalid={noteMissing}>
           <TextareaInput

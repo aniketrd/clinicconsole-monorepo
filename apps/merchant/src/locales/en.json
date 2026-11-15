@@ -573,7 +573,8 @@
     "openSession": "Opens the session",
     "cancelThisDate": "Cancel this date",
     "sessionOptions": "{{part}} options",
-    "backToToday": "Goes back to today"
+    "backToToday": "Goes back to today",
+    "sessionSettings": "Session settings"
   },
   "account": {
     "title": "Account"
@@ -889,7 +890,9 @@
     "bookAgain": "Book Again",
     "aheadCount_one": "{{count}} patient ahead",
     "aheadCount_other": "{{count}} patients ahead",
-    "checkInUndone": "Check-in undone"
+    "checkInUndone": "Check-in undone",
+    "undoPriority": "Undo Priority",
+    "priorityRemoved": "Priority removed"
   },
   "priority": {
     "title": "Mark Priority",
@@ -933,6 +936,8 @@
     "markPriority": "Mark priority",
     "reschedule": "Reschedule",
     "undoCheckIn": "Undo check-in",
-    "cancel": "Cancel booking"
+    "cancel": "Cancel booking",
+    "view": "View booking",
+    "undoPriority": "Undo priority"
   }
 }

@@ -10,7 +10,7 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Icon } from "@/components/ui/icon";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { QueueRow } from "@/components/ui/queue-row";
-import { RowMenu } from "@/components/queue/row-menu";
+import { RowMenu, type RowMenuActions } from "@/components/queue/row-menu";
 import type { BoardRow } from "@/hooks/use-today";
 
 type QueueEntryProps = {
@@ -30,9 +30,9 @@ type QueueEntryProps = {
   readOnly?: boolean;
   // Session history (07d): the visit times, appended to the meta line.
   detail?: string;
-  // The ⋮ menu (07g, plan 22): where this stack's booking screens live, and Undo check-in.
+  // The ⋮ menu (07g, plan 22): where this stack's booking screens live, and its quick actions.
   bookingRoot?: string;
-  onUndoCheckIn?: (row: BoardRow) => void;
+  menuActions?: RowMenuActions;
 };
 
 // One patient in Next in line: tapping opens Booking (10). Trailing: Call Next, Check
@@ -49,7 +49,7 @@ function QueueEntryBase({
   readOnly = false,
   detail,
   bookingRoot,
-  onUndoCheckIn,
+  menuActions,
 }: QueueEntryProps) {
   const { t } = useTranslation();
   const name = row.patient.full_name;
@@ -143,8 +143,8 @@ function QueueEntryBase({
   }
 
   const menu =
-    !ended && !readOnly && bookingRoot && onUndoCheckIn ? (
-      <RowMenu row={row} bookingRoot={bookingRoot} onUndoCheckIn={onUndoCheckIn} />
+    !ended && !readOnly && bookingRoot && menuActions ? (
+      <RowMenu row={row} bookingRoot={bookingRoot} actions={menuActions} />
     ) : null;
   const card = (
     <QueueRow

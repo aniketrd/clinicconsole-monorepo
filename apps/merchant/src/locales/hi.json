@@ -573,7 +573,8 @@
     "openSession": "सत्र खोलता है",
     "cancelThisDate": "इस तारीख को रद्द करें",
     "sessionOptions": "{{part}} के विकल्प",
-    "backToToday": "आज पर लौटता है"
+    "backToToday": "आज पर लौटता है",
+    "sessionSettings": "सत्र सेटिंग"
   },
   "account": {
     "title": "खाता"
@@ -889,7 +890,9 @@
     "bookAgain": "फिर से बुक करें",
     "aheadCount_one": "आगे {{count}} मरीज़",
     "aheadCount_other": "आगे {{count}} मरीज़",
-    "checkInUndone": "चेक इन हटाया गया"
+    "checkInUndone": "चेक इन हटाया गया",
+    "undoPriority": "प्राथमिकता हटाएँ",
+    "priorityRemoved": "प्राथमिकता हटाई गई"
   },
   "priority": {
     "title": "प्राथमिकता दें",
@@ -933,6 +936,8 @@
     "markPriority": "प्राथमिकता दें",
     "reschedule": "समय बदलें",
     "undoCheckIn": "चेक इन हटाएँ",
-    "cancel": "बुकिंग रद्द करें"
+    "cancel": "बुकिंग रद्द करें",
+    "view": "बुकिंग देखें",
+    "undoPriority": "प्राथमिकता हटाएँ"
   }
 }

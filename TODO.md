@@ -361,4 +361,7 @@ Plan: [22-booking-slip-and-row-menu.md](feature_prompts/frontend/merchant/22-boo
 - [ ] Mark Priority: tap a reason; the others fade and it folds to one row with × and "Chosen"; × brings the list back. Other focuses the note, and Prioritize needs the note.
 - [ ] Cancel Booking opens with no reason chosen and Cancel Booking greyed; choosing one folds the same way.
 - [ ] New Booking: choosing a patient or a doctor folds with the same fade, and × reopens it.
+- [ ] ⋮ on any live queue row: View booking is first and opens the booking. On a priority row, Undo priority replaces Mark priority: a "Priority removed" toast, and the row goes back to its token place.
+- [ ] A priority booking's Booking screen: the main button reads Undo Priority and works.
+- [ ] Schedule (29) and a doctor's days (20d): the session card's ⋮ starts with Session settings, which opens Change a Day with that session's card open.
 

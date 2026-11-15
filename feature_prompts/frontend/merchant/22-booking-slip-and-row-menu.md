@@ -139,6 +139,17 @@ The user asked for Mark Priority's reason to behave like the patient and doctor 
 - **Check:** in the simulator, 16 and 15 before and after choosing, and × reopening the list; New Booking's patient and doctor look unchanged.
 - **AGENTS.md:** Design system rules: "a list choosing one item that the flow continues from (patient, doctor, a reason) folds to the chosen card with × and '🔒 Chosen'; nothing is pre-chosen; two-way decisions, form fields and chips stay open".
 
+## Part 3 · View and Undo priority in the ⋮ menus (user, 16 Nov)
+
+Mockups: https://claude.ai/code/artifact/75b9fb88-9876-4e60-8647-517ccc7a716d (approved).
+
+- **Queue rows (07g):** **View booking** (Eye) comes first in every live queue row's ⋮, and opens Booking (10), the same as tapping the row. Rows on upcoming and history boards keep their chevron, since opening the booking is their only action. A priority row shows **Undo priority** (ZapOff) where the others show Mark priority. It has no confirmation (easily redone): a "Priority removed" toast, and the row goes back to its token place.
+- **Session cards (29d, 20d):** **Session settings** (SlidersHorizontal) comes first in `SessionMenu` (user, 16 Nov: "the session config page instead of view session"). It opens Change a Day (22) on that date with this session's card open and no option chosen (`${base}/day?date=…&session=…`). Tapping the card still opens the Session Board. A cancelled card shows Session settings, then Restore.
+- **Booking (10):** for a checked-in booking with priority, the primary is **Undo Priority** (user's choice) instead of Mark Priority, with the same toast. Reschedule and Cancel keep their slots.
+- **Backend:** migration `clear_priority(p_appointment)`, which mirrors `mark_priority`: `private.open_appointment` with the same roles, rate key and limit; `update … set priority_at = null, priority_reason = null, priority_note = null where id = … and status = 'checked_in' and priority_at is not null`, else `private.status_changed`; and `log_event(…, 'checked_in', 'clear_priority', actor, null)`. Tests: clearing puts the patient back in token order; clearing a booking without priority is refused; a display login can't clear.
+- **Strings:** `rowMenu.view`, `rowMenu.undoPriority`, `schedule.sessionSettings`, `detail.undoPriority`, `detail.priorityRemoved`.
+- **Design first:** add View booking and Undo priority to 07g, View session to 29d, and update the README rows (10b note) and DESIGN.md's Booking screen row.
+
 ## Result
 
 Built on `plan-22-booking-slip-and-row-menu` (16 Nov 2026).
@@ -156,4 +167,10 @@ Built on `plan-22-booking-slip-and-row-menu` (16 Nov 2026).
   - Design: 15 and 16 updated (compact rows, nothing chosen), 15b and 16b added, the "Choose, then lock" row added to DESIGN.md, and the README and index updated.
   - App: `OptionCard` takes `compact`; `ChoiceHeader`, `ChosenCard`, `Fold` and `ChoiceGroup` are in `option-card`, along with the fold motion (`FadeIn` 200, `FadeOut` 150 with `ReduceMotion.Never`, and `LinearTransition` 200, which reduce motion drops). The 30pt `xs` tile and `PatientIcon` sizes are added. Mark Priority and Cancel use `ChoiceGroup`, and Cancel starts with no reason. New Booking's patient and doctor use `ChoiceHeader` and `ChosenCard` with `Fold`. The captions and help strings are removed.
   - Checked in the simulator: 16 and 15 before choosing match the designs. The folded state and the motion weren't checked (no taps from this session); they are in `TODO.md`.
+- **Part 3 (View, Undo priority, Session settings):**
+  - Backend: `20261115120000_clear_priority.sql` (`clear_priority`), with tests for token order, the event log, refusal without a priority, and display.
+  - Design: 07g (View booking) and 29d (Session settings) updated; README and DESIGN.md rows updated.
+  - App: `RowMenu` takes `RowMenuActions` (`onUndoCheckIn`, `onUndoPriority`) and lists View booking first, then Undo priority in place of Mark priority on a priority row. `SessionMenu` starts with Session settings. Booking's primary is Undo Priority for a priority booking. `clearPriority` and the `ZapOff` and `SlidersHorizontal` icons are added.
+  - Formatting: a stray default-width Prettier run had rewrapped the Part 2 files in commit a409d5a. They are restored to the repo's hand formatting, with only the intended edits.
+  - Not checked by Claude: the menus open, Undo priority and Session settings (no taps from this session). They are in `TODO.md`.
 

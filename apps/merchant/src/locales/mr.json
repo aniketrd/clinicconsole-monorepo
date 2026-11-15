@@ -573,7 +573,8 @@
     "openSession": "सत्र उघडते",
     "cancelThisDate": "या तारखेला रद्द करा",
     "sessionOptions": "{{part}} चे पर्याय",
-    "backToToday": "आजच्या दिवसावर परत जाते"
+    "backToToday": "आजच्या दिवसावर परत जाते",
+    "sessionSettings": "सत्र सेटिंग"
   },
   "account": {
     "title": "खाते"
@@ -889,7 +890,9 @@
     "bookAgain": "पुन्हा बुक करा",
     "aheadCount_one": "पुढे {{count}} रुग्ण",
     "aheadCount_other": "पुढे {{count}} रुग्ण",
-    "checkInUndone": "चेक इन रद्द केले"
+    "checkInUndone": "चेक इन रद्द केले",
+    "undoPriority": "प्राधान्य काढा",
+    "priorityRemoved": "प्राधान्य काढले"
   },
   "priority": {
     "title": "प्राधान्य द्या",
@@ -933,6 +936,8 @@
     "markPriority": "प्राधान्य द्या",
     "reschedule": "वेळ बदला",
     "undoCheckIn": "चेक इन रद्द करा",
-    "cancel": "बुकिंग रद्द करा"
+    "cancel": "बुकिंग रद्द करा",
+    "view": "बुकिंग पहा",
+    "undoPriority": "प्राधान्य काढा"
   }
 }

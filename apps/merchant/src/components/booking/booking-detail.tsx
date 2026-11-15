@@ -26,6 +26,7 @@ import {
   UserCheck,
   UsersRound,
   Zap,
+  ZapOff,
   type LucideIcon,
 } from "@/components/icons";
 import { ageOf, formatPhone, patientGroup, patientLine } from "@/components/patient/patient-format";
@@ -40,7 +41,7 @@ import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
-import { checkIn, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
+import { checkIn, clearPriority, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -155,7 +156,14 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
           }
         : { label: t("booking.notify"), icon: Send, onPress: notify }
       : status === "checked_in"
-        ? { label: t("detail.markPriority"), icon: Zap, onPress: () => go("priority") }
+        ? booking.priority_at
+          ? {
+              label: t("detail.undoPriority"),
+              icon: ZapOff,
+              busyKey: "unpriority",
+              onPress: () => run("unpriority", () => clearPriority(booking.id), t("detail.priorityRemoved")),
+            }
+          : { label: t("detail.markPriority"), icon: Zap, onPress: () => go("priority") }
         : status === "in_consultation"
           ? { label: t("today.checkout"), icon: LogOut, onPress: () => go("checkout") }
           : status === "skipped"

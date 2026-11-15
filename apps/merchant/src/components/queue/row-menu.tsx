@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable } from "react-native";
 
 import { canCancel, canReschedule } from "@/components/booking/booking-detail";
-import { CalendarSync, CircleX, EllipsisVertical, Undo2, Zap, type LucideIcon } from "@/components/icons";
+import { CalendarSync, CircleX, EllipsisVertical, Eye, Undo2, Zap, ZapOff, type LucideIcon } from "@/components/icons";
 import { Icon } from "@/components/ui/icon";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
@@ -13,18 +13,26 @@ import type { BoardRow } from "@/hooks/use-today";
 
 type Option = { key: string; icon: LucideIcon; label: string; onPress: () => void; destructive?: boolean };
 
-// The changes a waiting booking allows (plan 22, 07g), in this order.
+export type RowMenuActions = {
+  onUndoCheckIn: (row: BoardRow) => void;
+  onUndoPriority: (row: BoardRow) => void;
+};
+
+// View booking, then the changes that booking allows (plan 22, 07g), in this order.
 export function rowMenuOptions(
   row: BoardRow,
   t: (key: string) => string,
   bookingRoot: string,
-  onUndoCheckIn: (row: BoardRow) => void,
+  { onUndoCheckIn, onUndoPriority }: RowMenuActions,
 ): Option[] {
-  const go = (path: string) => () => router.push(`${bookingRoot}/${row.id}/${path}` as Href);
+  const go = (path: string) => () => router.push(`${bookingRoot}/${row.id}${path ? `/${path}` : ""}` as Href);
   const checkedIn = row.status === "checked_in";
   return [
-    ...(checkedIn && !row.priority_at
-      ? [{ key: "priority", icon: Zap, label: t("rowMenu.markPriority"), onPress: go("priority") }]
+    { key: "view", icon: Eye, label: t("rowMenu.view"), onPress: go("") },
+    ...(checkedIn
+      ? row.priority_at
+        ? [{ key: "unpriority", icon: ZapOff, label: t("rowMenu.undoPriority"), onPress: () => onUndoPriority(row) }]
+        : [{ key: "priority", icon: Zap, label: t("rowMenu.markPriority"), onPress: go("priority") }]
       : []),
     ...(canReschedule(row.status)
       ? [{ key: "reschedule", icon: CalendarSync, label: t("rowMenu.reschedule"), onPress: go("reschedule") }]
@@ -38,21 +46,12 @@ export function rowMenuOptions(
   ];
 }
 
-// 07g: the ⋮ at the end of a queue row. Same look as the session card's menu (29d).
-export function RowMenu({
-  row,
-  bookingRoot,
-  onUndoCheckIn,
-}: {
-  row: BoardRow;
-  bookingRoot: string;
-  onUndoCheckIn: (row: BoardRow) => void;
-}) {
+// 07g: the ⋮ at the end of every live queue row. Same look as the session card's menu (29d).
+export function RowMenu({ row, bookingRoot, actions }: { row: BoardRow; bookingRoot: string; actions: RowMenuActions }) {
   const { t } = useTranslation();
   // Rows are recycled by FlashList: the open state belongs to this booking only.
   const [open, setOpen] = useRecyclingState(false, [row.id]);
-  const options = rowMenuOptions(row, t, bookingRoot, onUndoCheckIn);
-  if (!options.length) return null;
+  const options = rowMenuOptions(row, t, bookingRoot, actions);
 
   return (
     <Menu

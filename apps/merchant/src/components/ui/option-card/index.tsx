@@ -1,20 +1,15 @@
-import React from "react";
-import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
-  ReduceMotion,
-} from "react-native-reanimated";
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
-import { Lock, MapPin, X } from "@/components/icons";
-import { Badge, BadgeText } from "@/components/ui/badge";
-import { Button, ButtonIcon } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { HospitalTile } from "@/components/ui/person-icon";
-import { PressableScale } from "@/components/ui/pressable-scale";
-import { Text } from "@/components/ui/text";
+import { Lock, MapPin, X } from '@/components/icons';
+import { Badge, BadgeText } from '@/components/ui/badge';
+import { Button, ButtonIcon } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { HospitalTile } from '@/components/ui/person-icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
+import { Text } from '@/components/ui/text';
 
 type OptionCardProps = {
   title: string;
@@ -54,12 +49,12 @@ function OptionCard({
       className={`w-full flex-row items-center gap-3 rounded-xl ${
         compact
           ? selected
-            ? "min-h-12 border-2 border-strong bg-selected-fill px-[11.5px] py-[7.5px]"
-            : "min-h-12 border-[1.5px] border-transparent bg-card px-3 py-2 shadow-rest"
+            ? 'min-h-12 border-2 border-strong bg-selected-fill px-[11.5px] py-[7.5px]'
+            : 'min-h-12 border-[1.5px] border-transparent bg-card px-3 py-2 shadow-rest'
           : selected
-            ? "border-2 border-strong bg-selected-fill p-[13.5px]"
-            : "border-[1.5px] border-transparent bg-card p-3.5 shadow-rest"
-      } ${className ?? ""}`}
+            ? 'border-2 border-strong bg-selected-fill p-[13.5px]'
+            : 'border-[1.5px] border-transparent bg-card p-3.5 shadow-rest'
+      } ${className ?? ''}`}
     >
       {leading}
       <View className="flex-1 gap-0.5">
@@ -75,7 +70,7 @@ function OptionCard({
       </View>
       <View
         className={`h-6 w-6 items-center justify-center rounded-full border-2 bg-card ${
-          selected ? "border-strong" : "border-switch-off"
+          selected ? 'border-strong' : 'border-switch-off'
         }`}
       >
         {selected ? <View className="h-3 w-3 rounded-full bg-strong" /> : null}
@@ -87,11 +82,11 @@ function OptionCard({
 // Role badges as on 02b and 23: Owner peach, Doctor sky, Staff mint, Admin
 // lilac, Display neutral.
 const ROLE_LOOK = {
-  owner: { badge: "peach", label: "register.roleOwner" },
-  admin: { badge: "lilac", label: "register.roleAdmin" },
-  doctor: { badge: "sky", label: "register.roleDoctor" },
-  staff: { badge: "mint", label: "register.roleStaff" },
-  display: { badge: "neutral", label: "register.roleDisplay" },
+  owner: { badge: 'peach', label: 'register.roleOwner' },
+  admin: { badge: 'lilac', label: 'register.roleAdmin' },
+  doctor: { badge: 'sky', label: 'register.roleDoctor' },
+  staff: { badge: 'mint', label: 'register.roleStaff' },
+  display: { badge: 'neutral', label: 'register.roleDisplay' },
 } as const;
 
 type HospitalOptionProps = {
@@ -103,30 +98,14 @@ type HospitalOptionProps = {
 };
 
 // 02b hospital card: peach hospital tile, name, pin + city, role badge.
-function HospitalOption({
-  name,
-  city,
-  role,
-  selected,
-  onPress,
-}: HospitalOptionProps) {
+function HospitalOption({ name, city, role, selected, onPress }: HospitalOptionProps) {
   const { t } = useTranslation();
   const look = ROLE_LOOK[role];
   return (
-    <OptionCard
-      title={name}
-      titleLines={2}
-      selected={selected}
-      onPress={onPress}
-      leading={<HospitalTile />}
-    >
+    <OptionCard title={name} titleLines={2} selected={selected} onPress={onPress} leading={<HospitalTile />}>
       <View className="mt-0.5 flex-row items-center gap-1.5">
         <Icon as={MapPin} size="sm" className="text-muted-foreground" />
-        <Text
-          variant="caption"
-          className="flex-1 text-muted-foreground"
-          numberOfLines={1}
-        >
+        <Text variant="caption" className="flex-1 text-muted-foreground" numberOfLines={1}>
           {city}
         </Text>
       </View>
@@ -149,11 +128,7 @@ const FOLD = {
 
 function Fold({ children }: { children: React.ReactNode }) {
   return (
-    <Animated.View
-      entering={FOLD.entering}
-      exiting={FOLD.exiting}
-      layout={FOLD.layout}
-    >
+    <Animated.View entering={FOLD.entering} exiting={FOLD.exiting} layout={FOLD.layout}>
       {children}
     </Animated.View>
   );
@@ -171,7 +146,7 @@ function ChoiceHeader({ title, chosen }: { title: string; chosen: boolean }) {
         <View className="flex-row items-center gap-1">
           <Icon as={Lock} size="xs" className="text-muted-foreground" />
           <Text variant="caption" className="text-muted-foreground">
-            {t("booking.chosen")}
+            {t('booking.chosen')}
           </Text>
         </View>
       ) : null}
@@ -207,7 +182,7 @@ function ChosenCard({
       <View
         accessibilityLabel={title}
         className={`w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill ${
-          compact ? "min-h-12 py-[3.5px] pl-[11.5px] pr-[5.5px]" : "p-[13.5px]"
+          compact ? 'min-h-12 py-[3.5px] pl-[11.5px] pr-[5.5px]' : 'p-[13.5px]'
         }`}
       >
         {leading}
@@ -223,12 +198,7 @@ function ChosenCard({
           {children}
         </View>
         {onClear ? (
-          <Button
-            variant="surface"
-            size="icon"
-            onPress={onClear}
-            accessibilityLabel={clearLabel}
-          >
+          <Button variant="surface" size="icon" onPress={onClear} accessibilityLabel={clearLabel}>
             <ButtonIcon as={X} />
           </Button>
         ) : null}
@@ -252,13 +222,7 @@ type ChoiceGroupProps<T extends string> = {
 };
 
 // A compact reason list that folds to the chosen row (15, 16). Nothing starts chosen.
-function ChoiceGroup<T extends string>({
-  title,
-  choices,
-  value,
-  onChange,
-  clearLabel,
-}: ChoiceGroupProps<T>) {
+function ChoiceGroup<T extends string>({ title, choices, value, onChange, clearLabel }: ChoiceGroupProps<T>) {
   const chosen = choices.find((choice) => choice.value === value);
   return (
     <Animated.View layout={FOLD.layout} className="gap-2">
@@ -293,11 +257,4 @@ function ChoiceGroup<T extends string>({
   );
 }
 
-export {
-  ChoiceGroup,
-  ChoiceHeader,
-  ChosenCard,
-  Fold,
-  HospitalOption,
-  OptionCard,
-};
+export { ChoiceGroup, ChoiceHeader, ChosenCard, Fold, HospitalOption, OptionCard };
