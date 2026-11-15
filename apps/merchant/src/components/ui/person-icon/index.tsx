@@ -6,13 +6,17 @@ import {
   Baby,
   Bone,
   CalendarArrowUp,
+  CalendarClock,
   CalendarSync,
   CircleX,
   Ellipsis,
   Hospital,
   IdCard,
+  KeyRound,
+  Languages,
   Monitor,
   Moon,
+  Settings,
   ShieldCheck,
   Stethoscope,
   Sun,
@@ -165,4 +169,20 @@ function PriorityTile({ reason, size = 'md' }: { reason: keyof typeof PRIORITY_T
   return <Tile tone={PRIORITY_TONES[reason]} size={size} />;
 }
 
-export { ActionTile, HospitalTile, PartTag, PatientIcon, PriorityTile, RoleTile, SessionTile, SpecialtyTile, type StaffRole };
+// Account rows (26, plan 26): the tile names the setting. Identity colours only.
+const SETTING_TONES = {
+  language: { icon: Languages, bg: 'bg-sky', ink: 'text-sky-foreground' },
+  appearance: { icon: Sun, bg: 'bg-butter', ink: 'text-butter-foreground' },
+  alsoDoctor: { icon: Stethoscope, bg: 'bg-mint', ink: 'text-mint-foreground' },
+  doctorProfile: { icon: CalendarClock, bg: 'bg-sky', ink: 'text-sky-foreground' },
+  hospitalSettings: { icon: Settings, bg: 'bg-lilac', ink: 'text-lilac-foreground' },
+  hospitalDetails: { icon: Hospital, bg: 'bg-lilac', ink: 'text-lilac-foreground' },
+  password: { icon: KeyRound, bg: 'bg-tint', ink: 'text-strong' },
+} satisfies Record<string, Tone>;
+type Setting = keyof typeof SETTING_TONES;
+
+function SettingTile({ setting, size = 'md' }: { setting: Setting; size?: TileSize }) {
+  return <Tile tone={SETTING_TONES[setting]} size={size} />;
+}
+
+export { ActionTile, HospitalTile, PartTag, PatientIcon, PriorityTile, RoleTile, SessionTile, SettingTile, SpecialtyTile, type Setting, type StaffRole };

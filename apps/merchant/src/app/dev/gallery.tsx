@@ -16,6 +16,7 @@ import {
   Megaphone,
   Pencil,
   Phone,
+  Shield,
   TriangleAlert,
   UserPlus,
   UserRound,
@@ -25,11 +26,12 @@ import { BookingRow } from "@/components/booking/booking-row";
 import { PatientRow } from "@/components/patient/patient-row";
 import { AppSplash, SPLASH_FADE_MS, SPLASH_MIN_MS } from "@/components/system/app-splash";
 import { AppHeader } from "@/components/ui/app-header";
-import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
+import { Badge, BadgeIcon, BadgeText, RoleBadge } from "@/components/ui/badge";
 import { BottomDock, Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/components/ui/checkbox";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { ContactFooter } from "@/components/ui/contact-footer";
@@ -671,6 +673,15 @@ export default function DesignSystemGallery() {
                 countLabels={{ done: t("session.done"), waiting: t("session.waiting"), booked: t("session.booked") }}
               />
             ))}
+          </Section>
+
+          <Section title="Section headings and role badges (plan 26)">
+            <SectionHeading icon={Shield} title={t("account.security")} />
+            <View className="flex-row flex-wrap gap-1.5">
+              {(["owner", "admin", "doctor", "staff", "display"] as const).map((role) => (
+                <RoleBadge key={role} role={role} label={t(`enums.member_role.${role}`)} />
+              ))}
+            </View>
           </Section>
 
           <Section title="Confirm sheet">

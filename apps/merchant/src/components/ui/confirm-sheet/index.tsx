@@ -39,10 +39,14 @@ type ConfirmSheetProps = {
     variant?: 'primary' | 'destructive';
     onPress: () => void;
     busy?: boolean;
+    // Greyed until the sheet's field is filled in right (plan 26: the hospital's name).
+    disabled?: boolean;
   };
   cancel: { label: string; icon?: LucideIcon; onPress: () => void };
   // A failed action keeps the sheet open with the error.
   error?: string | null;
+  // An input the action needs, under the summary (plan 26: type the hospital's name).
+  field?: React.ReactNode;
 };
 
 // How long the action ignores taps after opening, so a double tap on the trigger
@@ -51,7 +55,7 @@ const GUARD_MS = 250;
 
 // The standard double confirmation (DESIGN.md §5, components/ConfirmSheet): what will
 // happen, an optional warning, then the action and a way out.
-function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, cancel, error }: ConfirmSheetProps) {
+function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, cancel, error, field }: ConfirmSheetProps) {
   // When the sheet last opened; taps on the action before GUARD_MS are ignored.
   const openedAt = useRef(0);
   useEffect(() => {
@@ -111,6 +115,7 @@ function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, ca
               </React.Fragment>
             ))}
           </View>
+          {field}
           {error ? (
             <Notice variant="error">
               <NoticeIcon as={CircleAlert} />
@@ -124,7 +129,7 @@ function ConfirmSheet({ isOpen, onClose, title, warning, rows, extra, action, ca
               variant={action.variant ?? 'primary'}
               size="dock"
               onPress={onAction}
-              isDisabled={action.busy}
+              isDisabled={action.busy || action.disabled}
             >
               {action.busy ? <ButtonSpinner /> : <ButtonIcon as={action.icon} />}
               <ButtonText>{action.label}</ButtonText>
