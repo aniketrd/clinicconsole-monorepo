@@ -1,6 +1,6 @@
 # 22 · One Booking screen and a ⋮ on queue rows
 
-Status: approved
+Status: done
 Scope: frontend (merchant), with a small backend migration
 
 Builds on plan 20 (Booking detail, Mark Priority, Checkout) and plan 21 (one Session Board everywhere). It branches from `plan-21-session-board-any-day`, because PR #13 isn't merged yet.
@@ -115,3 +115,17 @@ In the Flow decisions:
 - **Routes:** `slip` routes removed.
 - **Public functions:** `reschedule_appointment` also accepts `checked_in`.
 - `Last checked against`.
+
+## Result
+
+Built on `plan-22-booking-slip-and-row-menu` (16 Nov 2026).
+
+- **Backend:** `20261115004853_reschedule_checked_in.sql` lets `reschedule_appointment` move a `checked_in` booking. The test now checks that the new booking is `booked` and that nobody stays checked in on the old session. `scripts/db-test.sh`: all 7 files pass (05: 89 passed).
+- **App:**
+  - `booking-detail.tsx` is the one Booking screen: ticket, phone row with Notify, timeline, note, fee; the next-step primary per the table, and Reschedule and Cancel in fixed slots (`canReschedule`, `canCancel`). `?booked=1` shows Confirmed.
+  - `booking-view.tsx` and the six `slip.tsx` routes are removed. `BookingForm` replaces to `${root}/${id}?booked=1`.
+  - `row-menu.tsx` (07g) sits at the end of each `QueueEntry` that has actions, on the board (and My Queue) and Today's cards. Its open state uses `useRecyclingState`. `undoCheckIn` was added to `use-booking.ts`, and `Undo2` to the icons.
+  - Strings: `rowMenu.*`, `detail.confirmed`, `detail.bookAgain`, `detail.aheadCount`, `detail.checkInUndone`. Removed: `booking.bookedTitle`, `detail.token`, `detail.patientsAhead`, `detail.checkedOut`.
+- **Checked in the simulator** as `staff@`: Booking with the doctor (10: NOW stub, With doctor, Notify in the phone row) and checked in (10b: Checked In, "4 patients ahead").
+  - The stub keeps `token-hero` (64px). The mockup drew 52px, but DESIGN.md wins.
+- **Not checked by Claude:** the buttons below the fold and the ⋮ menu. The simulator couldn't be scrolled from this session. They are in `TODO.md`.

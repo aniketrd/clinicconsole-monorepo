@@ -345,3 +345,17 @@ Plan: [21-session-board-any-day.md](feature_prompts/frontend/merchant/21-session
 
 **As `staff@`, Staff → a doctor → Schedule (20d)**
 - [ ] The same three: today (live board with Walk In and End Session working), a later day, a past day.
+
+## Plan 22 · One Booking screen and the row ⋮: manual check
+
+Plan: [22-booking-slip-and-row-menu.md](feature_prompts/frontend/merchant/22-booking-slip-and-row-menu.md). Report what failed, or "all passed".
+
+**As `staff@`**
+- [ ] Book a patient for today: the Booking screen opens with Confirmed, Check In Now, then Reschedule and Cancel. Book one for a later day: Notify Patient instead.
+- [ ] Scroll to the bottom of a booking in each status (checked in, with the doctor, done, cancelled, not here): the big button is the next step; Reschedule and Cancel stay in the same two slots, greyed where not allowed.
+- [ ] The send icon in the phone row opens the share sheet with the slip (the cancellation for a cancelled booking).
+- [ ] Session Board: ⋮ on a checked-in row lists Mark priority, Reschedule, Undo check-in, then Cancel booking in rose; each works. Undo check-in puts the row back to Check In with a "Check-in undone" toast.
+- [ ] ⋮ on a booked row: Reschedule and Cancel booking only. A priority row has no Mark priority.
+- [ ] Reschedule a checked-in patient: they leave today's queue; the new booking is Booked.
+- [ ] The same ⋮ on Today's cards, and on My Queue as `ravi@`.
+
