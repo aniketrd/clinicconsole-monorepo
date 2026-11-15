@@ -6,7 +6,8 @@ import { RefreshControl, ScrollView, View } from "react-native";
 
 import { DoctorDays } from "@/components/doctor/doctor-days";
 import { timeRange, weekdayNames } from "@/components/doctor/doctor-format";
-import { ChevronRight, Moon, Sun, Sunset, type LucideIcon } from "@/components/icons";
+import { ChevronRight } from "@/components/icons";
+import { PartTag } from "@/components/ui/person-icon";
 import { AppHeader } from "@/components/ui/app-header";
 import { Card } from "@/components/ui/card";
 import { Divider } from "@/components/ui/divider";
@@ -15,8 +16,8 @@ import { PressableScale } from "@/components/ui/pressable-scale";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { PARTS, useDoctor, useDoctorBlocks, useRefreshDoctor, type Block, type Part } from "@/hooks/use-doctor";
+import { useTabResets } from "@/stores/tab-resets";
 
-const PART_ICONS: Record<Part, LucideIcon> = { morning: Sun, afternoon: Sunset, evening: Moon };
 
 // "Mon – Sat", "Mon, Wed, Fri", "Every day".
 function daysLabel(t: TFunction, days: number[]) {
@@ -37,7 +38,10 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
   const blocks = useDoctorBlocks(doctorId);
   const refresh = useRefreshDoctor(doctorId);
   const [refreshing, setRefreshing] = useState(false);
-  const [toToday, setToToday] = useState(0);
+  // A title tap or a Schedule tab press (plan 24) brings the strip back to today.
+  const [titleTaps, setToToday] = useState(0);
+  const tabPresses = useTabResets((state) => state.resets.schedule ?? 0);
+  const toToday = titleTaps + tabPresses;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -99,10 +103,7 @@ function WeeklyRow({ part, block, divider }: { part: Part; block?: Block; divide
         accessibilityLabel={name}
         className="min-h-14 flex-row items-center gap-2.5 py-2"
       >
-        <Icon as={PART_ICONS[part]} className="h-5 w-5 text-strong" />
-        <Text variant="row-title" className="shrink-0">
-          {name}
-        </Text>
+        <PartTag part={part} label={name} />
         <Text variant="caption" className="flex-1 text-right text-muted-foreground">
           {block
             ? `${daysLabel(t, block.weekdays)} · ${timeRange(block.start_time, block.end_time)}`

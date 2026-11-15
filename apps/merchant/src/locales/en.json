@@ -694,8 +694,6 @@
     "choosePatient": "Search by name, phone or Patient ID.",
     "book": "Book",
     "consultationFee": "Consultation fee",
-    "opd": "OPD Consultation · ₹{{fee}}",
-    "paidAtDesk": "Paid at the desk",
     "tokenSlip": "Token slip",
     "bookingCode": "Booking code",
     "confirmed": "Confirmed",
@@ -722,7 +720,6 @@
     "bookingsToday": "{{n}} today",
     "bookingsOn": "{{n}} booked",
     "allDoctors": "All doctors",
-    "showAll": "Show all {{n}}",
     "noBookings": "No bookings on this day",
     "priority": "Priority",
     "now": "Now",
@@ -782,12 +779,20 @@
     "walkIn": "Walk In",
     "priority": "Priority",
     "pauseSession": "Pause Session",
-    "resumeSession": "Resume Session",
     "startSession": "Start Session",
     "sessionBoard": "Session Board",
     "noSessions": "No sessions today",
     "noSessionsBody": "Doctors' sessions for today show here.",
-    "noMatch": "No doctor or chamber matched"
+    "noMatch": "No doctor or chamber matched",
+    "sessionsTitle": "Sessions",
+    "paused": "Paused",
+    "resume": "Resume",
+    "start": "Start",
+    "shortCounts": "{{waiting}} waiting · {{done}} done",
+    "bookedOf": "{{count}} booked of {{limit}}",
+    "bookedCount_one": "{{count}} booked",
+    "bookedCount_other": "{{count}} booked",
+    "endedCounts": "Ended · {{done}} done"
   },
   "board": {
     "title": "Session Board",
@@ -812,7 +817,10 @@
     "byToken": "By token",
     "checkedInAt": "checked in {{time}}",
     "noBookings": "No bookings",
-    "paused": "Paused"
+    "paused": "Paused",
+    "doneToday": "Done today",
+    "doneCount_one": "{{count}} visit",
+    "doneCount_other": "{{count}} visits"
   },
   "walkIn": {
     "title": "Walk In",
@@ -942,5 +950,16 @@
     "cancel": "Cancel booking",
     "view": "View booking",
     "undoPriority": "Undo priority"
+  },
+  "fee": {
+    "add": "Add fee",
+    "edit": "Edit",
+    "editLabel": "Edit fee",
+    "save": "Save",
+    "cancel": "Cancel",
+    "free": "Free",
+    "reset": "Reset to ₹{{fee}}",
+    "doctorFee": "{{name}}'s fee ₹{{fee}}",
+    "saved": "Fee updated"
   }
 }

@@ -694,8 +694,6 @@
     "choosePatient": "नाम, फ़ोन या पेशेंट ID से खोजें।",
     "book": "बुक करें",
     "consultationFee": "परामर्श शुल्क",
-    "opd": "OPD परामर्श · ₹{{fee}}",
-    "paidAtDesk": "काउंटर पर भुगतान",
     "tokenSlip": "टोकन पर्ची",
     "bookingCode": "बुकिंग कोड",
     "confirmed": "पक्की",
@@ -722,7 +720,6 @@
     "bookingsToday": "आज {{n}}",
     "bookingsOn": "{{n}} बुक",
     "allDoctors": "सभी डॉक्टर",
-    "showAll": "सभी {{n}} दिखाएं",
     "noBookings": "इस दिन कोई बुकिंग नहीं",
     "priority": "प्राथमिकता",
     "now": "अभी",
@@ -782,12 +779,20 @@
     "walkIn": "वॉक इन",
     "priority": "प्राथमिकता",
     "pauseSession": "सत्र रोकें",
-    "resumeSession": "सत्र फिर शुरू करें",
     "startSession": "सत्र शुरू करें",
     "sessionBoard": "सत्र बोर्ड",
     "noSessions": "आज कोई सत्र नहीं",
     "noSessionsBody": "आज के डॉक्टरों के सत्र यहाँ दिखेंगे।",
-    "noMatch": "कोई डॉक्टर या कमरा नहीं मिला"
+    "noMatch": "कोई डॉक्टर या कमरा नहीं मिला",
+    "sessionsTitle": "सत्र",
+    "paused": "रुका हुआ",
+    "resume": "फिर शुरू करें",
+    "start": "शुरू करें",
+    "shortCounts": "{{waiting}} इंतज़ार में · {{done}} पूरे",
+    "bookedOf": "{{limit}} में से {{count}} बुक",
+    "bookedCount_one": "{{count}} बुक",
+    "bookedCount_other": "{{count}} बुक",
+    "endedCounts": "समाप्त · {{done}} पूरे"
   },
   "board": {
     "title": "सत्र बोर्ड",
@@ -812,7 +817,10 @@
     "byToken": "टोकन के क्रम में",
     "checkedInAt": "{{time}} बजे चेक इन",
     "noBookings": "कोई बुकिंग नहीं",
-    "paused": "रुका हुआ"
+    "paused": "रुका हुआ",
+    "doneToday": "आज पूरे हुए",
+    "doneCount_one": "{{count}} विज़िट",
+    "doneCount_other": "{{count}} विज़िट"
   },
   "walkIn": {
     "title": "वॉक इन",
@@ -942,5 +950,16 @@
     "cancel": "बुकिंग रद्द करें",
     "view": "बुकिंग देखें",
     "undoPriority": "प्राथमिकता हटाएँ"
+  },
+  "fee": {
+    "add": "फ़ीस जोड़ें",
+    "edit": "बदलें",
+    "editLabel": "फ़ीस बदलें",
+    "save": "सेव करें",
+    "cancel": "रद्द करें",
+    "free": "मुफ़्त",
+    "reset": "₹{{fee}} पर वापस",
+    "doctorFee": "{{name}} की फ़ीस ₹{{fee}}",
+    "saved": "फ़ीस बदली गई"
   }
 }

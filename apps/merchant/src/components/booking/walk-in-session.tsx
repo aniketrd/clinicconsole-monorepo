@@ -3,16 +3,15 @@ import { View } from "react-native";
 
 import { sessionPart } from "@/components/booking/booking-format";
 import { specialtyName, timeRange } from "@/components/doctor/doctor-format";
-import { Lock, Moon, Sun, Sunset, Ticket } from "@/components/icons";
+import { Lock, Ticket } from "@/components/icons";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
-import { SpecialtyTile } from "@/components/ui/person-icon";
+import { PartTag, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { summarise, type BoardSession } from "@/hooks/use-today";
 import { formatToken } from "@/lib/format-token";
 
-const PART_ICONS = { morning: Sun, afternoon: Sunset, evening: Moon } as const;
 const STATUS_BADGE = { live: "mint", paused: "butter", upcoming: "neutral", ended: "neutral" } as const;
 
 // 12d Walk In: the session from the board, locked. Doctor, status, part and times,
@@ -73,8 +72,7 @@ function WalkInCard({ session, locale }: { session: BoardSession; locale: string
       </View>
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap items-center gap-1.5">
-          <Icon as={PART_ICONS[part]} size="sm" className="text-strong" />
-          <Text variant="label">{t(`parts.${part}`)} ·</Text>
+          <PartTag part={part} label={t(`parts.${part}`)} />
           <Text variant="label" className="text-strong">
             {timeRange(session.start_time, session.end_time)}
           </Text>

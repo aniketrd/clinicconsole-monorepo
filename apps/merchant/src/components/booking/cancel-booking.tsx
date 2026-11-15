@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { sessionLine, sessionPart } from "@/components/booking/booking-format";
+import { sessionPart, sessionWhen } from "@/components/booking/booking-format";
 import { shareBooking } from "@/components/booking/share-booking";
 import { specialtyName } from "@/components/doctor/doctor-format";
-import { ArrowLeft, CalendarX2, CircleAlert, CircleX, Clock, Copy, Ellipsis, UserX, type LucideIcon } from "@/components/icons";
+import { ArrowLeft, CalendarX2, CircleAlert, CircleX, Copy, Ellipsis, UserX, type LucideIcon } from "@/components/icons";
 import { ageOf, patientGroup, patientLine } from "@/components/patient/patient-format";
 import { InnerScreen } from "@/components/staff/inner-screen";
 import { StatusScreen } from "@/components/system/status-screen";
@@ -15,7 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { ChoiceGroup } from "@/components/ui/option-card";
-import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
+import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
@@ -151,9 +151,9 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
           </View>
           <View className="my-3 h-[1.5px] bg-border" />
           <View className="flex-row items-center gap-2.5">
-            <Icon as={Clock} size="md" className="text-muted-foreground" />
+            <PartTag part={sessionPart(booking.session)} label={t(`parts.${sessionPart(booking.session)}`)} size="sm" />
             <Text variant="caption" className="flex-1 text-muted-foreground">
-              {sessionLine(t, booking.session, today, i18n.language)}
+              {sessionWhen(t, booking.session, today, i18n.language)}
             </Text>
           </View>
         </Card>

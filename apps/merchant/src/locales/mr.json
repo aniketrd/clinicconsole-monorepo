@@ -694,8 +694,6 @@
     "choosePatient": "नाव, फोन किंवा पेशंट ID ने शोधा.",
     "book": "बुक करा",
     "consultationFee": "सल्ला शुल्क",
-    "opd": "OPD सल्ला · ₹{{fee}}",
-    "paidAtDesk": "काउंटरवर भरणा",
     "tokenSlip": "टोकन पावती",
     "bookingCode": "बुकिंग कोड",
     "confirmed": "निश्चित",
@@ -722,7 +720,6 @@
     "bookingsToday": "आज {{n}}",
     "bookingsOn": "{{n}} बुक",
     "allDoctors": "सर्व डॉक्टर",
-    "showAll": "सर्व {{n}} दाखवा",
     "noBookings": "या दिवशी बुकिंग नाही",
     "priority": "प्राधान्य",
     "now": "आता",
@@ -782,12 +779,20 @@
     "walkIn": "वॉक इन",
     "priority": "प्राधान्य",
     "pauseSession": "सत्र थांबवा",
-    "resumeSession": "सत्र पुन्हा सुरू करा",
     "startSession": "सत्र सुरू करा",
     "sessionBoard": "सत्र बोर्ड",
     "noSessions": "आज कोणतेही सत्र नाही",
     "noSessionsBody": "आजची डॉक्टरांची सत्रे इथे दिसतील.",
-    "noMatch": "कोणताही डॉक्टर किंवा खोली जुळली नाही"
+    "noMatch": "कोणताही डॉक्टर किंवा खोली जुळली नाही",
+    "sessionsTitle": "सत्रे",
+    "paused": "थांबवले",
+    "resume": "पुन्हा सुरू करा",
+    "start": "सुरू करा",
+    "shortCounts": "{{waiting}} प्रतीक्षेत · {{done}} पूर्ण",
+    "bookedOf": "{{limit}} पैकी {{count}} बुक",
+    "bookedCount_one": "{{count}} बुक",
+    "bookedCount_other": "{{count}} बुक",
+    "endedCounts": "संपले · {{done}} पूर्ण"
   },
   "board": {
     "title": "सत्र बोर्ड",
@@ -812,7 +817,10 @@
     "byToken": "टोकनच्या क्रमाने",
     "checkedInAt": "{{time}} वाजता चेक इन",
     "noBookings": "बुकिंग नाही",
-    "paused": "थांबलेले"
+    "paused": "थांबलेले",
+    "doneToday": "आज पूर्ण झाले",
+    "doneCount_one": "{{count}} भेट",
+    "doneCount_other": "{{count}} भेटी"
   },
   "walkIn": {
     "title": "वॉक इन",
@@ -942,5 +950,16 @@
     "cancel": "बुकिंग रद्द करा",
     "view": "बुकिंग पहा",
     "undoPriority": "प्राधान्य काढा"
+  },
+  "fee": {
+    "add": "फी जोडा",
+    "edit": "बदला",
+    "editLabel": "फी बदला",
+    "save": "सेव्ह करा",
+    "cancel": "रद्द करा",
+    "free": "मोफत",
+    "reset": "₹{{fee}} वर परत",
+    "doctorFee": "{{name}} यांची फी ₹{{fee}}",
+    "saved": "फी बदलली"
   }
 }

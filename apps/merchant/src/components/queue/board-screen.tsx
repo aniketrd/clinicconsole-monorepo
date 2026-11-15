@@ -32,7 +32,7 @@ import { BottomDock } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
-import { PressableScale } from "@/components/ui/pressable-scale";
+import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -60,6 +60,7 @@ import {
 } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/error-message";
 import { useNoteDraft } from "@/stores/note-draft";
+import { PartTag } from "@/components/ui/person-icon";
 
 type Item =
   | { type: "summary" }
@@ -67,7 +68,13 @@ type Item =
   | { type: "search" }
   | { type: "heading" }
   | { type: "row"; row: BoardRow }
-  | { type: "empty" };
+  | { type: "empty" }
+  // Live only (plan 24): finished visits, folded under Next in line.
+  | { type: "doneHeader"; count: number }
+  | { type: "doneRow"; row: BoardRow };
+
+// Finished while the session runs: listed under "Done today", latest first.
+const FINISHED = ["completed", "no_show", "not_seen", "cancelled"];
 
 // Index of the search item: it sticks under the header once it reaches the top (07b).
 const SEARCH_INDEX = 2;
@@ -190,14 +197,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     return list.filter((row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id));
   }, [session, summary, live, query, soundAlike]);
 
+  // "Done today" (plan 24): who has been seen so far, folded by default.
+  const [doneOpen, setDoneOpen] = useState(false);
+  const finished = useMemo(() => {
+    if (!session || !live) return [];
+    const at = (row: BoardRow) => row.completed_at ?? row.called_at ?? row.checked_in_at ?? "";
+    return (session.appointments ?? [])
+      .filter((row) => FINISHED.includes(row.status))
+      .filter((row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id))
+      .sort((a, b) => at(b).localeCompare(at(a)) || b.token - a.token);
+  }, [session, live, query, soundAlike]);
+
   const items: Item[] = useMemo(
     () => [
       { type: "summary" },
       ...(live ? [{ type: "now" as const }, { type: "search" as const }] : []),
       { type: "heading" },
       ...(rows.length ? rows.map((row) => ({ type: "row" as const, row })) : [{ type: "empty" as const }]),
+      ...(finished.length ? [{ type: "doneHeader" as const, count: finished.length }] : []),
+      ...(doneOpen ? finished.map((row) => ({ type: "doneRow" as const, row })) : []),
     ],
-    [rows, live],
+    [rows, live, finished, doneOpen],
   );
 
   const others = sessions.filter((item) => item.id !== sessionId);
@@ -360,9 +380,41 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
               {text.trim() ? t("patients.noMatch") : live ? t("board.noOneWaiting") : t("board.noBookings")}
             </Text>
           );
+        case "doneHeader":
+          return (
+            // The same heading as Next in line: label left, detail right; the row toggles.
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ expanded: doneOpen }}
+              onPress={() => setDoneOpen((open) => !open)}
+              hitSlop={HIT_SLOP}
+              className="flex-row items-center justify-between pb-2 pt-4"
+            >
+              <Text variant="label">{t("board.doneToday")}</Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("board.doneCount", { count: item.count })}
+                </Text>
+                <Icon as={ChevronDown} size="sm" className={doneOpen ? "rotate-180 text-strong" : "text-muted-foreground"} />
+              </View>
+            </PressableScale>
+          );
+        case "doneRow":
+          return (
+            <View className="pb-2">
+              <QueueEntry
+                row={item.row}
+                ended
+                detail={visitTimes(item.row)}
+                busy={busy}
+                onOpen={openSlip}
+                onCheckIn={openSlip}
+              />
+            </View>
+          );
       }
     },
-    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, checkout, setDraft, t],
+    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, checkout, setDraft, doneOpen, t],
   );
 
   const title = live ? t("board.title") : t("board.titleAny");
@@ -501,10 +553,10 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     <Screen title={title} home={paths.home} top={top}>
       <FlashList
         data={items}
-        keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type)}
+        keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type === "doneRow" ? `done-${item.row.id}` : item.type)}
         getItemType={(item) => item.type}
         renderItem={renderItem}
-        extraData={`${i18n.language}|${now.getTime()}|${busy}|${text}|${othersOpen}|${mode}`}
+        extraData={`${i18n.language}|${now.getTime()}|${busy}|${text}|${othersOpen}|${mode}|${doneOpen}`}
         stickyHeaderIndices={live ? [SEARCH_INDEX] : []}
         onChangeStickyIndex={(current) => {
           stuck.current = current === SEARCH_INDEX;
@@ -567,9 +619,12 @@ function OtherSessions({ others, board }: { others: BoardSession[]; board: (id: 
               <Text variant="label" numberOfLines={1}>
                 {other.doctor.full_name}
               </Text>
-              <Text variant="caption" className="text-muted-foreground">
-                {`${t(`parts.${sessionPart(other)}`)} · ${timeRange(other.start_time, other.end_time)}`}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <PartTag part={sessionPart(other)} label={t(`parts.${sessionPart(other)}`)} size="sm" />
+                <Text variant="caption" className="text-muted-foreground">
+                  {timeRange(other.start_time, other.end_time)}
+                </Text>
+              </View>
             </View>
             <Badge variant={STATUS_BADGE[boardStatus(other)]} dot>
               <BadgeText>{t(`enums.session_status.${other.status}`)}</BadgeText>

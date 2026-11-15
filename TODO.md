@@ -376,3 +376,21 @@ Plan: [23-one-checkout.md](feature_prompts/frontend/merchant/23-one-checkout.md)
 - [ ] Checkout from Now serving, Today's card and Booking (10): the same sheet. Swipe it down: nothing changes.
 - [ ] New Booking → New patient from Today, Bookings and a Session Board: the tab stays highlighted; Save returns to the booking with the patient chosen.
 
+## Plan 24 · Fee per visit, short Today cards, flat Bookings, other days: manual check
+
+Plan: [24-fees-today-bookings-days.md](feature_prompts/frontend/merchant/24-fees-today-bookings-days.md). Report what failed, or "all passed".
+
+- [ ] Booking (10): Edit the fee, tap Free, Save: "Fee updated", ₹0. Checkout then shows ₹0. Reschedule it: the new booking keeps ₹0.
+- [ ] New Booking: Edit the fee to ₹200, Book: the Booking shows ₹200. Change the doctor: the fee resets to the new doctor's.
+- [ ] Checkout: Edit, pick ₹ from the chips or type, Checkout: the visit keeps the new fee. The doctor sees the fee without Edit.
+- [ ] Today: tap a card: it opens in place (chevron turns up); tap another: both stay open; Call Next on a short card works.
+- [ ] Today → tomorrow and a past day: "Sessions" with the date; a card shows ⌄ and opens in place (progress, the first two bookings, or visits for a past day); Session Board opens its board. Today's ended sessions work the same way.
+- [ ] On another day (or on a board opened from Today), tap the Today tab: it shows today's sessions and the strip scrolls back to Today.
+- [ ] An afternoon or evening session shows its part tag (sunset or moon) on Today and its Session Board.
+- [ ] Token stubs fill their row card's height on the Session Board, My Queue, Today's open cards and a patient's visits (try a long name that wraps).
+- [ ] The part tag (pill: icon + word on the part's colour) shows the same way on New Booking's session options, Walk In, Schedule's weekly rows, Change a Day, Cancel, Reschedule, a patient's visits and "Other sessions today".
+- [ ] A patient's visits use the Bookings row layout (date and doctor left; status over the part tag right). A priority booking shows a rose ★ Priority on Bookings.
+- [ ] Bookings: search "sun": a flat list, each row naming its doctor and session. A patient's visits show the doctor tile.
+- [ ] Live Session Board and My Queue: "Done today · N" under Next in line opens to the finished visits (latest first, with times); a row opens its booking.
+- [ ] Pick another day on Today, Bookings and Schedule, then press that tab: each shows today again.
+- [ ] A booking with the doctor shows a peach NOW stub on Bookings and in a patient's visits, as on the Booking screen and the board.

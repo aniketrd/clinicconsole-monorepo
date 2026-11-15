@@ -6,18 +6,16 @@ import { RefreshControl, View } from "react-native";
 
 import { bookingDays, sessionPart } from "@/components/booking/booking-format";
 import { BookingRow } from "@/components/booking/booking-row";
-import { timeRange } from "@/components/doctor/doctor-format";
-import { CalendarPlus, ChevronDown, CircleX, Search } from "@/components/icons";
+import { CalendarPlus, CircleX, Search } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { AppHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
-import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
-import { SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useDayBookings, type DayBooking, type DayBookingSession } from "@/hooks/use-booking";
@@ -29,20 +27,16 @@ import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { errorMessage } from "@/lib/error-message";
 import { todayTopic } from "@/lib/topics";
+import { useTabResets } from "@/stores/tab-resets";
 
-const FIRST_ROWS = 5;
+// One flat list (plan 24): every row carries its session, so it names its doctor.
+type Item = { key: string; row: DayBooking; session: DayBookingSession };
 
-// The day flattened for FlashList: a session's header, its rows, then "Show all N".
-// Each kind recycles from its own pool (getItemType).
-type Item =
-  | { type: "session"; key: string; session: DayBookingSession; first: boolean }
-  | { type: "row"; key: string; row: DayBooking }
-  | { type: "more"; key: string; sessionId: string; total: number };
-
-// 28 Bookings, a FlashList (plan 17): a day's bookings by session, in token order. Date
-// chips, the patient search (name, phone or Patient ID, filtered on the phone), doctor
-// chips with counts; rows open the slip (13); + opens New Booking (12). Every booking
-// change in the hospital arrives on the today topic and refetches.
+// 28 Bookings, a FlashList (plans 17, 24): a day's bookings as one flat list, by session
+// start time then token; each row names its doctor and session. Date chips, the patient
+// search (name, phone or Patient ID, filtered on the phone), doctor chips with counts;
+// rows open Booking (10); + opens New Booking (12). Every booking change in the hospital
+// arrives on the today topic and refetches.
 export function BookingsScreen() {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
@@ -52,14 +46,16 @@ export function BookingsScreen() {
   const today = tz ? hospitalDay(tz) : undefined;
   // ?date=YYYY-MM-DD opens on that day.
   const params = useLocalSearchParams<{ date?: string }>();
-  const [dayChoice, setDayChoice] = useState<string | null>(
-    params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : null,
+  // A Bookings tab press (a newer reset) shows today again (plan 24).
+  const resets = useTabResets((state) => state.resets.bookings ?? 0);
+  const [dayChoice, setDayChoiceAt] = useState<{ day: string; at: number } | null>(
+    params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? { day: params.date, at: resets } : null,
   );
-  const day = dayChoice ?? today;
+  const setDayChoice = (key: string) => setDayChoiceAt({ day: key, at: resets });
+  const day = dayChoice && dayChoice.at === resets ? dayChoice.day : today;
   const bookings = useDayBookings(hospitalId, day);
   const [text, setText] = useState("");
   const [doctorFilter, setDoctorFilter] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [strong] = useTokenColors(["--color-strong"]);
   const pull = usePullRefresh(bookings.refetch);
 
@@ -80,40 +76,28 @@ export function BookingsScreen() {
   const total = sessions.reduce((sum, session) => sum + session.booked, 0);
 
   const items: Item[] = [];
-  for (const session of sessions) {
+  const ordered = [...sessions].sort((a, b) => a.start_time.localeCompare(b.start_time));
+  for (const session of ordered) {
     if (doctorFilter && session.doctor_id !== doctorFilter) continue;
-    const rows = session.appointments.filter(
-      (row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id),
-    );
-    if (rows.length === 0) continue;
-    items.push({ type: "session", key: `s-${session.id}`, session, first: items.length === 0 });
-    const open = filtering || expanded.includes(session.id);
-    for (const row of open ? rows : rows.slice(0, FIRST_ROWS)) items.push({ type: "row", key: row.id, row });
-    if (!open && rows.length > FIRST_ROWS) {
-      items.push({ type: "more", key: `m-${session.id}`, sessionId: session.id, total: rows.length });
+    for (const row of session.appointments) {
+      if (matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id)) items.push({ key: row.id, row, session });
     }
   }
 
   const renderItem = useCallback(
-    ({ item }: { item: Item }) =>
-      item.type === "session" ? (
-        <SessionHeader session={item.session} first={item.first} />
-      ) : item.type === "row" ? (
-        <View className="pb-2">
-          <BookingRow row={item.row} onPress={() => router.push(`/bookings/${item.row.id}` as Href)} />
-        </View>
-      ) : (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="self-center"
-          onPress={() => setExpanded((list) => [...list, item.sessionId])}
-        >
-          <ButtonText>{t("booking.showAll", { n: item.total })}</ButtonText>
-          <ButtonIcon as={ChevronDown} />
-        </Button>
-      ),
-    [t],
+    ({ item }: { item: Item }) => (
+      <View className="pb-2">
+        <BookingRow
+          row={item.row}
+          onPress={() => router.push(`/bookings/${item.row.id}` as Href)}
+          doctor={{
+            name: item.session.doctor.full_name,
+            part: sessionPart(item.session),
+          }}
+        />
+      </View>
+    ),
+    [],
   );
 
   // Doctor filter chips scroll with the list; none when the day has one doctor.
@@ -178,9 +162,9 @@ export function BookingsScreen() {
             onChange={(key) => {
               setDayChoice(key);
               setDoctorFilter(null);
-              setExpanded([]);
             }}
             scrollTo={day}
+            scrollNonce={resets}
           />
         ) : null}
         <Input>
@@ -203,7 +187,6 @@ export function BookingsScreen() {
       <FlashList
         data={bookings.isPending || (bookings.isError && !bookings.data) ? [] : items}
         keyExtractor={(item) => item.key}
-        getItemType={(item) => item.type}
         renderItem={renderItem}
         extraData={i18n.language}
         ListHeaderComponent={header}
@@ -222,26 +205,3 @@ export function BookingsScreen() {
 }
 
 // A session's heading in the list: doctor tile, name, part and times, "x/limit booked".
-function SessionHeader({ session, first }: { session: DayBookingSession; first: boolean }) {
-  const { t } = useTranslation();
-  const count =
-    session.token_limit == null
-      ? t("booking.bookedCount", { booked: session.booked })
-      : t("booking.bookedOf", { booked: session.booked, limit: session.token_limit });
-  return (
-    <View className={`flex-row items-center gap-3 pb-2 ${first ? "" : "pt-4"}`}>
-      <SpecialtyTile specialty={session.doctor.specialty_code ?? ""} size="sm" />
-      <View className="flex-1">
-        <Text variant="row-title" numberOfLines={1}>
-          {session.doctor.full_name}
-        </Text>
-        <Text variant="caption" className="text-muted-foreground">
-          {`${t(`parts.${sessionPart(session)}`)} · ${timeRange(session.start_time, session.end_time)}`}
-        </Text>
-      </View>
-      <Text variant="caption" className="text-muted-foreground">
-        {count}
-      </Text>
-    </View>
-  );
-}

@@ -114,6 +114,16 @@ export function useTodayBoard(hospitalId: string | undefined) {
   return { ...query, isLoading: query.isLoading || schedule.isLoading, timeZone, day };
 }
 
+// Any day's sessions (plan 24: Today's date strip). Today uses the same key as
+// useTodayBoard, so it shares its cache and live updates.
+export function useDaySessions(hospitalId: string | undefined, day: string | undefined) {
+  return useQuery({
+    queryKey: ["today-board", hospitalId, day],
+    queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
+    enabled: Boolean(hospitalId && day),
+  });
+}
+
 // One session by id, any date (plan 21): the board for a later day (07e) or a past one
 // (07d). Under the today-board key, so every queue invalidation refreshes it too.
 async function fetchBoardSession(sessionId: string) {

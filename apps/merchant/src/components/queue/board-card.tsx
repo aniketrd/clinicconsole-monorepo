@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { sessionPart } from "@/components/booking/booking-format";
 import { dayDate, specialtyName, timeRange } from "@/components/doctor/doctor-format";
 import { formatDate } from "@/lib/format-date";
 import { SessionCard } from "@/components/ui/session-card";
@@ -34,6 +35,7 @@ export function BoardCard({ session, summary, day, children }: BoardCardProps) {
             : `${formatDate(dayDate(session.session_date), i18n.language)} · ${times}`
       }
       chamber={doctor.chamber ? t("doctor.chamber", { chamber: doctor.chamber }) : ""}
+      part={{ code: sessionPart(session), label: t(`parts.${sessionPart(session)}`) }}
       counts={{
         done: summary.done,
         waiting: summary.waiting,

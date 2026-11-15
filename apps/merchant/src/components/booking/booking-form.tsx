@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
-import { bookingDays, dayLabel, formatFee, sessionLine, sessionPart } from "@/components/booking/booking-format";
+import { bookingDays, dayLabel, sessionLine, sessionPart, sessionWhen } from "@/components/booking/booking-format";
 import { SessionOption } from "@/components/booking/session-option";
 import { dayDate, specialtyName } from "@/components/doctor/doctor-format";
 import {
@@ -16,8 +16,6 @@ import {
   CircleAlert,
   CircleX,
   ClipboardCheck,
-  Clock,
-  IndianRupee,
   Search,
   UserPlus,
 } from "@/components/icons";
@@ -40,7 +38,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { ChoiceHeader, ChosenCard, Fold, OptionCard } from "@/components/ui/option-card";
-import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
+import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -49,6 +47,7 @@ import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import {
   bookAppointment,
+  setFee,
   findActiveBooking,
   rescheduleAppointment,
   useBookableDoctors,
@@ -64,6 +63,7 @@ import { hospitalDay, hospitalTime, useDoctorSessions, useHospitalSchedule } fro
 import { usePatient, usePatientSearch, usePatientsOnPhone } from "@/hooks/use-patients";
 import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
+import { FeeCard } from "@/components/booking/fee-card";
 
 type BookingFormProps = {
   // Where bookings open: "/bookings" (Bookings tab) or "/patients/booking" (Patients tab).
@@ -180,8 +180,12 @@ export function BookingForm({
   });
   const clampedChoice = dayChoice && last && dayChoice > last ? last : dayChoice;
   const day = clampedChoice ?? (chosenDoctor ? nextOf(chosenDoctor)?.session_date : undefined) ?? today;
+  // Fee per visit (plan 24): undefined = the default (the booking's fee when rescheduling,
+  // else the doctor's); a number or null once edited. A new doctor starts from their fee.
+  const [feeChoice, setFeeChoice] = useState<number | null | undefined>(undefined);
   const chooseDoctor = (id: string | null) => {
     setDoctorChoice(id);
+    setFeeChoice(undefined);
     setDayChoice(null);
     setSessionChoice(null);
     setDoctorSearch("");
@@ -222,6 +226,7 @@ export function BookingForm({
       const row = booking
         ? await rescheduleAppointment(booking.id, targetSession.id, request.current.id)
         : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId), followUpOf);
+      if (feeChoice !== undefined && feeChoice !== row.fee) await setFee(row.id, feeChoice);
       await refresh(chosenPatient);
       router.replace(`${root}/${row.id}?booked=1` as Href);
     } catch (caught) {
@@ -307,16 +312,16 @@ export function BookingForm({
                 <TokenStub value={booking.token} />
               </View>
               <View className="my-3 h-[1.5px] bg-border" />
-              <View className="flex-row items-start gap-2.5">
-                <Icon as={Clock} size="md" className="mt-0.5 text-muted-foreground" />
-                <View className="flex-1">
-                  <Text variant="label">{booking.doctor.full_name}</Text>
-                  {today ? (
+              <View className="gap-1.5">
+                <Text variant="label">{booking.doctor.full_name}</Text>
+                {today ? (
+                  <View className="flex-row flex-wrap items-center gap-2">
+                    <PartTag part={sessionPart(booking.session)} label={t(`parts.${sessionPart(booking.session)}`)} size="sm" />
                     <Text variant="caption" className="text-muted-foreground">
-                      {sessionLine(t, booking.session, today, i18n.language)}
+                      {sessionWhen(t, booking.session, today, i18n.language)}
                     </Text>
-                  ) : null}
-                </View>
+                  </View>
+                ) : null}
               </View>
             </Card>
           </Section>
@@ -555,7 +560,16 @@ export function BookingForm({
         </>
       ) : null}
 
-      {doctor?.consultation_fee != null ? <FeeCard fee={doctor.consultation_fee} /> : null}
+      {doctor ? (
+        <FeeCard
+          fee={feeChoice !== undefined ? feeChoice : booking && booking.doctor_id === doctor.id ? booking.fee : doctor.consultation_fee}
+          doctorFee={doctor.consultation_fee}
+          doctorName={doctor.full_name}
+          editable={member?.role !== "doctor"}
+          mode="form"
+          onChange={setFeeChoice}
+        />
+      ) : null}
 
       {error ? (
         <Notice variant="error">
@@ -651,26 +665,4 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-// "OPD Consultation · ₹500 / Paid at the desk" (12, 13).
-export function FeeCard({ fee }: { fee: number }) {
-  const { t } = useTranslation();
-  return (
-    <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {t("booking.consultationFee")}
-      </Text>
-      <Card className="flex-row items-center gap-3">
-        <View className="h-12 w-12 items-center justify-center rounded-full bg-butter">
-          <Icon as={IndianRupee} size="lg" className="text-butter-foreground" />
-        </View>
-        <View className="flex-1">
-          <Text variant="label">{t("booking.opd", { fee: formatFee(fee) })}</Text>
-          <Text variant="caption" className="text-muted-foreground">
-            {t("booking.paidAtDesk")}
-          </Text>
-        </View>
-      </Card>
-    </View>
-  );
-}
 

@@ -143,7 +143,7 @@ export function usePatientVisits(patientId: string | undefined) {
       const { data, error } = await supabase
         .from("appointments")
         .select(
-          "id, token, status, follow_up_of_id, session:sessions!inner(session_date, start_time, name, block:schedule_blocks(name)), doctor:doctors!inner(full_name)",
+          "id, token, status, follow_up_of_id, session:sessions!inner(session_date, start_time, name, block:schedule_blocks(name)), doctor:doctors!inner(full_name, specialty_code)",
         )
         .eq("patient_id", patientId as string)
         .order("created_at", { ascending: false })

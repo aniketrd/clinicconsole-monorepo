@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 
-import { FeeCard } from "@/components/booking/booking-form";
+import { FeeCard } from "@/components/booking/fee-card";
 import { dayLabel, formatBookingCode, sessionPart } from "@/components/booking/booking-format";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { shareBooking } from "@/components/booking/share-booking";
@@ -37,11 +37,11 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeTitle } from "@/components/ui/notice";
-import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
+import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
-import { checkIn, clearPriority, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
+import { checkIn, clearPriority, setFee, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -59,6 +59,8 @@ export const newBookingPath = (root: string) => NEW_BOOKING[root] ?? root.replac
 // What a booking allows (the server's rules): the row ⋮ menu (07g) uses the same.
 export const canReschedule = (status: string) => ["booked", "checked_in", "skipped"].includes(status);
 export const canCancel = (status: string) => ["booked", "checked_in", "skipped"].includes(status);
+// set_fee accepts these (plan 24): the desk can still adjust a fee after the visit.
+const FEE_STATUSES = ["booked", "checked_in", "in_consultation", "skipped", "completed"];
 
 // 10 Booking (plans 20, 22): one screen for a booking in every status, in the token slip
 // layout (10, 10b, 10c, 10d; 13 retired). ?booked=1 right after booking shows Confirmed.
@@ -280,18 +282,28 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
 
       {/* The ticket (13's slip): the booking's identity in every status. */}
       <Card variant="focus" className="gap-0 overflow-hidden p-0">
-        <View className="flex-row items-center justify-between gap-3 px-[18px] pb-4 pt-[18px]">
-          <TokenStub value={booking.token} size="hero" now={status === "in_consultation"} notchClassName="bg-card" />
-          <View className="flex-1 items-end gap-1">
+        {/* The stub runs the ticket's full height, like a paper ticket (plan 24). */}
+        <View className="flex-row items-stretch justify-between gap-3 px-[18px] pb-4 pt-[18px]">
+          <TokenStub
+            value={booking.token}
+            size="hero"
+            now={status === "in_consultation"}
+            notchClassName="bg-card"
+            className="self-stretch"
+          />
+          <View className="flex-1 items-end justify-center gap-1">
             <Text variant="caption" numberOfLines={2} className="text-right text-strong">
               {hospitalName}
             </Text>
             <Text variant="inner-title" className="text-right">
               {dayLabel(t, booking.session.session_date, today, i18n.language)}
             </Text>
-            <Text variant="caption" className="text-right text-muted-foreground">
-              {`${t(`parts.${sessionPart(booking.session)}`)} · ${timeRange(booking.session.start_time, booking.session.end_time)}`}
-            </Text>
+            <View className="flex-row items-center justify-end gap-1.5">
+              <PartTag part={sessionPart(booking.session)} label={t(`parts.${sessionPart(booking.session)}`)} size="sm" />
+              <Text variant="caption" className="text-right text-muted-foreground">
+                {timeRange(booking.session.start_time, booking.session.end_time)}
+              </Text>
+            </View>
             <Text variant="caption" className="mt-1 text-muted-foreground">
               {t("booking.codeShort")} <Text variant="label">{formatBookingCode(booking.booking_code)}</Text>
             </Text>
@@ -371,7 +383,23 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
         <StatusTimeline steps={timeline} />
       </Section>
 
-      {booking.doctor.consultation_fee != null ? <FeeCard fee={booking.doctor.consultation_fee} /> : null}
+      {/* Fee per visit (plan 24): staff, owners and admins change it here; Save in the card. */}
+      <FeeCard
+        fee={booking.fee}
+        doctorFee={booking.doctor.consultation_fee}
+        doctorName={booking.doctor.full_name}
+        editable={member?.role !== "doctor" && FEE_STATUSES.includes(status)}
+        mode="save"
+        onSave={async (fee) => {
+          try {
+            await setFee(booking.id, fee);
+            await refresh(booking.patient_id);
+            toast(t("fee.saved"));
+          } catch (caught) {
+            setError(errorMessage(caught, t));
+          }
+        }}
+      />
 
       {error ? (
         <Notice variant="error">

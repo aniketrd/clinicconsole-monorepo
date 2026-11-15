@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Clock, DoorOpen } from '@/components/icons';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
-import { SpecialtyTile } from '@/components/ui/person-icon';
+import { PartTag, SpecialtyTile } from '@/components/ui/person-icon';
 import { SessionProgress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 
@@ -33,6 +33,11 @@ type SessionCardProps = {
   countLabels: { done: string; waiting: string; booked: string };
   // Now-serving panel, next in line and session actions.
   children?: React.ReactNode;
+  // Today's short card (plan 24): the header only, with "specialty · times" as its caption;
+  // the caller adds its one-line summary and, when open, the details.
+  short?: boolean;
+  // Which part of the day (plan 24, "Part tag"): shown as a tag before the times.
+  part?: { code: 'morning' | 'afternoon' | 'evening'; label: string };
 };
 
 function CountTile({
@@ -88,9 +93,26 @@ function SessionCard({
   counts,
   countLabels,
   children,
+  short = false,
+  part,
 }: SessionCardProps) {
+  // The part tag line: tag, times, chamber. Every doctor session card shows it (plan 24).
+  const partLine = part ? (
+    <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
+      <PartTag part={part.code} label={part.label} />
+      <Text variant="label">{time}</Text>
+      {chamber ? (
+        <View className="ml-auto flex-row items-center gap-1.5">
+          <Icon as={DoorOpen} size="sm" className="text-muted-foreground" />
+          <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
+            {chamber}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  ) : null;
   return (
-    <View className={`gap-3.5 rounded-3xl bg-card px-3 py-3.5 shadow-card ${EDGES[status]}`}>
+    <View className={`${short ? 'gap-2.5' : 'gap-3.5'} rounded-3xl bg-card px-3 py-3.5 shadow-card ${EDGES[status]}`}>
       <View className="flex-row items-center gap-3">
         <SpecialtyTile specialty={specialty} />
         <View className="flex-1 gap-0.5">
@@ -98,43 +120,50 @@ function SessionCard({
             {doctorName}
           </Text>
           <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
-            {specialtyLabel}
+            {short && !part ? [specialtyLabel, time].filter(Boolean).join(' · ') : specialtyLabel}
           </Text>
         </View>
         <Badge variant={BADGES[status]} dot>
           <BadgeText>{statusLabel}</BadgeText>
         </Badge>
       </View>
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-row items-center gap-1.5">
-          <Icon as={Clock} size="sm" className="text-muted-foreground" />
-          <Text variant="body">{time}</Text>
-        </View>
-        {chamber ? (
+      {partLine}
+      {short ? null : (
+        <>
+        {part ? null : (
+        <View className="flex-row items-center justify-between gap-3">
           <View className="flex-row items-center gap-1.5">
-            <Icon as={DoorOpen} size="sm" className="text-muted-foreground" />
-            <Text variant="body" numberOfLines={1}>
-              {chamber}
-            </Text>
+            <Icon as={Clock} size="sm" className="text-muted-foreground" />
+            <Text variant="body">{time}</Text>
           </View>
-        ) : null}
-      </View>
-      <SessionProgress
-        done={counts.done}
-        waiting={counts.waiting}
-        booked={counts.booked}
-        capacity={counts.limit ?? 0}
-      />
-      <View className="flex-row gap-2">
-        <CountTile value={counts.done} label={countLabels.done} tone="mint" />
-        <CountTile value={counts.waiting} label={countLabels.waiting} tone="butter" />
-        <CountTile
-          value={counts.done + counts.waiting + counts.booked}
-          limit={counts.limit ?? undefined}
-          label={countLabels.booked}
-          tone="tint"
+          {chamber ? (
+            <View className="flex-row items-center gap-1.5">
+              <Icon as={DoorOpen} size="sm" className="text-muted-foreground" />
+              <Text variant="body" numberOfLines={1}>
+                {chamber}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        )}
+        <SessionProgress
+          done={counts.done}
+          waiting={counts.waiting}
+          booked={counts.booked}
+          capacity={counts.limit ?? 0}
         />
-      </View>
+        <View className="flex-row gap-2">
+          <CountTile value={counts.done} label={countLabels.done} tone="mint" />
+          <CountTile value={counts.waiting} label={countLabels.waiting} tone="butter" />
+          <CountTile
+            value={counts.done + counts.waiting + counts.booked}
+            limit={counts.limit ?? undefined}
+            label={countLabels.booked}
+            tone="tint"
+          />
+        </View>
+        </>
+      )}
       {children}
     </View>
   );

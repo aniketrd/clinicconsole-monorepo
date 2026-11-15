@@ -26,7 +26,7 @@ import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { PatientIcon } from "@/components/ui/person-icon";
+import { PartTag, PatientIcon } from "@/components/ui/person-icon";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -220,7 +220,8 @@ function VisitRow({ visit, today, locale }: { visit: PatientVisit; today: string
         ? dayMonth(day, locale)
         : formatDate(dayDate(day), locale);
   const partCode = visit.session.block?.name ?? visit.session.name;
-  const part = partCode && ["morning", "afternoon", "evening"].includes(partCode) ? t(`parts.${partCode}`) : hhmm(visit.session.start_time);
+  const isPart = Boolean(partCode && ["morning", "afternoon", "evening"].includes(partCode));
+  const part = isPart ? t(`parts.${partCode}`) : hhmm(visit.session.start_time);
   const doctor = [visit.doctor.full_name, visit.follow_up_of_id ? t("patients.followUp") : null].filter(Boolean).join(" · ");
 
   return (
@@ -228,18 +229,24 @@ function VisitRow({ visit, today, locale }: { visit: PatientVisit; today: string
       accessibilityRole="button"
       onPress={() => router.push(`/patients/booking/${visit.id}` as Href)}
       pressedScale={0.98}
-      className="w-full flex-row items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-card"
+      className="w-full flex-row items-stretch gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-card"
     >
-      <TokenStub value={visit.token} />
-      <View className="flex-1 gap-0.5">
-        <Text variant="label" numberOfLines={2}>{`${date} · ${part}`}</Text>
+      {/* The same row as Bookings (28, plan 24): date and doctor on the left; status over
+          the part tag on the right. */}
+      <TokenStub value={visit.token} now={visit.status === "in_consultation"} className="self-stretch" />
+      <View className="flex-1 justify-center gap-0.5">
+        <Text variant="label" numberOfLines={2}>
+          {isPart ? date : `${date} · ${part}`}
+        </Text>
         <Text variant="caption" numberOfLines={1} className="text-muted-foreground">
           {doctor}
         </Text>
       </View>
-      {/* Badge aligns itself to the start; the row centres it, as designed. */}
-      <View className="justify-center self-stretch">
-        <BookingStatusBadge status={visit.status} />
+      <View className="items-end justify-between gap-2">
+        <View>
+          <BookingStatusBadge status={visit.status} />
+        </View>
+        {isPart ? <PartTag part={partCode as "morning" | "afternoon" | "evening"} label={part} size="sm" /> : null}
       </View>
     </PressableScale>
   );
