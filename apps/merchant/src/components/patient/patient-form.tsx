@@ -195,7 +195,9 @@ export function PatientForm({ patient, initialPhone, then }: PatientFormProps) {
           router.back();
         } else {
           toast(result.kind === "existing" ? t("patients.alreadyRegistered") : t("patients.saved"));
-          router.replace((then ? `${then}${then.includes("?") ? "&" : "?"}patient=${result.patient.id}` : `/patients/${result.patient.id}`) as Href);
+          // Back to the New Booking already in this stack, with the patient (plan 23).
+          if (then) router.dismissTo(`${then}${then.includes("?") ? "&" : "?"}patient=${result.patient.id}` as Href);
+          else router.replace(`/patients/${result.patient.id}` as Href);
         }
       } catch (error) {
         setError("root", { message: errorMessage(error, t) });

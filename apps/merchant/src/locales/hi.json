@@ -843,7 +843,6 @@
   },
   "confirm": {
     "title": "{{now}} पूरा करें और {{next}} को बुलाएँ?",
-    "titleOnly": "{{now}} पूरा करें?",
     "markedDone": "विज़िट पूरी मानी जाएगी",
     "next": "अगला",
     "noNoteTitle": "{{name}} के लिए कोई नोट नहीं",
@@ -851,8 +850,6 @@
     "noteAdded": "नोट जोड़ा गया · “{{note}}”",
     "doneAndCall": "पूरा करें और {{next}} को बुलाएँ",
     "callWithoutNote": "बिना नोट {{next}} को बुलाएँ",
-    "doneOnly": "पूरा करें",
-    "doneWithoutNote": "बिना नोट पूरा करें",
     "addNote": "नोट जोड़ें",
     "notYet": "अभी नहीं"
   },
@@ -864,7 +861,6 @@
     "visitReason": "आने का कारण",
     "notePlaceholder": "छोटा नोट जोड़ें",
     "note": "नोट",
-    "done": "पूरा",
     "notHere": "यहाँ नहीं",
     "noneLeft": "आज कोई और सत्र नहीं",
     "lastEnded_one": "{{part}} {{time}} बजे समाप्त · {{count}} देखा",
@@ -929,7 +925,14 @@
     "plusDays_other": "+{{count}} दिन",
     "checkoutAndFollowUp": "चेकआउट और फ़ॉलो-अप बुक करें",
     "doneWithFollowUp": "विज़िट पूरी · फ़ॉलो-अप बुक",
-    "followUpFailed": "विज़िट पूरी हुई, पर फ़ॉलो-अप बुक नहीं हुआ।"
+    "followUpFailed": "विज़िट पूरी हुई, पर फ़ॉलो-अप बुक नहीं हुआ।",
+    "sheetTitle": "टोकन {{token}} चेकआउट करें?",
+    "thenCalled": "फिर टोकन {{next}} बुलाया जाएगा",
+    "andCall": "{{action}} · {{next}} बुलाएँ",
+    "withYou_one": "आपके साथ {{count}} मिनट",
+    "withYou_other": "आपके साथ {{count}} मिनट",
+    "noNoteBody": "ऊपर लिखें, या बिना नोट के चेकआउट करें।",
+    "notYet": "अभी नहीं"
   },
   "rowMenu": {
     "label": "बुकिंग विकल्प, {{name}}",

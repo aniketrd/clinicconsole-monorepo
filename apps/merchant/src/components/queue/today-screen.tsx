@@ -6,7 +6,6 @@ import { RefreshControl, View } from "react-native";
 
 import { CalendarPlus, CircleX, Search } from "@/components/icons";
 import { dayDate } from "@/components/doctor/doctor-format";
-import { CallNextConfirm } from "@/components/queue/call-next-confirm";
 import { TODAY_BOARD_PATHS } from "@/components/queue/board-screen";
 import { MyQueue } from "@/components/queue/my-queue";
 import { TodayCard } from "@/components/queue/today-card";
@@ -108,18 +107,6 @@ function SessionsView({ top }: { top: React.ReactNode }) {
   const [strong] = useTokenColors(["--color-strong"]);
   const [text, setText] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  // Call Next with someone with the doctor asks first (08d); the session stays set while
-  // the sheet closes so it can animate out.
-  const [confirming, setConfirming] = useState<{ open: boolean; id: string | null; mode: "callNext" | "checkout" }>({
-    open: false,
-    id: null,
-    mode: "callNext",
-  });
-  const onConfirm = useCallback(
-    (session: BoardSession, mode: "callNext" | "checkout") => setConfirming({ open: true, id: session.id, mode }),
-    [],
-  );
-
   const sessions = useMemo(() => sortSessions(board.data ?? []), [board.data]);
   const needle = text.trim().toLowerCase();
   const searched = needle
@@ -140,10 +127,9 @@ function SessionsView({ top }: { top: React.ReactNode }) {
         now={now}
         busy={busy}
         run={run}
-        onConfirm={onConfirm}
       />
     ),
-    [timeZone, now, busy, run, onConfirm],
+    [timeZone, now, busy, run],
   );
 
   const header = sessions.length ? (
@@ -221,12 +207,6 @@ function SessionsView({ top }: { top: React.ReactNode }) {
         maintainVisibleContentPosition={{ disabled: true }}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 112 }}
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={strong} />}
-      />
-      <CallNextConfirm
-        isOpen={confirming.open}
-        mode={confirming.mode}
-        session={sessions.find((session) => session.id === confirming.id) ?? null}
-        onClose={() => setConfirming((state) => ({ ...state, open: false }))}
       />
       <Fab
         icon={CalendarPlus}

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { ComponentRef } from "react";
 
-import { CircleCheck, Stethoscope, UserX } from "@/components/icons";
+import { LogOut, Stethoscope, UserX } from "@/components/icons";
 import { ageGender, ageOf, formatPatientId } from "@/components/patient/patient-format";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -28,7 +28,8 @@ type NowSeeingProps = {
   onNotHere: () => void;
 };
 
-// 08: who is with the doctor, why they came, the doctor's note, Done and Not Here.
+// 08: who is with the doctor, why they came, the doctor's note, Checkout (plan 23: opens the
+// Checkout sheet, which carries the note) and Not Here.
 export function NowSeeing({ row, note, onNote, inputRef, today, busy, doneKey, notHereKey, onDone, onNotHere }: NowSeeingProps) {
   const { t } = useTranslation();
   const past = usePastVisits(row.patient.id, today);
@@ -78,8 +79,8 @@ export function NowSeeing({ row, note, onNote, inputRef, today, busy, doneKey, n
       </Textarea>
       <View className="flex-row gap-2">
         <Button variant="tonal" size="card" className="flex-1" isDisabled={busy !== null} onPress={onDone}>
-          {busy === doneKey ? <ButtonSpinner /> : <ButtonIcon as={CircleCheck} />}
-          <ButtonText numberOfLines={1}>{t("myQueue.done")}</ButtonText>
+          {busy === doneKey ? <ButtonSpinner /> : <ButtonIcon as={LogOut} />}
+          <ButtonText numberOfLines={1}>{t("today.checkout")}</ButtonText>
         </Button>
         <Button variant="tonal" size="card" className="flex-1" isDisabled={busy !== null} onPress={onNotHere}>
           {busy === notHereKey ? <ButtonSpinner /> : <ButtonIcon as={UserX} />}

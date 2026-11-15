@@ -843,7 +843,6 @@
   },
   "confirm": {
     "title": "Finish {{now}} and call {{next}}?",
-    "titleOnly": "Finish {{now}}?",
     "markedDone": "Visit will be marked done",
     "next": "Next",
     "noNoteTitle": "No note for {{name}}",
@@ -851,8 +850,6 @@
     "noteAdded": "Note added · “{{note}}”",
     "doneAndCall": "Done and Call {{next}}",
     "callWithoutNote": "Call {{next}} Without a Note",
-    "doneOnly": "Done",
-    "doneWithoutNote": "Done Without a Note",
     "addNote": "Add a Note",
     "notYet": "Not Yet"
   },
@@ -864,7 +861,6 @@
     "visitReason": "Visit reason",
     "notePlaceholder": "Add a short note",
     "note": "Note",
-    "done": "Done",
     "notHere": "Not Here",
     "noneLeft": "No more sessions today",
     "lastEnded_one": "{{part}} ended at {{time}} · {{count}} seen",
@@ -929,7 +925,14 @@
     "plusDays_other": "+{{count}} days",
     "checkoutAndFollowUp": "Checkout and Book Follow-up",
     "doneWithFollowUp": "Visit done · follow-up booked",
-    "followUpFailed": "The visit is done, but the follow-up wasn't booked."
+    "followUpFailed": "The visit is done, but the follow-up wasn't booked.",
+    "sheetTitle": "Checkout token {{token}}?",
+    "thenCalled": "Then token {{next}} is called",
+    "andCall": "{{action}} · Call {{next}}",
+    "withYou_one": "with you {{count}} min",
+    "withYou_other": "with you {{count}} min",
+    "noNoteBody": "Write it above, or check out without one.",
+    "notYet": "Not yet"
   },
   "rowMenu": {
     "label": "Booking options, {{name}}",

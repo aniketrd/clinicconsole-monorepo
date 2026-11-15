@@ -28,16 +28,13 @@ type TodayCardProps = {
   now: Date;
   busy: string | null;
   run: (key: string, action: () => Promise<unknown>, done?: string) => Promise<void>;
-  // Finishing a visit (Checkout, or Call Next with someone with the doctor) asks first:
-  // the screen opens the confirm sheet (08d).
-  onConfirm: (session: BoardSession, mode: "callNext" | "checkout") => void;
 };
 
 const openSlip = (row: BoardRow) => router.push(`/today/booking/${row.id}` as Href);
 
 // One session on Today (06): the card, Now serving, the next two in line and the
 // session's actions. Ended sessions keep their counts and open the board only.
-function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCardProps) {
+function TodayCardBase({ session, timeZone, now, busy, run }: TodayCardProps) {
   const { t } = useTranslation();
   const { getMappingKey } = useMappingHelper();
   const summary = summarise(session);
@@ -71,12 +68,8 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCa
         timeZone={timeZone}
         now={now}
         checkingOut={isBusy("checkout")}
-        // Staff, owners and admins check out on 17, which is the confirmation (plan 20).
-        onCheckout={
-          summary.nowServing
-            ? () => router.push(`/today/booking/${summary.nowServing!.id}/checkout` as Href)
-            : undefined
-        }
+        // The Checkout sheet is the confirmation (plans 20, 23).
+        onCheckout={summary.nowServing ? () => router.push(`/today/booking/${summary.nowServing!.id}/checkout` as Href) : undefined}
       />
       {!ended && next.length ? (
         <View className="gap-2">
@@ -95,8 +88,11 @@ function TodayCardBase({ session, timeZone, now, busy, run, onConfirm }: TodayCa
                 onUndoCheckIn: (item) => run(`undo:${item.id}`, () => undoCheckIn(item.id), t("detail.checkInUndone")),
                 onUndoPriority: (item) => run(`unpriority:${item.id}`, () => clearPriority(item.id), t("detail.priorityRemoved")),
               }}
+              // With someone with the doctor, Call Next checks them out first (plan 23).
               onCallNext={() =>
-                summary.nowServing ? onConfirm(session, "callNext") : run(key("call-next"), () => callNext(session.id))
+                summary.nowServing
+                  ? router.push(`/today/booking/${summary.nowServing.id}/checkout?next=1` as Href)
+                  : run(key("call-next"), () => callNext(session.id))
               }
             />
           ))}
