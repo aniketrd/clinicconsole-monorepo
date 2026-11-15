@@ -183,6 +183,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
 | **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. **Live and paused (user, 15 Nov):** the primary is the next step (Start Session before the start, Call Next when live, Resume Session when paused); the row below never changes shape: a button that can't act now is greyed in place, never removed (Pause reads "Paused" while paused). Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–19, 27) change when they are built. |
 | **Stepper** | − value + with round 38px buttons. **On the page:** white pill with `shadow-rest`. **Inside a white card** (20, 21): `tonal` track with white buttons. |
+| **Choose, then lock** | A list where you pick one item and the screen carries on from it (patient and doctor on 12/12b, the reason on 15 and 16) folds to the chosen card after the tap: 2px `strong` border, `selected-fill`, a white × (Change) in place of the radio, and "🔒 Chosen" (caption, Lock icon) beside the section title. × reopens the list. Nothing is pre-chosen, and the screen's main button stays greyed until a choice is made. Motion: the other rows fade out in 150ms ease-out while the content below moves up (transform only); × reverses this in 200ms; reduce motion keeps the fade. **Compact** OptionCard (reasons): one line, no caption, 30pt tile with a 15pt icon, 8/12 padding, at least 48pt tall, 6pt gaps. Not for two-way decisions (18, 22), form fields (roles), Choose Hospital, sessions or chips. |
 | **Sheet select** | A field that looks like Input (leading icon, value, ⌄) and opens a bottom sheet of radio OptionCards; picking one closes it. Specialty on 20b/20c. |
 | **Locked field** | A value that can't change on this screen (20b Email): `field` fill, no shadow, `muted` text, trailing lock, a caption under it saying why. |
 | **Date and time pickers** | gluestack DateTimePicker in our look: the trigger is an Input-style field (clock or calendar icon), `strong` border while open; on iOS the native spinner sits in our bottom sheet (grabber, `section` title, primary **Done**). Times in 24-hour with 5-minute steps. A round `tonal` calendar button beside a section label opens the date picker (22). |
@@ -305,7 +306,9 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 12, 12b, 12c | New Booking (patient chosen), Reschedule, New Booking (choosing the patient) | Today, Bookings |
 | 13 | Booked (token slip) | Today |
 | 15 | Cancel Booking | Today |
+| 15b | Cancel Booking, reason chosen | Today |
 | 16 | Mark Priority | Today |
+| 16b | Mark Priority, reason chosen | Today |
 | 17 | Checkout + follow-up | Today |
 | 18 | End Session | My queue |
 | 19, 19b, 19c, 19d | Patient: view, new, edit, possible duplicate | Patients |

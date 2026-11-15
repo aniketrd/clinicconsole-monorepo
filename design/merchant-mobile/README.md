@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 61 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026 |
+| **Status** | 61 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -108,8 +108,10 @@ ArogyaSetu React Mobile App - Design/
 | 10b | Booking, checked in: 3 patients ahead, Mark Priority, Reschedule (allowed) and Cancel (16 Nov) | Today / Bookings / Patients |
 | 10c | Booking, done: doctor's note, Book Follow-up; Reschedule and Cancel greyed (16 Nov) | Today / Bookings / Patients |
 | 10d | Booking, just booked: Confirmed badge, Check In Now (today) or Notify Patient (later day) (16 Nov) | Today / Bookings / Patients |
-| 15 | Cancel Booking | |
-| 16 | Mark Priority | |
+| 15 | Cancel Booking: compact one-line reasons (no captions), nothing chosen, Cancel Booking greyed until a reason is chosen (16 Nov, plan 22) | |
+| 15b | Cancel Booking, reason chosen: the list folds to the chosen row with × and "Chosen" (16 Nov) | |
+| 16 | Mark Priority: compact one-line reasons (no captions), nothing chosen, Prioritize greyed until a reason is chosen; the note's placeholder carries the hint (16 Nov, plan 22) | |
+| 16b | Mark Priority, reason chosen: the list folds to the chosen row with × and "Chosen" (16 Nov) | |
 | 17 | Checkout + follow-up | |
 | 28 | Bookings | Bookings |
 
