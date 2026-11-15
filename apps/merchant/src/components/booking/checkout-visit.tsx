@@ -5,17 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 
-import { formatFee } from "@/components/booking/booking-format";
+import { FeeCard } from "@/components/booking/fee-card";
 import { SessionOption } from "@/components/booking/session-option";
 import { dayMonth, shortDay } from "@/components/doctor/doctor-format";
-import { CalendarCheck, CircleAlert, IndianRupee, LogOut, Megaphone, TriangleAlert } from "@/components/icons";
+import { CalendarCheck, CircleAlert, LogOut, Megaphone, TriangleAlert } from "@/components/icons";
 import { ageGender, ageOf } from "@/components/patient/patient-format";
 import { StatusScreen } from "@/components/system/status-screen";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateChipStrip, type DateChip } from "@/components/ui/date-chip-strip";
-import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
@@ -24,6 +23,7 @@ import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
 import {
   bookAppointment,
+  setFee,
   useBooking,
   useBookingNote,
   useDoctorOpenings,
@@ -112,6 +112,7 @@ function Checkout({ booking }: { booking: Booking }) {
   const refresh = useRefreshBookings();
   const toast = useDoneToast();
   const [followUp, setFollowUp] = useState(false);
+  const [fee, setFeeValue] = useState<number | null>(booking.fee);
   const [dayChoice, setDayChoice] = useState<string | null>(null);
   const [sessionChoice, setSessionChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -156,6 +157,7 @@ function Checkout({ booking }: { booking: Booking }) {
     setError(null);
     try {
       if (!visitDone) {
+        if (fee !== booking.fee) await setFee(booking.id, fee);
         const text = noteText.trim();
         if (isDoctor && text && text !== (note.data ?? "").trim()) await saveNote(booking.id, text);
         if (callMode) {
@@ -276,30 +278,16 @@ function Checkout({ booking }: { booking: Booking }) {
         </View>
       ) : null}
 
-      {booking.doctor.consultation_fee != null ? (
-        <View className="gap-2">
-          <Text variant="section" accessibilityRole="header">
-            {t("booking.consultationFee")}
-          </Text>
-          <Card className="flex-row items-center gap-3">
-            <View className="h-12 w-12 items-center justify-center rounded-full bg-butter">
-              <Icon as={IndianRupee} size="lg" className="text-butter-foreground" />
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text variant="label">{t("checkout.opd")}</Text>
-              <Text variant="caption" className="text-muted-foreground">
-                {t("checkout.collect")}
-              </Text>
-            </View>
-            <View className="items-end gap-1">
-              <Badge variant="butter">
-                <BadgeText>{t("checkout.due")}</BadgeText>
-              </Badge>
-              <Text variant="section" className="text-strong">{`₹${formatFee(booking.doctor.consultation_fee)}`}</Text>
-            </View>
-          </Card>
-        </View>
-      ) : null}
+      {/* Fee per visit (plan 24): saved with Checkout. The doctor reads it. */}
+      <FeeCard
+        fee={fee}
+        doctorFee={booking.doctor.consultation_fee}
+        doctorName={booking.doctor.full_name}
+        editable={member?.role !== "doctor" && !visitDone}
+        mode="form"
+        onChange={setFeeValue}
+        due
+      />
 
       <Card className="px-4 py-3">
         <SwitchRow

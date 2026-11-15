@@ -1,20 +1,12 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Moon, Sun, Sunset, type LucideIcon } from '@/components/icons';
-import { Icon } from '@/components/ui/icon';
-import { SessionTile } from '@/components/ui/person-icon';
+import { PartTag, SessionTile } from '@/components/ui/person-icon';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
 
-const PART_ICONS: Record<'morning' | 'afternoon' | 'evening', LucideIcon> = {
-  morning: Sun,
-  afternoon: Sunset,
-  evening: Moon,
-};
-
 type DaySessionCardProps = {
-  part: keyof typeof PART_ICONS;
+  part: 'morning' | 'afternoon' | 'evening';
   // "Morning"
   title: string;
   // The times line; a struck old time may lead it.
@@ -69,8 +61,8 @@ function DaySessionCard({
   const header = (
     <View className="min-h-7 flex-row items-center justify-between gap-2">
       <View className={`flex-row items-center ${tile ? 'gap-2.5' : 'gap-2'} ${look === 'empty' ? 'opacity-50' : ''}`}>
-        {tile ? <SessionTile part={part} size="sm" /> : <Icon as={PART_ICONS[part]} className="h-5 w-5 text-foreground" />}
-        <Text variant="row-title">{title}</Text>
+        {tile ? <SessionTile part={part} size="sm" /> : null}
+        {tile ? <Text variant="row-title">{title}</Text> : <PartTag part={part} label={title} />}
       </View>
       {badge || trailing ? (
         <View className="flex-row items-center gap-2">

@@ -18,6 +18,7 @@ import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import { formatDate } from "@/lib/format-date";
+import { useTabResets } from "@/stores/tab-resets";
 
 const TABS_BY_ROLE: Record<string, string[]> = {
   staff: ["today", "bookings", "patients"],
@@ -100,6 +101,9 @@ export default function TabsLayout() {
           <Tabs.Screen
             key={name}
             name={name}
+            // Pressing Today always shows today's sessions (plan 24), from anywhere.
+            // Pressing a tab shows today again (Today, Bookings, Schedule), from anywhere.
+            listeners={{ tabPress: () => useTabResets.getState().reset(name) }}
             options={{
               href: visible.includes(name) ? undefined : null,
               title: t(`tabs.${name}`),

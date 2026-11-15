@@ -24,7 +24,8 @@ function QueueRow({ token, now = false, name, meta, trailing, className }: Queue
         className ?? ''
       }`}
     >
-      <TokenStub value={token} now={now} />
+      {/* In a row card the stub runs the row's full height (plan 24). */}
+      <TokenStub value={token} now={now} className="self-stretch" />
       <View className="flex-1 gap-0.5">
         <Text variant="row-title" numberOfLines={1}>
           {name}

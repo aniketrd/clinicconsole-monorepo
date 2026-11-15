@@ -10,20 +10,18 @@ import { timeRange } from "@/components/doctor/doctor-format";
 import {
   ArrowRight,
   ChevronDown,
-  CircleStop,
   CircleX,
-  ClipboardCheck,
+  LogOut,
   Megaphone,
-  Pause,
   Play,
   Search,
-  UserPlus,
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
 import { NowServing } from "@/components/queue/now-serving";
 import { NowSeeing, type NoteInput } from "@/components/queue/now-seeing";
 import { QueueEntry } from "@/components/queue/queue-entry";
+import { SessionControls } from "@/components/queue/session-controls";
 import { useQueueAction } from "@/components/queue/use-queue-action";
 import { StatusScreen } from "@/components/system/status-screen";
 import { AppHeader } from "@/components/ui/app-header";
@@ -32,7 +30,7 @@ import { BottomDock } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
-import { PressableScale } from "@/components/ui/pressable-scale";
+import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -45,6 +43,7 @@ import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
   callNext,
+  doctorBusyWith,
   markNotHere,
   pauseSession,
   resumeSession,
@@ -60,6 +59,7 @@ import {
 } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/error-message";
 import { useNoteDraft } from "@/stores/note-draft";
+import { PartTag } from "@/components/ui/person-icon";
 
 type Item =
   | { type: "summary" }
@@ -67,7 +67,13 @@ type Item =
   | { type: "search" }
   | { type: "heading" }
   | { type: "row"; row: BoardRow }
-  | { type: "empty" };
+  | { type: "empty" }
+  // Live only (plan 24): finished visits, folded under Next in line.
+  | { type: "doneHeader"; count: number }
+  | { type: "doneRow"; row: BoardRow };
+
+// Finished while the session runs: listed under "Done today", latest first.
+const FINISHED = ["completed", "no_show", "not_seen", "cancelled"];
 
 // Index of the search item: it sticks under the header once it reaches the top (07b).
 const SEARCH_INDEX = 2;
@@ -190,14 +196,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     return list.filter((row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id));
   }, [session, summary, live, query, soundAlike]);
 
+  // "Done today" (plan 24): who has been seen so far, folded by default.
+  const [doneOpen, setDoneOpen] = useState(false);
+  const finished = useMemo(() => {
+    if (!session || !live) return [];
+    const at = (row: BoardRow) => row.completed_at ?? row.called_at ?? row.checked_in_at ?? "";
+    return (session.appointments ?? [])
+      .filter((row) => FINISHED.includes(row.status))
+      .filter((row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id))
+      .sort((a, b) => at(b).localeCompare(at(a)) || b.token - a.token);
+  }, [session, live, query, soundAlike]);
+
   const items: Item[] = useMemo(
     () => [
       { type: "summary" },
       ...(live ? [{ type: "now" as const }, { type: "search" as const }] : []),
       { type: "heading" },
       ...(rows.length ? rows.map((row) => ({ type: "row" as const, row })) : [{ type: "empty" as const }]),
+      ...(finished.length ? [{ type: "doneHeader" as const, count: finished.length }] : []),
+      ...(doneOpen ? finished.map((row) => ({ type: "doneRow" as const, row })) : []),
     ],
-    [rows, live],
+    [rows, live, finished, doneOpen],
   );
 
   const others = sessions.filter((item) => item.id !== sessionId);
@@ -360,9 +379,41 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
               {text.trim() ? t("patients.noMatch") : live ? t("board.noOneWaiting") : t("board.noBookings")}
             </Text>
           );
+        case "doneHeader":
+          return (
+            // The same heading as Next in line: label left, detail right; the row toggles.
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ expanded: doneOpen }}
+              onPress={() => setDoneOpen((open) => !open)}
+              hitSlop={HIT_SLOP}
+              className="flex-row items-center justify-between pb-2 pt-4"
+            >
+              <Text variant="label">{t("board.doneToday")}</Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text variant="caption" className="text-muted-foreground">
+                  {t("board.doneCount", { count: item.count })}
+                </Text>
+                <Icon as={ChevronDown} size="sm" className={doneOpen ? "rotate-180 text-strong" : "text-muted-foreground"} />
+              </View>
+            </PressableScale>
+          );
+        case "doneRow":
+          return (
+            <View className="pb-2">
+              <QueueEntry
+                row={item.row}
+                ended
+                detail={visitTimes(item.row)}
+                busy={busy}
+                onOpen={openSlip}
+                onCheckIn={openSlip}
+              />
+            </View>
+          );
       }
     },
-    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, checkout, setDraft, t],
+    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, checkout, setDraft, doneOpen, t],
   );
 
   const title = live ? t("board.title") : t("board.titleAny");
@@ -398,24 +449,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     );
   }
 
+  // The primary says the next thing that happens (plan 25): Checkout while a patient is
+  // with the doctor (the sheet then calls the next one), Call Next, or Start.
+  const inside = summary.nowServing;
+  const blocker = status === "upcoming" ? doctorBusyWith(sessions, session) : null;
+  const primaryLabel = inside
+    ? next
+      ? t("controls.checkoutThen", { token: inside.token, next: next.token })
+      : t("controls.checkoutWho", { token: inside.token })
+    : status === "paused"
+      ? t("controls.resumeToCall")
+      : next
+        ? t("board.callNextWho", { token: next.token, name: next.patient.full_name })
+        : t("board.nobodyCheckedIn");
   const dock = !live ? null : (
     <BottomDock
       primary={
-        status === "paused" ? (
+        status === "upcoming" ? (
           <Button
             variant="primary"
             size="dock"
-            isDisabled={isBusy("resume")}
-            onPress={() => run(key("resume"), () => resumeSession(sessionId))}
-          >
-            {isBusy("resume") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
-            <ButtonText>{t("board.resume")}</ButtonText>
-          </Button>
-        ) : status === "upcoming" ? (
-          <Button
-            variant="primary"
-            size="dock"
-            isDisabled={isBusy("start")}
+            isDisabled={Boolean(blocker) || isBusy("start")}
             onPress={() => run(key("start"), () => startSession(sessionId))}
           >
             {isBusy("start") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
@@ -426,20 +480,18 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
             variant="primary"
             size="dock"
             className="min-h-14 justify-between"
-            isDisabled={!next || isBusy("call-next")}
+            isDisabled={inside ? false : status === "paused" || !next || isBusy("call-next")}
             onPress={() =>
-              summary.nowServing ? checkout(summary.nowServing.id, true) : run(key("call-next"), () => callNext(sessionId))
+              inside ? checkout(inside.id, status === "live" && Boolean(next)) : run(key("call-next"), () => callNext(sessionId))
             }
-            accessibilityLabel={
-              next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
-            }
+            accessibilityLabel={`${inside ? t("today.checkout") : t("today.callNext")}, ${primaryLabel}`}
           >
             <View className="flex-1 flex-row items-center gap-2.5">
-              {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={Megaphone} />}
+              {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={inside ? LogOut : Megaphone} />}
               <View className="flex-1">
-                <ButtonText className="text-left">{t("today.callNext")}</ButtonText>
+                <ButtonText className="text-left">{inside ? t("today.checkout") : t("today.callNext")}</ButtonText>
                 <Text variant="caption" numberOfLines={1} className="text-primary-foreground">
-                  {next ? t("board.callNextWho", { token: next.token, name: next.patient.full_name }) : t("board.nobodyCheckedIn")}
+                  {primaryLabel}
                 </Text>
               </View>
             </View>
@@ -448,51 +500,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
         )
       }
       secondary={
-        <>
-          <Button
-            variant="tonal"
-            size="tile"
-            className="flex-1"
-            onPress={() => router.push(paths.walkIn(sessionId) as Href)}
-          >
-            <ButtonIcon as={UserPlus} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("today.walkIn")}
-            </ButtonText>
-          </Button>
-          <Button variant="tonal" size="tile" className="flex-1" onPress={focusSearch}>
-            <ButtonIcon as={ClipboardCheck} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("today.checkIn")}
-            </ButtonText>
-          </Button>
-          {/* The row never changes shape (live, paused, before start): a button that
-              can't act now is greyed in place, never removed. Paused reads "Paused". */}
-          <Button
-            variant="tonal"
-            size="tile"
-            className="flex-1"
-            isDisabled={status !== "live" || isBusy("pause")}
-            onPress={() => run(key("pause"), () => pauseSession(sessionId))}
-          >
-            {isBusy("pause") ? <ButtonSpinner /> : <ButtonIcon as={Pause} />}
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {status === "paused" ? t("board.paused") : t("board.pause")}
-            </ButtonText>
-          </Button>
-          <Button
-            variant="destructive"
-            size="tile"
-            className="flex-1"
-            isDisabled={status !== "live" && status !== "paused"}
-            onPress={() => router.push(paths.end(sessionId) as Href)}
-          >
-            <ButtonIcon as={CircleStop} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("board.endSession")}
-            </ButtonText>
-          </Button>
-        </>
+        <SessionControls
+          status={status ?? "upcoming"}
+          withDoctor={inside?.token ?? null}
+          pastEnd={session.end_time.slice(0, 5) <= hospitalTime(timeZone, now)}
+          blocked={
+            blocker
+              ? {
+                  reason: t("controls.doctorBusy", { name: blocker.doctor.full_name, part: t(`parts.${sessionPart(blocker)}`) }),
+                  action: t("controls.openOther"),
+                  onPress: () => router.replace(paths.board(blocker.id) as Href),
+                }
+              : null
+          }
+          pausing={isBusy("pause")}
+          resuming={isBusy("resume")}
+          onWalkIn={() => router.push(paths.walkIn(sessionId) as Href)}
+          onCheckIn={focusSearch}
+          onPause={() => run(key("pause"), () => pauseSession(sessionId))}
+          onResume={() => run(key("resume"), () => resumeSession(sessionId))}
+          onEnd={() => router.push(paths.end(sessionId) as Href)}
+        />
       }
     />
   );
@@ -501,10 +529,10 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     <Screen title={title} home={paths.home} top={top}>
       <FlashList
         data={items}
-        keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type)}
+        keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type === "doneRow" ? `done-${item.row.id}` : item.type)}
         getItemType={(item) => item.type}
         renderItem={renderItem}
-        extraData={`${i18n.language}|${now.getTime()}|${busy}|${text}|${othersOpen}|${mode}`}
+        extraData={`${i18n.language}|${now.getTime()}|${busy}|${text}|${othersOpen}|${mode}|${doneOpen}`}
         stickyHeaderIndices={live ? [SEARCH_INDEX] : []}
         onChangeStickyIndex={(current) => {
           stuck.current = current === SEARCH_INDEX;
@@ -567,9 +595,12 @@ function OtherSessions({ others, board }: { others: BoardSession[]; board: (id: 
               <Text variant="label" numberOfLines={1}>
                 {other.doctor.full_name}
               </Text>
-              <Text variant="caption" className="text-muted-foreground">
-                {`${t(`parts.${sessionPart(other)}`)} · ${timeRange(other.start_time, other.end_time)}`}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <PartTag part={sessionPart(other)} label={t(`parts.${sessionPart(other)}`)} size="sm" />
+                <Text variant="caption" className="text-muted-foreground">
+                  {timeRange(other.start_time, other.end_time)}
+                </Text>
+              </View>
             </View>
             <Badge variant={STATUS_BADGE[boardStatus(other)]} dot>
               <BadgeText>{t(`enums.session_status.${other.status}`)}</BadgeText>

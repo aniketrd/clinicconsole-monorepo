@@ -41,7 +41,7 @@ async function fetchBooking(id: string) {
     .from("appointments")
     .select(
       `id, token, status, booking_code, session_id, patient_id, doctor_id, rescheduled_to_id, follow_up_of_id,
-       priority_at, priority_reason, priority_note, checked_in_at, called_at, completed_at,
+       priority_at, priority_reason, priority_note, checked_in_at, called_at, completed_at, fee,
        events:appointment_events(action, at, to_status),
        patient:patients!inner(${PATIENT_FIELDS}),
        doctor:doctors!inner(${DOCTOR_FIELDS}),
@@ -190,6 +190,9 @@ export const cancelAppointment = (
 
 export const checkIn = (appointmentId: string) => callRpc("check_in", { p_appointment: appointmentId });
 export const undoCheckIn = (appointmentId: string) => callRpc("undo_check_in", { p_appointment: appointmentId });
+// Plan 24: the fee for this visit (null = no fee).
+export const setFee = (appointmentId: string, fee: number | null) =>
+  callRpc("set_fee", { p_appointment: appointmentId, p_fee: fee as number });
 export const clearPriority = (appointmentId: string) => callRpc("clear_priority", { p_appointment: appointmentId });
 
 // After duplicate_booking: the patient's active booking in that session, to open it.

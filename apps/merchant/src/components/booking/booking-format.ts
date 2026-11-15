@@ -32,6 +32,17 @@ function nextDay(day: string) {
 }
 
 // "Morning · Today, 6 Nov · 09:00 – 13:00"
+// The session's day and times without its part, for lines that show the part as a tag
+// (plan 24): "Today, 15 Nov · 10:00 – 13:00".
+export function sessionWhen(
+  t: TFunction,
+  session: { session_date: string; start_time: string; end_time: string },
+  today: string,
+  locale: string,
+) {
+  return `${dayLabel(t, session.session_date, today, locale)} · ${timeRange(session.start_time, session.end_time)}`;
+}
+
 export function sessionLine(
   t: TFunction,
   session: { session_date: string; start_time: string; end_time: string; name: string | null; block?: { name: string | null } | null },

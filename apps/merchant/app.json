@@ -9,7 +9,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "infoPlist": {}
+      "infoPlist": {},
+      "bundleIdentifier": "com.aniketrd.arogya-setu-merchant-app"
     },
     "android": {
       "adaptiveIcon": {

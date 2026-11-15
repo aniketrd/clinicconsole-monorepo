@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from '@/components/icons';
 import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 import { PersonFigure, type PatientGroup } from '@/components/ui/person-figure';
 import { useTokenColors } from '@/hooks/use-token-colors';
 
@@ -71,6 +72,8 @@ const ROLE_TONES: Record<'doctor' | 'staff' | 'admin' | 'display', Tone> = {
 
 // row: staff list rows (23). hero: the staff member header card (25, 25b).
 const TILE_SIZES = {
+  // mini: the doctor line on booking rows that mix doctors (28, 19; plan 24).
+  mini: { tile: 'h-5 w-5', icon: 'xs', iconClass: 'h-3 w-3' },
   // xs: compact option rows (reasons on 15, 16).
   xs: { tile: 'h-[30px] w-[30px]', icon: 'sm', iconClass: 'h-[15px] w-[15px]' },
   sm: { tile: 'h-9 w-9', icon: 'md', iconClass: '' },
@@ -131,6 +134,25 @@ function SessionTile({
   return <Tile tone={SESSION_TONES[part]} size={size} />;
 }
 
+// md: session cards, session options, Schedule rows; sm: secondary lines in rows and
+// tickets (Bookings, the Booking ticket, Cancel and Reschedule, visits, Other sessions).
+function PartTag({ part, label, size = 'md' }: { part: keyof typeof SESSION_TONES; label: string; size?: 'md' | 'sm' }) {
+  const tone = SESSION_TONES[part];
+  const sm = size === 'sm';
+  return (
+    <View
+      className={`flex-row items-center rounded-full bg-neutral ${sm ? 'gap-1 py-0.5 pl-0.5 pr-2' : 'gap-1.5 py-[3px] pl-[3px] pr-2.5'}`}
+    >
+      <View className={`${sm ? 'h-4 w-4' : 'h-[22px] w-[22px]'} items-center justify-center rounded-full bg-card`}>
+        <Icon as={tone.icon} size="xs" className={`${sm ? 'h-2.5 w-2.5' : 'h-3.5 w-3.5'} ${tone.ink}`} />
+      </View>
+      <Text variant={sm ? 'badge' : 'label'} maxFontSizeMultiplier={1.3} className="text-neutral-foreground">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 // 16 Mark Priority: Emergency (rose), Pregnancy or Infant (butter), Other (neutral).
 // Elderly or Mobility uses the senior patient figure (PatientIcon group "senior").
 const PRIORITY_TONES: Record<'emergency' | 'pregnancy' | 'other', Tone> = {
@@ -143,4 +165,4 @@ function PriorityTile({ reason, size = 'md' }: { reason: keyof typeof PRIORITY_T
   return <Tile tone={PRIORITY_TONES[reason]} size={size} />;
 }
 
-export { ActionTile, HospitalTile, PatientIcon, PriorityTile, RoleTile, SessionTile, SpecialtyTile, type StaffRole };
+export { ActionTile, HospitalTile, PartTag, PatientIcon, PriorityTile, RoleTile, SessionTile, SpecialtyTile, type StaffRole };

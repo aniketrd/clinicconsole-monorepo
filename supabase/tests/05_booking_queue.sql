@@ -70,6 +70,7 @@ select is(tests.do_as('doctor2', 'mark_done', 'q1'), 'not_allowed', 'another doc
 select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('q'))), 'not_allowed', 'another doctor can''t call');
 
 -- Late with gap 2: token 3's turn is passed once token 4 has been called.
+select tests.close_session('q');
 select tests.new_session('ex', 'd1');
 select tests.many('ex', 8, 'ex');
 select tests.check_in('ex' || n) from generate_series(1, 2) n;
@@ -107,6 +108,7 @@ select is((select queue_key is null and not is_late and priority_at is null from
 select is(tests.do_as('staff', 'check_in', 'ex8'), 'status_changed', 'stale phones get status_changed');
 
 -- Gap of 0 and doctor override
+select tests.close_session('ot');
 select tests.new_session('g0', 'd2');
 select tests.as_key('owner', format($$select public.doctor_update(%L, '{"late_arrival_gap": 0}')$$, tests.id('d2')));
 select tests.many('g', 4, 'g0');
@@ -116,6 +118,7 @@ select is(tests.check_in('g1'), 'checked_in', 'gap 0 arrival');
 select is(tests.queue('g0'), '1,3,4', 'gap 0 means next');
 
 -- Pause
+select tests.close_session('g0');
 select tests.new_session('pa', 'd2');
 select tests.as_key('staff', format('select public.session_start(%L)', tests.id('pa')));
 select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
@@ -126,7 +129,26 @@ select ok((select paused_at is null from public.sessions where id = tests.id('pa
 select tests.as_key('staff', format('select public.session_pause(%L)', tests.id('pa')));
 select ok((select paused_at between now() - interval '1 minute' and now() from public.sessions where id = tests.id('pa')), 'pause records paused_at');
 
+-- Plan 25: a doctor runs one session at a time; no pause with a patient inside.
+select tests.new_session('busy', 'd2');
+select is(tests.as_key('doctor2', format('select public.session_start(%L)', tests.id('busy'))), 'doctor_busy', 'a paused session keeps the doctor busy');
+select is(tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('busy'))), 'doctor_busy', 'call next can''t start it either');
+select is((select status::text from public.sessions where id = tests.id('busy')), 'scheduled', 'and it stays scheduled');
+select tests.close_session('pa');
+select tests.new_session('pc', 'd2');
+select tests.many('pc', 2, 'pc', 'owner');
+select tests.check_in('pc1');
+select tests.as_key('doctor2', format('select public.call_next(%L)', tests.id('pc')));
+select is(tests.as_key('doctor2', format('select public.session_start(%L)', tests.id('busy'))), 'doctor_busy', 'a live session keeps the doctor busy');
+select is(tests.as_key('doctor2', format('select public.session_pause(%L)', tests.id('pc'))), 'consultation_active', 'no pause with a patient inside');
+select tests.do_as('doctor2', 'mark_done', 'pc1');
+select is(tests.as_key('doctor2', format('select (public.session_pause(%L)).status', tests.id('pc'))), 'paused', 'after checkout the session pauses');
+select tests.close_session('pc');
+select is(tests.as_key('doctor2', format('select (public.session_start(%L)).status', tests.id('busy'))), 'live', 'once the other session ends, the next one starts');
+select tests.close_session('busy');
+
 -- Plan 18: owners and admins run the queue; Call Next can finish the current visit.
+select tests.close_session('ex');
 select tests.new_session('oq', 'd1');
 select tests.many('oq', 3, 'oq', 'owner');
 select tests.check_in('oq' || n) from generate_series(1, 3) n;
@@ -217,6 +239,22 @@ select is(tests.as_key('owner', format($$select (public.doctor_update(%L, '{"con
 select is(tests.as_key('owner', format($$select coalesce((public.doctor_update(%L, '{"consultation_fee": ""}')).consultation_fee::text, 'none')$$, tests.id('d1'))), 'none', 'blank clears the fee');
 select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "abc"}')$$, tests.id('d1'))), 'invalid_fee', 'letters are refused');
 select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "200000"}')$$, tests.id('d1'))), 'invalid_fee', 'over 100000 is refused');
+
+-- Plan 24: a fee per visit
+update public.doctors set consultation_fee = 400 where id = tests.id('d1');
+select tests.new_session('fee', 'd1');
+select tests.new_session('fee2', 'd1', 1);
+select tests.many('fv', 2, 'fee', 'owner');
+select is((select fee from public.appointments where id = tests.id('fv1')), 400, 'a new booking starts at the doctor''s fee');
+select is(tests.as_key('staff', format('select (public.set_fee(%L, 0)).fee', tests.id('fv1'))), '0', 'staff set a visit''s fee');
+select is((select fee from public.appointments where id = tests.id('fv2')), 400, 'other visits keep the doctor''s fee');
+select is((select count(*)::int from public.appointment_events where appointment_id = tests.id('fv1') and action = 'set_fee'), 1, 'a fee change is logged');
+select is(tests.as_key('staff', format('select public.set_fee(%L, 200000)', tests.id('fv2'))), 'invalid_fee', 'over 100000 is refused');
+select is(tests.as_key('staff', format('select coalesce((public.set_fee(%L, null)).fee::text, %L)', tests.id('fv2'), 'none')), 'none', 'null clears the fee');
+select is(tests.as_key('display', format('select public.set_fee(%L, 100)', tests.id('fv1'))), 'not_allowed', 'display can''t set a fee');
+select tests.put('fv1b', tests.as_key('owner', format('select (public.reschedule_appointment(%L, %L, gen_random_uuid())).id', tests.id('fv1'), tests.id('fee2')))::uuid);
+select is((select fee from public.appointments where id = tests.id('fv1b')), 0, 'rescheduling keeps the visit''s fee');
+select is(tests.as_key('staff', format('select public.set_fee(%L, 100)', tests.id('fv1'))), 'status_changed', 'a rescheduled booking''s fee can''t change');
 
 select * from finish();
 rollback;

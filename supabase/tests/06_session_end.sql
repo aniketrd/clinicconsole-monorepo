@@ -17,8 +17,11 @@ end $$;
 select tests.new_session('e', 'd1');
 select tests.fill('a', 'e');
 select is(tests.as_key('doctor', format($$select public.session_end(%L, 'bad')$$, tests.id('e'))), 'invalid_waiting_action', 'waiting action is checked');
+-- Plan 25: not while a patient is with the doctor; they're checked out first.
+select is(tests.as_key('doctor', format($$select public.session_end(%L, 'not_seen')$$, tests.id('e'))), 'consultation_active', 'no end with a patient inside');
+select is(tests.status('a1'), 'in_consultation', 'and the visit is untouched');
+select tests.do_as('doctor', 'mark_done', 'a1');
 select is(tests.as_key('doctor', format($$select (public.session_end(%L, 'not_seen')).status$$, tests.id('e'))), 'ended', 'the session ends');
-select is(tests.status('a1'), 'completed', 'in consultation becomes completed');
 select is(tests.status('a2'), 'not_seen', 'waiting becomes not_seen');
 select is(tests.status('a5'), 'no_show', 'booked becomes no_show');
 
@@ -33,6 +36,7 @@ select tests.patient('pp', 'Priority Patient', '9733333334');
 select tests.book('n2', 'm2', 'pp');
 select tests.do_as('staff', 'check_in', 'n2');
 select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('n2')));
+select tests.do_as('doctor', 'mark_done', 'b1');
 select tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('m2')));
 select is(tests.status('b2'), 'rescheduled', 'the old appointment is rescheduled');
 select is(tests.status('b5'), 'no_show', 'never arrived stays no_show');

@@ -223,7 +223,8 @@
     "session_exists": "This part already has a session on this date.",
     "session_overlap": "These times overlap another session that day.",
     "invalid_date": "This date can no longer be changed.",
-    "invalid_fee": "Enter a fee from 0 to 100000."
+    "invalid_fee": "Enter a fee from 0 to 100000.",
+    "doctor_busy": "This doctor's other session is still running. End it first."
   },
   "token": {
     "label": "Token",
@@ -694,8 +695,6 @@
     "choosePatient": "Search by name, phone or Patient ID.",
     "book": "Book",
     "consultationFee": "Consultation fee",
-    "opd": "OPD Consultation · ₹{{fee}}",
-    "paidAtDesk": "Paid at the desk",
     "tokenSlip": "Token slip",
     "bookingCode": "Booking code",
     "confirmed": "Confirmed",
@@ -722,7 +721,6 @@
     "bookingsToday": "{{n}} today",
     "bookingsOn": "{{n}} booked",
     "allDoctors": "All doctors",
-    "showAll": "Show all {{n}}",
     "noBookings": "No bookings on this day",
     "priority": "Priority",
     "now": "Now",
@@ -782,12 +780,20 @@
     "walkIn": "Walk In",
     "priority": "Priority",
     "pauseSession": "Pause Session",
-    "resumeSession": "Resume Session",
     "startSession": "Start Session",
     "sessionBoard": "Session Board",
     "noSessions": "No sessions today",
     "noSessionsBody": "Doctors' sessions for today show here.",
-    "noMatch": "No doctor or chamber matched"
+    "noMatch": "No doctor or chamber matched",
+    "sessionsTitle": "Sessions",
+    "paused": "Paused",
+    "resume": "Resume",
+    "start": "Start",
+    "shortCounts": "{{waiting}} waiting · {{done}} done",
+    "bookedOf": "{{count}} booked of {{limit}}",
+    "bookedCount_one": "{{count}} booked",
+    "bookedCount_other": "{{count}} booked",
+    "endedCounts": "Ended · {{done}} done"
   },
   "board": {
     "title": "Session Board",
@@ -812,7 +818,10 @@
     "byToken": "By token",
     "checkedInAt": "checked in {{time}}",
     "noBookings": "No bookings",
-    "paused": "Paused"
+    "paused": "Paused",
+    "doneToday": "Done today",
+    "doneCount_one": "{{count}} visit",
+    "doneCount_other": "{{count}} visits"
   },
   "walkIn": {
     "title": "Walk In",
@@ -942,5 +951,29 @@
     "cancel": "Cancel booking",
     "view": "View booking",
     "undoPriority": "Undo priority"
+  },
+  "fee": {
+    "add": "Add fee",
+    "edit": "Edit",
+    "editLabel": "Edit fee",
+    "save": "Save",
+    "cancel": "Cancel",
+    "free": "Free",
+    "reset": "Reset to ₹{{fee}}",
+    "doctorFee": "{{name}}'s fee ₹{{fee}}",
+    "saved": "Fee updated"
+  },
+  "controls": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End",
+    "withDoctor": "Pause and End: check out token {{token}} first",
+    "pastEnd": "Past its end time · End when the last patient is seen",
+    "doctorBusy": "{{name}}'s {{part}} session is still running",
+    "openOther": "Open that session",
+    "openBoard": "Open Session Board",
+    "resumeToCall": "Paused · Resume to call next",
+    "checkoutWho": "Token {{token}}",
+    "checkoutThen": "Token {{token}} · then token {{next}}"
   }
 }

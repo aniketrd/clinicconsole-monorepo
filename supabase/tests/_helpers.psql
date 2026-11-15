@@ -117,6 +117,10 @@ $$;
 create function tests.status(p_key text) returns text language sql stable as
   $$ select status::text from public.appointments where id = tests.id(p_key) $$;
 
+-- Fixture: close a session directly, so the doctor can start another (a doctor runs one at a time).
+create function tests.close_session(p_key text) returns void language sql as
+  $$ update public.sessions set status = 'ended', ended_at = now() where id = tests.id(p_key) $$;
+
 -- Tokens waiting, in queue order, as a comma list.
 create function tests.queue(p_session text) returns text language sql stable as $$
   select string_agg(token::text, ',' order by priority_at is null, priority_at, queue_key)

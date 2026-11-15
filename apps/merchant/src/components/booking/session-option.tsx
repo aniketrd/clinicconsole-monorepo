@@ -3,15 +3,14 @@ import { View } from "react-native";
 
 import { sessionPart } from "@/components/booking/booking-format";
 import { timeRange } from "@/components/doctor/doctor-format";
-import { Moon, Sun, Sunset, Ticket, type LucideIcon } from "@/components/icons";
+import { Ticket } from "@/components/icons";
+import { PartTag } from "@/components/ui/person-icon";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
 import { Text } from "@/components/ui/text";
-import type { Part } from "@/hooks/use-doctor";
 import { formatToken } from "@/lib/format-token";
 
-const PART_ICONS: Record<Part, LucideIcon> = { morning: Sun, afternoon: Sunset, evening: Moon };
 
 type SessionOptionProps = {
   session: {
@@ -57,10 +56,7 @@ export function SessionOption({ session, selected, nextOpen, onPress }: SessionO
       }`}
     >
       <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-row items-center gap-2">
-          <Icon as={PART_ICONS[part]} size="md" className={selected ? "text-strong" : "text-muted-foreground"} />
-          <Text variant="label">{t(`parts.${part}`)}</Text>
-        </View>
+        <PartTag part={part} label={t(`parts.${part}`)} />
         <Badge variant={full ? "rose" : "mint"} dot>
           <BadgeText>{full ? t("booking.full") : t("booking.available")}</BadgeText>
         </Badge>
