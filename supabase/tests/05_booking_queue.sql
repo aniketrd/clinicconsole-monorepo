@@ -53,6 +53,14 @@ select tests.check_in('q' || n) from generate_series(1, 5) n;
 select is(tests.queue('q'), '1,2,3,4,5', 'token order');
 select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('q4')));
 select is(tests.queue('q'), '4,1,2,3,5', 'priority goes next');
+-- Plan 22 Part 3: Undo priority puts the patient back in token order.
+select tests.as_key('staff', format($$select public.mark_priority(%L, 'elderly')$$, tests.id('q3')));
+select ok(left(tests.queue('q'), 3) in ('4,3', '3,4'), 'both priority patients go first');
+select tests.as_key('staff', format('select public.clear_priority(%L)', tests.id('q3')));
+select is(tests.queue('q'), '4,1,2,3,5', 'undo priority puts them back in token order');
+select is((select count(*)::int from public.appointment_events where appointment_id = tests.id('q3') and action = 'clear_priority'), 1, 'undo priority is logged');
+select is(tests.as_key('staff', format('select public.clear_priority(%L)', tests.id('q3'))), 'status_changed', 'undo priority without a priority is refused');
+select is(tests.as_key('display', format('select public.clear_priority(%L)', tests.id('q4'))), 'not_allowed', 'display can''t undo priority');
 select is(tests.as_key('doctor', format('select (public.call_next(%L)).token', tests.id('q'))), '4', 'priority is called next');
 select is((select status::text from public.sessions where id = tests.id('q')), 'live', 'call_next starts a scheduled session');
 select is(tests.as_key('doctor', format('select public.call_next(%L)', tests.id('q'))), 'consultation_active', 'one patient in consultation per session');
