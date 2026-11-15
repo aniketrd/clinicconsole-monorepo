@@ -405,3 +405,17 @@ Plan: [25-session-controls.md](feature_prompts/frontend/merchant/25-session-cont
 - [ ] Give a doctor two sessions today. With the first live, the second's Start is greyed with "Dr X's Morning session is still running" and "Open that session ›", which opens the running one. After End, Start works.
 - [ ] Resume a session after its end time: "Past its end time · End when the last patient is seen" under the row; End works.
 - [ ] Same checks in हिंदी and मराठी: the four tile labels fit.
+
+## Plan 26 · Account and Hospital Settings: manual check
+
+Plan: [26-account-and-settings.md](feature_prompts/frontend/merchant/26-account-and-settings.md). As `owner@`, `staff@` and `ravi@`. Report what failed, or "all passed".
+
+- [ ] Owner: tap the profile card, change name and mobile, Save: "Profile saved", and Account shows them. A bad mobile shows the error.
+- [ ] Change Password with a wrong current password: "Current password is wrong." With the right one: "Password changed"; sign out and back in with the new password.
+- [ ] Switch to हिंदी on Account: the whole app changes; the headings drop uppercase. Tap Dark: "Dark theme comes in a later update." and it stays Light.
+- [ ] Owner: turn "I am also a doctor here" on: My doctor profile appears and opens Staff → Doctor. Off again (no bookings): it disappears. With future bookings: the error shows.
+- [ ] Hospital Settings: change the booking window to 21, Save: "Settings saved"; New Booking offers 21 days. Discard resets unsaved changes.
+- [ ] Edit Hospital: add an HFR ID, Save: the summary shows it. Copy the Hospital ID and paste it somewhere.
+- [ ] Request Closure: the button stays greyed until the name is typed exactly. After the request: "Closure requested", who asked and when; the hospital still works. Withdraw Request returns to the normal section.
+- [ ] Staff (`staff@`) and doctor (`ravi@`): no "I am also a doctor here"; Hospital Details is read-only with the Hospital ID. The doctor's My doctor profile opens the Schedule tab.
+

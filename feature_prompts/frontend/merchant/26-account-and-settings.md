@@ -1,6 +1,6 @@
 # 26 · Account, Edit Profile, Change Password and Hospital Settings
 
-Status: approved
+Status: done
 Scope: frontend (merchant), with a backend migration
 
 Builds on plan 09 (staff records, `member_update_self`, `set_i_am_doctor`), plan 10 (Doctor 20) and plan 13 (the Account placeholder). Branch `plan-26-account-settings`, made from `plan-25-session-controls`.
@@ -287,3 +287,13 @@ Then update:
   - `hospitals.hfr_id`, `hospitals.cea_reg_no`
   - `hospitals.close_requested_at`, `hospitals.close_requested_by`
 - `Last checked against`.
+
+## Result
+
+Built on 16 Nov 2026.
+
+- **Design:** nine screens in `design/merchant-mobile` (26, 26b, 26c, 26d, 27, 27b, 27c, 27d, 27e), above the tabs, with eyebrow section headings and role badges with icons. DESIGN.md has the `section-eyebrow` style and the Section heading and Role badges rows. Hospital languages were dropped (nothing reads them yet; in `docs/feature-ideas.md`).
+- **Backend:** migration `20261116150000_account_settings`, pushed to dev; types regenerated. `hospital_members.phone`; `member_update_self(p_hospital, p_fields jsonb)` (also renames the doctor record); `hospital_update` takes `hfr_id`, `cea_reg_no`; `hospital_request_close`, `hospital_withdraw_close`; `private.dev_close_hospital` for developers; `public.hospital_close` dropped.
+- **App:** routes in `src/app/(app)/account/` (index, profile, password, hospital/index, hospital/edit); `src/hooks/use-account.ts`; `src/components/account/` (setting rows, hospital profile, closure); `SectionHeading`, `RoleBadge`, `SettingTile`, ConfirmSheet `field` and `action.disabled`; four icons; strings in three languages.
+- **Checked:** typecheck, lint (0 errors), i18n:check, `scripts/db-test.sh` with races. Simulator: staff Account (26d) and Hospital Details (27e); owner Account (26), Hospital Settings (27), Edit Profile (26b), Edit Hospital (27b). Tap flows are in `TODO.md`.
+- **Left:** the follow-up plan moves every other screen to the eyebrow headings and role badges. Dark theme, uploads and email change remain later work.
