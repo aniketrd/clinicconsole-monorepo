@@ -358,4 +358,7 @@ Plan: [22-booking-slip-and-row-menu.md](feature_prompts/frontend/merchant/22-boo
 - [ ] ⋮ on a booked row: Reschedule and Cancel booking only. A priority row has no Mark priority.
 - [ ] Reschedule a checked-in patient: they leave today's queue; the new booking is Booked.
 - [ ] The same ⋮ on Today's cards, and on My Queue as `ravi@`.
+- [ ] Mark Priority: tap a reason; the others fade and it folds to one row with × and "Chosen"; × brings the list back. Other focuses the note, and Prioritize needs the note.
+- [ ] Cancel Booking opens with no reason chosen and Cancel Booking greyed; choosing one folds the same way.
+- [ ] New Booking: choosing a patient or a doctor folds with the same fade, and × reopens it.
 

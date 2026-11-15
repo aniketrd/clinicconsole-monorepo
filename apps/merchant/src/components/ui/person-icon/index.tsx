@@ -33,13 +33,14 @@ const PATIENT_TONES: Record<PatientGroup, { bg: string; ink: string }> = {
   senior: { bg: 'bg-lilac', ink: '--color-lilac-foreground' },
 };
 
-// md: list rows (11, 19 Others); lg: the Patient card (19).
-function PatientIcon({ group, size = 'md' }: { group: PatientGroup; size?: 'md' | 'lg' }) {
+// xs: compact option rows (15, 16); md: list rows (11, 19 Others); lg: the Patient card (19).
+function PatientIcon({ group, size = 'md' }: { group: PatientGroup; size?: 'xs' | 'md' | 'lg' }) {
   const tone = PATIENT_TONES[group];
   const [ink] = useTokenColors([tone.ink]);
+  const box = size === 'lg' ? 'h-16 w-16' : size === 'xs' ? 'h-[30px] w-[30px]' : 'h-12 w-12';
   return (
-    <View className={`${size === 'lg' ? 'h-16 w-16' : 'h-12 w-12'} items-center justify-center rounded-full ${tone.bg}`}>
-      <PersonFigure group={group} size={24} color={ink} />
+    <View className={`${box} items-center justify-center rounded-full ${tone.bg}`}>
+      <PersonFigure group={group} size={size === 'xs' ? 15 : 24} color={ink} />
     </View>
   );
 }
@@ -70,6 +71,8 @@ const ROLE_TONES: Record<'doctor' | 'staff' | 'admin' | 'display', Tone> = {
 
 // row: staff list rows (23). hero: the staff member header card (25, 25b).
 const TILE_SIZES = {
+  // xs: compact option rows (reasons on 15, 16).
+  xs: { tile: 'h-[30px] w-[30px]', icon: 'sm', iconClass: 'h-[15px] w-[15px]' },
   sm: { tile: 'h-9 w-9', icon: 'md', iconClass: '' },
   md: { tile: 'h-[42px] w-[42px]', icon: 'lg', iconClass: '' },
   row: { tile: 'h-12 w-12', icon: 'lg', iconClass: '' },

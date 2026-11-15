@@ -116,6 +116,29 @@ In the Flow decisions:
 - **Public functions:** `reschedule_appointment` also accepts `checked_in`.
 - `Last checked against`.
 
+## Part 2 · Choose, then lock, for reasons (user, 16 Nov)
+
+The user asked for Mark Priority's reason to behave like the patient and doctor in New Booking, consistently across the app. The mockups and the review of every single-choice list are at https://claude.ai/code/artifact/8021643c-5a3f-48f1-95ea-a4a080b44505. The user chose **reasons only**.
+
+**The rule** (New Booking 12 today): tap a choice and the list folds to that one card, with a strong border and `selected-fill`, and a `surface` icon × to change it. The section header shows a Lock icon and "Chosen" (`booking.chosen`). × brings the list back. Nothing is pre-chosen, and the screen's main button stays disabled until something is chosen.
+
+**Applies to**
+- **16 Mark Priority:** the reason. Choosing Other focuses the note, which is required. Prioritize stays disabled without a reason, as it is today.
+- **15 Cancel Booking:** the reason. It no longer starts on Patient Request, and Cancel Booking stays disabled until a reason is chosen.
+
+**Compact reasons (user: "too verbose, too much space"; chose A):** each reason is one row with no caption: a small tile (30pt, 15pt icon), the label on one line (wrapping only for long Hindi or Marathi labels), and the radio, at least 48pt tall with 6pt gaps. That's about half today's height. The chosen row folds the same way, with × in place of the radio. The hints move into the note's placeholder (16: "What happened? (needed for Other)"; 15 keeps "Optional. Saved in the activity log"). This needs a `compact` size on `OptionCard`, plus a `sm` size on the priority and cancel reason tiles; the values are listed as proposed tokens in the design update. The `priority.reasonHelp.*` and `booking.reasons.*.body` strings are removed.
+
+**Fold motion (user approved, checked against apple-design and emil-design-eng):** the chosen row stays in place while the other rows fade out (150ms, ease-out, no bounce), and the content below glides up through a Reanimated layout transition (transform only). × reverses this in 200ms: the rows fade back in and the content moves down. Reduce motion keeps the fade and drops the movement. New Booking's patient and doctor folds get the same motion, so all four places match.
+
+**Stays as is** (reviewed with the user; sessions stay open so times and fullness stay comparable): the session pick (12, 12b, 17), End Session's move or not seen (18), Change a Day's move or cancel (22), the staff role list, Choose Hospital (02b), and the date strips and chips.
+
+**Build**
+- Add `ChosenCard` to `src/components/ui/option-card` (or a `locked` variant of `OptionCard`): leading tile, title, caption and the × button. Move New Booking's doctor and patient locked markup onto it, so the three places share one look. Add a `ChosenHeader` (section title plus "🔒 Chosen") beside it.
+- `mark-priority.tsx` and `cancel-booking.tsx`: when a reason is set, show `ChosenCard`; otherwise show the `OptionCard` list. Cancel's state starts at `null`.
+- **Design first:** update `design/merchant-mobile/01 Screens/16_mark_priority` and `15_cancel_appointment` (nothing chosen), and add `16b_mark_priority_reason_chosen` and `15b_cancel_reason_chosen`. Add the rule to DESIGN.md's components table, then the README and index.
+- **Check:** in the simulator, 16 and 15 before and after choosing, and × reopening the list; New Booking's patient and doctor look unchanged.
+- **AGENTS.md:** Design system rules: "a list choosing one item that the flow continues from (patient, doctor, a reason) folds to the chosen card with × and '🔒 Chosen'; nothing is pre-chosen; two-way decisions, form fields and chips stay open".
+
 ## Result
 
 Built on `plan-22-booking-slip-and-row-menu` (16 Nov 2026).
@@ -129,3 +152,8 @@ Built on `plan-22-booking-slip-and-row-menu` (16 Nov 2026).
 - **Checked in the simulator** as `staff@`: Booking with the doctor (10: NOW stub, With doctor, Notify in the phone row) and checked in (10b: Checked In, "4 patients ahead").
   - The stub keeps `token-hero` (64px). The mockup drew 52px, but DESIGN.md wins.
 - **Not checked by Claude:** the buttons below the fold and the ⋮ menu. The simulator couldn't be scrolled from this session. They are in `TODO.md`.
+- **Part 2 (choose, then lock; compact reasons):**
+  - Design: 15 and 16 updated (compact rows, nothing chosen), 15b and 16b added, the "Choose, then lock" row added to DESIGN.md, and the README and index updated.
+  - App: `OptionCard` takes `compact`; `ChoiceHeader`, `ChosenCard`, `Fold` and `ChoiceGroup` are in `option-card`, along with the fold motion (`FadeIn` 200, `FadeOut` 150 with `ReduceMotion.Never`, and `LinearTransition` 200, which reduce motion drops). The 30pt `xs` tile and `PatientIcon` sizes are added. Mark Priority and Cancel use `ChoiceGroup`, and Cancel starts with no reason. New Booking's patient and doctor use `ChoiceHeader` and `ChosenCard` with `Fold`. The captions and help strings are removed.
+  - Checked in the simulator: 16 and 15 before choosing match the designs. The folded state and the motion weren't checked (no taps from this session); they are in `TODO.md`.
+
