@@ -84,6 +84,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -112,6 +113,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           doctor_id: string
+          fee?: number | null
           follow_up_of_id?: string | null
           hospital_id: string
           id?: string
@@ -142,6 +144,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           doctor_id?: string
+          fee?: number | null
           follow_up_of_id?: string | null
           hospital_id?: string
           id?: string
@@ -954,6 +957,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -991,6 +995,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1032,6 +1037,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1069,6 +1075,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1106,6 +1113,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1453,6 +1461,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1490,6 +1499,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1531,6 +1541,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1793,6 +1804,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -1830,6 +1842,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string
@@ -2126,6 +2139,44 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_fee: {
+        Args: { p_appointment: string; p_fee: number }
+        Returns: {
+          booked_by: string
+          booking_code: string
+          called_at: string | null
+          cancel_note: string | null
+          cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null
+          checked_in_at: string | null
+          client_request_id: string
+          completed_at: string | null
+          created_at: string
+          doctor_id: string
+          fee: number | null
+          follow_up_of_id: string | null
+          hospital_id: string
+          id: string
+          is_late: boolean
+          moved_from_id: string | null
+          patient_id: string
+          priority_at: string | null
+          priority_note: string | null
+          priority_reason: Database["public"]["Enums"]["priority_reason"] | null
+          queue_key: number | null
+          rescheduled_to_id: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          token: number
+          updated_at: string
+          visit_reason: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "appointments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_i_am_doctor: {
         Args: { p_hospital: string; p_on: boolean }
         Returns: {
@@ -2215,6 +2266,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           doctor_id: string
+          fee: number | null
           follow_up_of_id: string | null
           hospital_id: string
           id: string

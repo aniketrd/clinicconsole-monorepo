@@ -218,5 +218,21 @@ select is(tests.as_key('owner', format($$select coalesce((public.doctor_update(%
 select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "abc"}')$$, tests.id('d1'))), 'invalid_fee', 'letters are refused');
 select is(tests.as_key('owner', format($$select public.doctor_update(%L, '{"consultation_fee": "200000"}')$$, tests.id('d1'))), 'invalid_fee', 'over 100000 is refused');
 
+-- Plan 24: a fee per visit
+update public.doctors set consultation_fee = 400 where id = tests.id('d1');
+select tests.new_session('fee', 'd1');
+select tests.new_session('fee2', 'd1', 1);
+select tests.many('fv', 2, 'fee', 'owner');
+select is((select fee from public.appointments where id = tests.id('fv1')), 400, 'a new booking starts at the doctor''s fee');
+select is(tests.as_key('staff', format('select (public.set_fee(%L, 0)).fee', tests.id('fv1'))), '0', 'staff set a visit''s fee');
+select is((select fee from public.appointments where id = tests.id('fv2')), 400, 'other visits keep the doctor''s fee');
+select is((select count(*)::int from public.appointment_events where appointment_id = tests.id('fv1') and action = 'set_fee'), 1, 'a fee change is logged');
+select is(tests.as_key('staff', format('select public.set_fee(%L, 200000)', tests.id('fv2'))), 'invalid_fee', 'over 100000 is refused');
+select is(tests.as_key('staff', format('select coalesce((public.set_fee(%L, null)).fee::text, %L)', tests.id('fv2'), 'none')), 'none', 'null clears the fee');
+select is(tests.as_key('display', format('select public.set_fee(%L, 100)', tests.id('fv1'))), 'not_allowed', 'display can''t set a fee');
+select tests.put('fv1b', tests.as_key('owner', format('select (public.reschedule_appointment(%L, %L, gen_random_uuid())).id', tests.id('fv1'), tests.id('fee2')))::uuid);
+select is((select fee from public.appointments where id = tests.id('fv1b')), 0, 'rescheduling keeps the visit''s fee');
+select is(tests.as_key('staff', format('select public.set_fee(%L, 100)', tests.id('fv1'))), 'status_changed', 'a rescheduled booking''s fee can''t change');
+
 select * from finish();
 rollback;
