@@ -1,6 +1,6 @@
 import type { Database } from "@arogyasetu/db-types";
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import type { PatientQuery } from "@/components/patient/patient-format";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -110,6 +110,16 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
   // flight). Screens narrow them locally until the answer for this query arrives.
   const stale = result.isPlaceholderData || (typed !== null && typed !== settled);
   return { ...result, stale };
+}
+
+// The Session Board and Bookings (28) filter rows already loaded. Typed text also asks the
+// server for names that sound alike across scripts (search_patients, plan 17), so "Sunita"
+// finds सुनीता. A row shows when it matches locally or is one of these. Stale answers (still
+// typing) are ignored, so an earlier search never adds rows. At most 20 per hospital.
+export function useSoundAlikeIds(hospitalId: string | undefined, query: PatientQuery) {
+  const search = usePatientSearch(hospitalId, query.kind === "search" ? query : { kind: "empty" });
+  const data = search.stale ? undefined : search.data;
+  return useMemo(() => new Set((data ?? []).map((patient) => patient.id)), [data]);
 }
 
 export function usePatient(patientId: string | undefined) {
