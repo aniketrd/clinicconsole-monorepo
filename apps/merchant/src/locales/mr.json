@@ -16,7 +16,9 @@
     "done": "झाले",
     "selectTime": "वेळ निवडा",
     "selectDate": "तारीख निवडा",
-    "add": "जोडा"
+    "add": "जोडा",
+    "cancel": "रद्द करा",
+    "confirm": "खात्री करा"
   },
   "tabs": {
     "today": "आज",
@@ -604,7 +606,9 @@
     "changePassword": "पासवर्ड बदला",
     "changePasswordCaption": "तुमचा साइन-इन पासवर्ड बदला",
     "version": "ArogyaSetu Staff · v{{version}}",
-    "editProfile": "प्रोफाइल बदला"
+    "editProfile": "प्रोफाइल बदला",
+    "languageSaved": "या रुग्णालयात तुमच्यासाठी जतन केले",
+    "languageNotSaved": "भाषा फक्त या फोनवर बदलली. तुमच्या खात्यात जतन करता आली नाही."
   },
   "patients": {
     "registered": "{{n}} नोंदणीकृत",

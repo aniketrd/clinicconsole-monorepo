@@ -8,6 +8,8 @@ Roles per hospital: owner, admin, doctor, staff (staff = reception + nurse in v1
 
 Account (plan 26, `/account`, above the tabs): one section order for every role (My profile, App preferences, Clinical role, Hospital, Security and login), sections with nothing to show left out. The profile card opens Edit Profile (name, optional mobile; email locked; renaming yourself renames your doctor record). Language and Appearance are per phone; Appearance is Light only until the dark theme (Dark shows a toast). Owners and admins edit Hospital Settings (details, registration numbers, booking rules); staff and doctors see Hospital Details read-only, with the Hospital ID used to join. Closing a hospital is a request an owner makes and may withdraw; a developer closes it after checking with them.
 
+Language (plan 28): the app language is saved on each staff record (`hospital_members.app_language`) and wins once signed in or after choosing a hospital; the first sign-in saves the phone's choice. Once signed in it is changed only on Account (tab headers have no language pill). Before sign-in the phone's last choice is used: Sign In has the three-way switch, other pre-sign-in screens a pill (language icon and code) that opens the language sheet (02e). Date pickers and calendars follow the app language; digit rules are unchanged.
+
 ## Minimum flow
 
 Minimum flow, configure later: ask only what the next step needs. Exception: patient registration takes full details.

@@ -360,7 +360,7 @@ function IOSDateTimePicker({
   sheetTitle?: string;
   onChange: (event: any, date?: Date) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isOpen, setIsOpen } = useDateTimePicker();
   const [tempValue, setTempValue] = React.useState(value || new Date());
   const [opened, setOpened] = React.useState(isOpen);
@@ -378,7 +378,7 @@ function IOSDateTimePicker({
       display="spinner"
       themeVariant="light"
       // iOS ignores is24Hour; a 24-hour locale gives 09:00, as the design shows.
-      locale={is24Hour && mode === 'time' ? 'en-GB' : undefined}
+      locale={is24Hour && mode === 'time' ? 'en-GB' : nativeLocale(i18n.language)}
       minuteInterval={minuteInterval}
       minimumDate={minimumDate}
       maximumDate={maximumDate}
@@ -398,7 +398,7 @@ function IOSDateTimePicker({
           mode={mode}
           display="spinner"
           themeVariant="light"
-          locale={is24Hour && mode === 'time' ? 'en-GB' : undefined}
+          locale={is24Hour && mode === 'time' ? 'en-GB' : nativeLocale(i18n.language)}
           minuteInterval={minuteInterval}
           minimumDate={minimumDate}
           maximumDate={maximumDate}
@@ -484,14 +484,15 @@ const DateTimePickerInput = React.forwardRef<
 >(function DateTimePickerInput({ className, ...props }, ref) {
   const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
   const { value, placeholder, format } = useDateTimePicker();
+  const { i18n } = useTranslation();
 
   const displayValue = useMemo(() => {
     if (!value) return '';
     if (format) {
       return formatDate(value, format);
     }
-    return value.toLocaleString();
-  }, [value, format]);
+    return value.toLocaleString(nativeLocale(i18n.language));
+  }, [value, format, i18n.language]);
 
   return (
     <UIDateTimePicker.Input
@@ -548,6 +549,11 @@ const DateTimePickerIcon = React.forwardRef<
     />
   );
 });
+
+// The native picker's month and day names follow the app language (plan 28).
+function nativeLocale(language: string): string {
+  return { hi: 'hi-IN', mr: 'mr-IN' }[language.split('-')[0]] ?? 'en-IN';
+}
 
 function formatDate(date: Date, format: string): string {
   const pad = (n: number) => n.toString().padStart(2, '0');

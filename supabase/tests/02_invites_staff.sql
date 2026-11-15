@@ -199,6 +199,11 @@ select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{
 select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{"full_name": ""}')$$, tests.id('a'))), 'required:full_name', 'the name stays required');
 select tests.as_key('doctor2', format($$select public.member_update_self(%L, '{"full_name": "Dr Renamed"}')$$, tests.id('a')));
 select is((select d.full_name from public.doctors d join public.hospital_members m on m.id = d.member_id where m.user_id = tests.id('doctor2') and m.hospital_id = tests.id('a')), 'Dr Renamed', 'a rename renames the doctor record');
+-- Plan 28: the app language is saved per staff record.
+select is(tests.as_key('staff', format($$select (public.member_update_self(%L, '{"app_language": "hi"}')).app_language$$, tests.id('a'))), 'hi', 'members save their app language');
+select is(tests.as_key('staff', format($$select public.member_update_self(%L, '{"app_language": "xx"}')$$, tests.id('a'))), 'invalid_language', 'an unknown language is refused');
+select is(tests.as_key('staff', format('select app_language from public.my_memberships() where hospital_id = %L', tests.id('a'))), 'hi', 'my_memberships returns it');
+select is(tests.as_key('staff', format($$select (public.member_update_self(%L, '{"full_name": "Asha S"}')).app_language$$, tests.id('a'))), 'hi', 'other edits keep the language');
 -- Plan 26: registration numbers on the hospital.
 select is(tests.as_key('admin', format($$select (public.hospital_update(%L, '{"hfr_id": " IN2710000123 ", "cea_reg_no": "CEA/2021/8849"}')).hfr_id$$, tests.id('a'))), 'IN2710000123', 'owners (admin is an owner by now) save the HFR ID');
 select is((select cea_reg_no from public.hospitals where id = tests.id('a')), 'CEA/2021/8849', 'and the Clinical Establishment number');

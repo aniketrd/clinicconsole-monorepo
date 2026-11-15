@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable, TextInput } from 'react-native';
 import { Calendar } from '@/components/ui/calendar';
 import { PrimitiveIcon } from '@gluestack-ui/core/icon/creator';
@@ -30,12 +31,14 @@ const DateTimePicker = React.forwardRef<
     minimumDate,
     maximumDate,
     disabled,
-    placeholder = 'Select date/time',
+    placeholder: placeholderProp,
     className,
     style,
   },
   ref
 ) {
+  const { t, i18n } = useTranslation();
+  const placeholder = placeholderProp ?? t(mode === 'time' ? 'common.selectTime' : 'common.selectDate');
   const [isOpen, setIsOpen] = useState(false);
   const [tempDate, setTempDate] = useState<Date | undefined>(value);
   const [tempTime, setTempTime] = useState(
@@ -90,9 +93,9 @@ const DateTimePicker = React.forwardRef<
   const displayValue = useMemo(() => {
     if (!value) return '';
     if (mode === 'time') return formatTimeForInput(value);
-    if (mode === 'date') return formatDate(value);
-    return `${formatDate(value)} ${formatTimeForInput(value)}`;
-  }, [value, mode]);
+    if (mode === 'date') return formatDate(value, i18n.language);
+    return `${formatDate(value, i18n.language)} ${formatTimeForInput(value)}`;
+  }, [value, mode, i18n.language]);
 
   return (
     <View ref={ref} className={`relative ${className || ''}`} style={style}>
@@ -147,13 +150,13 @@ const DateTimePicker = React.forwardRef<
               onPress={handleCancel}
               className="px-4 py-2 rounded bg-muted"
             >
-              <span className="text-muted-foreground text-sm">Cancel</span>
+              <span className="text-muted-foreground text-sm">{t('common.cancel')}</span>
             </Pressable>
             <Pressable
               onPress={handleConfirm}
               className="px-4 py-2 rounded bg-primary"
             >
-              <span className="text-primary-foreground text-sm">Confirm</span>
+              <span className="text-primary-foreground text-sm">{t('common.confirm')}</span>
             </Pressable>
           </View>
         </View>
@@ -163,8 +166,10 @@ const DateTimePicker = React.forwardRef<
 });
 
 // Helper functions
-function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+// Month names follow the app language (plan 28); digits stay Latin.
+function formatDate(date: Date, language: string): string {
+  const locale = { hi: 'hi-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn' }[language.split('-')[0]] ?? 'en-IN';
+  return date.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
