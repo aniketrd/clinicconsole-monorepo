@@ -27,6 +27,7 @@ import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
+  doctorBusyWith,
   sortSessions,
   useDaySessions,
   useMinuteTick,
@@ -155,9 +156,10 @@ function SessionsView({ makeTop }: { makeTop: (day?: string) => React.ReactNode 
         open={isOpen(item.id)}
         onToggle={setOpen}
         otherDay={otherDay}
+        busyWith={item.status === "scheduled" ? doctorBusyWith(sessions, item) : null}
       />
     ),
-    [timeZone, now, busy, run, isOpen, setOpen, otherDay],
+    [timeZone, now, busy, run, isOpen, setOpen, otherDay, sessions],
   );
 
   const tz = today.timeZone;

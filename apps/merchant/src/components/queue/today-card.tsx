@@ -7,11 +7,12 @@ import { Pressable, View } from "react-native";
 import Animated, { FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
 
 import { checkIn, clearPriority, undoCheckIn } from "@/hooks/use-booking";
-import { hospitalDay } from "@/hooks/use-doctor";
-import { ChevronDown, ClipboardCheck, LayoutGrid, Megaphone, Pause, Play, UserPlus } from "@/components/icons";
+import { hospitalDay, hospitalTime } from "@/hooks/use-doctor";
+import { ChevronDown, ChevronRight, LayoutGrid, LogOut, Megaphone, Play } from "@/components/icons";
 import { sessionPart } from "@/components/booking/booking-format";
 import { specialtyName, timeRange } from "@/components/doctor/doctor-format";
 import { QueueEntry } from "@/components/queue/queue-entry";
+import { SessionControls } from "@/components/queue/session-controls";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
@@ -41,6 +42,8 @@ type TodayCardProps = {
   open: boolean;
   onToggle: (sessionId: string, open: boolean) => void;
   otherDay?: boolean;
+  // The doctor's other session still running today, which keeps Start off (plan 25).
+  busyWith?: BoardSession | null;
 };
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -68,7 +71,7 @@ const openSlip = (row: BoardRow) => router.push(`/today/booking/${row.id}` as Hr
 // doctor and the counts; the next step) that opens in place into progress, the next two
 // in line and the session's actions. Another day (06d) and ended sessions open in place
 // too, read-only.
-function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, otherDay = false }: TodayCardProps) {
+function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, otherDay = false, busyWith = null }: TodayCardProps) {
   const { t } = useTranslation();
   const { getMappingKey } = useMappingHelper();
   const summary = summarise(session);
@@ -83,29 +86,35 @@ function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, othe
   const booked = summary.booked;
   const callNextRow = summary.callOrder[0] ?? null;
 
-  const toggle =
-    status === "live"
-      ? { label: t("today.pauseSession"), icon: Pause, action: "pause", call: () => pauseSession(session.id) }
-      : status === "paused"
-        ? { label: t("today.paused"), icon: Pause, action: "resume", call: () => resumeSession(session.id) }
-        : status === "upcoming"
-          ? { label: t("today.startSession"), icon: Play, action: "start", call: () => startSession(session.id) }
-          : null;
-
-  // The next step, as on the dock: Call Next (the Checkout sheet first when someone is
-  // with the doctor), Resume, Start.
-  const callNextNow = () =>
-    summary.nowServing
-      ? router.push(`/today/booking/${summary.nowServing.id}/checkout?next=1` as Href)
-      : run(key("call-next"), () => callNext(session.id));
-  const step =
-    status === "live"
-      ? { label: t("today.callNext"), icon: Megaphone, action: "call-next", onPress: callNextNow, disabled: !callNextRow }
-      : status === "paused"
-        ? { label: t("today.resume"), icon: Play, action: "resume", onPress: () => run(key("resume"), () => resumeSession(session.id)), disabled: false }
-        : status === "upcoming"
-          ? { label: t("today.start"), icon: Play, action: "start", onPress: () => run(key("start"), () => startSession(session.id)), disabled: false }
-          : null;
+  // The next thing that happens (plan 25), as on the dock: Checkout while a patient is
+  // with the doctor (the sheet then calls the next one), Call Next, or Start.
+  const inside = status === "live" || status === "paused" ? summary.nowServing : null;
+  const step = inside
+    ? {
+        label: t("today.checkout"),
+        icon: LogOut,
+        action: "checkout",
+        onPress: () =>
+          router.push(`/today/booking/${inside.id}/checkout${status === "live" && callNextRow ? "?next=1" : ""}` as Href),
+        disabled: false,
+      }
+    : status === "live" || status === "paused"
+      ? {
+          label: t("today.callNext"),
+          icon: Megaphone,
+          action: "call-next",
+          onPress: () => run(key("call-next"), () => callNext(session.id)),
+          disabled: status === "paused" || !callNextRow,
+        }
+      : status === "upcoming"
+        ? {
+            label: t("today.start"),
+            icon: Play,
+            action: "start",
+            onPress: () => run(key("start"), () => startSession(session.id)),
+            disabled: Boolean(busyWith),
+          }
+        : null;
 
   const counts = t("today.shortCounts", { waiting: summary.waiting, done: summary.done });
   const summaryLine = otherDay
@@ -241,43 +250,32 @@ function TodayCardBase({ session, timeZone, now, busy, run, open, onToggle, othe
                 ))}
               </View>
             ) : null}
-            <View className="gap-2">
-              <View className="flex-row gap-2">
-                <Button
-                  variant="tonal"
-                  size="card"
-                  className="flex-1"
-                  onPress={() => router.push(`/today/walk-in?session=${session.id}` as Href)}
-                >
-                  <ButtonIcon as={UserPlus} />
-                  <ButtonText numberOfLines={1}>{t("today.walkIn")}</ButtonText>
-                </Button>
-                <Button variant="tonal" size="card" className="flex-1" onPress={() => board("?find=1")}>
-                  <ButtonIcon as={ClipboardCheck} />
-                  <ButtonText numberOfLines={1}>{t("today.checkIn")}</ButtonText>
-                </Button>
-              </View>
-              <View className="flex-row gap-2">
-                {toggle ? (
-                  // The row never changes shape: while paused this reads "Paused", greyed;
-                  // Resume is the next-step button above (the dock rule).
-                  <Button
-                    variant="tonal"
-                    size="card"
-                    className="flex-1"
-                    isDisabled={status === "paused" || isBusy(toggle.action)}
-                    onPress={() => run(key(toggle.action), toggle.call)}
-                  >
-                    {isBusy(toggle.action) && status !== "paused" ? <ButtonSpinner /> : <ButtonIcon as={toggle.icon} />}
-                    <ButtonText numberOfLines={1}>{toggle.label}</ButtonText>
-                  </Button>
-                ) : null}
-                <Button variant="tonal" size="card" className="flex-1" onPress={() => board()}>
-                  <ButtonIcon as={LayoutGrid} />
-                  <ButtonText numberOfLines={1}>{t("today.sessionBoard")}</ButtonText>
-                </Button>
-              </View>
-            </View>
+            <SessionControls
+              status={status}
+              withDoctor={inside?.token ?? null}
+              pastEnd={session.end_time.slice(0, 5) <= hospitalTime(timeZone, now)}
+              blocked={
+                busyWith
+                  ? {
+                      reason: t("controls.doctorBusy", { name: busyWith.doctor.full_name, part: t(`parts.${sessionPart(busyWith)}`) }),
+                      action: t("controls.openOther"),
+                      onPress: () => router.push(`/today/session/${busyWith.id}` as Href),
+                    }
+                  : null
+              }
+              pausing={isBusy("pause")}
+              resuming={isBusy("resume")}
+              onWalkIn={() => router.push(`/today/walk-in?session=${session.id}` as Href)}
+              onCheckIn={() => board("?find=1")}
+              onPause={() => run(key("pause"), () => pauseSession(session.id))}
+              onResume={() => run(key("resume"), () => resumeSession(session.id))}
+              onEnd={() => router.push(`/today/session/${session.id}/end` as Href)}
+            />
+            {/* Navigation, not a session action, so it sits apart from the row. */}
+            <Button variant="ghost" className="justify-between" onPress={() => board()}>
+              <ButtonText>{t("controls.openBoard")}</ButtonText>
+              <ButtonIcon as={ChevronRight} />
+            </Button>
           </Animated.View>
         ) : null}
       </SessionCard>

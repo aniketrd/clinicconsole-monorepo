@@ -10,20 +10,18 @@ import { timeRange } from "@/components/doctor/doctor-format";
 import {
   ArrowRight,
   ChevronDown,
-  CircleStop,
   CircleX,
-  ClipboardCheck,
+  LogOut,
   Megaphone,
-  Pause,
   Play,
   Search,
-  UserPlus,
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
 import { NowServing } from "@/components/queue/now-serving";
 import { NowSeeing, type NoteInput } from "@/components/queue/now-seeing";
 import { QueueEntry } from "@/components/queue/queue-entry";
+import { SessionControls } from "@/components/queue/session-controls";
 import { useQueueAction } from "@/components/queue/use-queue-action";
 import { StatusScreen } from "@/components/system/status-screen";
 import { AppHeader } from "@/components/ui/app-header";
@@ -45,6 +43,7 @@ import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
   callNext,
+  doctorBusyWith,
   markNotHere,
   pauseSession,
   resumeSession,
@@ -450,24 +449,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
     );
   }
 
+  // The primary says the next thing that happens (plan 25): Checkout while a patient is
+  // with the doctor (the sheet then calls the next one), Call Next, or Start.
+  const inside = summary.nowServing;
+  const blocker = status === "upcoming" ? doctorBusyWith(sessions, session) : null;
+  const primaryLabel = inside
+    ? next
+      ? t("controls.checkoutThen", { token: inside.token, next: next.token })
+      : t("controls.checkoutWho", { token: inside.token })
+    : status === "paused"
+      ? t("controls.resumeToCall")
+      : next
+        ? t("board.callNextWho", { token: next.token, name: next.patient.full_name })
+        : t("board.nobodyCheckedIn");
   const dock = !live ? null : (
     <BottomDock
       primary={
-        status === "paused" ? (
+        status === "upcoming" ? (
           <Button
             variant="primary"
             size="dock"
-            isDisabled={isBusy("resume")}
-            onPress={() => run(key("resume"), () => resumeSession(sessionId))}
-          >
-            {isBusy("resume") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
-            <ButtonText>{t("board.resume")}</ButtonText>
-          </Button>
-        ) : status === "upcoming" ? (
-          <Button
-            variant="primary"
-            size="dock"
-            isDisabled={isBusy("start")}
+            isDisabled={Boolean(blocker) || isBusy("start")}
             onPress={() => run(key("start"), () => startSession(sessionId))}
           >
             {isBusy("start") ? <ButtonSpinner /> : <ButtonIcon as={Play} />}
@@ -478,20 +480,18 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
             variant="primary"
             size="dock"
             className="min-h-14 justify-between"
-            isDisabled={!next || isBusy("call-next")}
+            isDisabled={inside ? false : status === "paused" || !next || isBusy("call-next")}
             onPress={() =>
-              summary.nowServing ? checkout(summary.nowServing.id, true) : run(key("call-next"), () => callNext(sessionId))
+              inside ? checkout(inside.id, status === "live" && Boolean(next)) : run(key("call-next"), () => callNext(sessionId))
             }
-            accessibilityLabel={
-              next ? `${t("today.callNext")}, ${t("board.callNextWho", { token: next.token, name: next.patient.full_name })}` : t("today.callNext")
-            }
+            accessibilityLabel={`${inside ? t("today.checkout") : t("today.callNext")}, ${primaryLabel}`}
           >
             <View className="flex-1 flex-row items-center gap-2.5">
-              {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={Megaphone} />}
+              {isBusy("call-next") ? <ButtonSpinner /> : <ButtonIcon as={inside ? LogOut : Megaphone} />}
               <View className="flex-1">
-                <ButtonText className="text-left">{t("today.callNext")}</ButtonText>
+                <ButtonText className="text-left">{inside ? t("today.checkout") : t("today.callNext")}</ButtonText>
                 <Text variant="caption" numberOfLines={1} className="text-primary-foreground">
-                  {next ? t("board.callNextWho", { token: next.token, name: next.patient.full_name }) : t("board.nobodyCheckedIn")}
+                  {primaryLabel}
                 </Text>
               </View>
             </View>
@@ -500,51 +500,27 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
         )
       }
       secondary={
-        <>
-          <Button
-            variant="tonal"
-            size="tile"
-            className="flex-1"
-            onPress={() => router.push(paths.walkIn(sessionId) as Href)}
-          >
-            <ButtonIcon as={UserPlus} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("today.walkIn")}
-            </ButtonText>
-          </Button>
-          <Button variant="tonal" size="tile" className="flex-1" onPress={focusSearch}>
-            <ButtonIcon as={ClipboardCheck} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("today.checkIn")}
-            </ButtonText>
-          </Button>
-          {/* The row never changes shape (live, paused, before start): a button that
-              can't act now is greyed in place, never removed. Paused reads "Paused". */}
-          <Button
-            variant="tonal"
-            size="tile"
-            className="flex-1"
-            isDisabled={status !== "live" || isBusy("pause")}
-            onPress={() => run(key("pause"), () => pauseSession(sessionId))}
-          >
-            {isBusy("pause") ? <ButtonSpinner /> : <ButtonIcon as={Pause} />}
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {status === "paused" ? t("board.paused") : t("board.pause")}
-            </ButtonText>
-          </Button>
-          <Button
-            variant="destructive"
-            size="tile"
-            className="flex-1"
-            isDisabled={status !== "live" && status !== "paused"}
-            onPress={() => router.push(paths.end(sessionId) as Href)}
-          >
-            <ButtonIcon as={CircleStop} />
-            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-              {t("board.endSession")}
-            </ButtonText>
-          </Button>
-        </>
+        <SessionControls
+          status={status ?? "upcoming"}
+          withDoctor={inside?.token ?? null}
+          pastEnd={session.end_time.slice(0, 5) <= hospitalTime(timeZone, now)}
+          blocked={
+            blocker
+              ? {
+                  reason: t("controls.doctorBusy", { name: blocker.doctor.full_name, part: t(`parts.${sessionPart(blocker)}`) }),
+                  action: t("controls.openOther"),
+                  onPress: () => router.replace(paths.board(blocker.id) as Href),
+                }
+              : null
+          }
+          pausing={isBusy("pause")}
+          resuming={isBusy("resume")}
+          onWalkIn={() => router.push(paths.walkIn(sessionId) as Href)}
+          onCheckIn={focusSearch}
+          onPause={() => run(key("pause"), () => pauseSession(sessionId))}
+          onResume={() => run(key("resume"), () => resumeSession(sessionId))}
+          onEnd={() => router.push(paths.end(sessionId) as Href)}
+        />
       }
     />
   );

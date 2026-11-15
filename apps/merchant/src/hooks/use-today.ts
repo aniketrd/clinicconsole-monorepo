@@ -45,8 +45,6 @@ export type BoardStatus = "live" | "paused" | "upcoming" | "ended";
 export const boardStatus = (session: Pick<BoardSession, "status">): BoardStatus =>
   session.status === "scheduled" ? "upcoming" : (session.status as BoardStatus);
 
-const STATUS_ORDER: Record<BoardStatus, number> = { live: 0, paused: 1, upcoming: 2, ended: 3 };
-
 // The server's call order for checked-in patients: priority first (by when marked),
 // then queue_key; token breaks ties.
 export function byCallOrder(a: BoardRow, b: BoardRow) {
@@ -90,13 +88,25 @@ export function summarise(session: BoardSession): SessionSummary {
   };
 }
 
-// Live, paused, upcoming, then ended; by start time, then doctor.
+// By start time, then doctor; never by status, so a card stays put when its session is
+// started, paused or ended (plan 25). The status chips filter.
 export function sortSessions(sessions: BoardSession[]) {
   return [...sessions].sort(
-    (a, b) =>
-      STATUS_ORDER[boardStatus(a)] - STATUS_ORDER[boardStatus(b)] ||
-      a.start_time.localeCompare(b.start_time) ||
-      a.doctor.full_name.localeCompare(b.doctor.full_name),
+    (a, b) => a.start_time.localeCompare(b.start_time) || a.doctor.full_name.localeCompare(b.doctor.full_name),
+  );
+}
+
+// A doctor runs one session at a time (plan 25, the server's doctor_busy): their other
+// session that day still live or paused, if any.
+export function doctorBusyWith(sessions: BoardSession[], session: BoardSession) {
+  return (
+    sessions.find(
+      (other) =>
+        other.id !== session.id &&
+        other.doctor_id === session.doctor_id &&
+        other.session_date === session.session_date &&
+        (other.status === "live" || other.status === "paused"),
+    ) ?? null
   );
 }
 
