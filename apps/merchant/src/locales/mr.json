@@ -573,7 +573,8 @@
     "openSession": "सत्र उघडते",
     "cancelThisDate": "या तारखेला रद्द करा",
     "sessionOptions": "{{part}} चे पर्याय",
-    "backToToday": "आजच्या दिवसावर परत जाते"
+    "backToToday": "आजच्या दिवसावर परत जाते",
+    "sessionSettings": "सत्र सेटिंग"
   },
   "account": {
     "title": "खाते"
@@ -672,7 +673,6 @@
   "booking": {
     "newBooking": "नवीन बुकिंग",
     "reschedule": "वेळ बदला",
-    "bookedTitle": "बुक झाले",
     "cancelTitle": "बुकिंग रद्द करा",
     "patient": "रुग्ण",
     "doctor": "डॉक्टर",
@@ -732,20 +732,16 @@
     "shareCancelled": "{{hospital}}\n{{when}} रोजी {{doctor}} यांच्याकडील बुकिंग {{code}} (टोकन {{token}}) रद्द झाली आहे.",
     "reasons": {
       "patient_request": {
-        "title": "रुग्णाची विनंती",
-        "body": "रुग्णाने रद्द करायला सांगितले किंवा पुन्हा बुक करतील"
+        "title": "रुग्णाची विनंती"
       },
       "doctor_unavailable": {
-        "title": "डॉक्टर उपलब्ध नाहीत",
-        "body": "रजेवर किंवा बाहेर बोलावले"
+        "title": "डॉक्टर उपलब्ध नाहीत"
       },
       "duplicate": {
-        "title": "दुहेरी बुकिंग",
-        "body": "रुग्णाकडे आधीच टोकन आहे"
+        "title": "दुहेरी बुकिंग"
       },
       "other": {
-        "title": "इतर",
-        "body": "खाली टीप लिहा"
+        "title": "इतर"
       }
     },
     "bookingSection": "बुकिंग",
@@ -763,7 +759,8 @@
     "rescheduleConfirm": "{{name}} यांना {{day}} ला हलवायचे?",
     "moved": "हलवले",
     "newToken": "नवा टोकन",
-    "newBadge": "नवे"
+    "newBadge": "नवे",
+    "changeReason": "कारण बदला"
   },
   "today": {
     "search": "डॉक्टर किंवा खोली शोधा",
@@ -880,9 +877,6 @@
   },
   "detail": {
     "title": "बुकिंग",
-    "token": "टोकन",
-    "patientsAhead": "पुढे रुग्ण",
-    "checkedOut": "चेकआउट",
     "doctorsNote": "डॉक्टरांची नोंद",
     "status": "स्थिती",
     "now": "आता",
@@ -891,7 +885,14 @@
     "stepConsult": "डॉक्टरांकडे",
     "stepCheckout": "चेकआउट",
     "markPriority": "प्राधान्य द्या",
-    "bookFollowUp": "फॉलो-अप बुक करा"
+    "bookFollowUp": "फॉलो-अप बुक करा",
+    "confirmed": "निश्चित",
+    "bookAgain": "पुन्हा बुक करा",
+    "aheadCount_one": "पुढे {{count}} रुग्ण",
+    "aheadCount_other": "पुढे {{count}} रुग्ण",
+    "checkInUndone": "चेक इन रद्द केले",
+    "undoPriority": "प्राधान्य काढा",
+    "priorityRemoved": "प्राधान्य काढले"
   },
   "priority": {
     "title": "प्राधान्य द्या",
@@ -907,19 +908,13 @@
       "pregnancy": "गर्भावस्था किंवा बाळ",
       "other": "इतर"
     },
-    "reasonHelp": {
-      "emergency": "तीव्र वेदना, श्वास लागणे किंवा चक्कर",
-      "elderly": "65+ वय किंवा चालण्यास मदत लागते",
-      "pregnancy": "गर्भवती आई किंवा बाळ",
-      "other": "खाली नोंद जोडा"
-    },
     "note": "नोंद",
-    "notePlaceholder": "ऐच्छिक",
-    "notePlaceholderOther": "त्यांना आधी का तपासावे",
+    "notePlaceholder": "काय झाले? (इतर साठी आवश्यक)",
     "noteRequired": "इतर साठी नोंद जोडा.",
     "prioritize": "प्राधान्य द्या",
     "keepOrder": "रांग तशीच ठेवा",
-    "done": "टोकन {{token}} पुढचा असेल"
+    "done": "टोकन {{token}} पुढचा असेल",
+    "changeReason": "कारण बदला"
   },
   "checkout": {
     "title": "चेकआउट",
@@ -935,5 +930,14 @@
     "checkoutAndFollowUp": "चेकआउट आणि फॉलो-अप बुक करा",
     "doneWithFollowUp": "भेट पूर्ण · फॉलो-अप बुक",
     "followUpFailed": "भेट पूर्ण झाली, पण फॉलो-अप बुक झाले नाही."
+  },
+  "rowMenu": {
+    "label": "बुकिंग पर्याय, {{name}}",
+    "markPriority": "प्राधान्य द्या",
+    "reschedule": "वेळ बदला",
+    "undoCheckIn": "चेक इन रद्द करा",
+    "cancel": "बुकिंग रद्द करा",
+    "view": "बुकिंग पहा",
+    "undoPriority": "प्राधान्य काढा"
   }
 }

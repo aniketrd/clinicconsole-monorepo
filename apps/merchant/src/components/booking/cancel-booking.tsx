@@ -14,7 +14,7 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
-import { OptionCard } from "@/components/ui/option-card";
+import { ChoiceGroup } from "@/components/ui/option-card";
 import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
@@ -38,7 +38,7 @@ const REASONS: { code: Reason; icon: LucideIcon; tile: string; ink: string }[] =
 
 const NOTE_LIMIT = 140;
 
-// 15 Cancel Booking: the booking, a reason, an optional note, Notify patient, then
+// 15 Cancel Booking (15, 15b): the booking, a reason (chosen, then locked), an optional note, Notify patient, then
 // Cancel Booking or Keep Booking. Afterwards the slip (13) shows Cancelled.
 export function CancelBooking({ id, root }: { id: string; root: string }) {
   const { t } = useTranslation();
@@ -68,7 +68,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
   const { member } = useCurrentMember();
   const hospital = useHospitalSchedule(member?.hospital_id);
   const refresh = useRefreshBookings();
-  const [reason, setReason] = useState<Reason>("patient_request");
+  const [reason, setReason] = useState<Reason | null>(null);
   const [note, setNote] = useState("");
   const [notify, setNotify] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -78,6 +78,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
   const leave = () => (router.canGoBack() ? router.back() : router.replace(`${root}/${booking.id}` as Href));
 
   const confirm = async () => {
+    if (!reason) return;
     setBusy(true);
     setError(null);
     try {
@@ -95,7 +96,7 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
     <InnerScreen
       title={t("booking.cancelTitle")}
       primary={
-        <Button variant="destructive" size="dock" onPress={confirm} isDisabled={busy}>
+        <Button variant="destructive" size="dock" onPress={confirm} isDisabled={!reason || busy}>
           {busy ? <ButtonSpinner /> : <ButtonIcon as={CircleX} />}
           <ButtonText>{t("booking.cancelBooking")}</ButtonText>
         </Button>
@@ -158,25 +159,22 @@ function CancelForm({ booking, root }: { booking: Booking; root: string }) {
         </Card>
       </View>
 
-      <View className="gap-2" accessibilityRole="radiogroup">
-        <Text variant="section" accessibilityRole="header">
-          {t("booking.reason")}
-        </Text>
-        {REASONS.map((item) => (
-          <OptionCard
-            key={item.code}
-            title={t(`booking.reasons.${item.code}.title`)}
-            caption={t(`booking.reasons.${item.code}.body`)}
-            selected={reason === item.code}
-            onPress={() => setReason(item.code)}
-            leading={
-              <View className={`h-12 w-12 items-center justify-center rounded-full ${item.tile}`}>
-                <Icon as={item.icon} size="lg" className={item.ink} />
-              </View>
-            }
-          />
-        ))}
-      </View>
+      {/* Choose, then lock (15, 15b): nothing starts chosen; the list folds to the reason. */}
+      <ChoiceGroup
+        title={t("booking.reason")}
+        value={reason}
+        onChange={setReason}
+        clearLabel={t("booking.changeReason")}
+        choices={REASONS.map((item) => ({
+          value: item.code,
+          title: t(`booking.reasons.${item.code}.title`),
+          leading: (
+            <View className={`h-[30px] w-[30px] items-center justify-center rounded-full ${item.tile}`}>
+              <Icon as={item.icon} size="sm" className={`h-[15px] w-[15px] ${item.ink}`} />
+            </View>
+          ),
+        }))}
+      />
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between gap-3">

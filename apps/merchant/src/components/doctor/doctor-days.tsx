@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 
 import { dayMonth, hhmm, shortDay, timeRange } from "@/components/doctor/doctor-format";
 import { SessionStatusBadge } from "@/components/doctor/session-status-badge";
-import { ChevronRight, CircleX, Clock, EllipsisVertical, RotateCcw, Ticket, type LucideIcon } from "@/components/icons";
+import { ChevronRight, CircleX, Clock, EllipsisVertical, RotateCcw, SlidersHorizontal, Ticket, type LucideIcon } from "@/components/icons";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
@@ -247,16 +247,21 @@ function SessionMenu({ session, base }: { session: DaySession; base: string }) {
   const [open, setOpen] = useState(false);
   const part = t(`parts.${partOf(session)}`);
   const running = session.status === "live" || session.status === "paused";
-  const options: MenuOption[] =
-    session.status === "cancelled"
+  // Session settings first (plan 22): Change a Day (22) with this session's card open.
+  const options: MenuOption[] = [
+    { key: "settings", icon: SlidersHorizontal, label: t("schedule.sessionSettings") },
+    ...(session.status === "cancelled"
       ? [{ key: "restore", icon: RotateCcw, label: t("changeDay.optRestore") }]
       : [
           { key: "time", icon: Clock, label: t(running ? "changeDay.optEndTime" : "changeDay.optTime") },
           { key: "limit", icon: Ticket, label: t("changeDay.optLimit") },
           ...(running ? [] : [{ key: "cancel", icon: CircleX, label: t("schedule.cancelThisDate"), destructive: true }]),
-        ];
+        ]),
+  ];
   const go = (option: string) =>
-    router.push(`${base}/day?date=${session.session_date}&session=${session.id}&option=${option}` as Href);
+    router.push(
+      `${base}/day?date=${session.session_date}&session=${session.id}${option === "settings" ? "" : `&option=${option}`}` as Href,
+    );
 
   return (
     <Menu

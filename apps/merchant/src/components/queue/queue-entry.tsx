@@ -10,6 +10,7 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Icon } from "@/components/ui/icon";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { QueueRow } from "@/components/ui/queue-row";
+import { RowMenu, type RowMenuActions } from "@/components/queue/row-menu";
 import type { BoardRow } from "@/hooks/use-today";
 
 type QueueEntryProps = {
@@ -29,9 +30,12 @@ type QueueEntryProps = {
   readOnly?: boolean;
   // Session history (07d): the visit times, appended to the meta line.
   detail?: string;
+  // The ⋮ menu (07g, plan 22): where this stack's booking screens live, and its quick actions.
+  bookingRoot?: string;
+  menuActions?: RowMenuActions;
 };
 
-// One patient in Next in line: tapping opens the slip (13). Trailing: Call Next, Check
+// One patient in Next in line: tapping opens Booking (10). Trailing: Call Next, Check
 // In for a booking, or a badge (Priority, Checked In, Not here).
 function QueueEntryBase({
   row,
@@ -44,6 +48,8 @@ function QueueEntryBase({
   onReturn,
   readOnly = false,
   detail,
+  bookingRoot,
+  menuActions,
 }: QueueEntryProps) {
   const { t } = useTranslation();
   const name = row.patient.full_name;
@@ -136,7 +142,27 @@ function QueueEntryBase({
     trailing = <BookingStatusBadge status={row.status} />;
   }
 
-  const card = <QueueRow token={row.token} name={name} meta={meta} trailing={trailing} />;
+  const menu =
+    !ended && !readOnly && bookingRoot && menuActions ? (
+      <RowMenu row={row} bookingRoot={bookingRoot} actions={menuActions} />
+    ) : null;
+  const card = (
+    <QueueRow
+      token={row.token}
+      name={name}
+      meta={meta}
+      trailing={
+        menu ? (
+          <View className="flex-row items-center gap-1">
+            {trailing}
+            {menu}
+          </View>
+        ) : (
+          trailing
+        )
+      }
+    />
+  );
   // My Queue rows open nothing, so the doctor can't jump away mid-visit.
   if (readOnly) return card;
   return (

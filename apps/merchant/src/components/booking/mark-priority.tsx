@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field-error";
 import { Icon } from "@/components/ui/icon";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
-import { OptionCard } from "@/components/ui/option-card";
+import { ChoiceGroup } from "@/components/ui/option-card";
 import { PatientIcon, PriorityTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -45,6 +45,7 @@ export function MarkPriority({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noteMissing, setNoteMissing] = useState(false);
+  const noteInput = useRef<ComponentRef<typeof TextareaInput>>(null);
 
   if (booking.error && !booking.data) {
     return (
@@ -160,24 +161,22 @@ export function MarkPriority({ id }: { id: string }) {
         </Card>
       </View>
 
-      <View className="gap-2" accessibilityRole="radiogroup">
-        <Text variant="section" accessibilityRole="header">
-          {t("priority.reason")}
-        </Text>
-        {REASONS.map((value) => (
-          <OptionCard
-            key={value}
-            title={t(`priority.reasons.${value}`)}
-            caption={t(`priority.reasonHelp.${value}`)}
-            selected={reason === value}
-            onPress={() => {
-              setReason(value);
-              setNoteMissing(false);
-            }}
-            leading={value === "elderly" ? <PatientIcon group="senior" /> : <PriorityTile reason={value} />}
-          />
-        ))}
-      </View>
+      {/* Choose, then lock (16, 16b): nothing starts chosen; Other needs the note, so it focuses it. */}
+      <ChoiceGroup
+        title={t("priority.reason")}
+        value={reason}
+        onChange={(value) => {
+          setReason(value);
+          setNoteMissing(false);
+          if (value === "other") setTimeout(() => (noteInput.current as { focus?: () => void } | null)?.focus?.(), 220);
+        }}
+        clearLabel={t("priority.changeReason")}
+        choices={REASONS.map((value) => ({
+          value,
+          title: t(`priority.reasons.${value}`),
+          leading: value === "elderly" ? <PatientIcon group="senior" size="xs" /> : <PriorityTile reason={value} size="xs" />,
+        }))}
+      />
 
       <View className="gap-2">
         <View className="flex-row items-center justify-between">
@@ -188,13 +187,14 @@ export function MarkPriority({ id }: { id: string }) {
         </View>
         <Textarea isInvalid={noteMissing}>
           <TextareaInput
+            ref={noteInput}
             value={note}
             onChangeText={(text) => {
               setNote(text);
               if (text.trim()) setNoteMissing(false);
             }}
             maxLength={NOTE_LIMIT}
-            placeholder={reason === "other" ? t("priority.notePlaceholderOther") : t("priority.notePlaceholder")}
+            placeholder={t("priority.notePlaceholder")}
             accessibilityLabel={t("priority.note")}
           />
         </Textarea>

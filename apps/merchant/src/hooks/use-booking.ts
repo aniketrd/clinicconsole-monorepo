@@ -189,6 +189,8 @@ export const cancelAppointment = (
 ) => callRpc("cancel_appointment", { p_appointment: appointmentId, p_reason: reason, p_note: note ?? undefined });
 
 export const checkIn = (appointmentId: string) => callRpc("check_in", { p_appointment: appointmentId });
+export const undoCheckIn = (appointmentId: string) => callRpc("undo_check_in", { p_appointment: appointmentId });
+export const clearPriority = (appointmentId: string) => callRpc("clear_priority", { p_appointment: appointmentId });
 
 // After duplicate_booking: the patient's active booking in that session, to open it.
 export async function findActiveBooking(sessionId: string, patientId: string) {

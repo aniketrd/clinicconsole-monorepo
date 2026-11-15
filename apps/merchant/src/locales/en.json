@@ -573,7 +573,8 @@
     "openSession": "Opens the session",
     "cancelThisDate": "Cancel this date",
     "sessionOptions": "{{part}} options",
-    "backToToday": "Goes back to today"
+    "backToToday": "Goes back to today",
+    "sessionSettings": "Session settings"
   },
   "account": {
     "title": "Account"
@@ -672,7 +673,6 @@
   "booking": {
     "newBooking": "New Booking",
     "reschedule": "Reschedule",
-    "bookedTitle": "Booked",
     "cancelTitle": "Cancel Booking",
     "patient": "Patient",
     "doctor": "Doctor",
@@ -732,20 +732,16 @@
     "shareCancelled": "{{hospital}}\nBooking {{code}} (token {{token}}) with {{doctor}} on {{when}} is cancelled.",
     "reasons": {
       "patient_request": {
-        "title": "Patient Request",
-        "body": "Patient asked to cancel or will rebook"
+        "title": "Patient Request"
       },
       "doctor_unavailable": {
-        "title": "Doctor Unavailable",
-        "body": "On leave or called away"
+        "title": "Doctor Unavailable"
       },
       "duplicate": {
-        "title": "Duplicate Booking",
-        "body": "Patient already has a token"
+        "title": "Duplicate Booking"
       },
       "other": {
-        "title": "Other",
-        "body": "Add a note below"
+        "title": "Other"
       }
     },
     "bookingSection": "Booking",
@@ -763,7 +759,8 @@
     "rescheduleConfirm": "Move {{name}} to {{day}}?",
     "moved": "Moved",
     "newToken": "New token",
-    "newBadge": "New"
+    "newBadge": "New",
+    "changeReason": "Change reason"
   },
   "today": {
     "search": "Search doctor or chamber",
@@ -880,9 +877,6 @@
   },
   "detail": {
     "title": "Booking",
-    "token": "Token",
-    "patientsAhead": "Patients ahead",
-    "checkedOut": "Checked out",
     "doctorsNote": "Doctor's note",
     "status": "Status",
     "now": "Now",
@@ -891,7 +885,14 @@
     "stepConsult": "In Consultation",
     "stepCheckout": "Checkout",
     "markPriority": "Mark Priority",
-    "bookFollowUp": "Book Follow-up"
+    "bookFollowUp": "Book Follow-up",
+    "confirmed": "Confirmed",
+    "bookAgain": "Book Again",
+    "aheadCount_one": "{{count}} patient ahead",
+    "aheadCount_other": "{{count}} patients ahead",
+    "checkInUndone": "Check-in undone",
+    "undoPriority": "Undo Priority",
+    "priorityRemoved": "Priority removed"
   },
   "priority": {
     "title": "Mark Priority",
@@ -907,19 +908,13 @@
       "pregnancy": "Pregnancy or Infant",
       "other": "Other"
     },
-    "reasonHelp": {
-      "emergency": "Severe pain, breathlessness or fainting",
-      "elderly": "Age 65+ or needs walking help",
-      "pregnancy": "Expecting mother or a baby",
-      "other": "Add a note below"
-    },
     "note": "Note",
-    "notePlaceholder": "Optional",
-    "notePlaceholderOther": "Why they should go next",
+    "notePlaceholder": "What happened? (needed for Other)",
     "noteRequired": "Add a note for Other.",
     "prioritize": "Prioritize",
     "keepOrder": "Keep Queue Order",
-    "done": "Token {{token}} goes next"
+    "done": "Token {{token}} goes next",
+    "changeReason": "Change reason"
   },
   "checkout": {
     "title": "Checkout",
@@ -935,5 +930,14 @@
     "checkoutAndFollowUp": "Checkout and Book Follow-up",
     "doneWithFollowUp": "Visit done · follow-up booked",
     "followUpFailed": "The visit is done, but the follow-up wasn't booked."
+  },
+  "rowMenu": {
+    "label": "Booking options, {{name}}",
+    "markPriority": "Mark priority",
+    "reschedule": "Reschedule",
+    "undoCheckIn": "Undo check-in",
+    "cancel": "Cancel booking",
+    "view": "View booking",
+    "undoPriority": "Undo priority"
   }
 }

@@ -41,7 +41,7 @@ import { DateTimePicker, DateTimePickerIcon, DateTimePickerTrigger } from "@/com
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
-import { OptionCard } from "@/components/ui/option-card";
+import { ChoiceHeader, ChosenCard, Fold, OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
 import { HIT_SLOP } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -225,7 +225,7 @@ export function BookingForm({
         ? await rescheduleAppointment(booking.id, targetSession.id, request.current.id)
         : await bookAppointment(targetSession.id, chosenPatient, request.current.id, Boolean(walkInSessionId), followUpOf);
       await refresh(chosenPatient);
-      router.replace(`${root}/${row.id}/slip` as Href);
+      router.replace(`${root}/${row.id}?booked=1` as Href);
     } catch (caught) {
       const code = caught instanceof AppError ? caught.code : "unknown";
       if (code === "session_full") {
@@ -318,43 +318,21 @@ export function BookingForm({
         </>
       ) : (
         <View className="gap-2">
-          <View className="min-h-7 flex-row items-center justify-between gap-3">
-            <Text variant="section" accessibilityRole="header">
-              {t("booking.patient")}
-            </Text>
-            {chosen.data ? (
-              <View className="flex-row items-center gap-1">
-                <Icon as={Lock} size="xs" className="text-muted-foreground" />
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("booking.chosen")}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          <ChoiceHeader title={t("booking.patient")} chosen={Boolean(chosen.data)} />
           {patientChoice && chosen.data ? (
             <>
-              <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
-                <PatientIcon group={patientGroup(chosen.data.gender, ageOf(chosen.data))} />
-                <View className="flex-1 gap-0.5">
-                  <Text variant="row-title" numberOfLines={2}>
-                    {chosen.data.full_name}
-                  </Text>
-                  <Text variant="caption" className="text-muted-foreground">
-                    {patientLine(t, chosen.data)}
-                  </Text>
-                  <Text variant="caption" className="text-muted-foreground">
-                    {formatPhone(chosen.data.phone)}
-                  </Text>
-                </View>
-                <Button
-                  variant="surface"
-                  size="icon"
-                  onPress={() => choose(null)}
-                  accessibilityLabel={t("booking.changePatient")}
-                >
-                  <ButtonIcon as={X} />
-                </Button>
-              </View>
+              <ChosenCard
+                key={chosen.data.id}
+                title={chosen.data.full_name}
+                caption={patientLine(t, chosen.data)}
+                leading={<PatientIcon group={patientGroup(chosen.data.gender, ageOf(chosen.data))} />}
+                onClear={() => choose(null)}
+                clearLabel={t("booking.changePatient")}
+              >
+                <Text variant="caption" className="text-muted-foreground">
+                  {formatPhone(chosen.data.phone)}
+                </Text>
+              </ChosenCard>
               {/* The others on the number as figure tiles (first name, age; one tap switches),
                   then + Add; the row stays, with only + Add, when no one else is on it (design 12). */}
               <Text variant="caption" className="mt-1 text-muted-foreground">
@@ -424,19 +402,20 @@ export function BookingForm({
                       {t("booking.matchingTap", { query: query.kind === "search" ? query.value : formatPhone(phone ?? "") })}
                     </Text>
                     {found.map((patient) => (
-                      <OptionCard
-                        key={patient.id}
-                        title={patient.full_name}
-                        caption={patientLine(t, patient)}
-                        titleLines={2}
-                        selected={false}
-                        onPress={() => choose(patient.id)}
-                        leading={<PatientIcon group={patientGroup(patient.gender, ageOf(patient))} />}
-                      >
-                        <Text variant="caption" className="text-muted-foreground">
-                          {formatPhone(patient.phone)}
-                        </Text>
-                      </OptionCard>
+                      <Fold key={patient.id}>
+                        <OptionCard
+                          title={patient.full_name}
+                          caption={patientLine(t, patient)}
+                          titleLines={2}
+                          selected={false}
+                          onPress={() => choose(patient.id)}
+                          leading={<PatientIcon group={patientGroup(patient.gender, ageOf(patient))} />}
+                        >
+                          <Text variant="caption" className="text-muted-foreground">
+                            {formatPhone(patient.phone)}
+                          </Text>
+                        </OptionCard>
+                      </Fold>
                     ))}
                   </>
                 )
@@ -456,42 +435,18 @@ export function BookingForm({
 
       {walkInSessionId ? null : (
         <View className="gap-2">
-          <View className="min-h-7 flex-row items-center justify-between gap-3">
-            <Text variant="section" accessibilityRole="header">
-              {t("booking.doctor")}
-            </Text>
-            {doctor ? (
-              <View className="flex-row items-center gap-1">
-                <Icon as={Lock} size="xs" className="text-muted-foreground" />
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("booking.chosen")}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          <ChoiceHeader title={t("booking.doctor")} chosen={Boolean(doctor)} />
           {doctor ? (
-            <View className="w-full flex-row items-center gap-3 rounded-xl border-2 border-strong bg-selected-fill p-[13.5px]">
-              <SpecialtyTile specialty={doctor.specialty_code ?? ""} />
-              <View className="flex-1 gap-0.5">
-                <Text variant="row-title" numberOfLines={2}>
-                  {doctor.full_name}
-                </Text>
-                <Text variant="caption" className="text-muted-foreground">
-                  {doctorCaption(t, doctor)}
-                </Text>
-                <OpeningLine text={openingLine(doctor.id)} days={hospital.data?.booking_window_days ?? 0} />
-              </View>
-              {rescheduling || doctorList.length > 1 ? (
-                <Button
-                  variant="surface"
-                  size="icon"
-                  onPress={() => chooseDoctor(null)}
-                  accessibilityLabel={t("booking.changeDoctor")}
-                >
-                  <ButtonIcon as={X} />
-                </Button>
-              ) : null}
-            </View>
+            <ChosenCard
+              key={doctor.id}
+              title={doctor.full_name}
+              caption={doctorCaption(t, doctor)}
+              leading={<SpecialtyTile specialty={doctor.specialty_code ?? ""} />}
+              onClear={rescheduling || doctorList.length > 1 ? () => chooseDoctor(null) : undefined}
+              clearLabel={t("booking.changeDoctor")}
+            >
+              <OpeningLine text={openingLine(doctor.id)} days={hospital.data?.booking_window_days ?? 0} />
+            </ChosenCard>
           ) : (
             <>
               {doctorList.length > 3 ? (
@@ -514,19 +469,20 @@ export function BookingForm({
                 </Text>
               ) : (
                 shownDoctors.map((item) => (
-                  <OptionCard
-                    key={item.id}
-                    title={item.full_name}
-                    caption={doctorCaption(t, item)}
-                    selected={false}
-                    className={openings.data && !nextOf(item.id) ? "opacity-60" : undefined}
-                    onPress={() => chooseDoctor(item.id)}
-                    leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
-                  >
-                    {openings.data ? (
-                      <OpeningLine text={openingLine(item.id)} days={hospital.data?.booking_window_days ?? 0} />
-                    ) : null}
-                  </OptionCard>
+                  <Fold key={item.id}>
+                    <OptionCard
+                      title={item.full_name}
+                      caption={doctorCaption(t, item)}
+                      selected={false}
+                      className={openings.data && !nextOf(item.id) ? "opacity-60" : undefined}
+                      onPress={() => chooseDoctor(item.id)}
+                      leading={<SpecialtyTile specialty={item.specialty_code ?? ""} />}
+                    >
+                      {openings.data ? (
+                        <OpeningLine text={openingLine(item.id)} days={hospital.data?.booking_window_days ?? 0} />
+                      ) : null}
+                    </OptionCard>
+                  </Fold>
                 ))
               )}
             </>

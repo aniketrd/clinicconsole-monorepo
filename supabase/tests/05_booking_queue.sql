@@ -53,6 +53,14 @@ select tests.check_in('q' || n) from generate_series(1, 5) n;
 select is(tests.queue('q'), '1,2,3,4,5', 'token order');
 select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('q4')));
 select is(tests.queue('q'), '4,1,2,3,5', 'priority goes next');
+-- Plan 22 Part 3: Undo priority puts the patient back in token order.
+select tests.as_key('staff', format($$select public.mark_priority(%L, 'elderly')$$, tests.id('q3')));
+select ok(left(tests.queue('q'), 3) in ('4,3', '3,4'), 'both priority patients go first');
+select tests.as_key('staff', format('select public.clear_priority(%L)', tests.id('q3')));
+select is(tests.queue('q'), '4,1,2,3,5', 'undo priority puts them back in token order');
+select is((select count(*)::int from public.appointment_events where appointment_id = tests.id('q3') and action = 'clear_priority'), 1, 'undo priority is logged');
+select is(tests.as_key('staff', format('select public.clear_priority(%L)', tests.id('q3'))), 'status_changed', 'undo priority without a priority is refused');
+select is(tests.as_key('display', format('select public.clear_priority(%L)', tests.id('q4'))), 'not_allowed', 'display can''t undo priority');
 select is(tests.as_key('doctor', format('select (public.call_next(%L)).token', tests.id('q'))), '4', 'priority is called next');
 select is((select status::text from public.sessions where id = tests.id('q')), 'live', 'call_next starts a scheduled session');
 select is(tests.as_key('doctor', format('select public.call_next(%L)', tests.id('q'))), 'consultation_active', 'one patient in consultation per session');
@@ -157,9 +165,10 @@ select tests.new_session('r2', 'd1', 1);
 select tests.patient('rp', 'Rekha Shah', '9811115555');
 select tests.book('ra', 'r1', 'rp');
 select tests.check_in('ra');
-select is(tests.as_key('staff', format('select public.reschedule_appointment(%L, %L, gen_random_uuid())', tests.id('ra'), tests.id('r2'))), 'status_changed', 'reschedule from checked_in is refused');
-select tests.do_as('staff', 'undo_check_in', 'ra');
+-- Plan 22: a checked-in booking can be rescheduled; it leaves today's queue.
 select tests.put('ra2', tests.as_key('staff', format('select (public.reschedule_appointment(%L, %L, gen_random_uuid())).id', tests.id('ra'), tests.id('r2')))::uuid);
+select is(tests.status('ra2'), 'booked', 'a checked-in booking can be rescheduled; the new one is booked');
+select is((select count(*)::int from public.appointments where session_id = tests.id('r1') and status = 'checked_in'), 0, 'and the patient leaves today''s queue');
 select is(tests.status('ra'), 'rescheduled', 'the old booking is rescheduled');
 select is((select rescheduled_to_id from public.appointments where id = tests.id('ra')), tests.id('ra2'), 'and linked to the new one');
 
