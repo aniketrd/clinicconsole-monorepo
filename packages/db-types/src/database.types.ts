@@ -391,6 +391,7 @@ export type Database = {
       }
       hospital_members: {
         Row: {
+          app_language: string | null
           created_at: string
           deactivated_at: string | null
           full_name: string
@@ -404,6 +405,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          app_language?: string | null
           created_at?: string
           deactivated_at?: string | null
           full_name: string
@@ -417,6 +419,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          app_language?: string | null
           created_at?: string
           deactivated_at?: string | null
           full_name?: string
@@ -1635,6 +1638,7 @@ export type Database = {
       member_deactivate: {
         Args: { p_member: string }
         Returns: {
+          app_language: string | null
           created_at: string
           deactivated_at: string | null
           full_name: string
@@ -1657,6 +1661,7 @@ export type Database = {
       member_make_owner: {
         Args: { p_member: string }
         Returns: {
+          app_language: string | null
           created_at: string
           deactivated_at: string | null
           full_name: string
@@ -1682,6 +1687,7 @@ export type Database = {
           p_role: Database["public"]["Enums"]["member_role"]
         }
         Returns: {
+          app_language: string | null
           created_at: string
           deactivated_at: string | null
           full_name: string
@@ -1705,6 +1711,7 @@ export type Database = {
       member_update_self: {
         Args: { p_fields: Json; p_hospital: string }
         Returns: {
+          app_language: string | null
           created_at: string
           deactivated_at: string | null
           full_name: string
@@ -1727,6 +1734,7 @@ export type Database = {
       my_memberships: {
         Args: never
         Returns: {
+          app_language: string
           full_name: string
           hospital_city: string
           hospital_id: string
