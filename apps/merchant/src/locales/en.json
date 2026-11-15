@@ -16,7 +16,9 @@
     "done": "Done",
     "selectTime": "Select time",
     "selectDate": "Select date",
-    "add": "Add"
+    "add": "Add",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "tabs": {
     "today": "Today",
@@ -604,7 +606,9 @@
     "changePassword": "Change Password",
     "changePasswordCaption": "Update your sign-in password",
     "version": "ArogyaSetu Staff · v{{version}}",
-    "editProfile": "Edit Profile"
+    "editProfile": "Edit Profile",
+    "languageSaved": "Saved for you at this hospital",
+    "languageNotSaved": "Language changed on this phone only. Couldn't save it to your account."
   },
   "patients": {
     "registered": "{{n}} registered",

@@ -24,6 +24,7 @@ import { setIAmDoctor, useMyProfile } from "@/hooks/use-account";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoctorForMember } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
+import { useSetAppLanguage } from "@/hooks/use-member-language";
 import { formatPhone } from "@/lib/format-hospital";
 import { errorMessage } from "@/lib/error-message";
 import { signOutAndClear } from "@/lib/clear-local-data";
@@ -42,7 +43,7 @@ export default function Account() {
   const profile = useMyProfile(member?.member_id);
   const doctor = useDoctorForMember(member?.member_id);
   const language = useLanguageStore((state) => state.language);
-  const setLanguage = useLanguageStore((state) => state.setLanguage);
+  const setLanguage = useSetAppLanguage();
   const [switching, setSwitching] = useState(false);
 
   const role = member?.role;
@@ -125,7 +126,7 @@ export default function Account() {
         <SettingRow
           setting="language"
           title={t("account.language")}
-          caption={t("account.forThisPhone")}
+          caption={t("account.languageSaved")}
           below={
             <Segmented<Language>
               options={LANGUAGES.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }))}

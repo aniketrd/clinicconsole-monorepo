@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from 'react-i18next';
 
 import {
   createCalendar,
@@ -102,10 +103,11 @@ const CalendarHeaderTitleRoot = React.forwardRef<
   );
 });
 
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
+// Month names in the app language (plan 28).
+function monthName(month: number, language: string): string {
+  const locale = { hi: 'hi-IN', mr: 'mr-IN' }[language.split('-')[0]] ?? 'en-IN';
+  return new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2026, month, 1));
+}
 
 type SelectRootProps = React.ComponentProps<typeof View> & {
   className?: string;
@@ -118,7 +120,8 @@ const CalendarHeaderMonthSelectRoot = React.forwardRef<
   React.ElementRef<typeof View>,
   SelectRootProps
 >(({ className, items = [], selectedValue, onValueChange, ...props }, ref) => {
-  const label = selectedValue !== undefined ? MONTH_NAMES[selectedValue] : 'Month';
+  const { i18n } = useTranslation();
+  const label = selectedValue !== undefined ? monthName(selectedValue, i18n.language) : '';
   return (
     <View ref={ref} className={calendarHeaderSelectStyle({ class: className })} {...props}>
       <Menu

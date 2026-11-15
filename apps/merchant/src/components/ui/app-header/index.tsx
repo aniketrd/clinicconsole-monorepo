@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowLeft, ChevronDown } from '@/components/icons';
+import { ArrowLeft, ChevronDown, Languages } from '@/components/icons';
 import { Avatar, AvatarFallbackText } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
 import { LanguageSheet } from '@/components/ui/language-sheet';
@@ -41,8 +41,9 @@ function LanguagePill({ onPress }: { onPress?: () => void }) {
       accessibilityLabel={t('common.language')}
       hitSlop={HIT_SLOP}
       onPress={onPress}
-      className="h-10 flex-row items-center gap-1 rounded-full bg-tint-2 px-3"
+      className="h-10 flex-row items-center gap-1.5 rounded-full bg-tint-2 px-3"
     >
+      <Icon as={Languages} size="md" className="text-strong" />
       <Text variant="button-sm" maxFontSizeMultiplier={HEADER_FONT_SCALE}>{i18n.language.split('-')[0].toUpperCase()}</Text>
       <Icon as={ChevronDown} size="sm" className="text-foreground" />
     </PressableScale>
@@ -78,7 +79,6 @@ type AppHeaderProps = {
       // The date or a count, on the right of the title.
       aside?: string;
       userName?: string;
-      onLanguagePress?: () => void;
       onAvatarPress?: () => void;
       // Tapping the title (29: back to Today).
       onTitlePress?: () => void;
@@ -95,8 +95,8 @@ type AppHeaderProps = {
 );
 
 // Auth screens (04*): back, round mark and wordmark (centred when there's a
-// back button), and EN▾, which opens the language sheet unless the screen
-// handles it.
+// back button), and the language pill (文A EN ⌄, 02e), which opens the language
+// sheet unless the screen handles it. Before sign-in only (plan 28).
 function AuthHeader({
   onBack,
   onLanguagePress,
@@ -162,7 +162,7 @@ function AppHeader(props: AppHeaderProps) {
             </Text>
           ) : null}
         </View>
-        <LanguagePill onPress={props.onLanguagePress} />
+        {/* No language pill once signed in: the language is set on Account (plan 28). */}
         <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
       </View>
       <View className="flex-row items-baseline justify-between gap-3">
