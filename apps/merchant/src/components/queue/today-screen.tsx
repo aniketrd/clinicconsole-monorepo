@@ -7,6 +7,7 @@ import { RefreshControl, View } from "react-native";
 import { CalendarPlus, CircleX, Search } from "@/components/icons";
 import { dayDate } from "@/components/doctor/doctor-format";
 import { CallNextConfirm } from "@/components/queue/call-next-confirm";
+import { TODAY_BOARD_PATHS } from "@/components/queue/board-screen";
 import { MyQueue } from "@/components/queue/my-queue";
 import { TodayCard } from "@/components/queue/today-card";
 import { useQueueAction } from "@/components/queue/use-queue-action";
@@ -88,7 +89,7 @@ export function TodayScreen() {
     return (
       <MyQueue
         top={top}
-        endHref={(sessionId) => `/today/session/${sessionId}/end`}
+        paths={TODAY_BOARD_PATHS}
         scheduleHref={(doctorId) => `/staff/doctor/${doctorId}/schedule`}
       />
     );

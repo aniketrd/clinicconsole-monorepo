@@ -814,7 +814,8 @@
     "bookings": "बुकिंग",
     "byToken": "टोकन के क्रम में",
     "checkedInAt": "{{time}} बजे चेक इन",
-    "noBookings": "कोई बुकिंग नहीं"
+    "noBookings": "कोई बुकिंग नहीं",
+    "paused": "रुका हुआ"
   },
   "walkIn": {
     "title": "वॉक इन",

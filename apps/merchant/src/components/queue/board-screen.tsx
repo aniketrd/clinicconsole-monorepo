@@ -23,6 +23,7 @@ import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/pat
 import { BoardCard } from "@/components/queue/board-card";
 import { CallNextConfirm } from "@/components/queue/call-next-confirm";
 import { NowServing } from "@/components/queue/now-serving";
+import { focusNote, NowSeeing, type NoteInput } from "@/components/queue/now-seeing";
 import { QueueEntry } from "@/components/queue/queue-entry";
 import { useQueueAction } from "@/components/queue/use-queue-action";
 import { StatusScreen } from "@/components/system/status-screen";
@@ -33,16 +34,19 @@ import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/b
 import { Icon } from "@/components/ui/icon";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { PressableScale } from "@/components/ui/pressable-scale";
+import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { checkIn } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { useSoundAlikeIds } from "@/hooks/use-patients";
 import { hospitalTime } from "@/hooks/use-doctor";
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import {
   boardStatus,
   callNext,
+  markNotHere,
   pauseSession,
   resumeSession,
   returnToQueue,
@@ -104,7 +108,18 @@ export const TODAY_BOARD_PATHS: BoardPaths = {
 // 07 Session Board for any session (plans 18, 21). Live today: Now serving, the sticky
 // search (07b), next in line and the dock. A later day (07e) or an ended or past session
 // (07d): read-only, every booking by token with its status; rows open Booking detail.
-export function BoardScreen({ sessionId, find, paths }: { sessionId: string; find: boolean; paths: BoardPaths }) {
+type BoardScreenProps = {
+  sessionId: string;
+  find: boolean;
+  paths: BoardPaths;
+  // The doctor's My Queue (08, plan 21) is this board seen by the doctor: the part card,
+  // Now seeing with the note, Done and Not Here. Everything else is shared.
+  viewer?: "staff" | "doctor";
+  // A fixed header in place of the inner header (My Queue's tab header).
+  top?: React.ReactNode;
+};
+
+export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: BoardScreenProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const board = useTodayBoard(member?.hospital_id);
@@ -118,6 +133,10 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
   const [text, setText] = useState("");
   const [othersOpen, setOthersOpen] = useState(false);
   const [confirm, setConfirm] = useState<{ open: boolean; mode: "callNext" | "checkout" }>({ open: false, mode: "callNext" });
+  const doctorView = viewer === "doctor";
+  // The doctor's note belongs to one visit: typed text for another appointment is dropped.
+  const [note, setNote] = useState<{ id: string | null; text: string }>({ id: null, text: "" });
+  const noteInput = useRef<NoteInput>(null);
 
   // FlashList draws the stuck search as a copy over the list, so focus goes to
   // whichever copy is showing.
@@ -148,6 +167,9 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
   const live = mode === "live";
   const ended = !live;
   const query = parsePatientQuery(text);
+  const current = summary?.nowServing ?? null;
+  const noteText = note.id === current?.id ? note.text : "";
+  const soundAlike = useSoundAlikeIds(member?.hospital_id, query);
 
   // Opened from Check In (06): focus the search once the board has drawn.
   const found = Boolean(session);
@@ -160,8 +182,8 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
   const rows = useMemo(() => {
     if (!session || !summary) return [];
     const list = live ? summary.nextInLine : [...(session.appointments ?? [])].sort((a, b) => a.token - b.token);
-    return list.filter((row) => matchesPatientQuery(query, row.patient));
-  }, [session, summary, live, query]);
+    return list.filter((row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id));
+  }, [session, summary, live, query, soundAlike]);
 
   const items: Item[] = useMemo(
     () => [
@@ -196,6 +218,31 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
         case "summary":
           return (
             <View className="pb-4">
+              {doctorView ? (
+                <SessionSummary
+                  part={sessionPart(session)}
+                  status={summary.status}
+                  title={t("myQueue.sessionName", { part: t(`parts.${sessionPart(session)}`) })}
+                  lines={[
+                    [
+                      timeRange(session.start_time, session.end_time),
+                      session.doctor.chamber ? t("doctor.chamber", { chamber: session.doctor.chamber }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  ]}
+                  badge={
+                    <Badge variant={STATUS_BADGE[summary.status]} dot>
+                      <BadgeText>{t(`enums.session_status.${session.status}`)}</BadgeText>
+                    </Badge>
+                  }
+                  done={summary.done}
+                  waiting={summary.waiting}
+                  booked={summary.booked}
+                  limit={summary.limit}
+                  labels={{ done: t("session.done"), waiting: t("session.waiting"), booked: t("session.booked") }}
+                />
+              ) : (
               <BoardCard session={session} summary={summary} day={board.day}>
                 {live ? (
                 <PressableScale
@@ -212,11 +259,26 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
                 ) : null}
                 {live && othersOpen ? <OtherSessions others={others} board={paths.board} /> : null}
               </BoardCard>
+              )}
             </View>
           );
         case "now":
           return (
             <View className="pb-4">
+              {doctorView && current && summary.status === "live" ? (
+                <NowSeeing
+                  row={current}
+                  note={noteText}
+                  onNote={(value) => setNote({ id: current.id, text: value })}
+                  inputRef={noteInput}
+                  today={board.day}
+                  busy={busy}
+                  doneKey={`done:${session.id}`}
+                  notHereKey={`not-here:${session.id}`}
+                  onDone={() => setConfirm({ open: true, mode: "checkout" })}
+                  onNotHere={() => run(`not-here:${session.id}`, () => markNotHere(current.id))}
+                />
+              ) : (
               <NowServing
                 status={summary.status}
                 row={summary.nowServing}
@@ -229,11 +291,12 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
                 checkingOut={busy === `checkout:${session.id}`}
                 // 17 is the confirmation (plan 20).
                 onCheckout={
-                  summary.nowServing
+                  summary.nowServing && !doctorView
                     ? () => router.push(`${paths.bookingRoot}/${summary.nowServing!.id}/checkout` as Href)
                     : undefined
                 }
               />
+              )}
             </View>
           );
         case "search":
@@ -293,13 +356,13 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
           );
       }
     },
-    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, t],
+    [session, summary, others, othersOpen, timeZone, now, busy, run, text, ended, live, mode, board.day, paths, openSlip, visitTimes, doctorView, current, noteText, t],
   );
 
   const title = live ? t("board.title") : t("board.titleAny");
   if (single.isLoading && !session) {
     return (
-      <Screen title={title} home={paths.home}>
+      <Screen title={title} home={paths.home} top={top}>
         <View className="gap-4 px-4 pt-3">
           <Skeleton className="h-[260px] rounded-3xl" />
           <Skeleton className="h-[88px] rounded-xl" />
@@ -397,40 +460,39 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
               {t("today.checkIn")}
             </ButtonText>
           </Button>
-          {status === "live" ? (
-            <Button
-              variant="tonal"
-              size="tile"
-              className="flex-1"
-              isDisabled={isBusy("pause")}
-              onPress={() => run(key("pause"), () => pauseSession(sessionId))}
-            >
-              {isBusy("pause") ? <ButtonSpinner /> : <ButtonIcon as={Pause} />}
-              <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {t("board.pause")}
-              </ButtonText>
-            </Button>
-          ) : null}
-          {status === "live" || status === "paused" ? (
-            <Button
-              variant="destructive"
-              size="tile"
-              className="flex-1"
-              onPress={() => router.push(paths.end(sessionId) as Href)}
-            >
-              <ButtonIcon as={CircleStop} />
-              <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {t("board.endSession")}
-              </ButtonText>
-            </Button>
-          ) : null}
+          {/* The row never changes shape (live, paused, before start): a button that
+              can't act now is greyed in place, never removed. Paused reads "Paused". */}
+          <Button
+            variant="tonal"
+            size="tile"
+            className="flex-1"
+            isDisabled={status !== "live" || isBusy("pause")}
+            onPress={() => run(key("pause"), () => pauseSession(sessionId))}
+          >
+            {isBusy("pause") ? <ButtonSpinner /> : <ButtonIcon as={Pause} />}
+            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {status === "paused" ? t("board.paused") : t("board.pause")}
+            </ButtonText>
+          </Button>
+          <Button
+            variant="destructive"
+            size="tile"
+            className="flex-1"
+            isDisabled={status !== "live" && status !== "paused"}
+            onPress={() => router.push(paths.end(sessionId) as Href)}
+          >
+            <ButtonIcon as={CircleStop} />
+            <ButtonText numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {t("board.endSession")}
+            </ButtonText>
+          </Button>
         </>
       }
     />
   );
 
   return (
-    <Screen title={title} home={paths.home}>
+    <Screen title={title} home={paths.home} top={top}>
       <FlashList
         data={items}
         keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type)}
@@ -456,13 +518,25 @@ export function BoardScreen({ sessionId, find, paths }: { sessionId: string; fin
         mode={confirm.mode}
         session={session}
         onClose={() => setConfirm((state) => ({ ...state, open: false }))}
+        // Only the doctor writes notes, so only the doctor's view checks for one.
+        note={doctorView ? noteText : undefined}
+        onAddNote={doctorView ? () => setTimeout(() => focusNote(noteInput.current), 200) : undefined}
+        onCalled={doctorView ? () => setNote({ id: null, text: "" }) : undefined}
       />
     </Screen>
   );
 }
 
-function Screen({ title, home, children }: { title: string; home: string; children: React.ReactNode }) {
+function Screen({ title, home, top, children }: { title: string; home: string; top?: React.ReactNode; children: React.ReactNode }) {
   const { member } = useCurrentMember();
+  if (top) {
+    return (
+      <View className="flex-1 bg-background">
+        {top}
+        {children}
+      </View>
+    );
+  }
   return (
     <View className="flex-1 bg-background">
       <AppHeader

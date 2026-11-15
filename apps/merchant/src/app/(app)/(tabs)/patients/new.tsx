@@ -7,7 +7,7 @@ import { cleanPhoneInput } from "@/components/patient/patient-format";
 // under Schedule and Staff → doctor (plans 16, 18, 21).
 const UUID = "[0-9a-f-]{36}";
 const RETURN_PATHS = new RegExp(
-  `^/((bookings/new|patients/book|today/new|today/walk-in\\?session=${UUID})|((schedule|staff/doctor/${UUID})/board/(new|walk-in\\?session=${UUID})))$`,
+  `^/((bookings/new|patients/book|today/new|today/walk-in\\?session=${UUID})|((schedule|queue|staff/doctor/${UUID})/board/(new|walk-in\\?session=${UUID})))$`,
 );
 
 // 19b New Patient. ?phone= comes from a search (11b, 11c) or 19's Add Someone.

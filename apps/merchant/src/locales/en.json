@@ -814,7 +814,8 @@
     "bookings": "Bookings",
     "byToken": "By token",
     "checkedInAt": "checked in {{time}}",
-    "noBookings": "No bookings"
+    "noBookings": "No bookings",
+    "paused": "Paused"
   },
   "walkIn": {
     "title": "Walk In",
