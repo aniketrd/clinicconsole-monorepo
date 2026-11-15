@@ -575,17 +575,6 @@
     "sessionOptions": "{{part}} options",
     "backToToday": "Goes back to today"
   },
-  "sessionView": {
-    "title": "Session",
-    "name": "{{part}} Session",
-    "done": "Done",
-    "waiting": "Waiting",
-    "booked": "Booked",
-    "soonTitle": "Queue coming soon",
-    "soonBody": "Check-in, call next and the patient list for this session arrive in a later update.",
-    "notFound": "This session isn’t available.",
-    "changeSession": "Change this session"
-  },
   "account": {
     "title": "Account"
   },
@@ -820,7 +809,13 @@
     "notFound": "This session isn't on today's list.",
     "backToToday": "Back to Today",
     "return": "Return",
-    "returned": "Returned to the queue"
+    "returned": "Returned to the queue",
+    "titleAny": "Session",
+    "bookings": "Bookings",
+    "byToken": "By token",
+    "checkedInAt": "checked in {{time}}",
+    "noBookings": "No bookings",
+    "paused": "Paused"
   },
   "walkIn": {
     "title": "Walk In",
@@ -880,7 +875,8 @@
     "nextSession": "Next: {{day}} · {{part}}, {{time}}",
     "openSchedule": "Open Schedule",
     "switchToday": "Today",
-    "switchQueue": "My queue"
+    "switchQueue": "My queue",
+    "sessionName": "{{part}} Session"
   },
   "detail": {
     "title": "Booking",

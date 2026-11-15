@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { useDayBookings, type DayBooking, type DayBookingSession } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { useSoundAlikeIds } from "@/hooks/use-patients";
 import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
@@ -67,6 +68,7 @@ export function BookingsScreen() {
   const days = tz && hospital.data ? bookingDays(t, tz, hospital.data.booking_window_days, i18n.language) : [];
   const sessions = bookings.data ?? [];
   const query = parsePatientQuery(text);
+  const soundAlike = useSoundAlikeIds(hospitalId, query);
   const filtering = query.kind === "phone" || query.kind === "search";
 
   const doctors = new Map<string, { name: string; count: number }>();
@@ -80,7 +82,9 @@ export function BookingsScreen() {
   const items: Item[] = [];
   for (const session of sessions) {
     if (doctorFilter && session.doctor_id !== doctorFilter) continue;
-    const rows = session.appointments.filter((row) => matchesPatientQuery(query, row.patient));
+    const rows = session.appointments.filter(
+      (row) => matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id),
+    );
     if (rows.length === 0) continue;
     items.push({ type: "session", key: `s-${session.id}`, session, first: items.length === 0 });
     const open = filtering || expanded.includes(session.id);

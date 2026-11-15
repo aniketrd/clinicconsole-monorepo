@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 56 screens: 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026 |
+| **Status** | 59 screens (30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -79,8 +79,11 @@ ArogyaSetu React Mobile App - Design/
 | 06 | Today | Today |
 | 07 | Session Board: search reads "Name, phone or Patient ID" (14 Nov) | Today |
 | 07b | Session Board scrolled: session card and Now serving scroll away; the search sticks under the header (hairline when stuck); the dock's Check In focuses it (14 Nov) | Today |
+| 07d | Session Board, ended or past (history): Ended card with the date and final counts, every visit by token with its outcome and times, no dock (15 Nov) | Today / Schedule / Staff |
+| 07e | Session Board, a later day: Upcoming card with the date, bookings by token (Booked), no dock (15 Nov) | Today / Schedule / Staff |
 | 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
-| 08 | My Queue (doctor home) | My queue |
+| 08 | My Queue: the Session Board seen by the doctor (15 Nov): My Queue tab header, part card, Now seeing (past visits, visit reason, note, Done, Not Here), the board's search, rows and dock | My queue |
+| 08f | My Queue scrolled: search stuck under the header, rows as on the board (15 Nov) | My queue |
 | 08b | My Queue before Start: Upcoming card, "Not started · Starts at 09:00 · N checked in", dock with Start Session only (15 Nov) | My queue |
 | 08c | My Queue with no sessions left today: how the last one went, the next session, Open Schedule row (15 Nov) | My queue |
 | 08d | Call Next confirm sheet with a note: Done and Call 17 / Not Yet (15 Nov) | My queue / Today |
@@ -134,7 +137,7 @@ ArogyaSetu React Mobile App - Design/
 | 29b | Schedule: a missed session (Time passed), Live and Upcoming | Schedule |
 | 29c | Schedule: a past day, read-only | Schedule |
 | 29d | Schedule: a session's ⋮ menu open | Schedule |
-| 30 | Session (interim): session card, Change this session → 22, queue coming soon | Schedule (from 29) |
+| 30 | **Retired 15 Nov (plan 21):** every session card opens the Session Board (07, 07d, 07e). Was: Session (interim): session card, Change this session → 22, queue coming soon | Schedule (from 29) |
 | 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
 | 24 | Add Staff | Staff |

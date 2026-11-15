@@ -210,7 +210,8 @@ function ScheduleSession({
       count={session.status === "cancelled" ? undefined : count}
       badge={<SessionStatusBadge session={session} timeZone={timeZone} upcoming />}
       caption={caption}
-      onPress={() => router.push(`${base}/view/${session.id}` as Href)}
+      // Every card opens the Session Board for that session (plan 21).
+      onPress={() => router.push(`${base}/board/${session.id}` as Href)}
       accessibilityLabel={t(`parts.${part}`)}
       accessibilityHint={t("schedule.openSession")}
       trailing={canChange(session, timeZone) ? <SessionMenu session={session} base={base} /> : undefined}

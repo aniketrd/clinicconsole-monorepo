@@ -324,3 +324,24 @@ Plan: [20-appointment-management.md](feature_prompts/frontend/merchant/20-appoin
 
 **As `ravi@` (doctor)**
 - [ ] Write a note, Done (confirm sheet), then open that visit's detail as `staff@`: the Doctor's note shows on 10c.
+
+## Plan 21 · Session Board for any session: manual check
+
+Plan: [21-session-board-any-day.md](feature_prompts/frontend/merchant/21-session-board-any-day.md). Report what failed, or "all passed".
+
+**As `ravi@` (doctor), Schedule tab**
+- [ ] Tap today's session card: the live Session Board, still in the Schedule tab; Call Next and Checkout work there; Back returns to Schedule.
+- [ ] Tap a later day's card: "Session" with Upcoming, the date, and Bookings (Booked); a booking opens Booking detail; Reschedule from there works and stays in Schedule.
+- [ ] Go back a few days (29c) and tap a session: the history (Ended, Visits with outcomes and times); a visit opens Booking detail.
+- [ ] The ⋮ menu and a Not scheduled card still open Change a Day (22).
+- [ ] Board search: type "sunita" (Latin): सुनीता देशमुख stays in the list. Same on Bookings (28).
+- [ ] Pause the session: the big button becomes Resume Session and the row below keeps its place (Pause greys to "Paused"); Resume: Call Next is back. Same on My Queue.
+
+**As `ravi@`, My queue tab (now the doctor's board)**
+- [ ] Type a name in the search (also a Latin name for a Devanagari patient): rows narrow; scroll down and the search sticks.
+- [ ] A row opens Booking detail inside My queue; Check In on a booked row works.
+- [ ] Walk In and End Session from the dock work and come back to My queue.
+- [ ] Write a note, Done: the sheet shows "Note added"; confirm: the visit is done and the box clears.
+
+**As `staff@`, Staff → a doctor → Schedule (20d)**
+- [ ] The same three: today (live board with Walk In and End Session working), a later day, a past day.
