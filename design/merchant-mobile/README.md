@@ -81,7 +81,7 @@ ArogyaSetu React Mobile App - Design/
 | 07b | Session Board scrolled: session card and Now serving scroll away; the search sticks under the header (hairline when stuck); the dock's Check In focuses it (14 Nov) | Today |
 | 07d | Session Board, ended or past (history): Ended card with the date and final counts, every visit by token with its outcome and times, no dock (15 Nov) | Today / Schedule / Staff |
 | 07e | Session Board, a later day: Upcoming card with the date, bookings by token (Booked), no dock (15 Nov) | Today / Schedule / Staff |
-| 07g | Session Board: a ⋮ on every row; the menu lists only what that booking allows (Mark priority, Reschedule, Undo check-in, Cancel booking) (16 Nov) | Today / Schedule / Staff / My queue |
+| 07g | Session Board: a ⋮ on every row; View booking first, then only what that booking allows (Mark priority or Undo priority, Reschedule, Undo check-in, Cancel booking) (16 Nov) | Today / Schedule / Staff / My queue |
 | 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
 | 08 | My Queue: the Session Board seen by the doctor (15 Nov): My Queue tab header, part card, Now seeing (past visits, visit reason, note, Done, Not Here), the board's search, rows and dock | My queue |
 | 08f | My Queue scrolled: search stuck under the header, rows as on the board (15 Nov) | My queue |
@@ -105,7 +105,7 @@ ArogyaSetu React Mobile App - Design/
 | 12b | Reschedule: Current booking card (patient, token, doctor, session), then doctor, date, session (13 Nov) | Bookings |
 | 13 | **Retired 16 Nov (plan 22):** its slip layout became Booking (10) for every status. Was: Booked (token slip): token stub with the date and session beside it, booking code, Check In Now for today, Reschedule → 12b, Cancel → 15 (13 Nov) | |
 | 10 | Booking (16 Nov, plan 22): the token slip layout for every status. "Token slip" with a status badge (Confirmed right after booking, then Checked In, With doctor, Done…); the ticket (big token, NOW when with the doctor, date, session, code, patients ahead, patient, doctor); phone row with Copy, Call and Notify (send); Status timeline; doctor's note once done; fee; the next-step button, then Reschedule and Cancel in fixed slots (greyed when not allowed) | Today / Bookings / Patients |
-| 10b | Booking, checked in: 3 patients ahead, Mark Priority, Reschedule (allowed) and Cancel (16 Nov) | Today / Bookings / Patients |
+| 10b | Booking, checked in: 3 patients ahead, Mark Priority (Undo Priority when the booking already has priority), Reschedule (allowed) and Cancel (16 Nov) | Today / Bookings / Patients |
 | 10c | Booking, done: doctor's note, Book Follow-up; Reschedule and Cancel greyed (16 Nov) | Today / Bookings / Patients |
 | 10d | Booking, just booked: Confirmed badge, Check In Now (today) or Notify Patient (later day) (16 Nov) | Today / Bookings / Patients |
 | 15 | Cancel Booking: compact one-line reasons (no captions), nothing chosen, Cancel Booking greyed until a reason is chosen (16 Nov, plan 22) | |
@@ -140,7 +140,7 @@ ArogyaSetu React Mobile App - Design/
 | 29 | Schedule (doctor): 7 days back to the booking window; session card → 30, ⋮ menu → 22 on an option; Not scheduled → 22 Add; weekly row → 21 | Schedule |
 | 29b | Schedule: a missed session (Time passed), Live and Upcoming | Schedule |
 | 29c | Schedule: a past day, read-only | Schedule |
-| 29d | Schedule: a session's ⋮ menu open | Schedule |
+| 29d | Schedule: a session's ⋮ menu open (Session settings first: opens Change a Day on this session, 16 Nov) | Schedule |
 | 30 | **Retired 15 Nov (plan 21):** every session card opens the Session Board (07, 07d, 07e). Was: Session (interim): session card, Change this session → 22, queue coming soon | Schedule (from 29) |
 | 23 | Staff | Staff (9 Nov: every row uses its role tile, doctors included) |
 | 23b | Staff: Pending tab | Staff (9 Nov) |
