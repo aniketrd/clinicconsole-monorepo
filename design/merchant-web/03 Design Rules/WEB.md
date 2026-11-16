@@ -26,7 +26,7 @@ Sidebar items by role (same order everywhere):
 | --- | --- |
 | Owner / Admin | Today, Patients, Doctors, Staff, Settings, Display |
 | Staff | Today, Patients |
-| Doctor | My queue, Schedule, Patients |
+| Doctor | Today, Schedule, Patients |
 | Display | TV only, no sidebar |
 
 - Active item: light tint (`tint`) with burnt-orange icon and label, like the mobile tab bar. Never solid peach.

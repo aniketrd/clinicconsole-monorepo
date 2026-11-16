@@ -20,7 +20,7 @@ type SessionSummaryProps = {
   labels: { done: string; waiting: string; booked: string };
   // Under a divider: 30's "Change this session" row.
   footer?: React.ReactNode;
-  // 08 My Queue: the 6px status edges of the session card.
+  // 07i (the board seen by its doctor): the 6px status edges of the session card.
   status?: 'live' | 'paused' | 'upcoming' | 'ended';
 };
 
@@ -31,7 +31,7 @@ const EDGES = {
   ended: 'border-x-[6px] border-upcoming-edge',
 } as const;
 
-// 08 My Queue / 07 Session Board header card, first used by the interim session
+// 07i / 07 Session Board header card, first used by the interim session
 // screen (30): tile, name, times, badge; a progress bar (done : waiting : booked
 // not yet seen : free) and the Done / Waiting / Booked tiles.
 function SessionSummary({ part, title, lines, badge, done, waiting, booked, limit, labels, footer, status }: SessionSummaryProps) {

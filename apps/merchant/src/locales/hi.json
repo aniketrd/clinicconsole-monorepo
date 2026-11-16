@@ -23,7 +23,6 @@
   "tabs": {
     "today": "आज",
     "bookings": "बुकिंग",
-    "queue": "मेरी कतार",
     "schedule": "समय-सारणी",
     "patients": "मरीज़",
     "staff": "स्टाफ़"
@@ -793,6 +792,8 @@
   "today": {
     "search": "डॉक्टर या कमरा खोजें",
     "all": "सभी",
+    "mine": "मेरे",
+    "othersUnderAll": "दूसरे डॉक्टरों के सत्र 'सभी' में हैं।",
     "minutes": "{{n}} मिनट",
     "checkout": "चेकआउट",
     "checkedOut": "विज़िट पूरी",
@@ -894,20 +895,12 @@
   },
   "myQueue": {
     "called": "टोकन {{done}} पूरा · {{next}} बुलाया",
-    "title": "मेरी कतार",
     "pastVisits_one": "पहले {{count}} विज़िट",
     "pastVisits_other": "पहले {{count}} विज़िट",
     "visitReason": "आने का कारण",
     "notePlaceholder": "छोटा नोट जोड़ें",
     "note": "नोट",
     "notHere": "यहाँ नहीं",
-    "noneLeft": "आज कोई और सत्र नहीं",
-    "lastEnded_one": "{{part}} {{time}} बजे समाप्त · {{count}} देखा",
-    "lastEnded_other": "{{part}} {{time}} बजे समाप्त · {{count}} देखे",
-    "nextSession": "अगला: {{day}} · {{part}}, {{time}}",
-    "openSchedule": "शेड्यूल खोलें",
-    "switchToday": "आज",
-    "switchQueue": "मेरी कतार",
     "sessionName": "{{part}} सत्र"
   },
   "detail": {

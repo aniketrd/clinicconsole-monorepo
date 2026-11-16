@@ -23,7 +23,6 @@
   "tabs": {
     "today": "आज",
     "bookings": "बुकिंग",
-    "queue": "माझी रांग",
     "schedule": "वेळापत्रक",
     "patients": "रुग्ण",
     "staff": "कर्मचारी"
@@ -793,6 +792,8 @@
   "today": {
     "search": "डॉक्टर किंवा खोली शोधा",
     "all": "सर्व",
+    "mine": "माझे",
+    "othersUnderAll": "इतर डॉक्टरांची सत्रे 'सर्व' मध्ये आहेत.",
     "minutes": "{{n}} मिनिटे",
     "checkout": "चेकआउट",
     "checkedOut": "भेट पूर्ण",
@@ -894,20 +895,12 @@
   },
   "myQueue": {
     "called": "टोकन {{done}} पूर्ण · {{next}} बोलावले",
-    "title": "माझी रांग",
     "pastVisits_one": "आधीची {{count}} भेट",
     "pastVisits_other": "आधीच्या {{count}} भेटी",
     "visitReason": "येण्याचे कारण",
     "notePlaceholder": "छोटी नोंद जोडा",
     "note": "नोंद",
     "notHere": "इथे नाही",
-    "noneLeft": "आज आणखी सत्र नाही",
-    "lastEnded_one": "{{part}} {{time}} वाजता संपले · {{count}} तपासला",
-    "lastEnded_other": "{{part}} {{time}} वाजता संपले · {{count}} तपासले",
-    "nextSession": "पुढील: {{day}} · {{part}}, {{time}}",
-    "openSchedule": "वेळापत्रक उघडा",
-    "switchToday": "आज",
-    "switchQueue": "माझी रांग",
     "sessionName": "{{part}} सत्र"
   },
   "detail": {

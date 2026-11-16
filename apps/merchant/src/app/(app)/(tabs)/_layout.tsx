@@ -8,7 +8,6 @@ import {
   CalendarDays,
   IdCard,
   LayoutGrid,
-  ListOrdered,
   UsersRound,
   type LucideIcon,
 } from "@/components/icons";
@@ -22,17 +21,15 @@ import { useTabResets } from "@/stores/tab-resets";
 
 const TABS_BY_ROLE: Record<string, string[]> = {
   staff: ["today", "bookings", "patients"],
-  doctor: ["queue", "schedule", "patients"],
+  doctor: ["today", "schedule", "patients"],
   owner: ["today", "bookings", "staff", "patients"],
   admin: ["today", "bookings", "staff", "patients"],
 };
 
-// Icons from screens 06 (Today, Bookings, Staff, Patients) and 08 (My queue,
-// Schedule).
+// Icons from screens 06 (Today, Bookings, Staff, Patients) and 06e (Schedule).
 const TAB_ICONS: Record<string, LucideIcon> = {
   today: LayoutGrid,
   bookings: CalendarDays,
-  queue: ListOrdered,
   schedule: CalendarClock,
   staff: IdCard,
   patients: UsersRound,
@@ -107,9 +104,9 @@ export default function TabsLayout() {
             options={{
               href: visible.includes(name) ? undefined : null,
               title: t(`tabs.${name}`),
-              // Staff, Schedule, Patients, Bookings, Today and My queue draw their own headers: the tab header on the
+              // Staff, Schedule, Patients, Bookings and Today draw their own headers: the tab header on the
               // list, inner ones on the screens on top.
-              headerShown: !["staff", "schedule", "patients", "bookings", "today", "queue"].includes(name),
+              headerShown: !["staff", "schedule", "patients", "bookings", "today"].includes(name),
               tabBarIcon: ({ focused, color }) => (
                 <View
                   className={`h-[30px] w-16 items-center justify-center rounded-full ${

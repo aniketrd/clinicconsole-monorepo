@@ -6,7 +6,7 @@ Approved reference screens (390px wide, rendered at 2x; the TV is 1280px). They 
 - **02** Sign In
 - **06** Today (staff home)
 - **07** Session Board
-- **08** My Queue (doctor home)
+- **08** My Queue: retired in plan 29; doctors use Today (06e) and the board's doctor view (07i)
 - **09** Public Display (TV)
 - **12** New Booking
 - **13** Booked

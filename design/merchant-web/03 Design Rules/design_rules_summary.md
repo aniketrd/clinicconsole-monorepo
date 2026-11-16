@@ -56,7 +56,7 @@ The short version. The full spec is DESIGN.md in this folder.
 - **Tabs:**
   - owner/admin: Today, Bookings, Staff, Patients
   - staff: Today, Bookings, Patients
-  - doctor: My queue, Schedule, Patients
+  - doctor: Today (opens on Mine), Schedule, Patients
 
 ## Motion
 - **Press feedback:** shrink to 97% on press (98% for cards). No animation on tab switches.

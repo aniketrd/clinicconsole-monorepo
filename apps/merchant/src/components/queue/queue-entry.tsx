@@ -26,7 +26,7 @@ type QueueEntryProps = {
   onCallNext?: () => void;
   // The board (07c): a not-here row gets Return.
   onReturn?: (row: BoardRow) => void;
-  // My Queue (08): badges only, no buttons.
+  // Badges only, no buttons (End Session 18's list).
   readOnly?: boolean;
   // Session history (07d): the visit times, appended to the meta line.
   detail?: string;
@@ -163,7 +163,7 @@ function QueueEntryBase({
       }
     />
   );
-  // My Queue rows open nothing, so the doctor can't jump away mid-visit.
+  // Read-only rows open nothing.
   if (readOnly) return card;
   return (
     <PressableScale

@@ -24,7 +24,7 @@ type SessionControlsProps = {
 };
 
 // Session controls (plan 25; DESIGN.md "Session controls"): one row on Today's open card
-// (06), the board dock (07) and My Queue (08): Walk In · Check In · Pause/Resume · End.
+// (06), the board dock (07) and its doctor view (07i): Walk In · Check In · Pause/Resume · End.
 // Pause and Resume share slot 3 and flip in place, with no motion beyond press feedback.
 // A control that can't be used greys in place, and one line under the row says why.
 export function SessionControls({
