@@ -21,7 +21,8 @@ type FeeCardProps = {
   // The doctor's fee, the default (20b), for the hint, the chip and Reset.
   doctorFee: number | null;
   doctorName: string;
-  // Staff, owners and admins change it; the doctor reads it.
+  // Every role changes it (owner, admin, staff, doctor; the server allows them all).
+  // False only once the visit's fee can no longer change.
   editable: boolean;
   // form: the value travels with the screen's own button (12 Book, 17 Checkout).
   // save: the card has its own Save and Cancel (10, which has no save button).

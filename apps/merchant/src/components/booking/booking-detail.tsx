@@ -382,12 +382,12 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
         <StatusTimeline steps={timeline} />
       </Section>
 
-      {/* Fee per visit (plan 24): staff, owners and admins change it here; Save in the card. */}
+      {/* Fee per visit (plan 24): every role changes it here; Save in the card. */}
       <FeeCard
         fee={booking.fee}
         doctorFee={booking.doctor.consultation_fee}
         doctorName={booking.doctor.full_name}
-        editable={member?.role !== "doctor" && FEE_STATUSES.includes(status)}
+        editable={FEE_STATUSES.includes(status)}
         mode="save"
         onSave={async (fee) => {
           try {

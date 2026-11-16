@@ -273,12 +273,12 @@ function Checkout({ booking }: { booking: Booking }) {
         </View>
       ) : null}
 
-      {/* Fee per visit (plan 24): saved with Checkout. The doctor reads it. */}
+      {/* Fee per visit (plan 24): saved with Checkout. Every role changes it until the visit is done. */}
       <FeeCard
         fee={fee}
         doctorFee={booking.doctor.consultation_fee}
         doctorName={booking.doctor.full_name}
-        editable={member?.role !== "doctor" && !visitDone}
+        editable={!visitDone}
         mode="form"
         onChange={setFeeValue}
         due

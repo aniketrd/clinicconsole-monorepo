@@ -248,6 +248,10 @@ select tests.many('fv', 2, 'fee', 'owner');
 select is((select fee from public.appointments where id = tests.id('fv1')), 400, 'a new booking starts at the doctor''s fee');
 select is(tests.as_key('staff', format('select (public.set_fee(%L, 0)).fee', tests.id('fv1'))), '0', 'staff set a visit''s fee');
 select is((select fee from public.appointments where id = tests.id('fv2')), 400, 'other visits keep the doctor''s fee');
+-- Every role changes a visit's fee from New Booking, Booking and Checkout (fix, 15 Nov).
+select is(tests.as_key('owner', format('select (public.set_fee(%L, 300)).fee', tests.id('fv2'))), '300', 'an owner sets a visit''s fee');
+select is(tests.as_key('admin', format('select (public.set_fee(%L, 250)).fee', tests.id('fv2'))), '250', 'an admin sets a visit''s fee');
+select is(tests.as_key('doctor', format('select (public.set_fee(%L, 350)).fee', tests.id('fv2'))), '350', 'a doctor sets a visit''s fee');
 select is((select count(*)::int from public.appointment_events where appointment_id = tests.id('fv1') and action = 'set_fee'), 1, 'a fee change is logged');
 select is(tests.as_key('staff', format('select public.set_fee(%L, 200000)', tests.id('fv2'))), 'invalid_fee', 'over 100000 is refused');
 select is(tests.as_key('staff', format('select coalesce((public.set_fee(%L, null)).fee::text, %L)', tests.id('fv2'), 'none')), 'none', 'null clears the fee');
