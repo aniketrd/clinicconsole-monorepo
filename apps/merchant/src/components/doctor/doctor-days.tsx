@@ -24,6 +24,7 @@ import {
   hospitalDay,
   isPassed,
   partOf,
+  useDoctor,
   useDoctorBlocks,
   useDoctorSessions,
   useHospitalSchedule,
@@ -61,6 +62,8 @@ export function DoctorDays({ doctorId, base, toToday = 0 }: DoctorDaysProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const blocks = useDoctorBlocks(doctorId);
+  // Plan 31: no days before the doctor was activated (their record's first day).
+  const doctor = useDoctor(doctorId);
   const hospital = useHospitalSchedule(member?.hospital_id);
   const tz = hospital.data?.time_zone;
   const first = tz ? hospitalDay(tz, -HISTORY_DAYS) : undefined;
@@ -69,8 +72,8 @@ export function DoctorDays({ doctorId, base, toToday = 0 }: DoctorDaysProps) {
   const sessions = useDoctorSessions(doctorId, first, last);
   const [picked, setPicked] = useState<{ day: string; at: number } | null>(null);
 
-  if (!hospital.data || !tz || !today || !blocks.data || !sessions.data) {
-    const error = hospital.error ?? blocks.error ?? sessions.error;
+  if (!hospital.data || !tz || !today || !blocks.data || !sessions.data || !doctor.data) {
+    const error = hospital.error ?? blocks.error ?? sessions.error ?? doctor.error;
     return error ? (
       <Card className="items-start gap-3">
         <Text variant="body">{errorMessage(error, t)}</Text>
@@ -101,11 +104,12 @@ export function DoctorDays({ doctorId, base, toToday = 0 }: DoctorDaysProps) {
         : offset === -1
           ? t("schedule.yesterday")
           : shortDay(t, key);
+  const joined = hospitalDay(tz, 0, new Date(doctor.data.created_at));
   const chips = Array.from({ length: HISTORY_DAYS + hospital.data.booking_window_days + 1 }, (_, index) => {
     const offset = index - HISTORY_DAYS;
     const key = hospitalDay(tz, offset);
     return { key, offset, top: label(offset, key), middle: dayMonth(key, i18n.language) };
-  });
+  }).filter((item) => item.key >= joined || item.offset >= 0);
   const chip = chips.find((item) => item.key === selected);
   const dayTitle =
     chip && Math.abs(chip.offset) <= 1 ? chip.top : `${shortDay(t, selected)} ${dayMonth(selected, i18n.language)}`;

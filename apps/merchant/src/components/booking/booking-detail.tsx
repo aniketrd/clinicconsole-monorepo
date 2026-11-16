@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 
-import { FeeCard } from "@/components/booking/fee-card";
+import { BookingFee } from "@/components/booking/booking-fee";
 import { dayLabel, formatBookingCode, sessionPart } from "@/components/booking/booking-format";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { shareBooking } from "@/components/booking/share-booking";
@@ -42,7 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeading, type SectionKey } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
-import { checkIn, clearPriority, setFee, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
+import { checkIn, clearPriority, useBooking, useBookingNote, useRefreshBookings, type Booking } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
@@ -60,8 +60,6 @@ export const newBookingPath = (root: string) => NEW_BOOKING[root] ?? root.replac
 // What a booking allows (the server's rules): the row ⋮ menu (07g) uses the same.
 export const canReschedule = (status: string) => ["booked", "checked_in", "skipped"].includes(status);
 export const canCancel = (status: string) => ["booked", "checked_in", "skipped"].includes(status);
-// set_fee accepts these (plan 24): the desk can still adjust a fee after the visit.
-const FEE_STATUSES = ["booked", "checked_in", "in_consultation", "skipped", "completed"];
 
 // 10 Booking (plans 20, 22): one screen for a booking in every status, in the token slip
 // layout (10, 10b, 10c, 10d; 13 retired). ?booked=1 right after booking shows Confirmed.
@@ -382,23 +380,8 @@ function Detail({ booking, root }: { booking: Booking; root: string }) {
         <StatusTimeline steps={timeline} />
       </Section>
 
-      {/* Fee per visit (plan 24): every role changes it here; Save in the card. */}
-      <FeeCard
-        fee={booking.fee}
-        doctorFee={booking.doctor.consultation_fee}
-        doctorName={booking.doctor.full_name}
-        editable={FEE_STATUSES.includes(status)}
-        mode="save"
-        onSave={async (fee) => {
-          try {
-            await setFee(booking.id, fee);
-            await refresh(booking.patient_id);
-            toast(t("fee.saved"));
-          } catch (caught) {
-            setError(errorMessage(caught, t));
-          }
-        }}
-      />
+      {/* Fee and payment (plans 24, 31): Due, Paid, No fee, Fee moved; Record and Undo sheets. */}
+      <BookingFee booking={booking} timeZone={tz} onError={setError} />
 
       {error ? (
         <Notice variant="error">

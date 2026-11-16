@@ -732,6 +732,86 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount: number
+          appointment_id: string
+          client_request_id: string
+          hospital_id: string
+          id: string
+          method: string
+          recorded_at: string
+          recorded_by: string
+          reference: string | null
+          status: string
+          void_note: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          appointment_id: string
+          client_request_id: string
+          hospital_id: string
+          id?: string
+          method: string
+          recorded_at?: string
+          recorded_by: string
+          reference?: string | null
+          status?: string
+          void_note?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          appointment_id?: string
+          client_request_id?: string
+          hospital_id?: string
+          id?: string
+          method?: string
+          recorded_at?: string
+          recorded_by?: string
+          reference?: string | null
+          status?: string
+          void_note?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "hospital_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "hospital_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schedule_blocks: {
         Row: {
           created_at: string
@@ -1865,6 +1945,37 @@ export type Database = {
         Args: { p_confirm_new?: boolean; p_fields: Json; p_patient: string }
         Returns: Json
       }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_appointment: string
+          p_client_request_id: string
+          p_method: string
+          p_reference: string
+        }
+        Returns: {
+          amount: number
+          appointment_id: string
+          client_request_id: string
+          hospital_id: string
+          id: string
+          method: string
+          recorded_at: string
+          recorded_by: string
+          reference: string | null
+          status: string
+          void_note: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reschedule_appointment: {
         Args: {
           p_appointment: string
@@ -2369,6 +2480,31 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "appointments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      void_payment: {
+        Args: { p_note: string; p_payment: string; p_reason: string }
+        Returns: {
+          amount: number
+          appointment_id: string
+          client_request_id: string
+          hospital_id: string
+          id: string
+          method: string
+          recorded_at: string
+          recorded_by: string
+          reference: string | null
+          status: string
+          void_note: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
           isOneToOne: true
           isSetofReturn: false
         }

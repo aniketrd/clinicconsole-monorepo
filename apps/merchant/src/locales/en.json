@@ -228,7 +228,16 @@
     "invalid_date": "This date can no longer be changed.",
     "invalid_fee": "Enter a fee from 0 to 100000.",
     "doctor_busy": "This doctor's other session is still running. End it first.",
-    "no_close_request": "There is no closure request for this hospital."
+    "no_close_request": "There is no closure request for this hospital.",
+    "already_paid": "This booking is already paid. Showing the latest.",
+    "amount_mismatch": "The fee changed. Check the amount and try again.",
+    "fee_paid": "This fee is paid. Undo the payment to change it.",
+    "no_fee": "This booking has no fee to pay.",
+    "note_required": "Add a note for Other.",
+    "invalid_method": "That payment method isn't available yet.",
+    "invalid_note": "The note is too long. Keep it under 140 characters.",
+    "invalid_reason": "Choose a reason.",
+    "invalid_reference": "The payment reference is too long."
   },
   "token": {
     "label": "Token",
@@ -787,7 +796,16 @@
     "moved": "Moved",
     "newToken": "New token",
     "newBadge": "New",
-    "changeReason": "Change reason"
+    "changeReason": "Change reason",
+    "statusFilter": {
+      "all": "All statuses",
+      "booked": "Booked",
+      "checkedIn": "Checked in",
+      "withDoctor": "With doctor",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "missed": "Missed"
+    }
   },
   "today": {
     "search": "Search doctor or chamber",
@@ -966,7 +984,9 @@
     "withYou_one": "with you {{count}} min",
     "withYou_other": "with you {{count}} min",
     "noNoteBody": "Write it above, or check out without one.",
-    "notYet": "Not yet"
+    "notYet": "Not yet",
+    "paidCash": "Paid in cash",
+    "paidCashHelp": "Recorded with checkout"
   },
   "rowMenu": {
     "label": "Booking options, {{name}}",
@@ -986,7 +1006,32 @@
     "free": "Free",
     "reset": "Reset to ₹{{fee}}",
     "doctorFee": "{{name}}'s fee ₹{{fee}}",
-    "saved": "Fee updated"
+    "saved": "Fee updated",
+    "paid": "Paid",
+    "moved": "Fee moved",
+    "movedTo": "To the new booking on {{day}}",
+    "movedNoDay": "To the new booking",
+    "none": "No fee charged",
+    "noneReason": {
+      "cancelled": "Cancelled before the visit",
+      "no_show": "Didn't come",
+      "not_seen": "Session ended before the visit"
+    },
+    "paidCaption": "{{method}} · {{time}} · {{name}}",
+    "method": {
+      "cash": "Cash"
+    },
+    "when": {
+      "cancelled": "Cancelled at {{time}}",
+      "no_show": "Marked no-show at {{time}}",
+      "not_seen": "Session ended at {{time}}"
+    },
+    "doctorsFee": "{{name}}'s fee",
+    "title": {
+      "cancelled": "Cancellation fee",
+      "no_show": "No-show fee",
+      "not_seen": "Not-seen fee"
+    }
   },
   "controls": {
     "pause": "Pause",
@@ -1076,5 +1121,29 @@
     "cea": "Clinical Establishment reg. no.",
     "optional": "Optional.",
     "saved": "Hospital details saved"
+  },
+  "pay": {
+    "title": "Record payment",
+    "record": "Record Payment",
+    "paidBy": "Paid by",
+    "cashCaption": "Received at the desk",
+    "recordCash": "Record {{amount}} Cash",
+    "notNow": "Not Now",
+    "recorded": "{{amount}} cash recorded",
+    "undoLink": "Undo payment",
+    "undoTitle": "Undo {{amount}} {{method}} payment?",
+    "paidBy2": "Paid {{time}} by {{name}}",
+    "dueAgain": "Due again",
+    "reason": "Reason",
+    "reasons": {
+      "mistake": "Entered by mistake",
+      "refunded": "Refunded to the patient",
+      "other": "Other"
+    },
+    "notePlaceholder": "What happened? Saved in the booking's history",
+    "undoHint": "Choose a reason to undo. The payment stays in the booking's history.",
+    "undo": "Undo Payment",
+    "keep": "Keep Payment",
+    "undone": "Payment undone"
   }
 }

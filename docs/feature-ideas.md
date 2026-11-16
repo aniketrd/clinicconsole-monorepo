@@ -25,7 +25,8 @@
 - Print token slips on a thermal printer
 - Reminders when a patient's turn is near
 - Follow-up reminders for patients
-- UPI fee collection at checkout
+- UPI payments: a second method under Paid by on the Record payment sheet and Checkout (`payments.method = 'upi'`, a `pending` status while the bank confirms, the UPI transaction ID in `reference`; plan 31 built cash)
+- Part payments, refunds as money movements, receipts and a day's collection report (plan 31 records full cash payments only)
 - Share prescriptions on WhatsApp
 - Doctor leave calendar
 - Average consultation time per doctor

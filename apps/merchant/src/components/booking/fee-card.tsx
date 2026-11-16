@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { formatFee } from "@/components/booking/booking-format";
-import { IndianRupee } from "@/components/icons";
-import { Badge, BadgeText } from "@/components/ui/badge";
+import { Check, IndianRupee } from "@/components/icons";
+import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -29,8 +29,17 @@ type FeeCardProps = {
   mode: "form" | "save";
   onChange?: (fee: number | null) => void;
   onSave?: (fee: number | null) => Promise<void>;
-  // Shows the butter Due badge (Checkout).
-  due?: boolean;
+  // Due (butter) while unpaid, ✓ Paid (mint) once a payment is recorded (plan 31).
+  badge?: "due" | "paid";
+  // Plan 31: the fee's name ("Cancellation fee") and its line under it ("Dr. X's fee",
+  // "Cash · 10:45 · Priya Nair"); the defaults are "OPD Consultation" and "Collect at the desk".
+  title?: string;
+  caption?: string;
+  // Under the amount, inside the card: Record Payment, Undo payment, or Paid in cash.
+  footer?: React.ReactNode;
+  // A booking that never became a visit, or moved (plan 31): a neutral card with its reason,
+  // and Add fee when the fee can be set.
+  none?: { title: string; caption: string };
 };
 
 const parse = (text: string) => {
@@ -41,13 +50,45 @@ const parse = (text: string) => {
 // Fee per visit (plan 24, DESIGN.md "Fee card"): one card on 12, 10 and 17. At rest the
 // visit's amount and an explicit Edit; editing swaps in the ₹ field with Free, the
 // doctor's fee and Reset. No motion: it's an everyday edit.
-export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, onSave, due = false }: FeeCardProps) {
+export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, onSave, badge, title, caption, footer, none }: FeeCardProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<number | null>(fee);
   const [busy, setBusy] = useState(false);
   const value = mode === "form" ? fee : draft;
   const set = (next: number | null) => (mode === "form" ? onChange?.(next) : setDraft(next));
+
+  const startAdding = () => {
+    setDraft(doctorFee);
+    if (mode === "form") onChange?.(doctorFee ?? 0);
+    setEditing(true);
+  };
+
+  if (none && !editing && (fee == null || !editable)) {
+    return (
+      <View className="gap-2">
+        <SectionHeading section="consultationFee" title={t("booking.consultationFee")} />
+        <Card className="gap-3">
+          <View className="flex-row items-center gap-3">
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-neutral">
+              <Icon as={IndianRupee} size="lg" className="text-neutral-foreground" />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text variant="label">{none.title}</Text>
+              <Text variant="caption" className="text-muted-foreground">
+                {none.caption}
+              </Text>
+            </View>
+          </View>
+          {editable && fee == null ? (
+            <Button variant="tonal" size="sm" className="self-start" hitSlop={HIT_SLOP} onPress={startAdding}>
+              <ButtonText>{t("fee.add")}</ButtonText>
+            </Button>
+          ) : null}
+        </Card>
+      </View>
+    );
+  }
 
   if (fee == null && !editing) {
     if (!editable) return null;
@@ -57,11 +98,7 @@ export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, 
         size="sm"
         className="self-start"
         hitSlop={HIT_SLOP}
-        onPress={() => {
-          setDraft(doctorFee);
-          if (mode === "form") onChange?.(doctorFee ?? 0);
-          setEditing(true);
-        }}
+        onPress={startAdding}
       >
         <ButtonText>{t("fee.add")}</ButtonText>
       </Button>
@@ -77,17 +114,22 @@ export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, 
             <Icon as={IndianRupee} size="lg" className="text-butter-foreground" />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text variant="label">{t("checkout.opd")}</Text>
+            <Text variant="label">{title ?? t("checkout.opd")}</Text>
             <Text variant="caption" className="text-muted-foreground">
               {editing && doctorFee != null
                 ? t("fee.doctorFee", { name: doctorName, fee: formatFee(doctorFee) })
-                : t("checkout.collect")}
+                : (caption ?? t("checkout.collect"))}
             </Text>
           </View>
           <View className="items-end gap-1">
-            {due ? (
+            {badge === "due" ? (
               <Badge variant="butter">
                 <BadgeText>{t("checkout.due")}</BadgeText>
+              </Badge>
+            ) : badge === "paid" ? (
+              <Badge variant="mint">
+                <BadgeIcon as={Check} />
+                <BadgeText>{t("fee.paid")}</BadgeText>
               </Badge>
             ) : null}
             {!editing ? (
@@ -175,6 +217,7 @@ export function FeeCard({ fee, doctorFee, doctorName, editable, mode, onChange, 
             ) : null}
           </>
         ) : null}
+        {!editing && footer ? footer : null}
       </Card>
     </View>
   );

@@ -1,6 +1,7 @@
 import {
   AlarmClock,
   ArrowRightLeft,
+  Banknote,
   Building,
   Calendar,
   CalendarCheck,
@@ -31,6 +32,7 @@ import {
   MessageSquareText,
   NotebookPen,
   PhoneCall,
+  RotateCcw,
   Shield,
   SlidersHorizontal,
   Stethoscope,
@@ -77,6 +79,7 @@ export const SECTION_ICONS = {
   nextInLine: ListOrdered,
   note: StickyNote,
   owner: Crown,
+  paidBy: Banknote,
   password: KeyRound,
   patient: UserRound,
   reason: MessageSquareText,
@@ -106,8 +109,10 @@ export const SHEET_ICONS = {
   finishAndCall: Megaphone,
   language: Languages,
   move: CalendarSync,
+  recordPayment: Banknote,
   specialty: Stethoscope,
   time: Clock,
   type: Building,
+  undoPayment: RotateCcw,
 } as const;
 export type SheetKey = keyof typeof SHEET_ICONS;

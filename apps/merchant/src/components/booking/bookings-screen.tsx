@@ -32,6 +32,17 @@ import { useTabResets } from "@/stores/tab-resets";
 // One flat list (plan 24): every row carries its session, so it names its doctor.
 type Item = { key: string; row: DayBooking; session: DayBookingSession };
 
+// Status chips (plan 31), in the booking badges' tones. Rescheduled rows show under All only.
+type StatusKey = "all" | "booked" | "checkedIn" | "withDoctor" | "done" | "cancelled" | "missed";
+const STATUS_GROUPS: { key: Exclude<StatusKey, "all">; statuses: string[]; tone: "neutral" | "butter" | "mint" | "rose" }[] = [
+  { key: "booked", statuses: ["booked"], tone: "neutral" },
+  { key: "checkedIn", statuses: ["checked_in", "skipped"], tone: "butter" },
+  { key: "withDoctor", statuses: ["in_consultation"], tone: "neutral" },
+  { key: "done", statuses: ["completed"], tone: "mint" },
+  { key: "cancelled", statuses: ["cancelled"], tone: "rose" },
+  { key: "missed", statuses: ["no_show", "not_seen"], tone: "neutral" },
+];
+
 // 28 Bookings, a FlashList (plans 17, 24): a day's bookings as one flat list, by session
 // start time then token; each row names its doctor and session. Date chips, the patient
 // search (name, phone or Patient ID, filtered on the phone), doctor chips with counts;
@@ -56,6 +67,11 @@ export function BookingsScreen() {
   const bookings = useDayBookings(hospitalId, day);
   const [text, setText] = useState("");
   const [doctorFilter, setDoctorFilter] = useState<string | null>(null);
+  // The status chip resets to All statuses on another day or a tab press.
+  const statusScope = `${resets}|${day}`;
+  const [statusChoice, setStatusChoice] = useState<{ key: StatusKey; scope: string } | null>(null);
+  const statusFilter: StatusKey = statusChoice && statusChoice.scope === statusScope ? statusChoice.key : "all";
+  const setStatusFilter = (key: StatusKey) => setStatusChoice({ key, scope: statusScope });
   const [strong] = useTokenColors(["--color-strong"]);
   const pull = usePullRefresh(bookings.refetch);
 
@@ -75,14 +91,19 @@ export function BookingsScreen() {
   }
   const total = sessions.reduce((sum, session) => sum + session.booked, 0);
 
-  const items: Item[] = [];
+  // Doctor and search first; the status chips count what's left, then filter it.
+  const matched: Item[] = [];
   const ordered = [...sessions].sort((a, b) => a.start_time.localeCompare(b.start_time));
   for (const session of ordered) {
     if (doctorFilter && session.doctor_id !== doctorFilter) continue;
     for (const row of session.appointments) {
-      if (matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id)) items.push({ key: row.id, row, session });
+      if (matchesPatientQuery(query, row.patient) || soundAlike.has(row.patient.id)) matched.push({ key: row.id, row, session });
     }
   }
+  const inGroup = (key: StatusKey) => (item: Item) =>
+    key === "all" || Boolean(STATUS_GROUPS.find((group) => group.key === key)?.statuses.includes(item.row.status));
+  const statusCount = (key: StatusKey) => matched.filter(inGroup(key)).length;
+  const items = matched.filter(inGroup(statusFilter));
 
   const renderItem = useCallback(
     ({ item }: { item: Item }) => (
@@ -100,23 +121,46 @@ export function BookingsScreen() {
     [],
   );
 
-  // Doctor filter chips scroll with the list; none when the day has one doctor.
+  // Doctor chips (none when the day has one doctor), then status chips (plan 31); both
+  // scroll with the list. Only statuses with bookings show; the chosen one always shows.
   const header =
-    doctors.size > 1 ? (
-    <View className="pb-4">
-        <ChipRow>
-          <Chip label={t("booking.allDoctors")} selected={!doctorFilter} onPress={() => setDoctorFilter(null)} />
-          {[...doctors.entries()].map(([id, doctor]) => (
+    doctors.size > 1 || sessions.length ? (
+      <View className="gap-2 pb-4">
+        {doctors.size > 1 ? (
+          <ChipRow>
+            <Chip label={t("booking.allDoctors")} selected={!doctorFilter} onPress={() => setDoctorFilter(null)} />
+            {[...doctors.entries()].map(([id, doctor]) => (
+              <Chip
+                key={id}
+                label={doctor.name}
+                count={doctor.count}
+                selected={doctorFilter === id}
+                onPress={() => setDoctorFilter(id)}
+              />
+            ))}
+          </ChipRow>
+        ) : null}
+        {sessions.length ? (
+          <ChipRow>
             <Chip
-              key={id}
-              label={doctor.name}
-              count={doctor.count}
-              selected={doctorFilter === id}
-              onPress={() => setDoctorFilter(id)}
+              label={t("booking.statusFilter.all")}
+              count={statusCount("all")}
+              selected={statusFilter === "all"}
+              onPress={() => setStatusFilter("all")}
             />
-          ))}
-        </ChipRow>
-    </View>
+            {STATUS_GROUPS.filter((group) => group.key === statusFilter || statusCount(group.key) > 0).map((group) => (
+              <Chip
+                key={group.key}
+                label={t(`booking.statusFilter.${group.key}`)}
+                count={statusCount(group.key)}
+                countTone={group.tone}
+                selected={statusFilter === group.key}
+                onPress={() => setStatusFilter(group.key)}
+              />
+            ))}
+          </ChipRow>
+        ) : null}
+      </View>
     ) : null;
 
   const empty = bookings.isPending ? (
@@ -134,7 +178,7 @@ export function BookingsScreen() {
     </Card>
   ) : (
     <Text variant="body" className="py-6 text-center text-muted-foreground">
-      {sessions.length && filtering ? t("patients.noMatch") : t("booking.noBookings")}
+      {sessions.length && (filtering || statusFilter !== "all") ? t("patients.noMatch") : t("booking.noBookings")}
     </Text>
   );
 
