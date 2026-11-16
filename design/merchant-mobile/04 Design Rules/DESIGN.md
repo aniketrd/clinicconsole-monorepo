@@ -213,7 +213,8 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Checkout sheet (plan 23)** | Every way a visit ends is **Checkout** and opens this sheet (17, 17b): a native form sheet over the queue (0.92 detent, grabber; swipe down cancels). Title "Checkout token 3?"; NOW row; the doctor's note (the session's doctor edits it, carried over from Now seeing, with the butter "No note for …" warning when empty; others read it on `selected-fill`); the fee Due card; Book follow-up with date and session; in call next mode (Call Next with someone with the doctor) the subtitle "Then token 4 is called" and the next patient as a switch row ("Call token 4 next", name and age under it; plan 30, user 15 Nov), on each time the sheet opens, never remembered. Switched off (17d): the subtitle reads "Nobody is called. Pause from the controls after.", the primary just "Checkout", and nobody is called; flipping it swaps the label and caption in place, no motion. Then the primary ("Checkout", "Checkout and Book Follow-up", "Checkout · Call 4") and a tonal "Not yet". The action ignores taps for 250ms. Calling with nobody to finish goes straight through. |
 | **Confirm sheet** | The standard double confirmation for consequential actions (user, 15 Nov 2026; `05 Design System/components/ConfirmSheet`). Bottom sheet: question title naming the result, optional butter warning, a `tint-2` summary card (one row per change, with the resulting status badge), then the action (`primary`, or `rose` when it ends, cancels or can't be undone) and a `tonal` way out. Enters 200ms ease-out, exits 150ms; the action ignores taps while it enters. Not for finishing a visit (that's the Checkout sheet) or for easily undone all-day actions (Check In, Pause). |
 | **Round + button** | 62px `primary` with `shadow-fab`, bottom-right above the tab bar. New Booking (Today, Bookings), New Patient (Patients), Add Staff (Staff). |
-| **Contact us footer** | At the very bottom of every auth and onboarding screen. |
+| **Contact us footer** | At the very bottom of every auth and onboarding screen, and of Account; opens Contact us (02f). |
+| **Contact us screen (plan 32)** | 02f, auth frame before sign-in (`/contact`, language pill) and the inner header after (`/account/contact`, from Account; no pill). Title "Contact Us" and one line; **Support**: Email, Call and WhatsApp rows (tint tile with a strong icon, label, value, an ↗ "opens outside" icon, never a chevron) that open the mail app, the dialer or WhatsApp, or copy with a toast when they can't; **Hours**: one row without a tile; an ⓘ tip to mention the Hospital ID (signed in, it names the hospital's ID); the app version. No Contact us footer on it. Support details are placeholders until launch. |
 
 **Icons:**
 - Lucide (`lucide-react-native`), stroke 2, 18–20px, coloured `strong` for accents and `muted` for meta.
@@ -304,6 +305,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 |---|---|---|
 | 01a, 01b | Splash: glow bloom, breathing watermark | — |
 | 02 | Sign In | — |
+| 02f | Contact Us (plan 32) | — / Account |
 | 02b | Choose Hospital (first hospital selected; Back and Use Another Account sign out) | — |
 | 02c, 02d | Access removed; Rejoin Hospital (invited back, code typed on the same screen) | — |
 | 03a, 03b | Reset Password: verify email, new password | — |
