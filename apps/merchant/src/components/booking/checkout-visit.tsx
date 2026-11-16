@@ -11,7 +11,6 @@ import { dayMonth, shortDay } from "@/components/doctor/doctor-format";
 import { CalendarCheck, CircleAlert, LogOut, Megaphone, TriangleAlert } from "@/components/icons";
 import { ageGender, ageOf } from "@/components/patient/patient-format";
 import { StatusScreen } from "@/components/system/status-screen";
-import { Badge, BadgeText } from "@/components/ui/badge";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateChipStrip, type DateChip } from "@/components/ui/date-chip-strip";
@@ -100,7 +99,11 @@ function Checkout({ booking }: { booking: Booking }) {
   const callMode = nextParam === "1";
   const live = useBoardSession(member?.hospital_id, callMode ? booking.session_id : undefined);
   const summary = live.data ? summarise(live.data) : null;
-  const next = callMode ? (summary?.callOrder[0] ?? null) : null;
+  const nextUp = callMode ? (summary?.callOrder[0] ?? null) : null;
+  // "Call token N next" (plan 30): on each time the sheet opens; off checks out only, so the
+  // session can be paused after. `next` is who gets called.
+  const [callOn, setCallOn] = useState(true);
+  const next = callOn ? nextUp : null;
   // Like ConfirmSheet: taps on the action count only once the sheet has come up.
   const armed = useRef(false);
   useEffect(() => {
@@ -161,7 +164,7 @@ function Checkout({ booking }: { booking: Booking }) {
         if (fee !== booking.fee) await setFee(booking.id, fee);
         const text = noteText.trim();
         if (isDoctor && text && text !== (note.data ?? "").trim()) await saveNote(booking.id, text);
-        if (callMode) {
+        if (callMode && callOn) {
           // call_next finishes whoever is with the doctor: only when that is still this visit.
           const current = live.data ? summarise(live.data).nowServing : null;
           if (current?.id !== booking.id) throw new AppError("status_changed");
@@ -220,6 +223,10 @@ function Checkout({ booking }: { booking: Booking }) {
         {next ? (
           <Text variant="caption" className="text-muted-foreground">
             {t("checkout.thenCalled", { next: token(next.token) })}
+          </Text>
+        ) : nextUp && !visitDone ? (
+          <Text variant="caption" className="text-muted-foreground">
+            {t("checkout.nobodyCalled")}
           </Text>
         ) : null}
       </View>
@@ -333,21 +340,16 @@ function Checkout({ booking }: { booking: Booking }) {
         </>
       ) : null}
 
-      {next && !visitDone ? (
-        <View className="flex-row items-center gap-3 rounded-2xl bg-tint-2 px-3.5 py-2.5">
-          <TokenStub value={next.token} notchClassName="bg-tint-2" />
-          <View className="flex-1 gap-0.5">
-            <Text variant="row-title" numberOfLines={1}>
-              {next.patient.full_name}
-            </Text>
-            <Text variant="caption" className="text-muted-foreground">
-              {ageGender(t, next.patient.gender, ageOf(next.patient))}
-            </Text>
-          </View>
-          <Badge variant="peach">
-            <BadgeText>{t("confirm.next")}</BadgeText>
-          </Badge>
-        </View>
+      {nextUp && !visitDone ? (
+        <Card className="px-3 py-2.5">
+          <SwitchRow
+            leading={<TokenStub value={nextUp.token} notchClassName="bg-card" />}
+            label={t("checkout.callNextSwitch", { token: token(nextUp.token) })}
+            helper={`${nextUp.patient.full_name} · ${ageGender(t, nextUp.patient.gender, ageOf(nextUp.patient))}`}
+            value={callOn}
+            onValueChange={setCallOn}
+          />
+        </Card>
       ) : null}
 
       {error ? (

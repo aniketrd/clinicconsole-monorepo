@@ -79,6 +79,8 @@ function Switch({ value, onValueChange, disabled = false, accessibilityLabel }: 
 type SwitchRowProps = SwitchProps & {
   label: string;
   helper?: string;
+  // Before the label, e.g. the next patient's token stub on Checkout (17b, plan 30).
+  leading?: React.ReactNode;
   className?: string;
 };
 
@@ -87,6 +89,7 @@ type SwitchRowProps = SwitchProps & {
 function SwitchRow({
   label,
   helper,
+  leading,
   value,
   onValueChange,
   disabled = false,
@@ -104,6 +107,7 @@ function SwitchRow({
         className ?? ''
       }`}
     >
+      {leading}
       <View className="flex-1 gap-0.5">
         <Text variant="label">{label}</Text>
         {helper ? (

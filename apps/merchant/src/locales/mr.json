@@ -960,6 +960,8 @@
     "followUpFailed": "भेट पूर्ण झाली, पण फॉलो-अप बुक झाले नाही.",
     "sheetTitle": "टोकन {{token}} चेकआउट करायचे?",
     "thenCalled": "नंतर टोकन {{next}} बोलावले जाईल",
+    "callNextSwitch": "पुढचा टोकन {{token}} बोलवा",
+    "nobodyCalled": "कोणालाही बोलावले जाणार नाही. त्यानंतर नियंत्रणांमधून थांबवा.",
     "andCall": "{{action}} · {{next}} बोलवा",
     "withYou_one": "तुमच्यासोबत {{count}} मिनिट",
     "withYou_other": "तुमच्यासोबत {{count}} मिनिटे",

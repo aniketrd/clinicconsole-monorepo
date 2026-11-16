@@ -960,6 +960,8 @@
     "followUpFailed": "The visit is done, but the follow-up wasn't booked.",
     "sheetTitle": "Checkout token {{token}}?",
     "thenCalled": "Then token {{next}} is called",
+    "callNextSwitch": "Call token {{token}} next",
+    "nobodyCalled": "Nobody is called. Pause from the controls after.",
     "andCall": "{{action}} · Call {{next}}",
     "withYou_one": "with you {{count}} min",
     "withYou_other": "with you {{count}} min",

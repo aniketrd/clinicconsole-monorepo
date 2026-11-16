@@ -467,3 +467,16 @@ Branch `fix-fee-edit-all-roles`. Report what failed, or "all passed".
 - [ ] As `staff@`, `owner@`, `admin@` and `ravi@` (doctor): New Booking shows the fee card with Edit; change it (or tap Free), Book: the Booking screen shows the new fee.
 - [ ] Same four: Checkout from Today or the board shows Edit on the fee; change it, Checkout: the done booking shows the new fee.
 - [ ] Booking (10) for a booked or checked-in visit: Edit, Save works for each of them.
+
+## Plan 30 · Check out without calling: manual check
+
+Plan: [30-checkout-without-calling.md](feature_prompts/frontend/merchant/30-checkout-without-calling.md). Needs a live session with a patient with the doctor and someone waiting. Report what failed, or "all passed".
+
+- [ ] Today's card → Checkout: the sheet matches 17b ("Then token N is called", the "Call token N next" switch on, "Checkout · Call N"). Confirm: token N is with the doctor.
+- [ ] Again, switch it off: matches 17d (caption "Nobody is called…", button "Checkout"). Confirm: nobody is with the doctor and the waiting count is unchanged; Pause is now available and pauses the session.
+- [ ] The same from the board's dock, as staff, owner, admin and the session's doctor (note editable for the doctor).
+- [ ] With the switch off, a fee change and Book follow-up are saved.
+- [ ] Open Checkout again: the switch is on.
+- [ ] The Now serving / Now seeing card's own Checkout: no switch, checkout only.
+- [ ] हिंदी and मराठी: the switch row and caption fit.
+
