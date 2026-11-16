@@ -1145,5 +1145,20 @@
     "undo": "Undo Payment",
     "keep": "Keep Payment",
     "undone": "Payment undone"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "intro": "Questions about signing in, your hospital or the app? Reach the ArogyaSetu team.",
+    "support": "Support",
+    "email": "Email",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "hours": "Hours",
+    "hoursValue": "Mon–Sat, 9:00–19:00",
+    "reply": "We reply within a working day",
+    "hospitalIdTip": "Tell us your Hospital ID if you have one. It helps us find you faster.",
+    "version": "ArogyaSetu Staff · version {{version}}",
+    "copied": "Copied: {{value}}",
+    "hospitalIdKnown": "Mention your Hospital ID, {{code}}, so we can find you faster."
   }
 }

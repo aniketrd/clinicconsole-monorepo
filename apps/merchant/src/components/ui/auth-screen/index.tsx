@@ -14,15 +14,17 @@ type AuthScreenProps = {
   subtitle?: string;
   // No back button when left out (04c, 04d).
   onBack?: () => void;
+  // "Contact us" at the bottom; off on Contact us itself (02f, plan 32).
+  footer?: boolean;
   children: React.ReactNode;
 };
 
-const COMING_SOON = '/coming-soon' as Href;
+const CONTACT = '/contact' as Href;
 
 // Auth and onboarding frame (DESIGN.md layouts): auth header, page title,
 // content with 16px gaps, then "Contact us" at the very bottom. Scrolls, and
 // keeps the focused field above the keyboard.
-function AuthScreen({ title, subtitle, onBack, children }: AuthScreenProps) {
+function AuthScreen({ title, subtitle, onBack, footer = true, children }: AuthScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View className="flex-1 bg-background">
@@ -47,10 +49,12 @@ function AuthScreen({ title, subtitle, onBack, children }: AuthScreenProps) {
           </View>
         ) : null}
         {children}
-        <View className="mt-auto gap-2 pt-2">
-          <View className="h-[1.5px] bg-border" />
-          <ContactFooter onPress={() => router.push(COMING_SOON)} />
-        </View>
+        {footer ? (
+          <View className="mt-auto gap-2 pt-2">
+            <View className="h-[1.5px] bg-border" />
+            <ContactFooter onPress={() => router.push(CONTACT)} />
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );

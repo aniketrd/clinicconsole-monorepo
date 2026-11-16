@@ -1145,5 +1145,20 @@
     "undo": "भरणा मागे घ्या",
     "keep": "भरणा ठेवा",
     "undone": "भरणा मागे घेतला"
+  },
+  "contact": {
+    "title": "संपर्क करा",
+    "intro": "साइन इन, तुमचे रुग्णालय किंवा ॲपबद्दल प्रश्न? ArogyaSetu टीमशी संपर्क करा.",
+    "support": "मदत",
+    "email": "ईमेल",
+    "call": "कॉल करा",
+    "whatsapp": "WhatsApp",
+    "hours": "वेळ",
+    "hoursValue": "सोम–शनि, 9:00–19:00",
+    "reply": "आम्ही एका कामकाजाच्या दिवसात उत्तर देतो",
+    "hospitalIdTip": "तुमच्याकडे Hospital ID असल्यास सांगा. त्यामुळे आम्ही तुम्हाला लवकर शोधू शकतो.",
+    "version": "ArogyaSetu Staff · आवृत्ती {{version}}",
+    "copied": "कॉपी केले: {{value}}",
+    "hospitalIdKnown": "तुमचा Hospital ID, {{code}}, सांगा म्हणजे आम्ही तुम्हाला लवकर शोधू शकू."
   }
 }

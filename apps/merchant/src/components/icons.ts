@@ -109,3 +109,5 @@ export { default as WifiOff } from "lucide-react-native/icons/wifi-off";
 export { default as X } from "lucide-react-native/icons/x";
 export { default as Zap } from "lucide-react-native/icons/zap";
 export { default as ZapOff } from "lucide-react-native/icons/zap-off";
+export { default as ArrowUpRight } from "lucide-react-native/icons/arrow-up-right";
+export { default as MessageCircle } from "lucide-react-native/icons/message-circle";

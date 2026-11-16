@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { StatusScreen } from "@/components/system/status-screen";
 
-// Stands in for Register Hospital (plan 08), Join (plan 09), Forgot password
-// and Contact us until their plans build them.
+// Stands in for screens not built yet (today: Forgot password)
+// until their plans build them.
 export default function ComingSoon() {
   const { t } = useTranslation();
   return (
