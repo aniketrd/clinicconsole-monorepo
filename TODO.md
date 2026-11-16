@@ -480,3 +480,25 @@ Plan: [30-checkout-without-calling.md](feature_prompts/frontend/merchant/30-chec
 - [ ] The Now serving / Now seeing card's own Checkout: no switch, checkout only.
 - [ ] हिंदी and मराठी: the switch row and caption fit.
 
+
+## Plan 31 · Cash payments, Bookings status chips, doctor days: manual check
+
+Plan: [31-fees-filters-doctor-days.md](feature_prompts/frontend/merchant/31-fees-filters-doctor-days.md). Checked already: Bookings shows the status chips (All statuses, Done, Missed with counts). Report what failed, or "all passed".
+
+**Payments (compare with 10, 10c, 10e, 10f, 10g)**
+- [ ] A booked booking: the fee card shows Due, the amount, Edit and Record Payment. Record Payment opens the sheet; Record ₹N Cash: ✓ Paid with "Cash · time · your name", Edit gone, a toast.
+- [ ] Undo payment: the sheet's Undo is greyed until a reason; Other needs a note; undo: back to Due, a toast.
+- [ ] As `staff@`, a payment recorded by someone else shows no Undo link; as `owner@` it does.
+- [ ] A cancelled booking with no fee: "No fee charged" with the reason and Add fee. Add ₹200: "Cancellation fee", Due, Record Payment works.
+- [ ] A rescheduled booking: "Fee moved", no actions.
+- [ ] Checkout with a fee: "Paid in cash" on inside the fee card; Checkout: the booking shows Paid. Again with it off: still Due. Already paid: no switch.
+- [ ] Try to edit a paid fee from another phone: "This fee is paid. Undo the payment to change it."
+
+**Bookings chips**
+- [ ] Booked, Checked in, Done, Cancelled and Missed filter the list; counts follow the doctor chip and the search; a new date resets to All statuses.
+
+**Doctor days**
+- [ ] A doctor added today: Schedule (29), Staff → doctor (20d) and Change a Day (22) start at Today, no earlier days.
+
+**Dark**
+- [ ] Account → Appearance → tap Dark five times quickly: one toast.
