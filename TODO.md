@@ -502,3 +502,13 @@ Plan: [31-fees-filters-doctor-days.md](feature_prompts/frontend/merchant/31-fees
 
 **Dark**
 - [ ] Account → Appearance → tap Dark five times quickly: one toast.
+
+## Plan 32 · Contact us: manual check and launch item
+
+Plan: [32-contact-us.md](feature_prompts/frontend/merchant/32-contact-us.md). Checked already: `/contact` signed out and `/account/contact` signed in match 02f, and signed in the tip names the Hospital ID. Report what failed, or "all passed".
+
+- [ ] **Before launch:** replace the placeholder email, phone and WhatsApp in `apps/merchant/src/lib/support.ts`, and the hours in `contact.hoursValue` (en, hi, mr).
+- [ ] On a phone: Email opens the mail app, Call the dialer, WhatsApp the chat; where an app is missing, the value is copied with a toast.
+- [ ] Contact us from Sign In, Join, Register and Choose Hospital; Back returns there.
+- [ ] हिंदी and मराठी: the screen reads naturally and fits.
+

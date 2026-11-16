@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-31-fees-filters-doctor-days`, plan 31 (2026-11-15)
+Last checked against: branch `plan-32-contact-us`, plan 32 (2026-11-15)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -136,6 +136,7 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 | `invite/[token]` | Deep-link target for a join link; waits for a web domain (launch readiness) |
 | `(app)/(tabs)/` | Schedule and Staff → doctor each have a `board/` route set (board, end, walk-in, new, booking/[appointment] with reschedule, cancel, priority, checkout; plan 21; `slip` removed in plan 22); Queue (built: a stack, 08 plus `end`; plan 19); Today (built: a stack, 06 plus `session/[session]` with `end`, `walk-in`, `new`, and `booking/[appointment]` with `reschedule` and `cancel`; plan 18), bookings (built: a stack, 28 plus `new`, `[appointment]`, `[appointment]/reschedule` and `[appointment]/cancel`); patients (built: a stack, 11 plus `new`, `[patient]`, `[patient]/edit`, `book` and `booking/[appointment]` with `reschedule` and `cancel`); staff (built: a stack inside the tab, so Add Staff, Staff Member and `staff/doctor/[doctor]/` with `edit`, `session/[part]` and `day` keep the tab bar); schedule (built: a stack, 29 plus the doctor's own `weekly`, `edit`, `session/[part]`, `day`) |
 | `(app)/account`, `settings/hospital` | Account and hospital settings |
+| `contact`, `(app)/account/contact` | Contact us (02f, plan 32): before sign-in and from Account |
 | `(display)/[hospital]` | Public display, full screen and read-only |
 
 ### Tabs by role
