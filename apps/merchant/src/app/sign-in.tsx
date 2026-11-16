@@ -254,7 +254,7 @@ export default function SignIn() {
 
       <View className={`mt-auto ${compact ? "gap-1 pt-3" : "gap-2 pt-6"}`}>
         <View className="h-[1.5px] bg-border" />
-        <ContactFooter onPress={() => router.push(COMING_SOON)} />
+        <ContactFooter onPress={() => router.push("/contact" as Href)} />
       </View>
     </ScrollView>
   );

@@ -10,6 +10,8 @@ Account (plan 26, `/account`, above the tabs): one section order for every role 
 
 Language (plan 28): the app language is saved on each staff record (`hospital_members.app_language`) and wins once signed in or after choosing a hospital; the first sign-in saves the phone's choice. Once signed in it is changed only on Account (tab headers have no language pill). Before sign-in the phone's last choice is used: Sign In has the three-way switch, other pre-sign-in screens a pill (language icon and code) that opens the language sheet (02e). Date pickers and calendars follow the app language; digit rules are unchanged.
 
+Contact us (plan 32, 02f): opens from every auth and onboarding screen's footer (`/contact`) and from Account (`/account/contact`); Email, Call and WhatsApp open the mail app, the dialer or WhatsApp (or copy); signed in, the tip names the hospital's ID. Support details are placeholders in `apps/merchant/src/lib/support.ts` until launch.
+
 ## Minimum flow
 
 Minimum flow, configure later: ask only what the next step needs. Exception: patient registration takes full details.

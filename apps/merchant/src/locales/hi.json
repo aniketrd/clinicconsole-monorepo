@@ -1145,5 +1145,20 @@
     "undo": "भुगतान वापस लें",
     "keep": "भुगतान रखें",
     "undone": "भुगतान वापस लिया"
+  },
+  "contact": {
+    "title": "संपर्क करें",
+    "intro": "साइन इन, अपने अस्पताल या ऐप के बारे में सवाल? ArogyaSetu टीम से संपर्क करें।",
+    "support": "सहायता",
+    "email": "ईमेल",
+    "call": "कॉल करें",
+    "whatsapp": "WhatsApp",
+    "hours": "समय",
+    "hoursValue": "सोम–शनि, 9:00–19:00",
+    "reply": "हम एक कार्यदिवस में जवाब देते हैं",
+    "hospitalIdTip": "अगर आपके पास Hospital ID है तो बताएँ। इससे हम आपको जल्दी ढूँढ पाएँगे।",
+    "version": "ArogyaSetu Staff · संस्करण {{version}}",
+    "copied": "कॉपी किया: {{value}}",
+    "hospitalIdKnown": "अपना Hospital ID, {{code}}, बताएँ ताकि हम आपको जल्दी ढूँढ सकें।"
   }
 }

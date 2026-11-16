@@ -205,7 +205,7 @@ export default function Account() {
         <ButtonIcon as={LogOut} />
         <ButtonText>{t("common.signOut")}</ButtonText>
       </Button>
-      <ContactFooter onPress={() => router.push("/coming-soon" as Href)} />
+      <ContactFooter onPress={() => router.push("/account/contact" as Href)} />
       {version ? (
         <Text variant="caption" className="-mt-2 text-center text-muted-foreground">
           {t("account.version", { version })}
