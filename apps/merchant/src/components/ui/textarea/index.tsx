@@ -20,7 +20,7 @@ const textareaStyle = tva({
   variants: {
     variant: {
       default: '',
-      // 08 My Queue: the doctor's note inside the tint panel, white with no border.
+      // 07i: the doctor's note inside the tint panel, white with no border.
       note: 'min-h-[72px] border-transparent shadow-rest',
     },
     size: {

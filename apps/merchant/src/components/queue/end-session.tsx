@@ -25,7 +25,7 @@ import { errorMessage } from "@/lib/error-message";
 
 type EndSessionProps = {
   sessionId: string;
-  // Where to go once it has ended: Today, or My Queue.
+  // Where to go once it has ended: the stack's home (Today, Schedule or Staff).
   doneHref: string;
 };
 

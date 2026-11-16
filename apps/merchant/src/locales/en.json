@@ -23,7 +23,6 @@
   "tabs": {
     "today": "Today",
     "bookings": "Bookings",
-    "queue": "My queue",
     "schedule": "Schedule",
     "patients": "Patients",
     "staff": "Staff"
@@ -793,6 +792,8 @@
   "today": {
     "search": "Search doctor or chamber",
     "all": "All",
+    "mine": "Mine",
+    "othersUnderAll": "Other doctors' sessions are under All.",
     "minutes": "{{n}} min",
     "checkout": "Checkout",
     "checkedOut": "Visit done",
@@ -894,20 +895,12 @@
   },
   "myQueue": {
     "called": "Token {{done}} done · {{next}} called",
-    "title": "My Queue",
     "pastVisits_one": "{{count}} past visit",
     "pastVisits_other": "{{count}} past visits",
     "visitReason": "Visit reason",
     "notePlaceholder": "Add a short note",
     "note": "Note",
     "notHere": "Not Here",
-    "noneLeft": "No more sessions today",
-    "lastEnded_one": "{{part}} ended at {{time}} · {{count}} seen",
-    "lastEnded_other": "{{part}} ended at {{time}} · {{count}} seen",
-    "nextSession": "Next: {{day}} · {{part}}, {{time}}",
-    "openSchedule": "Open Schedule",
-    "switchToday": "Today",
-    "switchQueue": "My queue",
     "sessionName": "{{part}} Session"
   },
   "detail": {

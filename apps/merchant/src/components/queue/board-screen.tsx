@@ -38,7 +38,7 @@ import { Text } from "@/components/ui/text";
 import { checkIn, clearPriority, undoCheckIn } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useSoundAlikeIds } from "@/hooks/use-patients";
-import { hospitalTime } from "@/hooks/use-doctor";
+import { hospitalTime, useDoctorForMember } from "@/hooks/use-doctor";
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { useTokenColors } from "@/hooks/use-token-colors";
 import {
@@ -83,8 +83,8 @@ type SearchInput = ComponentRef<typeof InputField>;
 // InputField forwards React Native's TextInput.
 const focusInput = (input: SearchInput | null) => (input as unknown as { focus?: () => void } | null)?.focus?.();
 
-// Where the board's links go in the stack it's in (plan 21): Today, Schedule (the doctor)
-// or Staff → doctor. Doctors have no Today tab, so each stack has its own routes.
+// Where the board's links go in the stack it's in (plan 21): Today, Schedule or Staff → doctor.
+// Each stack has its own routes, so a board never switches tabs.
 export type BoardPaths = {
   board: (sessionId: string) => string;
   end: (sessionId: string) => string;
@@ -119,14 +119,9 @@ type BoardScreenProps = {
   sessionId: string;
   find: boolean;
   paths: BoardPaths;
-  // The doctor's My Queue (08, plan 21) is this board seen by the doctor: the part card,
-  // Now seeing with the note, Done and Not Here. Everything else is shared.
-  viewer?: "staff" | "doctor";
-  // A fixed header in place of the inner header (My Queue's tab header).
-  top?: React.ReactNode;
 };
 
-export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: BoardScreenProps) {
+export function BoardScreen({ sessionId, find, paths }: BoardScreenProps) {
   const { t, i18n } = useTranslation();
   const { member } = useCurrentMember();
   const board = useTodayBoard(member?.hospital_id);
@@ -139,7 +134,7 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   const { height } = useWindowDimensions();
   const [text, setText] = useState("");
   const [othersOpen, setOthersOpen] = useState(false);
-  const doctorView = viewer === "doctor";
+  const myDoctor = useDoctorForMember(member?.member_id);
   // The doctor's note belongs to one visit: typed text for another appointment is dropped.
   const noteInput = useRef<NoteInput>(null);
 
@@ -170,6 +165,10 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
         ? "history"
         : "live";
   const live = mode === "live";
+  // The doctor's view (07i, plan 29): whoever opens their own session's board today, from any
+  // tab, gets the part card and Now seeing with the note, Checkout and Not Here. Another day's
+  // board (07d, 07e) looks the same for everyone.
+  const doctorView = live && Boolean(session && myDoctor.data?.is_active && myDoctor.data.id === session.doctor_id);
   const ended = !live;
   const query = parsePatientQuery(text);
   const current = summary?.nowServing ?? null;
@@ -428,7 +427,7 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   const title = live ? t("board.title") : t("board.titleAny");
   if (single.isLoading && !session) {
     return (
-      <Screen title={title} home={paths.home} top={top}>
+      <Screen title={title} home={paths.home}>
         <View className="gap-4 px-4 pt-3">
           <Skeleton className="h-[260px] rounded-3xl" />
           <Skeleton className="h-[88px] rounded-xl" />
@@ -535,7 +534,7 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   );
 
   return (
-    <Screen title={title} home={paths.home} top={top}>
+    <Screen title={title} home={paths.home}>
       <FlashList
         data={items}
         keyExtractor={(item) => (item.type === "row" ? item.row.id : item.type === "doneRow" ? `done-${item.row.id}` : item.type)}
@@ -560,16 +559,8 @@ export function BoardScreen({ sessionId, find, paths, viewer = "staff", top }: B
   );
 }
 
-function Screen({ title, home, top, children }: { title: string; home: string; top?: React.ReactNode; children: React.ReactNode }) {
+function Screen({ title, home, children }: { title: string; home: string; children: React.ReactNode }) {
   const { member } = useCurrentMember();
-  if (top) {
-    return (
-      <View className="flex-1 bg-background">
-        {top}
-        {children}
-      </View>
-    );
-  }
   return (
     <View className="flex-1 bg-background">
       <AppHeader

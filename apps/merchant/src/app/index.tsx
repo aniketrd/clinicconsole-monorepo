@@ -26,7 +26,7 @@ export default function Index() {
     return <Redirect href={`/(display)/${member.hospital_id}` as Href} />;
   }
   if (member) {
-    return <Redirect href={(member.role === "doctor" ? "/queue" : "/today") as Href} />;
+    return <Redirect href={"/today" as Href} />;
   }
 
   switch (state) {
