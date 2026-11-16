@@ -6,7 +6,7 @@ The complete, approved UI design for **ArogyaSetu Staff**, the hospital OPD queu
 | --- | --- |
 | **Theme** | Setu Light (warm clinical pastel) |
 | **Platform** | Expo React Native (iOS, Android, web), plus a 1280px landscape waiting-room TV |
-| **Status** | 69 screens (13 and 30 retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary); 26 and 27 redesigned, 26b, 26c, 26d, 27b, 27c, 27d, 27e added 16 Nov 2026 (plan 26); 61 screens moved to eyebrow section and sheet titles with role badge icons 16 Nov 2026 (plan 27); 02e added, language pill gets its icon on the 13 pre-sign-in screens and leaves the 22 tab screens, Account's Language caption reads "Saved for you at this hospital" 16 Nov 2026 (plan 28) |
+| **Status** | 65 screens (13, 30, 06b, 06c, 08, 08b, 08c and 08f retired): 39 approved 6 Nov 2026; 05b2 and 23b added and 23 updated 9 Nov 2026; 02c and 02d added 10 Nov 2026; 07b, 12d and 18b added 14 Nov 2026; 06b, 06c, 07c, 08b–08e, 10b, 10c, 12e added and 10 updated 15 Nov 2026; 15b and 16b added and 15, 16 updated 16 Nov 2026; 17b added, 08 and 17 updated, 08d and 08e retired 16 Nov 2026 (plan 23); 06d and 17c added, 06, 10, 12, 17, 17b and 28 updated 16 Nov 2026 (plan 24); 07h added, 06, 07, 07b, 07c, 08, 08b and 08f updated 16 Nov 2026 (plan 25: one session control row, Checkout primary); 26 and 27 redesigned, 26b, 26c, 26d, 27b, 27c, 27d, 27e added 16 Nov 2026 (plan 26); 61 screens moved to eyebrow section and sheet titles with role badge icons 16 Nov 2026 (plan 27); 02e added, language pill gets its icon on the 13 pre-sign-in screens and leaves the 22 tab screens, Account's Language caption reads "Saved for you at this hospital" 16 Nov 2026 (plan 28); 06e and 07i added, 06b, 06c, 08, 08b, 08c and 08f retired, and the doctor's tab bar on 17b, 17c, 18, 29, 29b, 29c and 29d reads Today 15 Nov 2026 (plan 29: one Today for every role, no My Queue tab) |
 | **Languages** | English, हिंदी, मराठी |
 
 ---
@@ -79,23 +79,25 @@ ArogyaSetu React Mobile App - Design/
 | --- | --- | --- |
 | 06 | Today (16 Nov, plan 24): date strip; short session cards (doctor, times, status; NOW + waiting and done; the next step: Call Next, Start, Resume; chevron down) that expand in place (chevron up) into progress, the next two and Walk In / Check In / Pause / Session Board; several can be open | Today |
 | 06d | Today on another day: title "Sessions" with the date; that day's sessions as short cards with "N booked of N" that open in place like today's (one open: progress, the first two bookings, Session Board) | Today |
+| 06e | Today for a doctor (15 Nov, plan 29): the same Today with a **Mine** chip first (their sessions, with a count; doctors open on it, owner- and admin-doctors on All); their own live or paused session opens by itself with Call Next or Checkout, the next two, the control row and Open Session Board; "Other doctors' sessions are under All." under the cards; Book; tab bar Today · Schedule · Patients. With every session ended, only the ended cards (no extra card) | Today |
 | 07 | Session Board: search reads "Name, phone or Patient ID" (14 Nov) | Today |
 | 07b | Session Board scrolled: session card and Now serving scroll away; the search sticks under the header (hairline when stuck); the dock's Check In focuses it (14 Nov) | Today |
 | 07d | Session Board, ended or past (history): Ended card with the date and final counts, every visit by token with its outcome and times, no dock (15 Nov) | Today / Schedule / Staff |
 | 07e | Session Board, a later day: Upcoming card with the date, bookings by token (Booked), no dock (15 Nov) | Today / Schedule / Staff |
-| 07h | Session Board with a patient with the doctor (16 Nov, plan 25): the dock's primary reads Checkout ("Token 14 · then token 17"); Pause and End greyed with "Pause and End: check out token 14 first" | Today / Schedule / Staff / My queue |
-| 07g | Session Board: a ⋮ on every row; View booking first, then only what that booking allows (Mark priority or Undo priority, Reschedule, Undo check-in, Cancel booking) (16 Nov) | Today / Schedule / Staff / My queue |
+| 07h | Session Board with a patient with the doctor (16 Nov, plan 25): the dock's primary reads Checkout ("Token 14 · then token 17"); Pause and End greyed with "Pause and End: check out token 14 first" | Today / Schedule / Staff |
+| 07i | Session Board seen by its doctor (15 Nov, plan 29; replaces My Queue 08): inner header, part card, Now seeing (past visits, visit reason, note, Checkout, Not Here), the board's search, rows and dock. Shown whenever the signed-in doctor opens their own session's board, from Today, Schedule or Staff | Today / Schedule / Staff |
+| 07g | Session Board: a ⋮ on every row; View booking first, then only what that booking allows (Mark priority or Undo priority, Reschedule, Undo check-in, Cancel booking) (16 Nov) | Today / Schedule / Staff |
 | 07c | Session Board: a Not here row ("61 F · Not here") with an outline Return button (15 Nov) | Today |
-| 08 | My Queue: the Session Board seen by the doctor (15 Nov): My Queue tab header, part card, Now seeing (past visits, visit reason, note, Checkout (was Done, plan 23), Not Here), the board's search, rows and dock | My queue |
-| 08f | My Queue scrolled: search stuck under the header, rows as on the board (15 Nov) | My queue |
-| 08b | My Queue before Start: Upcoming card, "Not started · Starts at 09:00 · N checked in", dock with Start Session only (15 Nov) | My queue |
-| 08c | My Queue with no sessions left today: how the last one went, the next session, Open Schedule row (15 Nov) | My queue |
+| 08 | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: My Queue, the Session Board seen by the doctor; now 07i | |
+| 08f | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: My Queue scrolled; the board scrolls as 07b | |
+| 08b | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: My Queue before Start; the doctor's upcoming card on 06e has Start | |
+| 08c | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: My Queue with no sessions left; the ended cards say it, Schedule is a tab | |
 | 08d | **Retired 16 Nov (plan 23):** finishing is the Checkout sheet (17b). Was: Call Next confirm sheet with a note | |
 | 08e | **Retired 16 Nov (plan 23):** its no-note warning moved into 17b. Was: Call Next confirm sheet without a note | |
-| 06b | Today for an owner-doctor: Today \| My queue switch, Today selected (15 Nov) | Today |
-| 06c | Today for an owner-doctor, My queue selected: 08's content, no Book button (15 Nov) | Today |
+| 06b | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: Today \| My queue switch for an owner-doctor; they get the Mine chip | |
+| 06c | **Retired 15 Nov (plan 29):** one Today for every role (06e, 07i). Was: the switch's My queue side | |
 | 09 | Public Display (TV, 1280px) | Display login |
-| 18 | End Session | My queue / Today |
+| 18 | End Session | Today / Schedule / Staff |
 | 18b | End Session (interim, until 18): Notice, session counts, "When the session ends" (Done / Not seen / No-show rows), End Session + Keep Session Open after the content (14 Nov) | Today |
 
 ### Bookings
@@ -116,8 +118,8 @@ ArogyaSetu React Mobile App - Design/
 | 16 | Mark Priority: compact one-line reasons (no captions), nothing chosen, Prioritize greyed until a reason is chosen; the note's placeholder carries the hint (16 Nov, plan 22) | |
 | 16b | Mark Priority, reason chosen: the list folds to the chosen row with × and "Chosen" (16 Nov) | |
 | 17 | Checkout sheet (16 Nov, plan 23): over the queue; staff view with the note read-only, fee Due, Book follow-up on with date and session; Checkout and Book Follow-up / Not yet | Today / Bookings / Patients |
-| 17b | Checkout sheet from Call Next, as the doctor (16 Nov): editable note, fee, follow-up off, Next row; Checkout · Call 4 / Not yet | My queue / Today |
-| 17c | Checkout sheet, fee being edited (16 Nov, plan 24): ₹ field, Free and the doctor's fee as chips, Reset to the doctor's fee | Today / My queue |
+| 17b | Checkout sheet from Call Next, as the doctor (16 Nov): editable note, fee, follow-up off, Next row; Checkout · Call 4 / Not yet | Today |
+| 17c | Checkout sheet, fee being edited (16 Nov, plan 24): ₹ field, Free and the doctor's fee as chips, Reset to the doctor's fee | Today |
 | 28 | Bookings (16 Nov, plan 24): one flat list by session time; every row names its doctor and session (`Dr. Rajesh Varma · Morning 09:00`); date strip, search and doctor chips as before | Bookings |
 
 ### Patients
@@ -166,7 +168,7 @@ ArogyaSetu React Mobile App - Design/
 **Tabs by role:**
 - Owner / Admin: Today, Bookings, Staff, Patients
 - Staff: Today, Bookings, Patients
-- Doctor: My queue, Schedule, Patients
+- Doctor: Today, Schedule, Patients (plan 29: Today opens on Mine)
 - Display login: TV screen only
 
 ---
@@ -215,7 +217,7 @@ ArogyaSetu React Mobile App - Design/
    - Patient figures from Tabler.
 5. **Components:** follow `05 Design System/components/<Name>/README.md`. The spring values and safe-area rules are in DESIGN.md, sections 7 and 9.
 6. **Layout:**
-   - The live queue's pinned dock (07, 08) and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
+   - The live queue's pinned dock (07, 07i) and the round + button sit at the tab-bar height plus `useSafeAreaInsets().bottom`.
    - Use `@gorhom/bottom-sheet` for sheets.
 
 ---

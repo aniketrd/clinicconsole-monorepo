@@ -180,7 +180,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | **Notice** | **Warning:** butter. **Success:** mint. **Info:** tonal. Bold consequence first, one detail line. At most one per screen. |
 | **Person icons** | **Patients (circle):** man sky, woman rose, child butter, senior lilac. **Doctors (tile):** General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone. **Sessions:** Morning butter sun, Afternoon peach sunset, Evening lilac moon. |
 | **Headers** | The STAFF pill is `tint-strong` with `staff-pill` text. **Auth:** back, round 36px mini logo, ArogyaSetu + STAFF pill (centred when there's a back button), EN▾. **Tab screens:** logo, brand + hospital, EN, avatar, then a `page-title` with the date or count on the right. **Inner:** back, hospital above the `inner-title`, avatar, no language pill. |
-| **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** My queue, Schedule, Patients. **Display:** none. The active tab shows a `tint` pill behind its icon. |
+| **Tab bar** | **Owner/Admin:** Today, Bookings, Staff, Patients. **Staff:** Today, Bookings, Patients. **Doctor:** Today, Schedule, Patients (plan 29). **Display:** none. The active tab shows a `tint` pill behind its icon. |
 | **Bottom dock** | Live queue only (07, 08): pinned at `tabbar-h` + the safe-area inset. Primary on top, a secondary/destructive pair below. Every other inner screen puts the same buttons, in the same order, at the end of its content. Screens still drawn with a dock (10, 12, 13, 15–19, 27) change when they are built. |
 | **Stepper** | − value + with round 38px buttons. **On the page:** white pill with `shadow-rest`. **Inside a white card** (20, 21): `tonal` track with white buttons. |
 | **Sheet select** | A field that looks like Input (leading icon, value, ⌄) and opens a bottom sheet of radio OptionCards; picking one closes it. Specialty on 20b/20c. |
@@ -290,7 +290,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 05a, 05b, 05b2 | Join with Invite Code, accept (new account), accept (existing account) | — |
 | 06 | Today | Staff / Owner |
 | 07 | Session Board | Staff / Owner |
-| 08 | My Queue | Doctor |
+| 08 | Retired (plan 29): My Queue; doctors use Today (Mine) and the board's doctor view | |
 | 09 | Public Display (TV) | Display |
 | 10 | Booking (detail) | Today |
 | 11, 11b, 11c | Patients: A–Z, search results, no match | Patients |
@@ -299,7 +299,7 @@ Setting `lang="hi"` or `lang="mr"` on the root view switches every style to its 
 | 15 | Cancel Booking | Today |
 | 16 | Mark Priority | Today |
 | 17 | Checkout + follow-up | Today |
-| 18 | End Session | My queue |
+| 18 | End Session | Today, board |
 | 19, 19b, 19c, 19d | Patient: view, new, edit, possible duplicate | Patients |
 | 20 | Doctor: profile, late arrivals, Morning / Afternoon / Evening, Schedule (→ 20d) | Staff (from 25c); Account → My doctor profile |
 | 20d | Doctor's days (staff): the day view of 29 under a back header and the doctor card | Staff (from 20) |
