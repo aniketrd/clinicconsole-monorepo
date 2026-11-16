@@ -2,6 +2,8 @@
 
 Open items that need you, across all plans. When one is done, tell Claude the result; Claude closes the plan and removes the item here.
 
+> **Since plan 29 there is no My Queue.** Where an older check says My Queue or the My queue tab, use Today (Mine chip) and Open Session Board on the doctor's own session: the board shows the doctor's view there. The Today | My queue switch and "No more sessions today" are gone.
+
 ## Plan 07 · Sign In: manual tap-and-type check
 
 Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on the simulator or a phone, signed out, with Metro running. Demo accounts and their password are on line 2 of `supabase/seed.sql`. Sign out between steps with the gear button (dev tools). In Expo Go, open a route with `xcrun simctl openurl booted "exp://127.0.0.1:8081/--/<route>"`. Report what failed, or "all passed".
@@ -22,7 +24,7 @@ Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on t
 - [ ] Kill and reopen: lands on Sign In; `/dev` shows no memberships.
 
 **Other roles**
-- [ ] `meera@…` (doctor): My queue.
+- [ ] `meera@…` (doctor): Today, on the Mine chip.
 - [ ] `display@…`: the display screen.
 
 **Links**
@@ -38,7 +40,7 @@ Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on t
 
 Plan: [07b-choose-hospital.md](feature_prompts/frontend/merchant/07b-choose-hospital.md). `meera@` and `owner@` now belong to two hospitals (Sahyadri, Pune; Sunrise City Clinic, Mumbai). Report what failed, or "all passed".
 
-- [ ] Sign in as `meera@`: Choose Hospital lists both with Doctor badges, Sahyadri selected. Tap Sunrise City Clinic, then Continue: My queue, header shows Sunrise City Clinic.
+- [ ] Sign in as `meera@`: Choose Hospital lists both with Doctor badges, Sahyadri selected. Tap Sunrise City Clinic, then Continue: Today on Mine, header shows Sunrise City Clinic.
 - [ ] Kill and reopen: straight to Sunrise City Clinic. Sign out and sign in again: Choose Hospital again.
 - [ ] Back and Use Another Account each sign out to Sign In.
 - [ ] `staff@` (one hospital): no picker, straight to Today.
@@ -292,7 +294,7 @@ Plan: [19-doctors-queue.md](feature_prompts/frontend/merchant/19-doctors-queue.m
 - [ ] Double-tap Call Next quickly: the sheet opens but doesn't confirm by itself.
 - [ ] Done: the sheet "Finish N?" (no-note warning when the box is empty); confirm: "Visit done", the panel shows "No one with the doctor"; then Call Next calls straight away (no sheet).
 - [ ] Not Here: the patient leaves Now serving and shows "Not here" in the list.
-- [ ] Pause, then Resume; End Session opens 18 with Mark Not Seen only (no later session today); End: My Queue shows "No more sessions today" with the next session and Open Schedule.
+- [ ] Pause, then Resume; End Session opens 18 with Mark Not Seen only (no later session today); End: the board's card shows Ended; Today (Mine) shows the ended card.
 
 **As `staff@`, Session Board**
 - [ ] A not-here patient shows "… · Not here" and Return; Return puts them back in call order.
@@ -300,7 +302,7 @@ Plan: [19-doctors-queue.md](feature_prompts/frontend/merchant/19-doctors-queue.m
 - [ ] Checkout on Now serving (board and Today's card) opens "Finish N?" with no note section; confirming marks the visit done.
 
 **Owner-doctor**
-- [ ] As `owner@` (Sahyadri), turn on "I am also a doctor here" (and give that doctor a session today): Today shows Today | My queue; My queue shows the owner's session and no Book button.
+- [ ] As `owner@` (Sahyadri), turn on "I am also a doctor here" (and give that doctor a session today): Today opens on All with a Mine chip (plan 29); Mine shows the owner's session.
 
 **Live**
 - [ ] Doctor's phone and reception's phone: Call Next on one updates the other within a couple of seconds.
@@ -435,7 +437,25 @@ Plan: [28-language-follows-you.md](feature_prompts/frontend/merchant/28-language
 - [ ] Account → Language → हिंदी: the whole app changes at once. Sign out, set Sign In's switch to English, sign in again: the app opens in हिंदी.
 - [ ] Sign in on a second phone (or after reinstalling): it opens in your saved language.
 - [ ] Choose Hospital with two hospitals: each opens in the language saved for you there.
-- [ ] Tab headers (Today, Bookings, Patients, Staff, My Queue, Schedule) have no language pill. Join, Register and Choose Hospital show 文A EN ⌄, which opens the language sheet.
+- [ ] Tab headers (Today, Bookings, Patients, Staff, Schedule) have no language pill. Join, Register and Choose Hospital show 文A EN ⌄, which opens the language sheet.
 - [ ] In हिंदी and मराठी, a date picker shows month and day names in that language; times stay 24-hour.
 - [ ] A staff login and the display login follow their saved language too.
 
+## Plan 29 · One Today for every role: manual check
+
+Plan: [29-one-today.md](feature_prompts/frontend/merchant/29-one-today.md). Checked already: `ravi@` lands on Today with Mine selected, his upcoming session with Start, the "under All" line, Book and the tabs Today · Schedule · Patients; `staff@` has no Mine chip. Report what failed, or "all passed".
+
+**As `ravi@` (doctor)**
+- [ ] Start his session: his card opens by itself (06e) with Call Next, the next two, the control row and Open Session Board.
+- [ ] Open Session Board: the part card and Now seeing with the note, Checkout and Not Here (07i). Back returns to Today.
+- [ ] Call Next with someone with him: the Checkout sheet opens with his note editable and "Checkout · Call N".
+- [ ] All shows every doctor's sessions; another doctor's board shows Now serving (staff view).
+- [ ] Pick another chip, switch tabs and tap Today: back on Mine and today's date.
+- [ ] Schedule → his session today: the board in the doctor's view; a past or later day's session: the usual history or upcoming board.
+- [ ] Book opens New Booking inside the Today tab.
+- [ ] End the session: Today (Mine) shows the ended card, with no extra card.
+
+**Others**
+- [ ] `owner@` with an active doctor record: Today opens on All, with no Today | My queue switch; Mine shows their sessions; their own live session opens by itself.
+- [ ] Two phones: doctor on Today (Mine), reception on Today (All). Check In, Call Next and Checkout update on both.
+- [ ] हिंदी and मराठी: the Mine chip and the "under All" line read naturally.
