@@ -459,3 +459,11 @@ Plan: [29-one-today.md](feature_prompts/frontend/merchant/29-one-today.md). Chec
 - [ ] `owner@` with an active doctor record: Today opens on All, with no Today | My queue switch; Mine shows their sessions; their own live session opens by itself.
 - [ ] Two phones: doctor on Today (Mine), reception on Today (All). Check In, Call Next and Checkout update on both.
 - [ ] हिंदी and मराठी: the Mine chip and the "under All" line read naturally.
+
+## Fix · Every role edits the fee: manual check
+
+Branch `fix-fee-edit-all-roles`. Report what failed, or "all passed".
+
+- [ ] As `staff@`, `owner@`, `admin@` and `ravi@` (doctor): New Booking shows the fee card with Edit; change it (or tap Free), Book: the Booking screen shows the new fee.
+- [ ] Same four: Checkout from Today or the board shows Edit on the fee; change it, Checkout: the done booking shows the new fee.
+- [ ] Booking (10) for a booked or checked-in visit: Edit, Save works for each of them.

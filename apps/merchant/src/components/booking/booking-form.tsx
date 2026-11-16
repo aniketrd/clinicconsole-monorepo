@@ -564,7 +564,7 @@ export function BookingForm({
           fee={feeChoice !== undefined ? feeChoice : booking && booking.doctor_id === doctor.id ? booking.fee : doctor.consultation_fee}
           doctorFee={doctor.consultation_fee}
           doctorName={doctor.full_name}
-          editable={member?.role !== "doctor"}
+          editable
           mode="form"
           onChange={setFeeChoice}
         />
