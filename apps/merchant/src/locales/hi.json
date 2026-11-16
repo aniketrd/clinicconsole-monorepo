@@ -960,6 +960,8 @@
     "followUpFailed": "विज़िट पूरी हुई, पर फ़ॉलो-अप बुक नहीं हुआ।",
     "sheetTitle": "टोकन {{token}} चेकआउट करें?",
     "thenCalled": "फिर टोकन {{next}} बुलाया जाएगा",
+    "callNextSwitch": "अगला टोकन {{token}} बुलाएँ",
+    "nobodyCalled": "किसी को नहीं बुलाया जाएगा। इसके बाद कंट्रोल से रोकें।",
     "andCall": "{{action}} · {{next}} बुलाएँ",
     "withYou_one": "आपके साथ {{count}} मिनट",
     "withYou_other": "आपके साथ {{count}} मिनट",
