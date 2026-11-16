@@ -43,6 +43,7 @@ async function fetchBooking(id: string) {
       `id, token, status, booking_code, session_id, patient_id, doctor_id, rescheduled_to_id, follow_up_of_id,
        priority_at, priority_reason, priority_note, checked_in_at, called_at, completed_at, fee,
        events:appointment_events(action, at, to_status),
+       payments(id, amount, method, status, recorded_at, recorded_by, recorder:hospital_members!recorded_by(full_name)),
        patient:patients!inner(${PATIENT_FIELDS}),
        doctor:doctors!inner(${DOCTOR_FIELDS}),
        session:sessions!inner(id, session_date, start_time, end_time, name, status, block:schedule_blocks(name))`,
@@ -63,7 +64,9 @@ async function fetchBooking(id: string) {
     throwIf(moved.error);
     if (moved.data) movedTo = { id: moved.data.id, ...moved.data.session };
   }
-  return { ...data, movedTo };
+  // Plan 31: a booking is paid when it has a recorded payment (voided ones stay in history).
+  const payment = (data.payments ?? []).find((row) => row.status === "recorded") ?? null;
+  return { ...data, movedTo, payment };
 }
 
 // 13, 15, 12b: one booking with its patient, doctor and session.
@@ -191,6 +194,21 @@ export const cancelAppointment = (
 export const checkIn = (appointmentId: string) => callRpc("check_in", { p_appointment: appointmentId });
 export const undoCheckIn = (appointmentId: string) => callRpc("undo_check_in", { p_appointment: appointmentId });
 // Plan 24: the fee for this visit (null = no fee).
+// Plan 31: record a cash payment for the booking's fee (full amount; UPI later adds a method).
+export const recordPayment = (appointmentId: string, amount: number, requestId: string) =>
+  callRpc("record_payment", {
+    p_appointment: appointmentId,
+    p_amount: amount,
+    p_method: "cash",
+    // Cash has no reference; the generated type wants a string, the function takes null.
+    p_reference: null as unknown as string,
+    p_client_request_id: requestId,
+  });
+
+// Undo a payment with a reason; the payment stays in history as voided.
+export const voidPayment = (paymentId: string, reason: "mistake" | "refunded" | "other", note: string | null) =>
+  callRpc("void_payment", { p_payment: paymentId, p_reason: reason, p_note: note ?? (null as unknown as string) });
+
 export const setFee = (appointmentId: string, fee: number | null) =>
   callRpc("set_fee", { p_appointment: appointmentId, p_fee: fee as number });
 export const clearPriority = (appointmentId: string) => callRpc("clear_priority", { p_appointment: appointmentId });

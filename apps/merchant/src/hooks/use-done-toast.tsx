@@ -8,12 +8,15 @@ import { useToast } from "@/components/ui/toast";
 
 // The short dark "done" pill used after copy and save (04d, 25, 25b). "error" keeps the
 // same pill with an alert icon and the message, for one-tap queue actions (plan 18):
-// errors always carry a word and an icon.
+// errors always carry a word and an icon. A key (plan 31) shows that toast once: another
+// call with the same key while it's showing is skipped (Dark tapped five times).
 export function useDoneToast() {
   const toast = useToast();
   return useCallback(
-    (message: string, tone: "done" | "error" = "done") =>
+    (message: string, tone: "done" | "error" = "done", key?: string) => {
+      if (key && toast.isActive(key)) return;
       toast.show({
+        id: key,
         placement: "bottom",
         duration: tone === "error" ? 4000 : 2000,
         render: ({ id }) => (
@@ -24,7 +27,8 @@ export function useDoneToast() {
             </Text>
           </View>
         ),
-      }),
+      });
+    },
     [toast],
   );
 }

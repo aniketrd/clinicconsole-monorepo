@@ -8,6 +8,7 @@ export { default as AlarmClock } from "lucide-react-native/icons/alarm-clock";
 export { default as ArrowLeft } from "lucide-react-native/icons/arrow-left";
 export { default as ArrowRight } from "lucide-react-native/icons/arrow-right";
 export { default as ArrowRightLeft } from "lucide-react-native/icons/arrow-right-left";
+export { default as Banknote } from "lucide-react-native/icons/banknote";
 export { default as Baby } from "lucide-react-native/icons/baby";
 export { default as BadgeCheck } from "lucide-react-native/icons/badge-check";
 export { default as Bone } from "lucide-react-native/icons/bone";
@@ -29,6 +30,7 @@ export { default as ChevronRight } from "lucide-react-native/icons/chevron-right
 export { default as CircleAlert } from "lucide-react-native/icons/circle-alert";
 export { default as CircleCheck } from "lucide-react-native/icons/circle-check";
 export { default as CircleDot } from "lucide-react-native/icons/circle-dot";
+export { default as CircleQuestionMark } from "lucide-react-native/icons/circle-question-mark";
 export { default as CircleStop } from "lucide-react-native/icons/circle-stop";
 export { default as CircleX } from "lucide-react-native/icons/circle-x";
 export { default as ClipboardCheck } from "lucide-react-native/icons/clipboard-check";

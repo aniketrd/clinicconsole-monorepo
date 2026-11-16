@@ -237,7 +237,8 @@ export function ChangeDay({ doctorId, initialDate, initialSession, initialAdd, i
               : shortDay(t, key),
       middle: dayMonth(key, i18n.language),
     };
-  });
+    // Plan 31: no days before the doctor was activated (their record's first day).
+  }).filter((item) => item.key >= hospitalDay(tz, 0, new Date(doctor.data.created_at)) || item.key >= today);
 
   const chooseDay = (key: string) => {
     if (key === selected) return;

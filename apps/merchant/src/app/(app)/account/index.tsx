@@ -148,7 +148,7 @@ export default function Account() {
               ]}
               value="light"
               onChange={(value) => {
-                if (value === "dark") toast(t("account.darkLater"));
+                if (value === "dark") toast(t("account.darkLater"), "done", "dark-later");
               }}
             />
           }

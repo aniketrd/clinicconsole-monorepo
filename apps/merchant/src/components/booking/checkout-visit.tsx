@@ -23,6 +23,7 @@ import { Textarea, TextareaInput } from "@/components/ui/textarea";
 import { TokenStub } from "@/components/ui/token-stub";
 import {
   bookAppointment,
+  recordPayment,
   setFee,
   useBooking,
   useBookingNote,
@@ -117,6 +118,10 @@ function Checkout({ booking }: { booking: Booking }) {
   const toast = useDoneToast();
   const [followUp, setFollowUp] = useState(false);
   const [fee, setFeeValue] = useState<number | null>(booking.fee);
+  // "Paid in cash" (plan 31): on each time; recorded with checkout. One request id per sheet,
+  // so a retry after an error can't record twice.
+  const [paidCash, setPaidCash] = useState(true);
+  const payRequest = useRef<string | null>(null);
   const [dayChoice, setDayChoice] = useState<string | null>(null);
   const [sessionChoice, setSessionChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -126,6 +131,7 @@ function Checkout({ booking }: { booking: Booking }) {
   const request = useRef<{ key: string; id: string } | null>(null);
 
   const tz = hospital.data?.time_zone ?? "Asia/Kolkata";
+  const canPayCash = !visitDone && !booking.payment && Boolean(fee);
   const today = hospitalDay(tz);
   const last = hospital.data ? hospitalDay(tz, hospital.data.booking_window_days) : undefined;
   const visitDay = booking.session.session_date;
@@ -164,6 +170,10 @@ function Checkout({ booking }: { booking: Booking }) {
         if (fee !== booking.fee) await setFee(booking.id, fee);
         const text = noteText.trim();
         if (isDoctor && text && text !== (note.data ?? "").trim()) await saveNote(booking.id, text);
+        if (canPayCash && paidCash && fee) {
+          payRequest.current ??= randomUUID();
+          await recordPayment(booking.id, fee, payRequest.current);
+        }
         if (callMode && callOn) {
           // call_next finishes whoever is with the doctor: only when that is still this visit.
           const current = live.data ? summarise(live.data).nowServing : null;
@@ -280,15 +290,37 @@ function Checkout({ booking }: { booking: Booking }) {
         </View>
       ) : null}
 
-      {/* Fee per visit (plan 24): saved with Checkout. Every role changes it until the visit is done. */}
+      {/* Fee per visit (plan 24): saved with Checkout. Every role changes it until the visit is done
+          or paid; Paid in cash records the payment with checkout (plan 31). */}
       <FeeCard
         fee={fee}
         doctorFee={booking.doctor.consultation_fee}
         doctorName={booking.doctor.full_name}
-        editable={!visitDone}
+        editable={!visitDone && !booking.payment}
         mode="form"
         onChange={setFeeValue}
-        due
+        badge={booking.payment ? "paid" : "due"}
+        caption={
+          booking.payment
+            ? t("fee.paidCaption", {
+                method: t(`fee.method.${booking.payment.method}`),
+                time: hospitalTime(tz, new Date(booking.payment.recorded_at)),
+                name: booking.payment.recorder?.full_name ?? "",
+              })
+            : undefined
+        }
+        footer={
+          canPayCash ? (
+            <View className="border-t border-border pt-1">
+              <SwitchRow
+                label={t("checkout.paidCash")}
+                helper={t("checkout.paidCashHelp")}
+                value={paidCash}
+                onValueChange={setPaidCash}
+              />
+            </View>
+          ) : null
+        }
       />
 
       <Card className="px-4 py-3">
