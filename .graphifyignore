@@ -1,0 +1,22 @@
+# What graphify leaves out of the knowledge graph (gitignore syntax; .gitignore is applied too).
+# Agent tooling and the graph itself
+.claude/
+.agents/
+graphify-out/
+skills-lock.json
+# Generated code and lockfiles
+packages/db-types/src/database.types.ts
+package-lock.json
+# Images, video and fonts (image extraction runs the model on every file)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.ttf
+*.svg
+# Design screens' pixel source and web's copy of the mobile design system;
+# the rules and READMEs in design/ stay in
+design/**/*.html
+design/**/*.css
+design/merchant-web/04 Design System/
