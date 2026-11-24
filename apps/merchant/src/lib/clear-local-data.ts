@@ -3,6 +3,7 @@ import { savedStorage } from "@/lib/saved-storage";
 import { setRememberDevice } from "@/lib/session-storage";
 import { supabase } from "@/lib/supabase";
 import { useHospitalStore } from "@/stores/hospital-store";
+import { useNoteDraft } from "@/stores/note-draft";
 
 // Set while a session that shouldn't be remembered is live, so the next start
 // knows to clear what that person left behind.
@@ -12,6 +13,7 @@ async function clearLocalData() {
   queryClient.clear();
   await queryPersister.removeClient();
   useHospitalStore.getState().setHospitalId(null);
+  useNoteDraft.getState().clearAllDrafts();
   await savedStorage.removeItem(FORGET_KEY);
 }
 

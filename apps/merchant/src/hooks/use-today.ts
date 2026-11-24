@@ -173,7 +173,9 @@ export const startSession = (sessionId: string) => callRpc("session_start", { p_
 export const pauseSession = (sessionId: string) => callRpc("session_pause", { p_session: sessionId });
 export const resumeSession = (sessionId: string) => callRpc("session_resume", { p_session: sessionId });
 // Finishes whoever is with the doctor and calls the next patient, in one transaction.
-export const callNext = (sessionId: string) => callRpc("call_next", { p_session: sessionId, p_finish_current: true });
+// p_finish_current: false prevents double-finish when two phones tap Call Next simultaneously.
+// The called patient must complete their visit via Checkout, which marks them done separately.
+export const callNext = (sessionId: string) => callRpc("call_next", { p_session: sessionId, p_finish_current: false });
 export const markDone = (appointmentId: string) => callRpc("mark_done", { p_appointment: appointmentId });
 export const markNotHere = (appointmentId: string) => callRpc("mark_not_here", { p_appointment: appointmentId });
 export const returnToQueue = (appointmentId: string) => callRpc("return_to_queue", { p_appointment: appointmentId });

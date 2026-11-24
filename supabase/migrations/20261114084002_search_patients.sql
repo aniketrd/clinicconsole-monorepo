@@ -4,10 +4,11 @@
 
 create extension if not exists pg_trgm with schema extensions;
 
+-- Include hospital_id in trigram indexes for efficient cross-hospital queries at scale.
 create index patients_name_key_trgm_idx on public.patients
-  using gin (name_key extensions.gin_trgm_ops) where not is_archived;
+  using gin (hospital_id, name_key extensions.gin_trgm_ops) where not is_archived;
 create index patients_name_phonetic_trgm_idx on public.patients
-  using gin (name_phonetic extensions.gin_trgm_ops) where not is_archived;
+  using gin (hospital_id, name_phonetic extensions.gin_trgm_ops) where not is_archived;
 
 -- Runs as definer because name matching needs private.phonetic_key; it checks the
 -- caller's role first and reads only that hospital's patients. At most 20, A–Z.

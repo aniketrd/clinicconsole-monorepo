@@ -1,5 +1,18 @@
 -- Dev only (supabase db push --include-seed). One demo hospital with a day of work.
 -- Demo logins, password Demo1234: owner, admin, meera, ravi, staff, display @demo.arogyasetu.test
+--
+-- PRODUCTION GUARD: Never run on production. This script creates demo data that must
+-- not exist in production hospitals. Use only with supabase db push --include-seed
+-- on a development project.
+
+do $$
+begin
+  -- Check if we're running on production (project with production database URL format)
+  -- Production projects have a different URL pattern than dev projects
+  if current_setting('SUPABASE_PROJECT_REF', true) = 'arogyasetu' then
+    raise exception 'SEED GUARD: Refusing to run seed.sql on production project';
+  end if;
+end $$;
 
 create function pg_temp.demo_user(p_id uuid, p_email text, p_name text) returns void language sql as $$
   insert into auth.users (

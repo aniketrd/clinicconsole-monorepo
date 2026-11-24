@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import { HOLDING } from "@/hooks/use-doctor";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
@@ -237,7 +236,7 @@ export type Opening = {
 
 // 12: each doctor's next bookable session between two hospital days: open (scheduled,
 // live, paused), not over yet, and not full (HOLDING counts toward the limit, as the
-// server does).
+// server does). Uses RPC to avoid 200-row PostgREST truncation on large hospital datasets.
 export function useDoctorOpenings(
   hospitalId: string | undefined,
   from: string | undefined,
@@ -249,35 +248,31 @@ export function useDoctorOpenings(
   return useQuery({
     queryKey: ["doctor-openings", hospitalId, from, to, excludeSessionId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sessions")
-        .select("id, doctor_id, session_date, start_time, end_time, name, token_limit, block:schedule_blocks(name), appointments(status)")
-        .eq("hospital_id", hospitalId as string)
-        .in("status", ["scheduled", "live", "paused"])
-        .gte("session_date", from as string)
-        .lte("session_date", to as string)
-        .order("session_date")
-        .order("start_time");
+      if (!hospitalId || !from || !to) return {};
+
+      const { data, error } = await callRpc("get_doctor_openings", {
+        p_hospital: hospitalId,
+        p_from: from,
+        p_to: to,
+        p_now: now,
+      });
+
       throwIf(error);
-      return data ?? [];
-    },
-    enabled: Boolean(hospitalId && from && to),
-    select: (rows) => {
+
+      // Convert array to record keyed by doctor_id
       const openings: Record<string, Opening> = {};
-      for (const row of rows) {
-        if (openings[row.doctor_id] || row.id === excludeSessionId) continue;
-        if (row.session_date === from && row.end_time.slice(0, 5) <= now) continue;
-        const booked = (row.appointments ?? []).filter((a) => HOLDING.includes(a.status)).length;
-        if (row.token_limit != null && booked >= row.token_limit) continue;
+      for (const row of (data ?? [])) {
+        if (row.session_id === excludeSessionId) continue;
         openings[row.doctor_id] = {
           session_date: row.session_date,
           start_time: row.start_time,
           name: row.name,
-          block: row.block,
-          left: row.token_limit == null ? null : row.token_limit - booked,
+          block: { name: row.block_name },
+          left: row.token_left,
         };
       }
       return openings;
     },
+    enabled: Boolean(hospitalId && from && to),
   });
 }

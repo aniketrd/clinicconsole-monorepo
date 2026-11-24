@@ -7,6 +7,7 @@ type NoteDraftState = {
   drafts: Record<string, string>;
   setDraft: (appointmentId: string, text: string) => void;
   clearDraft: (appointmentId: string) => void;
+  clearAllDrafts: () => void;
 };
 
 export const useNoteDraft = create<NoteDraftState>()((set) => ({
@@ -16,6 +17,11 @@ export const useNoteDraft = create<NoteDraftState>()((set) => ({
     set((state) => {
       const drafts = { ...state.drafts };
       delete drafts[appointmentId];
+      return { drafts };
+    }),
+  clearAllDrafts: () =>
+    set((state) => {
+      const drafts = {};
       return { drafts };
     }),
 }));
