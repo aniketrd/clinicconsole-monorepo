@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 
 import { supabase } from "@/lib/supabase";
+import { keysForTopic } from "@/lib/data-keys";
 
 // Reference counting map: topic -> { count, channel }
 const liveUpdateChannels = new Map<
@@ -12,13 +13,18 @@ const liveUpdateChannels = new Map<
 
 // Messages carry ids only, so each one just tells the screen to refetch. Rejoining
 // and returning to the foreground refetch too, so a missed message can't linger.
-export function useLiveUpdates(topic: string | null, queryKeys: QueryKey[]) {
+// Keys are derived from the topic using keysForTopic.
+export function useLiveUpdates(topic: string | null) {
   const queryClient = useQueryClient();
-  const keys = useRef(queryKeys);
+  const keys = useRef<QueryKey[]>([]);
 
   useEffect(() => {
-    keys.current = queryKeys;
-  });
+    if (!topic) {
+      keys.current = [];
+      return;
+    }
+    keys.current = keysForTopic(topic);
+  }, [topic]);
 
   useEffect(() => {
     if (!topic) return;

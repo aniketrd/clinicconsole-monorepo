@@ -5,6 +5,7 @@ import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
 import { HOLDING } from "../lib/booking-rules";
+import { afterBookingSaveKeys } from "../lib/data-keys";
 
 // Booking (plan 16). Reads under the row rules; writes through book_appointment,
 // reschedule_appointment, cancel_appointment and check_in. Nothing is saved on the phone.
@@ -123,16 +124,7 @@ export function useRefreshBookings() {
   const queryClient = useQueryClient();
   return useCallback(
     (patientId?: string) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["booking"] }),
-        queryClient.invalidateQueries({ queryKey: ["bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["today-board"] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-sessions"] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-openings"] }),
-        queryClient.invalidateQueries({ queryKey: ["day-session"] }),
-        patientId ? queryClient.invalidateQueries({ queryKey: ["patient", patientId] }) : null,
-        queryClient.invalidateQueries({ queryKey: ["patients"] }),
-      ]),
+      Promise.all(afterBookingSaveKeys(patientId).map((key) => queryClient.invalidateQueries({ queryKey: key }))),
     [queryClient],
   );
 }

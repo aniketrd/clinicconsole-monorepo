@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { HOLDING, hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
+import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { AppError } from "@/lib/app-error";
+import { HOLDING } from "@/lib/booking-rules";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
 import { sessionTopic, todayTopic } from "@/lib/topics";
@@ -120,7 +121,7 @@ export function useTodayBoard(hospitalId: string | undefined) {
     queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
-  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null, [["today-board", hospitalId]]);
+  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null);
   return { ...query, isLoading: query.isLoading || schedule.isLoading, timeZone, day };
 }
 
@@ -150,9 +151,7 @@ export function useBoardSession(hospitalId: string | undefined, sessionId: strin
     enabled: Boolean(sessionId),
   });
   // Every change to this session's bookings, whatever its date (sessionTopic).
-  useLiveUpdates(hospitalId && sessionId ? sessionTopic(hospitalId, sessionId) : null, [
-    ["today-board", "session", sessionId],
-  ]);
+  useLiveUpdates(hospitalId && sessionId ? sessionTopic(hospitalId, sessionId) : null);
   return query;
 }
 

@@ -2,7 +2,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { AppError } from "@/lib/app-error";
+import { HOLDING } from "@/lib/booking-rules";
 import { supabase } from "@/lib/supabase";
+import {
+  doctorKey,
+  doctorBlocksKey,
+  doctorForMemberKey,
+  sessionPatientsKey,
+  hospitalScheduleKey,
+  specialtiesKey,
+  afterDoctorSaveKeys,
+} from "../lib/data-keys";
 
 // Doctors, their weekly blocks and generated sessions (plan 10). Read under the row
 // rules; written only through RPCs. Nothing here is saved on the phone.
@@ -17,17 +27,13 @@ export const PART_DEFAULTS: Record<Part, { start: string; end: string }> = {
   evening: { start: "17:00", end: "20:00" },
 };
 
-// Appointments that hold a place in a session ("{booked}/{limit} booked"). The server
-// counts the same ones toward the token limit (plan 16).
-export const HOLDING = ["booked", "checked_in", "in_consultation", "skipped", "completed"];
-
 function throwIf(error: { message: string } | null) {
   if (error) throw new AppError("unknown", error.message);
 }
 
 export function useDoctor(doctorId: string | undefined) {
   return useQuery({
-    queryKey: ["doctor", doctorId],
+    queryKey: doctorKey(doctorId),
     queryFn: async () => {
       const { data, error } = await supabase.from("doctors").select("*").eq("id", doctorId as string).single();
       throwIf(error);
@@ -40,7 +46,7 @@ export function useDoctor(doctorId: string | undefined) {
 // The doctor record behind a staff member (25c), if any.
 export function useDoctorForMember(memberId: string | undefined) {
   return useQuery({
-    queryKey: ["doctor-for-member", memberId],
+    queryKey: doctorForMemberKey(memberId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("doctors")
@@ -56,7 +62,7 @@ export function useDoctorForMember(memberId: string | undefined) {
 
 export function useDoctorBlocks(doctorId: string | undefined) {
   return useQuery({
-    queryKey: ["doctor-blocks", doctorId],
+    queryKey: doctorBlocksKey(doctorId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("schedule_blocks")
@@ -74,7 +80,7 @@ export type Block = NonNullable<ReturnType<typeof useDoctorBlocks>["data"]>[numb
 
 export function useSpecialties() {
   return useQuery({
-    queryKey: ["specialties"],
+    queryKey: specialtiesKey(),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("specialties")
@@ -91,7 +97,7 @@ export function useSpecialties() {
 // The hospital's today, booking window and default late-arrival gap.
 export function useHospitalSchedule(hospitalId: string | undefined) {
   return useQuery({
-    queryKey: ["hospital-schedule", hospitalId],
+    queryKey: hospitalScheduleKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("hospitals")
@@ -216,7 +222,7 @@ export const canChange = (session: DaySession, timeZone: string, now = new Date(
 // The patients holding a place in one session, in token order (22).
 export function useSessionPatients(sessionId: string | undefined) {
   return useQuery({
-    queryKey: ["session-patients", sessionId],
+    queryKey: sessionPatientsKey(sessionId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("appointments")
@@ -235,17 +241,7 @@ export function useSessionPatients(sessionId: string | undefined) {
 export function useRefreshDoctor(doctorId: string | undefined) {
   const queryClient = useQueryClient();
   return useCallback(
-    () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["doctor", doctorId] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-blocks", doctorId] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-sessions", doctorId] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-for-member"] }),
-        queryClient.invalidateQueries({ queryKey: ["session-patients"] }),
-        queryClient.invalidateQueries({ queryKey: ["day-session"] }),
-        queryClient.invalidateQueries({ queryKey: ["staff"] }),
-        queryClient.invalidateQueries({ queryKey: ["memberships"] }),
-      ]),
+    () => Promise.all(afterDoctorSaveKeys(doctorId).map((key) => queryClient.invalidateQueries({ queryKey: key }))),
     [queryClient, doctorId],
   );
 }

@@ -75,7 +75,7 @@ export function BookingsScreen() {
   const [strong] = useTokenColors(["--color-strong"]);
   const pull = usePullRefresh(bookings.refetch);
 
-  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null, [["bookings", hospitalId]]);
+  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null);
 
   const days = tz && hospital.data ? bookingDays(t, tz, hospital.data.booking_window_days, i18n.language) : [];
   const sessions = bookings.data ?? [];

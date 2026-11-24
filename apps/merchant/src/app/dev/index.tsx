@@ -58,7 +58,7 @@ export default function DevTools() {
     queryFn: () => callRpc("today_summary", { p_hospital: hospitalId as string }),
     enabled: Boolean(hospitalId) && member?.role !== "display",
   });
-  useLiveUpdates(hospitalId && todayTopic(hospitalId), [["dev-today", hospitalId]]);
+  useLiveUpdates(hospitalId && todayTopic(hospitalId));
 
   if (!__DEV__) return <Redirect href="/" />;
 
