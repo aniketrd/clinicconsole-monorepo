@@ -7,6 +7,10 @@ Scope: product | frontend (<app>) | backend | architecture
 
 What the user can do when this is done, in one or two sentences.
 
+## Approaches considered
+
+Two or three ways to build it, what each trades off, and which was picked and why. One line each is fine for a small feature.
+
 ## Decisions
 
 The choices this relies on, including answers to questions and defaults picked. One line each.

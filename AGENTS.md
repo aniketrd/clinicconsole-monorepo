@@ -14,6 +14,7 @@ These files are the project's memory: together they hold every decision that is 
 - `supabase/AGENTS.md`: backend rules (writes, deletes, concurrency, security, roles).
 - `docs/product-flows.md`: product flow decisions by topic (roles and sign-in, patients, booking, queue and Today, schedules).
 - `docs/architecture.md`: the design document, kept current. Plans in `feature_prompts/` are history.
+- `docs/agent-skills.md`: which agent skill owns each workflow step, and which skills are not used here.
 
 ## Repo layout
 
@@ -67,12 +68,12 @@ supabase gen types typescript --linked > packages/db-types/src/database.types.ts
 
 **Always run every step below, in order, for each new feature or change across several files, including setting up a library or service.** Only small fixes and questions skip this, or the user explicitly saying to skip it. A direct request like "set up X" still starts at step 1. Don't try out the work, even in a scratch copy, before the plan is approved, unless the user agrees to it.
 
-1. **Understand.** Read the code involved, the scoped rules and flow decisions for the area (see Where the rules live), and the matching sections of the design document. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills). Don't write version-specific APIs from memory.
+1. **Understand.** Read the code involved, the scoped rules and flow decisions for the area (see Where the rules live), and the matching sections of the design document. Open an earlier plan only if this feature builds directly on it (pick by file name). Read the current docs pages for the APIs you'll use, and load a matching skill if one exists (e.g. the Expo skills, plus `graphify` and `research` per `docs/agent-skills.md`). Don't write version-specific APIs from memory.
 2. **Ask.** If a real decision is unclear (scope, visible behavior, data shape), ask in the question panel, batching questions into one round and following up only if the answers raise new ones. Pick defaults for the rest and list them. If a recorded decision looks wrong, raise it instead of changing it.
-3. **Plan.** Copy `feature_prompts/TEMPLATE.md` to `feature_prompts/<type>/[<app>/]NN-feature-name.md` (type: product, frontend, backend, architecture; app subfolder for product and frontend; next number repo-wide) and fill it in, including the `Scope:` line. The plan must be self-contained, so a fresh session can build it from the AGENTS.md files plus the plan alone.
+3. **Plan.** Copy `feature_prompts/TEMPLATE.md` to `feature_prompts/<type>/[<app>/]NN-feature-name.md` (type: product, frontend, backend, architecture; app subfolder for product and frontend; next number repo-wide) and fill it in, including the `Scope:` line. The plan must be self-contained, so a fresh session can build it from the AGENTS.md files plus the plan alone. For a feature across several screens or the backend, have a fresh subagent read only the AGENTS.md files and the plan and list what it would still need to ask; fill those gaps before asking for approval.
 4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. Ask for approval in the question panel (approve, or request changes). If they request changes, update the plan and ask again. On approval, set `Status: approved`.
-5. **Build** step by step, checking each one. If a step turns out wrong, stop and explain instead of redesigning.
-6. **Close out.**
+5. **Build** step by step, checking each one, with `karpathy-guidelines` and `ponytail` (full) active. If a step turns out wrong, stop and explain instead of redesigning.
+6. **Close out.** Run `code-review`, then `ponytail-review`, before the report.
    - Run the plan's Verification, give the report described under Reporting, add a short `## Result` to the plan and set `Status: done`. Checks only the user can run go in root `TODO.md` until done, then come out.
    - Update the design document for every feature: diagrams, tables, status and `Last checked against`, removing what is no longer true.
    - Update the rule files (see Where the rules live): put each lasting decision in the file and section it belongs to; flow decisions go in `docs/product-flows.md`. Replace or remove rules that are no longer true instead of appending. Keep this file under 100 lines; scoped files stay short too.
