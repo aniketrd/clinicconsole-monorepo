@@ -38,7 +38,7 @@ export function useLiveUpdates(topic: string | null, queryKeys: QueryKey[]) {
       channel = existing.channel;
     } else {
       channel = supabase
-        .channel(topic, { config: { private: true, broadcast: false, presence: false } })
+        .channel(topic, { config: { private: true, broadcast: { self: false }, presence: { enabled: false } } })
         .on("broadcast", { event: "*" }, refresh)
         .subscribe((status) => {
           if (status === "SUBSCRIBED") refresh();

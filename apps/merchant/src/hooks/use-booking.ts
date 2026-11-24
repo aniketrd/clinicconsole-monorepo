@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
+import { HOLDING } from "../lib/booking-rules";
 
 // Booking (plan 16). Reads under the row rules; writes through book_appointment,
 // reschedule_appointment, cancel_appointment and check_in. Nothing is saved on the phone.
@@ -250,14 +251,12 @@ export function useDoctorOpenings(
     queryFn: async () => {
       if (!hospitalId || !from || !to) return {};
 
-      const { data, error } = await callRpc("get_doctor_openings", {
+      const data = await callRpc("get_doctor_openings", {
         p_hospital: hospitalId,
         p_from: from,
         p_to: to,
         p_now: now,
       });
-
-      throwIf(error);
 
       // Convert array to record keyed by doctor_id
       const openings: Record<string, Opening> = {};
