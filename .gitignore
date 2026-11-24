@@ -49,3 +49,6 @@ supabase/.branches/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# graphify knowledge graph (built locally with /graphify)
+graphify-out/
