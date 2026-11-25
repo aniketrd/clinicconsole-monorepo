@@ -2,7 +2,7 @@ import { randomUUID } from "expo-crypto";
 
 import { savedStorage } from "@/lib/saved-storage";
 
-const KEY = "arogyasetu-register-request";
+const KEY = "clinicconsole-register-request";
 
 // One client_request_id per registration, kept until the summary (04d), so a
 // retry or a restart returns the same hospital instead of making a second one.

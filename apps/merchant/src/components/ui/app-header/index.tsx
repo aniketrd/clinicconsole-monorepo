@@ -71,7 +71,13 @@ type AppHeaderProps = {
   // Off when the header isn't at the top of the screen (the gallery).
   topInset?: boolean;
 } & (
-  | { variant: 'auth'; onBack?: () => void; onLanguagePress?: () => void }
+  | {
+      variant: 'auth';
+      onBack?: () => void;
+      onLanguagePress?: () => void;
+      // Off when the screen shows the brand large under the header (hero).
+      brand?: boolean;
+    }
   | {
       variant: 'tab';
       hospitalName?: string;
@@ -100,11 +106,13 @@ type AppHeaderProps = {
 function AuthHeader({
   onBack,
   onLanguagePress,
+  brand = true,
   frame,
   top,
 }: {
   onBack?: () => void;
   onLanguagePress?: () => void;
+  brand?: boolean;
   frame: string;
   top: { paddingTop: number };
 }) {
@@ -113,8 +121,12 @@ function AuthHeader({
     <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
       {onBack ? <BackButton onPress={onBack} /> : null}
       <View className={`flex-1 flex-row items-center gap-2 ${onBack ? 'justify-center' : ''}`}>
-        <LogoMark size="mini" />
-        <Wordmark />
+        {brand ? (
+          <>
+            <LogoMark size="mini" />
+            <Wordmark />
+          </>
+        ) : null}
       </View>
       <LanguagePill onPress={onLanguagePress ?? (() => setLanguageOpen(true))} />
       <LanguageSheet isOpen={languageOpen} onClose={() => setLanguageOpen(false)} />
@@ -131,21 +143,28 @@ function AppHeader(props: AppHeaderProps) {
     return <AuthHeader {...props} frame={frame} top={top} />;
   }
 
+  // Inner screens carry the same brand row as the tabs (logo, name, hospital,
+  // avatar) with the back button in front, then the screen's title on its own
+  // row, smaller than a tab's page title.
   if (props.variant === 'inner') {
     return (
-      <View className={`min-h-16 flex-row items-center gap-2.5 pb-2.5 ${frame}`} style={top}>
-        <BackButton onPress={props.onBack} />
-        <View className="flex-1">
-          {props.hospitalName ? (
-            <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
-              {props.hospitalName}
-            </Text>
-          ) : null}
-          <Text variant="inner-title" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} accessibilityRole="header">
-            {props.title}
-          </Text>
+      <View className={`gap-3 pb-2.5 ${frame}`} style={top}>
+        <View className="flex-row items-center gap-2.5">
+          <BackButton onPress={props.onBack} />
+          <LogoMark />
+          <View className="flex-1">
+            <Wordmark />
+            {props.hospitalName ? (
+              <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} className="text-muted-foreground">
+                {props.hospitalName}
+              </Text>
+            ) : null}
+          </View>
+          <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
         </View>
-        <AccountAvatar name={props.userName} onPress={props.onAvatarPress} />
+        <Text variant="inner-title" numberOfLines={1} maxFontSizeMultiplier={HEADER_FONT_SCALE} accessibilityRole="header">
+          {props.title}
+        </Text>
       </View>
     );
   }

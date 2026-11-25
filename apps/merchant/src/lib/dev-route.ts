@@ -1,6 +1,6 @@
 import { savedStorage } from "@/lib/saved-storage";
 
-const KEY = "arogyasetu-dev-route";
+const KEY = "clinicconsole-dev-route";
 
 // Expo Go ignores deep links, so simulator checks plant a route under this key
 // and cold start. Development only, and used once. Read asynchronously: a

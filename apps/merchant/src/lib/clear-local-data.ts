@@ -7,7 +7,7 @@ import { useNoteDraft } from "@/stores/note-draft";
 
 // Set while a session that shouldn't be remembered is live, so the next start
 // knows to clear what that person left behind.
-const FORGET_KEY = "arogyasetu-forget-device";
+const FORGET_KEY = "clinicconsole-forget-device";
 
 async function clearLocalData() {
   queryClient.clear();

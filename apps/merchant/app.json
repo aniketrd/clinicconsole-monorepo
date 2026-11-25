@@ -1,20 +1,25 @@
 {
   "expo": {
-    "name": "arogya-setu-merchant-app",
-    "slug": "arogya-setu-merchant-app",
+    "name": "Clinic Console",
+    "slug": "clinic-console",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "arogyasetumerchantapp",
+    "scheme": "clinicconsole",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": {
+        "light": "./assets/images/ios-light.png",
+        "dark": "./assets/images/ios-dark.png",
+        "tinted": "./assets/images/ios-tinted.png"
+      },
       "infoPlist": {},
-      "bundleIdentifier": "com.aniketrd.arogya-setu-merchant-app"
+      "bundleIdentifier": "in.clinicconsole.app"
     },
     "android": {
+      "package": "in.clinicconsole.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FDF9EE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,12 +36,12 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFAF4",
-          "imageWidth": 132,
+          "imageWidth": 160,
           "resizeMode": "contain",
           "image": "./assets/images/splash-icon.png",
           "ios": {
             "image": "./assets/images/splash-icon-ios.png",
-            "imageWidth": 132
+            "imageWidth": 400
           }
         }
       ],
@@ -59,6 +64,6 @@
         "projectId": "6224b7f3-cbcc-4e91-a83e-e18b4cef7881"
       }
     },
-    "owner": "arogyasetu"
+    "owner": "clinicconsole"
   }
 }

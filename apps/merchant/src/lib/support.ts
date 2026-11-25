@@ -1,7 +1,7 @@
-// ArogyaSetu support, shown on Contact us (02f, plan 32).
+// Clinic Console support, shown on Contact us (02f, plan 32).
 // PLACEHOLDERS: replace with the real support email and numbers before launch (TODO.md).
 export const SUPPORT = {
-  email: "support@arogyasetu.in",
+  email: "support@clinicconsole.in",
   // E.164 without spaces; shown grouped as +91 98765 43210.
   phone: "+919876543210",
   whatsapp: "+919876543210",

@@ -16,8 +16,8 @@ enabled = true
 file_size_limit = "5MiB"
 
 [auth]
-site_url = "arogyasetumerchantapp://"
-additional_redirect_urls = ["arogyasetumerchantapp://**"]
+site_url = "clinicconsole://"
+additional_redirect_urls = ["clinicconsole://**"]
 jwt_expiry = 3600
 enable_signup = true
 enable_anonymous_sign_ins = false
@@ -32,5 +32,5 @@ otp_length = 6
 # Free projects on the built-in email sender can't change templates. Turn this on
 # with the custom SMTP provider; until then reset emails use Supabase's default text.
 # [auth.email.template.recovery]
-# subject = "Your ArogyaSetu password reset code"
+# subject = "Your Clinic Console password reset code"
 # content_path = "./supabase/templates/recovery.html"

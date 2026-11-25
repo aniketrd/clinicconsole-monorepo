@@ -14,6 +14,6 @@ export const useHospitalStore = create<HospitalState>()(
       hospitalId: null,
       setHospitalId: (hospitalId) => set({ hospitalId }),
     }),
-    { name: "arogyasetu-hospital", storage: createJSONStorage(() => savedStorage) },
+    { name: "clinicconsole-hospital", storage: createJSONStorage(() => savedStorage) },
   ),
 );

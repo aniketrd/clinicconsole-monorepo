@@ -66,6 +66,7 @@ export default function JoinWithCode() {
 
   return (
     <AuthScreen
+      hero
       title={t("join.title")}
       subtitle={t("join.subtitle")}
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/sign-in" as Href))}
