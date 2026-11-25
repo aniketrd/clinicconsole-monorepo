@@ -11,6 +11,7 @@ import { LanguageSheet } from '@/components/ui/language-sheet';
 import { LogoMark, Wordmark } from '@/components/ui/logo';
 import { HIT_SLOP, PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
+import { useCurrentMember } from '@/hooks/use-current-member';
 
 // Headers sit on a solid bg: the design's translucent blur is skipped, since
 // Android can't blur and reduced transparency wants it solid anyway.
@@ -206,6 +207,7 @@ function AppHeader(props: AppHeaderProps) {
           // Fixed-width digits so a changing count doesn't jitter.
           <Text
             variant="caption"
+            numberOfLines={1}
             maxFontSizeMultiplier={HEADER_FONT_SCALE}
             className="text-muted-foreground"
             style={{ fontVariant: ["tabular-nums"] }}
@@ -218,4 +220,29 @@ function AppHeader(props: AppHeaderProps) {
   );
 }
 
-export { AppHeader };
+type TabHeaderProps = {
+  title: string;
+  // The date or a count, on the right of the title.
+  aside?: string;
+  onTitlePress?: () => void;
+  titleHint?: string;
+};
+
+// Every tab screen's header (plan 36): one look for Today, Bookings, Schedule,
+// Staff and Patients. The hospital and avatar come from the signed-in member.
+function TabHeader({ title, aside, onTitlePress, titleHint }: TabHeaderProps) {
+  const { member } = useCurrentMember();
+  return (
+    <AppHeader
+      variant="tab"
+      hospitalName={member?.hospital_name}
+      title={title}
+      aside={aside}
+      userName={member?.hospital_name}
+      onTitlePress={onTitlePress}
+      titleHint={titleHint}
+    />
+  );
+}
+
+export { AppHeader, TabHeader };

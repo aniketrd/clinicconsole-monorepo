@@ -2,7 +2,7 @@ import { randomUUID } from "expo-crypto";
 import { router, type Href } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 
 import { bookingDays, dayLabel, sessionLine, sessionPart, sessionWhen } from "@/components/booking/booking-format";
 import { SessionOption } from "@/components/booking/session-option";
@@ -14,9 +14,7 @@ import {
   CalendarSync,
   CalendarX2,
   CircleAlert,
-  CircleX,
   ClipboardCheck,
-  Search,
   UserPlus,
 } from "@/components/icons";
 import {
@@ -35,7 +33,7 @@ import { Card } from "@/components/ui/card";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
 import { DateTimePicker, DateTimePickerIcon, DateTimePickerTrigger } from "@/components/ui/date-time-picker";
 import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { ChoiceHeader, ChosenCard, Fold, OptionCard } from "@/components/ui/option-card";
 import { PartTag, PatientIcon, SpecialtyTile } from "@/components/ui/person-icon";
@@ -59,7 +57,6 @@ import {
 } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useTodayBoard } from "@/hooks/use-today";
-import { useTokenColors } from "@/hooks/use-token-colors";
 import { hospitalDay, hospitalTime, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
 import { usePatient, usePatientSearch, usePatientsOnPhone } from "@/hooks/use-patients";
 import { AppError } from "@/lib/app-error";
@@ -110,7 +107,6 @@ export function BookingForm({
   // Walk In: the session from the board, read from Today's query.
   const todayBoard = useTodayBoard(walkInSessionId ? hospitalId : undefined);
   const walkIn = walkInSessionId ? todayBoard.data?.find((session) => session.id === walkInSessionId) : undefined;
-  const [muted] = useTokenColors(["--color-muted-foreground"]);
 
   // Patient (New Booking only), designs 12c and 12 (user, 14 Nov). Search by name, phone
   // or Patient ID (12c); tapping a card locks that patient (12): Book is enabled, and the
@@ -363,29 +359,12 @@ export function BookingForm({
             <Skeleton className="h-[92px] rounded-xl" />
           ) : (
             <>
-              <Input>
-                {/* While a search runs the magnifier becomes a spinner in the same slot. */}
-                {active && search.isFetching ? (
-                  <View className="h-5 w-5 items-center justify-center">
-                    <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
-                  </View>
-                ) : (
-                  <InputIcon as={Search} />
-                )}
-                <InputField
-                  value={text}
-                  onChangeText={setText}
-                  placeholder={t("patients.search")}
-                  accessibilityLabel={t("patients.search")}
-                  autoCorrect={false}
-                  autoComplete="off"
-                />
-                {text ? (
-                  <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-                    <Icon as={CircleX} size="md" className="text-muted-foreground" />
-                  </InputSlot>
-                ) : null}
-              </Input>
+              <SearchField
+                value={text}
+                onChangeText={setText}
+                placeholder={t("patients.search")}
+                loading={active && search.isFetching}
+              />
               {active ? (
                 search.isPending && !search.data ? (
                   <Skeleton className="h-[92px] rounded-xl" />
@@ -461,16 +440,7 @@ export function BookingForm({
           ) : (
             <>
               {doctorList.length > 3 ? (
-                <Input>
-                  <InputIcon as={Search} />
-                  <InputField
-                    value={doctorSearch}
-                    onChangeText={setDoctorSearch}
-                    placeholder={t("booking.searchDoctor")}
-                    accessibilityLabel={t("booking.searchDoctor")}
-                    autoCorrect={false}
-                  />
-                </Input>
+                <SearchField value={doctorSearch} onChangeText={setDoctorSearch} placeholder={t("booking.searchDoctor")} />
               ) : null}
               {doctors.isPending ? (
                 <Skeleton className="h-[92px] rounded-xl" />

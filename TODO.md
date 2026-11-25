@@ -4,6 +4,18 @@ Open items that need you, across all plans. When one is done, tell Claude the re
 
 > **Since plan 29 there is no My Queue.** Where an older check says My Queue or the My queue tab, use Today (Mine chip) and Open Session Board on the doctor's own session: the board shows the doctor's view there. The Today | My queue switch and "No more sessions today" are gone.
 
+## Plan 36 · Tab header, toolbar and search: screen check
+
+Plan: [36-consistent-tab-headers-and-search.md](feature_prompts/frontend/merchant/36-consistent-tab-headers-and-search.md). Reload Metro (`r`), sign in as `owner@demo.arogyasetu.test` (password on line 2 of `supabase/seed.sql`), then switch tabs. Report what failed, or "all passed".
+
+- [ ] Today ↔ Bookings: the title row, date strip and search box sit in exactly the same place, size and font; nothing jumps when switching.
+- [ ] Today and Bookings: the first date chip starts 16pt from the left edge (Today's used to touch the edge).
+- [ ] Patients and Staff: the search sits the same distance under the title as on Today and Bookings.
+- [ ] Every search reads "Search …" and shows ✕ after typing (Today, Bookings, Patients, Staff, the Session Board's sticky search, New Booking's patient search).
+- [ ] Patients: the magnifier turns into a spinner while a search runs.
+- [ ] Repeat Today and Bookings in Hindi (Account → language).
+- [ ] `meera@demo.arogyasetu.test`: Schedule's title row matches the others; tapping the title still jumps the strip back to today.
+
 ## Plan 07 · Sign In: manual tap-and-type check
 
 Plan: [07-sign-in.md](feature_prompts/frontend/merchant/07-sign-in.md). Run on the simulator or a phone, signed out, with Metro running. Demo accounts and their password are on line 2 of `supabase/seed.sql`. Sign out between steps with the gear button (dev tools). In Expo Go, open a route with `xcrun simctl openurl booted "exp://127.0.0.1:8081/--/<route>"`. Report what failed, or "all passed".

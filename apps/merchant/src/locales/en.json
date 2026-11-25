@@ -1,5 +1,7 @@
 {
   "common": {
+    "clearSearch": "Clear search",
+    "searching": "Searching",
     "retry": "Try again",
     "signOut": "Sign Out",
     "signIn": "Sign in",
@@ -330,7 +332,7 @@
     "title": "Staff",
     "people": "{{n}} people",
     "onePerson": "1 person",
-    "search": "Name, email or role",
+    "search": "Search name, email or role",
     "active": "Active · {{n}}",
     "pending": "Pending · {{n}}",
     "filterAll": "All",
@@ -619,8 +621,7 @@
   },
   "patients": {
     "registered": "{{n}} registered",
-    "search": "Name, phone or Patient ID",
-    "clearSearch": "Clear search",
+    "search": "Search name, phone or Patient ID",
     "onPhone": "On {{phone}}",
     "onePerson": "1 person",
     "people": "{{n}} people",
@@ -703,7 +704,6 @@
     "keepTyping": "Type 2 letters of a name, or 3 digits of a phone or Patient ID.",
     "noMatch": "No patients match",
     "firstMatches": "Showing the first {{n}}. Type more to narrow it down.",
-    "searching": "Searching",
     "ofTotal": "{{n}} of {{total}}",
     "sortedByName": "A–Z",
     "matchingSorted": "Matching “{{query}}”"
@@ -845,7 +845,6 @@
   },
   "board": {
     "title": "Session Board",
-    "search": "Name, phone or Patient ID",
     "inOrder": "In order of call",
     "otherSessions": "Other sessions today",
     "noOtherSessions": "No other sessions today",

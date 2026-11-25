@@ -1,7 +1,7 @@
 # ArogyaSetu architecture
 
 Status: living document
-Last checked against: branch `plan-34-audit-fixes`, plan 34 (2026-11-24)
+Last checked against: branch `main` (uncommitted), plan 36 (2026-11-25)
 
 Unlike the plans in `feature_prompts/`, this document is kept current. Every feature updates it in the same piece of work, diagrams and status table included. The core architecture changes only for a true blocker, after a warning and the user's approval (see `AGENTS.md`). Diagrams are hand-editable SVG files in `docs/diagrams/`.
 
@@ -100,10 +100,12 @@ Only the development project `arogyasetu-dev` exists. A separate production proj
 
 ## Frontend architecture
 
+**Tab screens (plan 36).** One look, set in three `src/components/ui` components: `TabHeader` (mark, name + hospital, avatar, then the `page-title` with its date or count on the right; it reads the member itself), `TabToolbar` (the date strip and search under the header, 16px apart, the strip's first chip on the 16px margin) and `SearchField` (every search box, 7 today: Input `size="search"` 48px/15px, magnifier or spinner, ✕ to clear, a "Search …" placeholder). Today, Bookings, Patients and Staff use all three; Schedule uses `TabHeader`. Brand (25 Nov): the Clinic Console mark (transparent `splash-mark.png`) and the script name image (`Wordmark`) in every header; inner headers carry the same brand row above their `inner-title`.
+
 **Floating action.** One labelled pill (icon + one short verb: "Book" on Today, Bookings and a patient's page; "Add" on Patients and Staff), bottom-right above the tab bar, press feedback only; lists keep bottom room so the last row clears it.
 
 **Lists (plan 17).** Screens whose main content is a list of server data render it with FlashList v2 (`@shopify/flash-list` 2.3.2): Patients (11, A–Z loaded 20 at a time with `onEndReached`), Bookings (28, sessions flattened into header, row and "Show all" items) and Staff (23). Short, fixed choices inside forms (reasons, sessions, the doctor picker, a patient's visits) stay as plain rows. Practices, from the FlashList v2 docs:
-- The list is the screen's scroller, never nested in a `ScrollView`. The search box (and Bookings' date strip) is pinned above the list so it can't scroll away as results change; other filters and the section heading go in `ListHeaderComponent`, empty and error states in `ListEmptyComponent`, gaps in `ItemSeparatorComponent`. Filtered lists turn `maintainVisibleContentPosition` off (its default anchoring scrolled the header out of view when results shrank).
+- The list is the screen's scroller, never nested in a `ScrollView`. The search box (and Today's and Bookings' date strip, in `TabToolbar`) is pinned above the list so it can't scroll away as results change; other filters and the section heading go in `ListHeaderComponent`, empty and error states in `ListEmptyComponent`, gaps in `ItemSeparatorComponent`. Filtered lists turn `maintainVisibleContentPosition` off (its default anchoring scrolled the header out of view when results shrank).
 - Typing is repeated all day, so results never swap for skeletons (emil-design-eng): the rows on screen narrow at once by the same rules (name, phone start, Patient ID start) and the server's answer fills in the rest, sound-alike names included, so nothing stale shows and nothing jumps; the search box's magnifier turns into a small spinner in the same slot. Server searches wait for a 150 ms pause in typing. Skeletons are for a screen's first load only.
 - Cells are recycled: a row is re-rendered with a new `item`, not remounted. Rows hold no `useState` that should reset per item (use `useRecyclingState`), and nothing inside a row takes a `key` (use `useMappingHelper`'s `getMappingKey` when mapping).
 - `keyExtractor` always (it also prevents layout glitches when scrolling up); `getItemType` whenever rows differ in kind, so each kind recycles from its own pool.

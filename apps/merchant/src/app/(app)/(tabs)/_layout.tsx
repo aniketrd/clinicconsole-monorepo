@@ -12,11 +12,9 @@ import {
   type LucideIcon,
 } from "@/components/icons";
 import { SystemBanners } from "@/components/system/system-banners";
-import { AppHeader } from "@/components/ui/app-header";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useTokenColors } from "@/hooks/use-token-colors";
-import { formatDate } from "@/lib/format-date";
 import { useTabResets } from "@/stores/tab-resets";
 
 const TABS_BY_ROLE: Record<string, string[]> = {
@@ -39,7 +37,7 @@ const TAB_ICONS: Record<string, LucideIcon> = {
 const TAB_BAR_HEIGHT = 80;
 
 export default function TabsLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { member } = useCurrentMember();
   const [active, inactive, background, border] = useTokenColors([
@@ -50,7 +48,6 @@ export default function TabsLayout() {
   ]);
 
   const visible = TABS_BY_ROLE[member?.role ?? "staff"];
-  const today = formatDate(new Date(), i18n.language);
 
   return (
     <View className="flex-1 bg-background">
@@ -58,15 +55,6 @@ export default function TabsLayout() {
         screenOptions={{
           // Tab switches never animate: they happen dozens of times a day.
           animation: "none",
-          header: ({ options }) => (
-            <AppHeader
-              variant="tab"
-              hospitalName={member?.hospital_name}
-              title={options.title ?? ""}
-              aside={today}
-              userName={member?.hospital_name}
-            />
-          ),
           tabBarActiveTintColor: active,
           tabBarInactiveTintColor: inactive,
           tabBarStyle: {
@@ -104,9 +92,8 @@ export default function TabsLayout() {
             options={{
               href: visible.includes(name) ? undefined : null,
               title: t(`tabs.${name}`),
-              // Staff, Schedule, Patients, Bookings and Today draw their own headers: the tab header on the
-              // list, inner ones on the screens on top.
-              headerShown: !["staff", "schedule", "patients", "bookings", "today"].includes(name),
+              // Every tab draws its own header (TabHeader on the list, inner ones on the screens on top).
+              headerShown: false,
               tabBarIcon: ({ focused, color }) => (
                 <View
                   className={`h-[30px] w-16 items-center justify-center rounded-full ${

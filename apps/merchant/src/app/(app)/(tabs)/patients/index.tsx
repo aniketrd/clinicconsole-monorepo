@@ -5,15 +5,15 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 
 import { dayMonth } from "@/components/doctor/doctor-format";
-import { CircleX, Info, Search, UserPlus } from "@/components/icons";
+import { Info, UserPlus } from "@/components/icons";
 import { formatPhone, matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { PatientRow } from "@/components/patient/patient-row";
-import { AppHeader } from "@/components/ui/app-header";
+import { TabHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
+import { TabToolbar } from "@/components/ui/tab-toolbar";
 import { Notice, NoticeBody, NoticeIcon, NoticeText, NoticeTitle } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -156,9 +156,7 @@ export default function PatientsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader
-        variant="tab"
-        hospitalName={member?.hospital_name}
+      <TabHeader
         title={t("tabs.patients")}
         // One number in one place: the total, or "6 of 26" while searching.
         aside={
@@ -171,35 +169,11 @@ export default function PatientsScreen() {
                 })
               : t("patients.registered", { n: count.data.toLocaleString("en-IN") })
         }
-        userName={member?.hospital_name}
       />
       {/* The search box stays put above the list, so it never scrolls away. */}
-      <View className="px-4 pb-3 pt-2">
-        <Input>
-          {/* While a search runs the magnifier becomes a spinner in the same slot, so nothing moves. */}
-          {searching && waiting ? (
-            <View className="h-5 w-5 items-center justify-center">
-              <ActivityIndicator size="small" color={muted} accessibilityLabel={t("patients.searching")} />
-            </View>
-          ) : (
-            <InputIcon as={Search} />
-          )}
-          <InputField
-            value={text}
-            onChangeText={setText}
-            placeholder={t("patients.search")}
-            accessibilityLabel={t("patients.search")}
-            autoCorrect={false}
-            autoComplete="off"
-            returnKeyType="search"
-          />
-          {text ? (
-            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-              <Icon as={CircleX} size="md" className="text-muted-foreground" />
-            </InputSlot>
-          ) : null}
-        </Input>
-      </View>
+      <TabToolbar>
+        <SearchField value={text} onChangeText={setText} placeholder={t("patients.search")} loading={searching && waiting} />
+      </TabToolbar>
       <View className="flex-1">
         <FlashList
           data={loading || failed ? [] : rows}

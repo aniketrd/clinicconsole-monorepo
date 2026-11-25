@@ -1,6 +1,6 @@
 import { FlashList, useMappingHelper, type ListRenderItemInfo } from "@shopify/flash-list";
 import { router, type Href } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -10,11 +10,9 @@ import { timeRange } from "@/components/doctor/doctor-format";
 import {
   ArrowRight,
   ChevronDown,
-  CircleX,
   LogOut,
   Megaphone,
   Play,
-  Search,
 } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
 import { BoardCard } from "@/components/queue/board-card";
@@ -29,7 +27,7 @@ import { Badge, BadgeText } from "@/components/ui/badge";
 import { BottomDock } from "@/components/ui/bottom-dock";
 import { Button, ButtonIcon, ButtonSpinner, ButtonText } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { SearchField, type SearchFieldRef } from "@/components/ui/search-field";
 import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
 import { SessionSummary } from "@/components/ui/session-summary";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -79,7 +77,7 @@ const FINISHED = ["completed", "no_show", "not_seen", "cancelled"];
 // Index of the search item: it sticks under the header once it reaches the top (07b).
 const SEARCH_INDEX = 2;
 
-type SearchInput = ComponentRef<typeof InputField>;
+type SearchInput = SearchFieldRef;
 // InputField forwards React Native's TextInput.
 const focusInput = (input: SearchInput | null) => (input as unknown as { focus?: () => void } | null)?.focus?.();
 
@@ -324,23 +322,12 @@ export function BoardScreen({ sessionId, find, paths }: BoardScreenProps) {
             <View
               className={`-mx-4 bg-background px-4 py-2 ${target === "StickyHeader" ? "border-b border-border" : ""}`}
             >
-              <Input>
-                <InputIcon as={Search} />
-                <InputField
-                  ref={target === "StickyHeader" ? stickyInput : cellInput}
-                  value={text}
-                  onChangeText={setText}
-                  placeholder={t("board.search")}
-                  accessibilityLabel={t("board.search")}
-                  autoCorrect={false}
-                  autoComplete="off"
-                />
-                {text ? (
-                  <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-                    <Icon as={CircleX} size="md" className="text-muted-foreground" />
-                  </InputSlot>
-                ) : null}
-              </Input>
+              <SearchField
+                ref={target === "StickyHeader" ? stickyInput : cellInput}
+                value={text}
+                onChangeText={setText}
+                placeholder={t("patients.search")}
+              />
             </View>
           );
         case "heading":

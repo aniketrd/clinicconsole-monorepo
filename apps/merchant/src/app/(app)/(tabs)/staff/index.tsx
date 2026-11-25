@@ -4,16 +4,17 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, View } from "react-native";
 
-import { Search, UserPlus } from "@/components/icons";
+import { UserPlus } from "@/components/icons";
 import { isDoctor } from "@/components/staff/staff-look";
 import { StaffRow } from "@/components/staff/staff-row";
 import { Badge, BadgeText } from "@/components/ui/badge";
 import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AppHeader } from "@/components/ui/app-header";
+import { TabHeader } from "@/components/ui/app-header";
 import { Chip, ChipRow } from "@/components/ui/chip";
-import { Input, InputField, InputIcon } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
+import { TabToolbar } from "@/components/ui/tab-toolbar";
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
@@ -134,27 +135,13 @@ export default function StaffScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader
-        variant="tab"
-        hospitalName={member?.hospital_name}
+      <TabHeader
         title={t("staff.title")}
         aside={staff.data ? (count === 1 ? t("staff.onePerson") : t("staff.people", { n: count })) : undefined}
-        userName={member?.hospital_name}
       />
-      <View className="px-4 pb-3 pt-2">
-        <Input>
-          <InputIcon as={Search} />
-          <InputField
-            value={search}
-            onChangeText={setSearch}
-            placeholder={t("staff.search")}
-            accessibilityLabel={t("staff.search")}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-          />
-        </Input>
-      </View>
+      <TabToolbar>
+        <SearchField value={search} onChangeText={setSearch} placeholder={t("staff.search")} />
+      </TabToolbar>
       <FlashList
         data={loading || failed ? [] : rows}
         keyExtractor={(row) => row.key}
