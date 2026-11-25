@@ -24,4 +24,15 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    // gluestack writes these files (npx gluestack-ui add), split imports included; they
+    // aren't edited by hand, so this style rule only adds noise there.
+    files: ["src/components/ui/**"],
+    rules: { "import/no-duplicates": "off" },
+  },
+  {
+    // i18n.use and i18n.changeLanguage set up and switch the shared instance on purpose.
+    files: ["src/lib/i18n.ts"],
+    rules: { "import/no-named-as-default-member": "off" },
+  },
 ]);

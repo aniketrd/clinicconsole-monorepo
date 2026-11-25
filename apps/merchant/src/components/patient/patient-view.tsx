@@ -13,7 +13,6 @@ import {
   MapPin,
   Phone,
   Siren,
-  UserPlus,
   type LucideIcon,
 } from "@/components/icons";
 import { ageOf, bloodLabel, formatPhone, patientGroup, patientLine } from "@/components/patient/patient-format";
@@ -27,7 +26,7 @@ import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { PartTag, PatientIcon } from "@/components/ui/person-icon";
-import { HIT_SLOP, PressableScale } from "@/components/ui/pressable-scale";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
