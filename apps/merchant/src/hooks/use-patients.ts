@@ -78,7 +78,10 @@ async function lastVisits(patientIds: string[], today: string) {
     .select("patient_id, session:sessions!inner(session_date)")
     .in("patient_id", patientIds)
     .eq("status", "completed")
-    .lte("session.session_date", today);
+    .lte("session.session_date", today)
+    // shortcut: newest first, so the row cap only drops visits older than 200 newer ones
+    // in the same search; move to SQL (like possible_duplicates) if a family ever gets there.
+    .order("completed_at", { ascending: false, nullsFirst: false });
   throwIf(error);
   const latest: Record<string, string> = {};
   for (const row of data ?? []) {
@@ -106,10 +109,13 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
       const found = phone
         ? await callRpc("find_patients", { p_hospital: hospitalId as string, p_query: phone })
         : await callRpc("search_patients", { p_hospital: hospitalId as string, p_query: value as string });
-      const visits = await lastVisits(
-        found.map((patient) => patient.id),
-        hospitalDay(timeZone as string),
-      );
+      // Only a phone search shows "Last visit" (11b), so only it loads visits.
+      const visits: Record<string, string> = phone
+        ? await lastVisits(
+            found.map((patient) => patient.id),
+            hospitalDay(timeZone as string),
+          )
+        : {};
       return found.map((patient) => ({ ...patient, last_visit: visits[patient.id] ?? null }));
     },
     enabled: Boolean(hospitalId && value && timeZone),
