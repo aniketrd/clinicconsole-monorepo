@@ -1110,7 +1110,6 @@ begin
 end $$;
 
 -- Each stale session gets its own subtransaction, so one failure can't stop the rest.
--- End sessions that have passed their scheduled end time in their local timezone.
 create function private.job_close_stale_sessions()
 returns void language plpgsql set search_path = '' as $$
 declare
@@ -1121,9 +1120,11 @@ begin
     select s.id from public.sessions s
       join public.hospitals h on h.id = s.hospital_id
      where s.status in ('scheduled', 'live', 'paused')
-        and (s.session_date < private.local_today(h.time_zone)
-             or (s.session_date = private.local_today(h.time_zone)
-                 and s.end_time::time < (now() at time zone h.time_zone)::time)
+       and (
+         s.session_date < private.local_today(h.time_zone)
+         or (s.session_date = private.local_today(h.time_zone)
+             and extract(hour from now() at time zone h.time_zone) = 23)
+       )
      order by s.id
   loop
     begin
