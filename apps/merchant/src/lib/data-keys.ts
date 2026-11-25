@@ -173,7 +173,8 @@ export function keysForTopic(topic: string): QueryKey[] {
   const todayMatch = topic.match(/^h:([^:]+):today$/);
   if (todayMatch) {
     const hospitalId = todayMatch[1];
-    return [["today-board", hospitalId]];
+    // Bookings (28) lists the same day's bookings, so it refreshes with the board.
+    return [todayBoardKey(hospitalId), bookingsKey(hospitalId)];
   }
 
   // Parse session topic: h:${hospitalId}:session:${sessionId}

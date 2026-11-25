@@ -30,7 +30,7 @@ const CASES = [
   ["queue action refresh", [keys.todayBoardKey(undefined), keys.bookingKey(undefined), keys.bookingsKey(undefined)],
     ["todayBoard", "booking", "bookings"]],
   ["todayBoardKey(hospital)", [keys.todayBoardKey(H)], ["todayBoard"]],
-  ["live: today topic", keys.keysForTopic(`h:${H}:today`), ["todayBoard"]],
+  ["live: today topic", keys.keysForTopic(`h:${H}:today`), ["todayBoard", "bookings"]],
   ["live: session topic", keys.keysForTopic(`h:${H}:session:s1`), ["todayBoard", "boardSession"]],
 ];
 
