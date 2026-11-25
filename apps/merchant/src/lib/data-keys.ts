@@ -166,7 +166,7 @@ export function rejoinInvitesKey(userId: string | undefined): QueryKey {
 
 // Given a topic, returns the query keys that should be invalidated when a live
 // update is received on that topic. Topics follow the pattern:
-// - "h:${hospitalId}:today" → today-board queries with that hospitalId
+// - "h:${hospitalId}:today" → that hospital's today-board and bookings queries
 // - "h:${hospitalId}:session:${sessionId}" → today-board session queries
 export function keysForTopic(topic: string): QueryKey[] {
   // Parse today topic: h:${hospitalId}:today
@@ -215,22 +215,5 @@ export function afterDoctorSaveKeys(doctorId?: string): QueryKey[] {
     sessionPatientsKey(undefined),
     staffKey(undefined),
     membershipsKey(),
-  ];
-}
-
-// After staff save: staff list, invites, memberships
-export function afterStaffSaveKeys(hospitalId?: string): QueryKey[] {
-  return [
-    staffKey(hospitalId),
-    invitesKey(hospitalId),
-    membershipsKey(),
-  ];
-}
-
-// After patients save: patients list and optionally a specific patient
-export function afterPatientsSaveKeys(hospitalId?: string, patientId?: string): QueryKey[] {
-  return [
-    patientsKey(hospitalId),
-    ...(patientId ? [patientKey(patientId)] : []),
   ];
 }

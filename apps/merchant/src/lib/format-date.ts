@@ -33,17 +33,6 @@ export function formatDate(date: Date, locale = "en"): string {
   );
 }
 
-// "09:00", 24-hour in every language
-export function formatTime(date: Date, locale = "en"): string {
-  return toLatinDigits(
-    new Intl.DateTimeFormat(intlLocale(locale), {
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(date),
-  );
-}
-
 // "15 Sep" / "15 सित॰"
 export function formatDayMonth(date: Date, locale = "en"): string {
   return toLatinDigits(
