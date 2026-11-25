@@ -12,7 +12,6 @@ import {
   hospitalScheduleKey,
   specialtiesKey,
   afterDoctorSaveKeys,
-  daySessionKey,
   doctorSessionsKey,
 } from "../lib/data-keys";
 
@@ -146,36 +145,6 @@ async function fetchSessions(doctorId: string, from: string, to: string) {
 }
 
 export type DaySession = Awaited<ReturnType<typeof fetchSessions>>[number];
-
-// One session for its details screen (30): with done and waiting counts, and its
-// doctor, so a doctor's own tab can refuse someone else's session.
-export function useDaySession(sessionId: string | undefined) {
-  return useQuery({
-    queryKey: daySessionKey(sessionId),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sessions")
-        .select(
-          "id, doctor_id, block_id, session_date, start_time, end_time, name, token_limit, next_token, status, is_custom, auto_cancelled, cancel_note, appointments(status)",
-        )
-        .eq("id", sessionId as string)
-        .maybeSingle();
-      throwIf(error);
-      if (!data) return null;
-      const { appointments, ...session } = data;
-      const statuses = (appointments ?? []).map((row) => row.status as string);
-      return {
-        ...session,
-        booked: statuses.filter((status) => HOLDING.includes(status)).length,
-        rescheduled: statuses.filter((status) => status === "rescheduled").length,
-        cancelledPatients: statuses.filter((status) => status === "cancelled").length,
-        done: statuses.filter((status) => status === "completed").length,
-        waiting: statuses.filter((status) => status === "checked_in").length,
-      };
-    },
-    enabled: Boolean(sessionId),
-  });
-}
 
 // Sessions with counts between two hospital days, inclusive.
 export function useDoctorSessions(doctorId: string | undefined, from: string | undefined, to: string | undefined) {

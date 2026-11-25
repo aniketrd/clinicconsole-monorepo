@@ -37,10 +37,6 @@ export function doctorOpeningsKey(
   return ["doctor-openings", hospitalId, from, to, excludeSessionId];
 }
 
-export function daySessionKey(sessionId: string | undefined): QueryKey {
-  return ["day-session", sessionId];
-}
-
 // Doctor-related keys
 export function doctorKey(doctorId: string | undefined): QueryKey {
   return ["doctor", doctorId];
@@ -195,7 +191,6 @@ export function afterBookingSaveKeys(patientId?: string): QueryKey[] {
     todayBoardKey(undefined),
     doctorSessionsKey(undefined, undefined, undefined),
     doctorOpeningsKey(undefined, undefined, undefined),
-    daySessionKey(undefined),
     patientKey(patientId),
     patientsKey(undefined),
   ].filter(Boolean) as QueryKey[];
@@ -209,7 +204,6 @@ export function afterDoctorSaveKeys(doctorId?: string): QueryKey[] {
     doctorSessionsKey(doctorId, undefined, undefined),
     doctorForMemberKey(undefined),
     sessionPatientsKey(undefined),
-    daySessionKey(undefined),
     staffKey(undefined),
     membershipsKey(),
   ].filter(Boolean) as QueryKey[];
