@@ -517,7 +517,6 @@ Plan: [32-contact-us.md](feature_prompts/frontend/merchant/32-contact-us.md). Ch
 
 Plan: [34-codebase-audit-fixes.md](feature_prompts/backend/34-codebase-audit-fixes.md).
 
-- [ ] `supabase db push`, then `scripts/db-test.sh` (new cases in `04_patients.sql` and `06_session_end.sql`).
 - [ ] `npm run lint` on the Mac (the resolver rules couldn't run in Claude's shell); `graphify update .`.
 - [ ] Checkout with "Call token N next" on: the visit is done and the next token is called. Two phones on the same Checkout: only one succeeds.
 - [ ] End Session with Move: only the doctor's other sessions today are offered; Change a Day still moves to a later day.

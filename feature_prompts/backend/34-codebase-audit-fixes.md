@@ -258,4 +258,7 @@ Checked against the code on 24 Nov; three of the plan's fixes were wrong and wer
 - **Deepening C:** no hand-typed query keys remain. `lib/topics.ts` was not folded into data-keys (no gain).
 - **Not done here:** the seed guard checks a setting Postgres doesn't have, so it never fires (left as is); the use-doctor split and RPC error table stay deferred.
 
-Commits: 50ab904, 11ec265, 258e09b, 71ca127, 42be98d, ba21a03.
+- **After db push (24 Nov):** the three never-applied migrations from the earlier commits failed or misbehaved and were fixed before applying: `get_doctor_openings` (unqualified tables, wrong column and types, no hospital check; now runs as the caller, checks `my_hospital_ids`, takes `p_exclude_session`), and reusing an unclaimed doctor row now reactivates and locks it. `patient_create` sets `hospital_id` before checking fields (`20261125030000`, `20261125040000`).
+- **Verified:** `supabase db push` applied all six; `scripts/db-test.sh` 685 passed, 0 failed; typecheck, lint (0 errors), `status:check`, `i18n:check` pass.
+
+Commits: 50ab904, 11ec265, 258e09b, 71ca127, 42be98d, ba21a03, c6755d9, f06f150, 4bb5965, e478c64.
