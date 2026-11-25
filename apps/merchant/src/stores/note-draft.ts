@@ -19,9 +19,5 @@ export const useNoteDraft = create<NoteDraftState>()((set) => ({
       delete drafts[appointmentId];
       return { drafts };
     }),
-  clearAllDrafts: () =>
-    set((state) => {
-      const drafts = {};
-      return { drafts };
-    }),
+  clearAllDrafts: () => set({ drafts: {} }),
 }));
