@@ -60,7 +60,7 @@ import { Text } from "@/components/ui/text";
 import { TokenStub } from "@/components/ui/token-stub";
 import { formatDate } from "@/lib/format-date";
 import type { TypeVariant } from "@/lib/script";
-import { LANGUAGE_NAMES, LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
+import { LANGUAGE_NAMES, LANGUAGES, useLanguageStore } from "@/stores/language-store";
 
 // Sample copy for the gallery only (DESIGN.md 3a samples); screens use the
 // locale files. Hindi and Marathi are drafts until the native review.
