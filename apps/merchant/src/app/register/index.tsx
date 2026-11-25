@@ -87,6 +87,7 @@ export default function RegisterOwner() {
 
   return (
     <AuthScreen
+      hero
       title={t("register.title")}
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/sign-in" as Href))}
     >

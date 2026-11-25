@@ -60,7 +60,7 @@ export const queryClient = new QueryClient({
 
 export const queryPersister = createAsyncStoragePersister({
   storage: savedStorage,
-  key: "arogyasetu-query-cache",
+  key: "clinicconsole-query-cache",
 });
 
 // Only queries marked meta: { persist: true } reach the disk. Never mark patient data.

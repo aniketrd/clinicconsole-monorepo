@@ -34,11 +34,10 @@
   "signIn": {
     "email": "ईमेल",
     "password": "पासवर्ड",
-    "quote": "“प्रत्येक रुग्ण हा अतिथी आहे. आगमनापासून बरे होईपर्यंत त्यांची काळजी घ्या.”",
     "remember": "हे डिव्हाइस लक्षात ठेवा",
     "forgot": "पासवर्ड विसरलात?",
     "submit": "साइन इन",
-    "newHere": "ArogyaSetu वर नवीन आहात?",
+    "newHere": "Clinic Console वर नवीन आहात?",
     "registerHospital": "रुग्णालय नोंदणी करा",
     "joinWithCode": "इनवाइट कोडने सामील व्हा",
     "showPassword": "पासवर्ड दाखवा",
@@ -251,7 +250,7 @@
     "nextInLine": "पुढील रुग्ण"
   },
   "splash": {
-    "tagline": "प्रत्येक रुग्ण हा अतिथी आहे.",
+    "tagline": "“स्मार्ट आणि सहज काळजीसाठी तुमचे कमांड सेंटर.”",
     "loading": "लोड होत आहे"
   },
   "register": {
@@ -381,7 +380,7 @@
     "revokeHint": "कोड काम करणे थांबवेल आणि ते प्रलंबित यादीतून निघतील.",
     "revoked": "आमंत्रण मागे घेतले",
     "notFound": "ही व्यक्ती किंवा आमंत्रण आता इथे नाही.",
-    "inviteMessage": "{{inviter}} यांनी तुम्हाला ArogyaSetu वर {{hospital}} मध्ये {{role}} म्हणून सामील होण्यासाठी आमंत्रित केले आहे.\nArogyaSetu अ‍ॅप उघडा आणि \"इनवाइट कोडने सामील व्हा\" वर टॅप करा.\n\nईमेल: {{email}}\nहॉस्पिटल आयडी: {{hospitalCode}}\nइनवाइट कोड: {{code}}\n{{date}} पर्यंत वैध."
+    "inviteMessage": "{{inviter}} यांनी तुम्हाला Clinic Console वर {{hospital}} मध्ये {{role}} म्हणून सामील होण्यासाठी आमंत्रित केले आहे.\nClinic Console अ‍ॅप उघडा आणि \"इनवाइट कोडने सामील व्हा\" वर टॅप करा.\n\nईमेल: {{email}}\nहॉस्पिटल आयडी: {{hospitalCode}}\nइनवाइट कोड: {{code}}\n{{date}} पर्यंत वैध."
   },
   "join": {
     "title": "इनवाइट कोडने सामील व्हा",
@@ -405,7 +404,7 @@
     "confirmPassword": "पासवर्ड पुन्हा लिहा",
     "passwordMismatch": "दोन्ही पासवर्ड जुळत नाहीत.",
     "accept": "स्वीकारा आणि सामील व्हा",
-    "hasAccount": "तुमचे ArogyaSetu अकाउंट आधीच आहे. सामील होण्यासाठी त्यानेच साइन इन करा.",
+    "hasAccount": "तुमचे Clinic Console अकाउंट आधीच आहे. सामील होण्यासाठी त्यानेच साइन इन करा.",
     "signInAndJoin": "साइन इन करा आणि सामील व्हा"
   },
   "access": {
@@ -613,7 +612,7 @@
     "hospitalDetailsCaption": "पत्ता, बुकिंग नियम",
     "changePassword": "पासवर्ड बदला",
     "changePasswordCaption": "तुमचा साइन-इन पासवर्ड बदला",
-    "version": "ArogyaSetu Staff · v{{version}}",
+    "version": "Clinic Console · v{{version}}",
     "editProfile": "प्रोफाइल बदला",
     "languageSaved": "या रुग्णालयात तुमच्यासाठी जतन केले",
     "languageNotSaved": "भाषा फक्त या फोनवर बदलली. तुमच्या खात्यात जतन करता आली नाही."
@@ -1148,7 +1147,7 @@
   },
   "contact": {
     "title": "संपर्क करा",
-    "intro": "साइन इन, तुमचे रुग्णालय किंवा ॲपबद्दल प्रश्न? ArogyaSetu टीमशी संपर्क करा.",
+    "intro": "साइन इन, तुमचे रुग्णालय किंवा ॲपबद्दल प्रश्न? Clinic Console टीमशी संपर्क करा.",
     "support": "मदत",
     "email": "ईमेल",
     "call": "कॉल करा",
@@ -1157,7 +1156,7 @@
     "hoursValue": "सोम–शनि, 9:00–19:00",
     "reply": "आम्ही एका कामकाजाच्या दिवसात उत्तर देतो",
     "hospitalIdTip": "तुमच्याकडे Hospital ID असल्यास सांगा. त्यामुळे आम्ही तुम्हाला लवकर शोधू शकतो.",
-    "version": "ArogyaSetu Staff · आवृत्ती {{version}}",
+    "version": "Clinic Console · आवृत्ती {{version}}",
     "copied": "कॉपी केले: {{value}}",
     "hospitalIdKnown": "तुमचा Hospital ID, {{code}}, सांगा म्हणजे आम्ही तुम्हाला लवकर शोधू शकू."
   }

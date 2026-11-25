@@ -25,6 +25,6 @@ export const useLanguageStore = create<LanguageState>()(
       language: deviceLanguage(),
       setLanguage: (language) => set({ language }),
     }),
-    { name: "arogyasetu-language", storage: createJSONStorage(() => savedStorage) },
+    { name: "clinicconsole-language", storage: createJSONStorage(() => savedStorage) },
   ),
 );

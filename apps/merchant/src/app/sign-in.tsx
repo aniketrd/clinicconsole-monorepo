@@ -23,7 +23,7 @@ import { Checkbox, CheckboxIcon, CheckboxIndicator, CheckboxLabel } from "@/comp
 import { ContactFooter } from "@/components/ui/contact-footer";
 import { FieldError } from "@/components/ui/field-error";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
-import { LogoMark, Wordmark } from "@/components/ui/logo";
+import { LogoMark, Tagline, Wordmark } from "@/components/ui/logo";
 import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/notice";
 import { Segmented } from "@/components/ui/segmented";
 import { Text } from "@/components/ui/text";
@@ -113,14 +113,12 @@ export default function SignIn() {
       </View>
 
       <View className={`items-center gap-2 ${compact ? "pt-3" : "pt-6"}`}>
-        <LogoMark size="xl" />
+        <LogoMark size={compact ? 120 : 160} />
         <View className={compact ? "mt-1" : "mt-2.5"}>
           <Wordmark size="auth" />
         </View>
         {hideQuote ? null : (
-          <Text variant="tagline" className="max-w-[290px] text-center text-muted-foreground">
-            {t("signIn.quote")}
-          </Text>
+          <Tagline />
         )}
       </View>
 

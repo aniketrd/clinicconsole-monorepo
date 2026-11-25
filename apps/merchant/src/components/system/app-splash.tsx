@@ -20,27 +20,32 @@ import Svg, {
   type PathProps,
 } from "react-native-svg";
 
+import { Tagline, Wordmark } from "@/components/ui/logo";
 import { Text } from "@/components/ui/text";
-import { Wordmark } from "@/components/ui/logo";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useTokenColors } from "@/hooks/use-token-colors";
 
-// Splash 01b, breathing watermark (design/merchant-mobile/03 Splash). The logo
-// is on screen from the first frame, LOGO_LIFT above the centre, exactly where
-// the iOS native splash draws it (its image is padded below the logo). Android
-// 12+ can only centre a square icon, so there the logo glides up from the
-// centre as the text comes in. The heartbeat runs every 1.4s; the background beats twice and
+// Splash 01b, breathing watermark (design/merchant-mobile/03 Splash). The
+// Clinic Console mark and script name are the app-icon artwork, cut apart. The
+// mark is on screen from the first frame, LOGO_LIFT above the centre, exactly
+// where the iOS native splash draws it (its image is padded below the mark).
+// Android 12+ can only centre a small icon (it must fit a 192dp circle), so
+// there the mark starts at ANDROID_LOGO in the centre and grows into place as
+// the text comes in. The heartbeat runs every 1.4s; the background beats twice and
 // rests. Everything here is a predetermined loop, so it runs as Reanimated CSS
 // animations on the UI thread and stays smooth while the app loads.
 
-const MARK = require("@/assets/images/arogyasetu-mark.webp");
+const MARK = require("@/assets/images/splash-mark.png");
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 const BEAT = 1400;
 const BEAT_START = 700;
-const LOGO = 132;
-// Matches the padding in assets/images/splash-icon-ios.png; puts the logo at
-// the mockup's ~35% on a 390x844 phone.
-const LOGO_LIFT = 128;
+// The mark's square box. app.json's splash sizes must match. The splash plugin
+// draws a square image centred on screen, so iOS uses a 2 * LOGO_LIFT + LOGO
+// square (imageWidth 400) with the mark at its top; Android imageWidth =
+// ANDROID_LOGO.
+const LOGO = 220;
+const LOGO_LIFT = 90;
+const ANDROID_LOGO = 160;
 const WATERMARK = 620;
 // The design's loader path, in a 200x44 box.
 const TRACE =
@@ -73,13 +78,16 @@ const GLOW_BEAT: CSSAnimationKeyframes = {
   "55%": { transform: [{ scale: 1 }] },
   "100%": { transform: [{ scale: 1 }] },
 };
+// Rests at WATERMARK_OPACITY and flares on each beat, so the tree reads behind
+// the logo while the heart pulses.
+const WATERMARK_OPACITY = 0.12;
 const WATERMARK_BEAT: CSSAnimationKeyframes = {
-  "0%": { opacity: 0.06, transform: [{ scale: 1 }] },
-  "10%": { opacity: 0.12, transform: [{ scale: 1.04 }] },
-  "22%": { opacity: 0.08, transform: [{ scale: 1.01 }] },
-  "32%": { opacity: 0.1, transform: [{ scale: 1.025 }] },
-  "55%": { opacity: 0.06, transform: [{ scale: 1 }] },
-  "100%": { opacity: 0.06, transform: [{ scale: 1 }] },
+  "0%": { opacity: WATERMARK_OPACITY, transform: [{ scale: 1 }] },
+  "10%": { opacity: 0.24, transform: [{ scale: 1.04 }] },
+  "22%": { opacity: 0.15, transform: [{ scale: 1.01 }] },
+  "32%": { opacity: 0.2, transform: [{ scale: 1.025 }] },
+  "55%": { opacity: WATERMARK_OPACITY, transform: [{ scale: 1 }] },
+  "100%": { opacity: WATERMARK_OPACITY, transform: [{ scale: 1 }] },
 };
 const RISE: CSSAnimationKeyframes = {
   from: { opacity: 0, transform: [{ translateY: 8 }] },
@@ -90,12 +98,12 @@ const FADE_IN: CSSAnimationKeyframes = {
   to: { opacity: 1 },
 };
 const GLIDE_UP: CSSAnimationKeyframes = {
-  from: { transform: [{ translateY: LOGO_LIFT }] },
-  to: { transform: [{ translateY: 0 }] },
+  from: { transform: [{ translateY: LOGO_LIFT }, { scale: ANDROID_LOGO / LOGO }] },
+  to: { transform: [{ translateY: 0 }, { scale: 1 }] },
 };
 const GLIDE = {
   animationName: GLIDE_UP,
-  animationDuration: 300,
+  animationDuration: 360,
   animationFillMode: "both" as const,
   animationTimingFunction: EASE_OUT,
 };
@@ -123,8 +131,8 @@ function entrance(delay: number) {
   };
 }
 
-// The watermark and the logo shadow aren't in the native splash, so they fade
-// in rather than pop when this screen takes over.
+// The watermark isn't in the native splash, so it fades in rather than pops
+// when this screen takes over.
 const SETTLE_IN = {
   animationName: FADE_IN,
   animationDuration: 300,
@@ -171,7 +179,7 @@ export function AppSplash({ leaving, onShown }: AppSplashProps) {
     <Animated.View
       onLayout={onShown}
       accessible
-      accessibilityLabel={`ArogyaSetu STAFF. ${t("splash.tagline")}`}
+      accessibilityLabel={`Clinic Console. ${t("splash.tagline")}`}
       style={[
         StyleSheet.absoluteFill,
         {
@@ -222,16 +230,16 @@ export function AppSplash({ leaving, onShown }: AppSplashProps) {
         <Animated.View
           needsOffscreenAlphaCompositing={Platform.OS === "android"}
           style={[
-            { flex: 1, opacity: 0.06 },
-            still ? null : beat(WATERMARK_BEAT, 2),
+            { flex: 1, opacity: WATERMARK_OPACITY },
+            still ? null : beat(WATERMARK_BEAT, "infinite"),
           ]}
         >
-          {/* The 320px mark scaled to 620 is already as soft as the design's
+          {/* Scaled up this far the mark is already as soft as the design's
               1.5px blur, so no blur is added. */}
           <Image
             source={MARK}
             style={StyleSheet.absoluteFill}
-            contentFit="cover"
+            contentFit="contain"
           />
           <Svg
             width={WATERMARK}
@@ -255,7 +263,7 @@ export function AppSplash({ leaving, onShown }: AppSplashProps) {
         </Animated.View>
       </Animated.View>
 
-      {/* Logo tile, exactly where the iOS native splash draws it. */}
+      {/* The mark, exactly where the iOS native splash draws it. */}
       <Animated.View
         style={[
           {
@@ -271,45 +279,27 @@ export function AppSplash({ leaving, onShown }: AppSplashProps) {
         <Animated.View
           style={[{ flex: 1 }, still ? null : beat(HEARTBEAT, "infinite")]}
         >
-          <Animated.View
-            className="bg-tint"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: 34,
-                boxShadow:
-                  "0 10px 30px rgba(168,72,26,.16), 0 2px 6px rgba(43,26,16,.06)",
-              },
-              SETTLE_IN,
-            ]}
+          <Image
+            source={MARK}
+            style={{ width: LOGO, height: LOGO }}
+            contentFit="contain"
+            accessibilityIgnoresInvertColors
           />
-          <View
-            className="flex-1 overflow-hidden bg-tint"
-            style={{ borderRadius: 34 }}
-          >
-            <Image
-              source={MARK}
-              style={{ width: LOGO, height: LOGO }}
-              contentFit="cover"
-            />
-          </View>
         </Animated.View>
       </Animated.View>
 
       {/* Brand and tagline, below the logo. */}
       <View
         className="absolute inset-x-4 items-center gap-2.5"
-        style={{ top: cy + LOGO / 2 + 18 }}
+        style={{ top: cy + LOGO / 2 + 8 }}
       >
         <Animated.View style={still ? null : entrance(200)}>
           <Wordmark size="splash" />
         </Animated.View>
         <Animated.View
-          style={[{ maxWidth: 280 }, still ? null : entrance(260)]}
+          style={still ? null : entrance(260)}
         >
-          <Text variant="tagline" className="text-center text-muted-foreground">
-            {t("splash.tagline")}
-          </Text>
+          <Tagline />
         </Animated.View>
       </View>
 
