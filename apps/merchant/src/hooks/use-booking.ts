@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
-import { HOLDING } from "../lib/booking-rules";
+import { ACTIVE, HOLDING } from "@/lib/booking-rules";
 import {
   afterBookingSaveKeys,
   bookableDoctorsKey,
@@ -219,7 +219,7 @@ export async function findActiveBooking(sessionId: string, patientId: string) {
     .select("id")
     .eq("session_id", sessionId)
     .eq("patient_id", patientId)
-    .in("status", ["booked", "checked_in", "in_consultation", "skipped"])
+    .in("status", ACTIVE)
     .maybeSingle();
   throwIf(error);
   return data?.id ?? null;

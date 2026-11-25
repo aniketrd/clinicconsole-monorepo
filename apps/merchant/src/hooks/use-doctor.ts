@@ -134,7 +134,7 @@ async function fetchSessions(doctorId: string, from: string, to: string) {
     .order("start_time");
   throwIf(error);
   return (data ?? []).map(({ appointments, ...session }) => {
-    const statuses = (appointments ?? []).map((row) => row.status as string);
+    const statuses = (appointments ?? []).map((row) => row.status);
     return {
       ...session,
       booked: statuses.filter((status) => HOLDING.includes(status)).length,
