@@ -1365,14 +1365,14 @@ export type Database = {
           p_to: string
         }
         Returns: {
-          block_name: string | null
+          block_name: string
           doctor_id: string
           end_time: string
-          name: string | null
+          name: string
           session_date: string
           session_id: string
           start_time: string
-          token_left: number | null
+          token_left: number
         }[]
       }
       hospital_request_close: {
