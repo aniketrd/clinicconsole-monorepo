@@ -1,5 +1,7 @@
 {
   "common": {
+    "clearSearch": "खोज साफ़ करें",
+    "searching": "खोज रहे हैं",
     "retry": "फिर से कोशिश करें",
     "signOut": "साइन आउट",
     "signIn": "साइन इन",
@@ -330,7 +332,7 @@
     "title": "स्टाफ़",
     "people": "{{n}} लोग",
     "onePerson": "1 व्यक्ति",
-    "search": "नाम, ईमेल या भूमिका",
+    "search": "नाम, ईमेल या भूमिका खोजें",
     "active": "सक्रिय · {{n}}",
     "pending": "लंबित · {{n}}",
     "filterAll": "सभी",
@@ -619,8 +621,7 @@
   },
   "patients": {
     "registered": "{{n}} पंजीकृत",
-    "search": "नाम, फ़ोन या पेशेंट ID",
-    "clearSearch": "खोज साफ़ करें",
+    "search": "नाम, फ़ोन या पेशेंट ID खोजें",
     "onPhone": "{{phone}} पर",
     "onePerson": "1 व्यक्ति",
     "people": "{{n}} लोग",
@@ -703,7 +704,6 @@
     "keepTyping": "नाम के 2 अक्षर, या फ़ोन या पेशेंट ID के 3 अंक लिखें।",
     "noMatch": "कोई मरीज़ नहीं मिला",
     "firstMatches": "पहले {{n}} दिखाए गए हैं। कम करने के लिए और लिखें।",
-    "searching": "खोज रहे हैं",
     "ofTotal": "{{total}} में से {{n}}",
     "sortedByName": "A–Z",
     "matchingSorted": "“{{query}}” से मिलते"
@@ -845,7 +845,6 @@
   },
   "board": {
     "title": "सत्र बोर्ड",
-    "search": "नाम, फ़ोन या मरीज़ ID",
     "inOrder": "बुलाने के क्रम में",
     "otherSessions": "आज के दूसरे सत्र",
     "noOtherSessions": "आज कोई दूसरा सत्र नहीं",

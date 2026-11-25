@@ -6,17 +6,17 @@ import { RefreshControl, View } from "react-native";
 
 import { bookingDays, sessionPart } from "@/components/booking/booking-format";
 import { BookingRow } from "@/components/booking/booking-row";
-import { CalendarPlus, CircleX, Search } from "@/components/icons";
+import { CalendarPlus } from "@/components/icons";
 import { matchesPatientQuery, parsePatientQuery } from "@/components/patient/patient-format";
-import { AppHeader } from "@/components/ui/app-header";
+import { TabHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { DateChipStrip } from "@/components/ui/date-chip-strip";
-import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TabToolbar } from "@/components/ui/tab-toolbar";
 import { Text } from "@/components/ui/text";
 import { useDayBookings, type DayBooking, type DayBookingSession } from "@/hooks/use-booking";
 import { useCurrentMember } from "@/hooks/use-current-member";
@@ -184,9 +184,7 @@ export function BookingsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader
-        variant="tab"
-        hospitalName={member?.hospital_name}
+      <TabHeader
         title={t("tabs.bookings")}
         aside={
           bookings.data
@@ -195,10 +193,9 @@ export function BookingsScreen() {
               : t("booking.bookingsOn", { n: total })
             : undefined
         }
-        userName={member?.hospital_name}
       />
       {/* Dates and search stay put above the list, as designed (28). */}
-      <View className="gap-4 px-4 pb-3 pt-2">
+      <TabToolbar>
         {day ? (
           <DateChipStrip
             days={days}
@@ -211,23 +208,8 @@ export function BookingsScreen() {
             scrollNonce={resets}
           />
         ) : null}
-        <Input>
-          <InputIcon as={Search} />
-          <InputField
-            value={text}
-            onChangeText={setText}
-            placeholder={t("patients.search")}
-            accessibilityLabel={t("patients.search")}
-            autoCorrect={false}
-            autoComplete="off"
-          />
-          {text ? (
-            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-              <Icon as={CircleX} size="md" className="text-muted-foreground" />
-            </InputSlot>
-          ) : null}
-        </Input>
-      </View>
+        <SearchField value={text} onChangeText={setText} placeholder={t("patients.search")} />
+      </TabToolbar>
       <FlashList
         data={bookings.isPending || (bookings.isError && !bookings.data) ? [] : items}
         keyExtractor={(item) => item.key}

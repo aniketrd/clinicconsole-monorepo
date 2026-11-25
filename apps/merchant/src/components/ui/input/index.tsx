@@ -23,13 +23,18 @@ const UIInput = createInput({
 
 // plain: on the page, white with a resting shadow. field: inside a white card.
 // locked: a value that can't be changed here (20b Email), with muted text and a lock.
+// size search: the design's 48px search box (06, 11, 28), used only by SearchField.
 const inputStyle = tva({
-  base: 'min-h-[52px] w-full flex-row items-center gap-3 rounded-lg border-[1.5px] border-transparent px-3.5 data-[focus=true]:border-2 data-[focus=true]:border-strong data-[focus=true]:web:outline-none data-[invalid=true]:border-2 data-[invalid=true]:border-rose-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
+  base: 'w-full flex-row items-center gap-3 rounded-lg border-[1.5px] border-transparent px-3.5 data-[focus=true]:border-2 data-[focus=true]:border-strong data-[focus=true]:web:outline-none data-[invalid=true]:border-2 data-[invalid=true]:border-rose-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
   variants: {
     variant: {
       plain: 'bg-card shadow-rest',
       field: 'bg-field',
       locked: 'bg-field',
+    },
+    size: {
+      default: 'min-h-[52px]',
+      search: 'min-h-[48px]',
     },
   },
 });
@@ -44,7 +49,7 @@ const inputSlotStyle = tva({
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 py-1 text-[16px] ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  base: 'flex-1 py-1 ios:leading-[0px] web:outline-none web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
   variants: {
     tone: {
       default: 'text-foreground',
@@ -56,12 +61,12 @@ const inputFieldStyle = tva({
 type IInputProps = React.ComponentProps<typeof UIInput> &
   VariantProps<typeof inputStyle> & { className?: string };
 const Input = React.forwardRef<React.ComponentRef<typeof UIInput>, IInputProps>(
-  function Input({ className, variant = 'plain', ...props }, ref) {
+  function Input({ className, variant = 'plain', size = 'default', ...props }, ref) {
     return (
       <UIInput
         ref={ref}
         {...props}
-        className={inputStyle({ variant, class: className })}
+        className={inputStyle({ variant, size, class: className })}
         context={{}}
       />
     );
@@ -107,14 +112,16 @@ const InputSlot = React.forwardRef<
 });
 
 type IInputFieldProps = React.ComponentProps<typeof UIInput.Input> &
-  VariantProps<typeof inputFieldStyle> & { className?: string };
+  VariantProps<typeof inputFieldStyle> & { className?: string; size?: 'default' | 'search' };
 
 const InputField = React.forwardRef<
   React.ComponentRef<typeof UIInput.Input>,
   IInputFieldProps
->(function InputField({ className, tone = 'default', ...props }, ref) {
+>(function InputField({ className, tone = 'default', size = 'default', ...props }, ref) {
   const isDevanagari =
     detectScript(props.value || props.placeholder) === 'devanagari';
+  // Search text is 15px (Devanagari a step up); 16px on web, or iOS Safari zooms in.
+  const textSize = size === 'search' && !isDevanagari ? 'text-[15px] web:text-[16px]' : 'text-[16px]';
 
   return (
     <UIInput.Input
@@ -122,7 +129,7 @@ const InputField = React.forwardRef<
       {...props}
       className={inputFieldStyle({
         tone,
-        class: `${isDevanagari ? 'font-deva-regular' : 'font-sans-regular'} ${className ?? ''}`,
+        class: `${textSize} ${isDevanagari ? 'font-deva-regular' : 'font-sans-regular'} ${className ?? ''}`,
       })}
       placeholderTextColorClassName="accent-placeholder"
       cursorColorClassName="accent-strong"

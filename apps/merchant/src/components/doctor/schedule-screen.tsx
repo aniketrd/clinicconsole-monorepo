@@ -8,14 +8,13 @@ import { DoctorDays } from "@/components/doctor/doctor-days";
 import { timeRange, weekdayNames } from "@/components/doctor/doctor-format";
 import { ChevronRight } from "@/components/icons";
 import { PartTag } from "@/components/ui/person-icon";
-import { AppHeader } from "@/components/ui/app-header";
+import { TabHeader } from "@/components/ui/app-header";
 import { Card } from "@/components/ui/card";
 import { Divider } from "@/components/ui/divider";
 import { Icon } from "@/components/ui/icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Text } from "@/components/ui/text";
-import { useCurrentMember } from "@/hooks/use-current-member";
 import { PARTS, useDoctor, useDoctorBlocks, useRefreshDoctor, type Block, type Part } from "@/hooks/use-doctor";
 import { useTabResets } from "@/stores/tab-resets";
 
@@ -34,7 +33,6 @@ function daysLabel(t: TFunction, days: number[]) {
 // the shared day view (DoctorDays) and the weekly rows (→ 21).
 export function ScheduleScreen({ doctorId }: { doctorId: string }) {
   const { t } = useTranslation();
-  const { member } = useCurrentMember();
   const doctor = useDoctor(doctorId);
   const blocks = useDoctorBlocks(doctorId);
   const refresh = useRefreshDoctor(doctorId);
@@ -52,14 +50,11 @@ export function ScheduleScreen({ doctorId }: { doctorId: string }) {
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader
-        variant="tab"
-        hospitalName={member?.hospital_name}
+      <TabHeader
         title={t("schedule.title")}
         onTitlePress={() => setToToday((count) => count + 1)}
         titleHint={t("schedule.backToToday")}
         aside={doctor.data?.chamber ? t("doctor.chamber", { chamber: doctor.data.chamber }) : undefined}
-        userName={member?.hospital_name}
       />
       <ScrollView
         className="flex-1"

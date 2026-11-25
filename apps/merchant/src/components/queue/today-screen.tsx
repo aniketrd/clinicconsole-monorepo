@@ -4,19 +4,19 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, View } from "react-native";
 
-import { CalendarPlus, CircleX, Search } from "@/components/icons";
+import { CalendarPlus } from "@/components/icons";
 import { dayDate, dayMonth, shortDay } from "@/components/doctor/doctor-format";
 import { TodayCard } from "@/components/queue/today-card";
 import { useQueueAction } from "@/components/queue/use-queue-action";
-import { AppHeader } from "@/components/ui/app-header";
+import { TabHeader } from "@/components/ui/app-header";
 import { Fab } from "@/components/ui/bottom-dock";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip, ChipRow } from "@/components/ui/chip";
 import { DateChipStrip, type DateChip } from "@/components/ui/date-chip-strip";
-import { Icon } from "@/components/ui/icon";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TabToolbar } from "@/components/ui/tab-toolbar";
 import { Text } from "@/components/ui/text";
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, useDoctorForMember, useHospitalSchedule } from "@/hooks/use-doctor";
@@ -63,14 +63,11 @@ export function TodayScreen() {
 
   // On another day (06d) the title is "Sessions" with that date: never claims to be today.
   const makeTop = (shown?: string) => (
-    <AppHeader
-      variant="tab"
-      hospitalName={member?.hospital_name}
+    <TabHeader
       title={shown && shown !== day ? t("today.sessionsTitle") : t("tabs.today")}
       // The hospital's day, not the phone's: a phone outside the hospital's time zone
       // would show the wrong date.
       aside={(shown ?? day) ? formatDate(dayDate((shown ?? day) as string), i18n.language) : undefined}
-      userName={member?.hospital_name}
     />
   );
 
@@ -246,29 +243,12 @@ function SessionsView({ makeTop, doctorId, doctorLoading, defaultFilter }: Sessi
   return (
     <View className="flex-1 bg-background">
       {makeTop(selected)}
-      {days.length && selected ? (
-        <View className="pt-1">
+      <TabToolbar>
+        {days.length && selected ? (
           <DateChipStrip days={days} value={selected} onChange={setPicked} scrollTo={today.day} scrollNonce={resets} />
-        </View>
-      ) : null}
-      <View className="px-4 pb-3 pt-2">
-        <Input>
-          <InputIcon as={Search} />
-          <InputField
-            value={text}
-            onChangeText={setText}
-            placeholder={t("today.search")}
-            accessibilityLabel={t("today.search")}
-            autoCorrect={false}
-            autoComplete="off"
-          />
-          {text ? (
-            <InputSlot onPress={() => setText("")} accessibilityRole="button" accessibilityLabel={t("patients.clearSearch")}>
-              <Icon as={CircleX} size="md" className="text-muted-foreground" />
-            </InputSlot>
-          ) : null}
-        </Input>
-      </View>
+        ) : null}
+        <SearchField value={text} onChangeText={setText} placeholder={t("today.search")} />
+      </TabToolbar>
       <FlashList
         data={board.isLoading || (board.isError && !board.data) ? [] : shown}
         keyExtractor={(item) => item.id}

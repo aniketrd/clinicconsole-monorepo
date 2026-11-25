@@ -45,6 +45,7 @@ import { HospitalOption, OptionCard } from "@/components/ui/option-card";
 import { PatientIcon, RoleTile, SessionTile, SpecialtyTile } from "@/components/ui/person-icon";
 import { QueueRow } from "@/components/ui/queue-row";
 import { RadioList } from "@/components/ui/radio-list";
+import { SearchField } from "@/components/ui/search-field";
 import { Segmented } from "@/components/ui/segmented";
 import { SessionCard } from "@/components/ui/session-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -276,6 +277,7 @@ export default function DesignSystemGallery() {
   const [notify, setNotify] = useState(true);
   const [owner, setOwner] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [query, setQuery] = useState("Meera");
   // Replays the start-up splash over the gallery: intro, then the fade.
   const [splash, setSplash] = useState<"off" | "on" | "leaving">("off");
   useEffect(() => {
@@ -474,6 +476,13 @@ export default function DesignSystemGallery() {
               <SwitchRow label={s.notify} helper={s.notifyHelp} value={notify} onValueChange={setNotify} />
               <SwitchRow label={t("enums.member_role.owner")} value={owner} onValueChange={setOwner} />
             </Card>
+          </Section>
+
+          <Section title="Search">
+            <SearchField value="" onChangeText={() => {}} placeholder={t("patients.search")} />
+            <SearchField value={query} onChangeText={setQuery} placeholder={t("patients.search")} />
+            <SearchField value="98" onChangeText={() => {}} placeholder={t("patients.search")} loading />
+            <SearchField value="" onChangeText={() => {}} placeholder={t("staff.search")} />
           </Section>
 
           <Section title="Pickers">
