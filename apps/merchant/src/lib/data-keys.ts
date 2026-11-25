@@ -3,21 +3,29 @@ import type { QueryKey } from "@tanstack/react-query";
 // Typed query key factories for TanStack Query data keys.
 // These prevent typos and ensure consistent key structure across the app.
 
+// A key ends at its last given part, so a refresh key built with fewer parts
+// (bookingKey(undefined) is ["booking"]) matches every key that starts the same way.
+// An undefined slot would match nothing. npm run keys:check guards this.
+function key(...parts: unknown[]): QueryKey {
+  while (parts.length > 0 && parts[parts.length - 1] === undefined) parts.pop();
+  return parts;
+}
+
 // Booking-related keys
 export function bookingKey(id: string | undefined): QueryKey {
-  return ["booking", id];
+  return key("booking", id);
 }
 
 export function bookingsKey(hospitalId: string | undefined, day?: string): QueryKey {
-  return day ? ["bookings", hospitalId, day] : ["bookings", hospitalId];
+  return key("bookings", hospitalId, day);
 }
 
 export function todayBoardKey(hospitalId: string | undefined, day?: string): QueryKey {
-  return ["today-board", hospitalId, day];
+  return key("today-board", hospitalId, day);
 }
 
 export function todayBoardSessionKey(sessionId: string | undefined): QueryKey {
-  return ["today-board", "session", sessionId];
+  return key("today-board", "session", sessionId);
 }
 
 export function doctorSessionsKey(
@@ -25,7 +33,7 @@ export function doctorSessionsKey(
   from: string | undefined,
   to: string | undefined,
 ): QueryKey {
-  return ["doctor-sessions", doctorId, from, to];
+  return key("doctor-sessions", doctorId, from, to);
 }
 
 export function doctorOpeningsKey(
@@ -34,95 +42,95 @@ export function doctorOpeningsKey(
   to: string | undefined,
   excludeSessionId?: string | undefined,
 ): QueryKey {
-  return ["doctor-openings", hospitalId, from, to, excludeSessionId];
+  return key("doctor-openings", hospitalId, from, to, excludeSessionId);
 }
 
 // Doctor-related keys
 export function doctorKey(doctorId: string | undefined): QueryKey {
-  return ["doctor", doctorId];
+  return key("doctor", doctorId);
 }
 
 export function doctorBlocksKey(doctorId: string | undefined): QueryKey {
-  return ["doctor-blocks", doctorId];
+  return key("doctor-blocks", doctorId);
 }
 
 export function doctorForMemberKey(memberId: string | undefined): QueryKey {
-  return ["doctor-for-member", memberId];
+  return key("doctor-for-member", memberId);
 }
 
 // Patient-related keys
 export function patientKey(patientId: string | undefined): QueryKey {
-  return ["patient", patientId];
+  return key("patient", patientId);
 }
 
 export function patientsKey(hospitalId: string | undefined): QueryKey {
-  return ["patients", hospitalId];
+  return key("patients", hospitalId);
 }
 
 export function pastVisitsKey(patientId: string | undefined, today: string | undefined): QueryKey {
-  return ["past-visits", patientId, today];
+  return key("past-visits", patientId, today);
 }
 
 // Membership-related keys
 export function membershipsKey(): QueryKey {
-  return ["memberships"];
+  return key("memberships");
 }
 
 export function devTodayKey(hospitalId: string | null): QueryKey {
-  return ["dev-today", hospitalId];
+  return key("dev-today", hospitalId);
 }
 
 export function myProfileKey(memberId: string | undefined): QueryKey {
-  return ["my-profile", memberId];
+  return key("my-profile", memberId);
 }
 
 // Session-related keys
 export function sessionPatientsKey(sessionId: string | undefined): QueryKey {
-  return ["session-patients", sessionId];
+  return key("session-patients", sessionId);
 }
 
 // Staff-related keys
 export function staffKey(hospitalId: string | undefined): QueryKey {
-  return ["staff", hospitalId];
+  return key("staff", hospitalId);
 }
 
 export function invitesKey(hospitalId: string | undefined): QueryKey {
-  return ["invites", hospitalId];
+  return key("invites", hospitalId);
 }
 
 // Hospital-related keys
 export function hospitalProfileKey(hospitalId: string | undefined): QueryKey {
-  return ["hospital-profile", hospitalId];
+  return key("hospital-profile", hospitalId);
 }
 
 export function hospitalScheduleKey(hospitalId: string | undefined): QueryKey {
-  return ["hospital-schedule", hospitalId];
+  return key("hospital-schedule", hospitalId);
 }
 
 export function registeredHospitalKey(hospitalId: string | null): QueryKey {
-  return ["registered-hospital", hospitalId];
+  return key("registered-hospital", hospitalId);
 }
 
 export function registeredInvitesKey(hospitalId: string | null): QueryKey {
-  return ["registered-invites", hospitalId];
+  return key("registered-invites", hospitalId);
 }
 
 export function hospitalCodeKey(hospitalId: string | undefined): QueryKey {
-  return ["hospital-code", hospitalId];
+  return key("hospital-code", hospitalId);
 }
 
 // Misc keys
 export function specialtiesKey(): QueryKey {
-  return ["specialties"];
+  return key("specialties");
 }
 
 export function patientCountKey(hospitalId: string | undefined): QueryKey {
-  return ["patients", hospitalId, "count"];
+  return key("patients", hospitalId, "count");
 }
 
 // Patients list with different views
 export function patientsAzKey(hospitalId: string | undefined): QueryKey {
-  return ["patients", hospitalId, "a-z"];
+  return key("patients", hospitalId, "a-z");
 }
 
 export function patientsSearchKey(
@@ -130,30 +138,30 @@ export function patientsSearchKey(
   mode: "phone" | "text" | "empty" | undefined,
   value: string | undefined,
 ): QueryKey {
-  return ["patients", hospitalId, "search", mode ?? "text", value];
+  return key("patients", hospitalId, "search", mode ?? "text", value);
 }
 
 export function patientsByPhoneKey(hospitalId: string | undefined, phone: string | undefined): QueryKey {
-  return ["patients", hospitalId, "phone", phone];
+  return key("patients", hospitalId, "phone", phone);
 }
 
 export function bookingNoteKey(appointmentId: string | undefined): QueryKey {
-  return ["booking-note", appointmentId];
+  return key("booking-note", appointmentId);
 }
 
 // Bookable doctors for booking screen
 export function bookableDoctorsKey(hospitalId: string | undefined): QueryKey {
-  return ["bookable-doctors", hospitalId];
+  return key("bookable-doctors", hospitalId);
 }
 
 // Patient visits (for patient detail screen)
 export function patientVisitsKey(patientId: string | undefined, visitsId?: string): QueryKey {
-  return ["patient", patientId, visitsId ?? "visits"];
+  return key("patient", patientId, visitsId ?? "visits");
 }
 
 // Rejoin invites for member
 export function rejoinInvitesKey(userId: string | undefined): QueryKey {
-  return ["rejoin-invites", userId];
+  return key("rejoin-invites", userId);
 }
 
 // Given a topic, returns the query keys that should be invalidated when a live
@@ -191,9 +199,9 @@ export function afterBookingSaveKeys(patientId?: string): QueryKey[] {
     todayBoardKey(undefined),
     doctorSessionsKey(undefined, undefined, undefined),
     doctorOpeningsKey(undefined, undefined, undefined),
-    patientKey(patientId),
+    ...(patientId ? [patientKey(patientId)] : []),
     patientsKey(undefined),
-  ].filter(Boolean) as QueryKey[];
+  ];
 }
 
 // After doctor save: all related queries
@@ -206,7 +214,7 @@ export function afterDoctorSaveKeys(doctorId?: string): QueryKey[] {
     sessionPatientsKey(undefined),
     staffKey(undefined),
     membershipsKey(),
-  ].filter(Boolean) as QueryKey[];
+  ];
 }
 
 // After staff save: staff list, invites, memberships

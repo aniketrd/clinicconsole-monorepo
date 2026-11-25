@@ -40,7 +40,7 @@ Each job has one owner. Use it instead of adding a second tool for the same job.
 
 ## Commands
 
-Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck | i18n:check`) from the repo root. The root `.npmrc` sets `legacy-peer-deps=true` (gluestack init); keep it unless a gluestack upgrade proves it unnecessary.
+Run Expo, EAS and gluestack commands from `apps/merchant`; `npm install` and the root scripts (`npm run start | ios | android | web | lint | typecheck | i18n:check | keys:check`) from the repo root. The root `.npmrc` sets `legacy-peer-deps=true` (gluestack init); keep it unless a gluestack upgrade proves it unnecessary.
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions

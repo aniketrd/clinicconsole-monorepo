@@ -14,6 +14,7 @@
     "lint": "npm run lint -w @arogyasetu/merchant",
     "typecheck": "npm run typecheck -w @arogyasetu/merchant",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "status:check": "node scripts/status-check.mjs"
+    "status:check": "node scripts/status-check.mjs",
+    "keys:check": "node --experimental-strip-types --no-warnings scripts/keys-check.mjs"
   }
 }
