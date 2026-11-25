@@ -104,6 +104,6 @@ select is(tests.opening('staff', 'o1'), tests.id('o2')::text, 'an excluded sessi
 select tests.patient('op', 'Opening Patient', '9733333337');
 select tests.book('ob', 'o1', 'op');
 select is(tests.opening('staff'), tests.id('o2')::text, 'a full session is not an opening');
-select is(tests.opening('owner_b'), '(null)', 'another hospital sees no openings');
+select is(tests.opening('owner_b'), 'not_allowed', 'another hospital is refused');
 select * from finish();
 rollback;
