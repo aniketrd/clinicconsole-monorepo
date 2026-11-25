@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { AppError } from "@/lib/app-error";
+import { registeredHospitalKey, registeredInvitesKey } from "@/lib/data-keys";
 import { supabase } from "@/lib/supabase";
 
 // The new hospital, for the summaries on 04c and 04d. Not saved for offline:
 // registration needs a connection anyway.
 export function useRegisteredHospital(hospitalId: string | null) {
   return useQuery({
-    queryKey: ["registered-hospital", hospitalId],
+    queryKey: registeredHospitalKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("hospitals")
@@ -24,7 +25,7 @@ export function useRegisteredHospital(hospitalId: string | null) {
 // Invites saved during registration (04d). Owners and admins can read them.
 export function useRegisteredInvites(hospitalId: string | null) {
   return useQuery({
-    queryKey: ["registered-invites", hospitalId],
+    queryKey: registeredInvitesKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("invites")

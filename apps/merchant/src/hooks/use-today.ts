@@ -5,6 +5,7 @@ import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { AppError } from "@/lib/app-error";
 import { HOLDING } from "@/lib/booking-rules";
+import { todayBoardKey, todayBoardSessionKey, pastVisitsKey } from "@/lib/data-keys";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
 import { sessionTopic, todayTopic } from "@/lib/topics";
@@ -117,7 +118,7 @@ export function useTodayBoard(hospitalId: string | undefined) {
   const timeZone = schedule.data?.time_zone;
   const day = timeZone ? hospitalDay(timeZone) : undefined;
   const query = useQuery({
-    queryKey: ["today-board", hospitalId, day],
+    queryKey: todayBoardKey(hospitalId, day),
     queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
@@ -129,7 +130,7 @@ export function useTodayBoard(hospitalId: string | undefined) {
 // useTodayBoard, so it shares its cache and live updates.
 export function useDaySessions(hospitalId: string | undefined, day: string | undefined) {
   return useQuery({
-    queryKey: ["today-board", hospitalId, day],
+    queryKey: todayBoardKey(hospitalId, day),
     queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
@@ -146,7 +147,7 @@ async function fetchBoardSession(sessionId: string) {
 
 export function useBoardSession(hospitalId: string | undefined, sessionId: string | undefined) {
   const query = useQuery({
-    queryKey: ["today-board", "session", sessionId],
+    queryKey: todayBoardSessionKey(sessionId),
     queryFn: () => fetchBoardSession(sessionId as string),
     enabled: Boolean(sessionId),
   });
@@ -208,7 +209,7 @@ export function nextSessionToday(sessions: BoardSession[], session: BoardSession
 // "3 past visits": completed visits before today (plan 19, Now seeing).
 export function usePastVisits(patientId: string | undefined, today: string | undefined) {
   return useQuery({
-    queryKey: ["past-visits", patientId, today],
+    queryKey: pastVisitsKey(patientId, today),
     queryFn: async () => {
       const { count, error } = await supabase
         .from("appointments")

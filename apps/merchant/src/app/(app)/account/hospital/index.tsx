@@ -16,6 +16,7 @@ import { Stepper } from "@/components/ui/stepper";
 import { Text } from "@/components/ui/text";
 import { updateHospital, useHospitalProfile, type HospitalProfile } from "@/hooks/use-account";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { hospitalProfileKey, hospitalScheduleKey, todayBoardKey } from "@/lib/data-keys";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { errorMessage } from "@/lib/error-message";
 
@@ -61,10 +62,10 @@ function HospitalSettings({ hospital, title, isOwner }: { hospital: HospitalProf
     setSaving(true);
     try {
       await updateHospital(hospital.id, { booking_window_days: bookingWindow, late_arrival_gap: gap });
-      await queryClient.invalidateQueries({ queryKey: ["hospital-profile", hospital.id] });
+      await queryClient.invalidateQueries({ queryKey: hospitalProfileKey(hospital.id) });
       // The booking window changes which days New Booking and Today offer.
-      queryClient.invalidateQueries({ queryKey: ["hospital-schedule"] });
-      queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      await queryClient.invalidateQueries({ queryKey: hospitalScheduleKey(hospital.id) });
+      await queryClient.invalidateQueries({ queryKey: todayBoardKey(hospital.id) });
       toast(t("hospitalSettings.saved"));
     } catch (error) {
       toast(errorMessage(error, t), "error");

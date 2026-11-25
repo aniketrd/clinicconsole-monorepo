@@ -17,6 +17,7 @@ import { Notice, NoticeBody, NoticeIcon, NoticeTitle } from "@/components/ui/not
 import { Text } from "@/components/ui/text";
 import { updateMyProfile, useMyProfile } from "@/hooks/use-account";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { membershipsKey, myProfileKey } from "@/lib/data-keys";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { errorMessage } from "@/lib/error-message";
 import { toLatinDigits } from "@/lib/format-date";
@@ -77,9 +78,8 @@ function ProfileForm({ hospitalId, memberId, name, phone }: { hospitalId: string
     try {
       await updateMyProfile(hospitalId, { full_name: form.name, phone: form.phone });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["my-profile", memberId] }),
-        queryClient.invalidateQueries({ queryKey: ["memberships"] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor"] }),
+        queryClient.invalidateQueries({ queryKey: myProfileKey(memberId) }),
+        queryClient.invalidateQueries({ queryKey: membershipsKey() }),
       ]);
       toast(t("profile.saved"));
       router.back();

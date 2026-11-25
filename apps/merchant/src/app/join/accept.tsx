@@ -40,6 +40,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 import { useJoinStore } from "@/stores/join-store";
+import { membershipsKey } from "@/lib/data-keys";
 
 // One form for both: a new account needs a new password twice (05b); an
 // existing account needs its password (05b2).
@@ -122,7 +123,7 @@ export default function AcceptInvite() {
         return setFailure(t(`errors.${result.error ?? "invite_invalid"}`));
       }
       setHospitalId(result.hospital_id);
-      await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+      await queryClient.invalidateQueries({ queryKey: membershipsKey() });
       setJoined(true);
       router.replace("/" as Href);
       setInvite(null);

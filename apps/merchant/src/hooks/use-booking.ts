@@ -5,7 +5,14 @@ import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
 import { HOLDING } from "../lib/booking-rules";
-import { afterBookingSaveKeys } from "../lib/data-keys";
+import {
+  afterBookingSaveKeys,
+  bookableDoctorsKey,
+  bookingKey,
+  bookingsKey,
+  bookingNoteKey,
+  doctorOpeningsKey,
+} from "../lib/data-keys";
 
 // Booking (plan 16). Reads under the row rules; writes through book_appointment,
 // reschedule_appointment, cancel_appointment and check_in. Nothing is saved on the phone.
@@ -20,7 +27,7 @@ const DOCTOR_FIELDS = "id, full_name, specialty_code, specialty_other, chamber, 
 // 12: active doctors, A–Z.
 export function useBookableDoctors(hospitalId: string | undefined) {
   return useQuery({
-    queryKey: ["bookable-doctors", hospitalId],
+    queryKey: bookableDoctorsKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("doctors")
@@ -73,7 +80,7 @@ async function fetchBooking(id: string) {
 // 13, 15, 12b: one booking with its patient, doctor and session.
 export function useBooking(id: string | undefined) {
   return useQuery({
-    queryKey: ["booking", id],
+    queryKey: bookingKey(id),
     queryFn: () => fetchBooking(id as string),
     enabled: Boolean(id),
   });
@@ -109,7 +116,7 @@ async function fetchDayBookings(hospitalId: string, day: string) {
 // 28: every session on a hospital day that has bookings, grouped, in token order.
 export function useDayBookings(hospitalId: string | undefined, day: string | undefined) {
   return useQuery({
-    queryKey: ["bookings", hospitalId, day],
+    queryKey: bookingsKey(hospitalId, day),
     queryFn: () => fetchDayBookings(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
@@ -156,7 +163,7 @@ export const markPriority = (
 // 10c and 17: the doctor's note. Empty for owners and admins (their row rule hides notes).
 export function useBookingNote(appointmentId: string | undefined) {
   return useQuery({
-    queryKey: ["booking-note", appointmentId],
+    queryKey: bookingNoteKey(appointmentId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("consultation_notes")
@@ -239,7 +246,7 @@ export function useDoctorOpenings(
   excludeSessionId?: string,
 ) {
   return useQuery({
-    queryKey: ["doctor-openings", hospitalId, from, to, excludeSessionId],
+    queryKey: doctorOpeningsKey(hospitalId, from, to, excludeSessionId),
     queryFn: async () => {
       if (!hospitalId || !from || !to) return {};
 

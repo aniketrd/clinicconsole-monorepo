@@ -38,6 +38,7 @@ import { useCurrentMember, type Membership } from "@/hooks/use-current-member";
 import { signOutAndClear } from "@/lib/clear-local-data";
 import { errorMessage } from "@/lib/error-message";
 import { toLatinDigits } from "@/lib/format-date";
+import { membershipsKey } from "@/lib/data-keys";
 import { registerRequestId } from "@/lib/register-request";
 import { callRpc } from "@/lib/rpc";
 import { useAuthStore } from "@/stores/auth-store";
@@ -174,7 +175,7 @@ export default function RegisterHospital() {
   const open = async (membership: Membership) => {
     setOpening(true);
     setHospitalId(membership.hospital_id);
-    await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+    await queryClient.invalidateQueries({ queryKey: membershipsKey() });
     router.replace("/" as Href);
   };
 

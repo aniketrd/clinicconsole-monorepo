@@ -35,6 +35,7 @@ import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useDoctorForMember, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { callNext, markDone, saveNote, summarise, useBoardSession, useMinuteTick } from "@/hooks/use-today";
+import { todayBoardKey } from "@/lib/data-keys";
 import { AppError } from "@/lib/app-error";
 import { errorMessage } from "@/lib/error-message";
 import { formatToken } from "@/lib/format-token";
@@ -191,7 +192,7 @@ function Checkout({ booking }: { booking: Booking }) {
         await bookAppointment(chosen.id, booking.patient_id, request.current.id, false, booking.id);
       }
       await refresh(booking.patient_id);
-      void queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      void queryClient.invalidateQueries({ queryKey: todayBoardKey(member?.hospital_id) });
       toast(
         followUp && chosen
           ? t("checkout.doneWithFollowUp")
@@ -203,7 +204,7 @@ function Checkout({ booking }: { booking: Booking }) {
     } catch (caught) {
       setError(errorMessage(caught, t));
       void refresh(booking.patient_id);
-      void queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      void queryClient.invalidateQueries({ queryKey: todayBoardKey(member?.hospital_id) });
     } finally {
       setBusy(false);
     }

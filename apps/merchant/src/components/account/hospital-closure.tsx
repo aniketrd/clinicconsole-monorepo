@@ -15,6 +15,7 @@ import { requestClosure, withdrawClosure, type HospitalProfile } from "@/hooks/u
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { errorMessage } from "@/lib/error-message";
 import { formatDayMonth } from "@/lib/format-date";
+import { hospitalProfileKey } from "@/lib/data-keys";
 
 // "Close hospital" on 27, owners only (plan 26). Closing needs a developer's sign-off:
 // the owner asks (27c, typing the hospital's name), the hospital keeps working, and
@@ -27,7 +28,7 @@ export function HospitalClosure({ hospital }: { hospital: HospitalProfile }) {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["hospital-profile", hospital.id] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: hospitalProfileKey(hospital.id) });
 
   const request = async () => {
     setBusy(true);

@@ -21,6 +21,7 @@ import { signOutAndClear } from "@/lib/clear-local-data";
 import { errorMessage } from "@/lib/error-message";
 import { cleanInviteCode, formatInviteCode } from "@/lib/invite-code";
 import { callRpc } from "@/lib/rpc";
+import { membershipsKey } from "@/lib/data-keys";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 
@@ -65,7 +66,7 @@ export default function Rejoin() {
         return;
       }
       setHospitalId(result.hospital_id);
-      await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+      await queryClient.invalidateQueries({ queryKey: membershipsKey() });
       setJoined(true);
       router.replace("/" as Href);
     } catch (error) {

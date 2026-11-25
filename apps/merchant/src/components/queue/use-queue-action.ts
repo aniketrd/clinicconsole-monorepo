@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDoneToast } from "@/hooks/use-done-toast";
+import { bookingKey, bookingsKey, todayBoardKey } from "@/lib/data-keys";
 import { errorMessage } from "@/lib/error-message";
 
 // One-tap queue actions on Today and the board (Check In, Call Next, Checkout, Start,
@@ -23,9 +24,11 @@ export function useQueueAction() {
       } catch (caught) {
         toast(errorMessage(caught, t), "error");
       } finally {
-        await queryClient.invalidateQueries({ queryKey: ["today-board"] });
-        queryClient.invalidateQueries({ queryKey: ["booking"] });
-        queryClient.invalidateQueries({ queryKey: ["bookings"] });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: todayBoardKey(undefined) }),
+          queryClient.invalidateQueries({ queryKey: bookingKey(undefined) }),
+          queryClient.invalidateQueries({ queryKey: bookingsKey(undefined) }),
+        ]);
         setBusy(null);
       }
     },

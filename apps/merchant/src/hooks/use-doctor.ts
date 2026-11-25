@@ -12,6 +12,8 @@ import {
   hospitalScheduleKey,
   specialtiesKey,
   afterDoctorSaveKeys,
+  daySessionKey,
+  doctorSessionsKey,
 } from "../lib/data-keys";
 
 // Doctors, their weekly blocks and generated sessions (plan 10). Read under the row
@@ -149,7 +151,7 @@ export type DaySession = Awaited<ReturnType<typeof fetchSessions>>[number];
 // doctor, so a doctor's own tab can refuse someone else's session.
 export function useDaySession(sessionId: string | undefined) {
   return useQuery({
-    queryKey: ["day-session", sessionId],
+    queryKey: daySessionKey(sessionId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("sessions")
@@ -178,7 +180,7 @@ export function useDaySession(sessionId: string | undefined) {
 // Sessions with counts between two hospital days, inclusive.
 export function useDoctorSessions(doctorId: string | undefined, from: string | undefined, to: string | undefined) {
   return useQuery({
-    queryKey: ["doctor-sessions", doctorId, from, to],
+    queryKey: doctorSessionsKey(doctorId, from, to),
     queryFn: () => fetchSessions(doctorId as string, from as string, to as string),
     enabled: Boolean(doctorId && from && to),
   });

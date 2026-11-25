@@ -2,6 +2,7 @@ import type { Database } from "@arogyasetu/db-types";
 import { useQuery } from "@tanstack/react-query";
 
 import { callRpc } from "@/lib/rpc";
+import { rejoinInvitesKey, membershipsKey } from "@/lib/data-keys";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
 
@@ -43,7 +44,7 @@ export function useCurrentMember() {
   const hospitalId = useHospitalStore((state) => state.hospitalId);
 
   const { data, isError, fetchStatus, refetch } = useQuery({
-    queryKey: ["memberships", userId],
+    queryKey: membershipsKey(),
     queryFn: () => callRpc("my_memberships"),
     enabled: Boolean(userId),
     meta: { persist: true },
@@ -54,7 +55,7 @@ export function useCurrentMember() {
   // Removed everywhere: is one of those hospitals inviting them back? (02c or 02d).
   // Not saved to the phone: it's about a code they're waiting for.
   const rejoin = useQuery({
-    queryKey: ["rejoin-invites", userId],
+    queryKey: rejoinInvitesKey(userId),
     queryFn: () => callRpc("my_rejoin_invites"),
     enabled: resolved?.state === "removed",
   });
