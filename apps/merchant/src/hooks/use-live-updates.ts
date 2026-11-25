@@ -29,10 +29,16 @@ export function useLiveUpdates(topic: string | null) {
   useEffect(() => {
     if (!topic) return;
 
+    // A burst of messages (End Session changes every booking, one message each) becomes
+    // one reload, shortly after the last of them.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
-      for (const queryKey of keys.current) {
-        queryClient.invalidateQueries({ queryKey });
-      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        for (const queryKey of keys.current) {
+          queryClient.invalidateQueries({ queryKey });
+        }
+      }, 300);
     };
 
     // Get or create channel with reference counting
@@ -57,6 +63,7 @@ export function useLiveUpdates(topic: string | null) {
     });
 
     return () => {
+      clearTimeout(timer);
       foreground.remove();
 
       // Decrement reference count, only remove channel when 0
