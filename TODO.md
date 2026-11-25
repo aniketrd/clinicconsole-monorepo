@@ -512,3 +512,15 @@ Plan: [32-contact-us.md](feature_prompts/frontend/merchant/32-contact-us.md). Ch
 - [ ] Contact us from Sign In, Join, Register and Choose Hospital; Back returns there.
 - [ ] हिंदी and मराठी: the screen reads naturally and fits.
 
+
+## Plan 34 · Audit fixes: your steps and manual checks
+
+Plan: [34-codebase-audit-fixes.md](feature_prompts/backend/34-codebase-audit-fixes.md).
+
+- [ ] `supabase db push`, then `scripts/db-test.sh` (new cases in `04_patients.sql` and `06_session_end.sql`).
+- [ ] `npm run lint` on the Mac (the resolver rules couldn't run in Claude's shell); `graphify update .`.
+- [ ] Checkout with "Call token N next" on: the visit is done and the next token is called. Two phones on the same Checkout: only one succeeds.
+- [ ] End Session with Move: only the doctor's other sessions today are offered; Change a Day still moves to a later day.
+- [ ] Sign out on a shared phone with a note draft open; sign in again: the draft is gone.
+- [ ] A patient with today's date of birth (after midnight IST) is accepted.
+

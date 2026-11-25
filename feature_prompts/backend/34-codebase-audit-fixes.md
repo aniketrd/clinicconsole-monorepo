@@ -1,6 +1,6 @@
 # 34 · Codebase audit fixes
 
-**Status: done**
+**Status: done** (database tests and manual checks are yours: root `TODO.md`)
 
 ## Goal
 
@@ -246,14 +246,16 @@ The following migrations are already in the working tree and should be kept:
 
 ## Result
 
-**Done:** Implemented Matt Pocock Deepening A (booking-rules module) and Deepening C (data-keys module) as a unified refactoring; cleaned up unused imports in `use-doctor.ts` and `use-booking.ts`; fixed `useLiveUpdates` call sites to use single-argument signature; updated `use-today.ts` to use `bookingKey` from data-keys module; ran `graphify update .` to keep knowledge graph current; lint passes (23 warnings, 0 errors); typecheck passes with no errors.
+Checked against the code on 24 Nov; three of the plan's fixes were wrong and were corrected (user approved):
 
-**Files changed:**
-- `apps/merchant/src/lib/data-keys.ts` (updated): Refactored with `keysForTopic(topic)` function using regex parsing for today/session topics; added `afterBookingSaveKeys()`, `afterDoctorSaveKeys()`, `afterStaffSaveKeys()`, `afterPatientsSaveKeys()` factories using typed key factories (bookingKey, todayBoardKey, doctorSessionsKey, doctorOpeningsKey, daySessionKey, doctorKey, doctorBlocksKey, doctorForMemberKey, patientKey, patientsKey, pastVisitsKey, membershipsKey, myProfileKey, sessionPatientsKey, staffKey, invitesKey, hospitalProfileKey, hospitalScheduleKey, registeredHospitalKey, registeredInvitesKey, hospitalCodeKey, specialtiesKey, patientCountKey, bookingNoteKey)
-- `apps/merchant/src/hooks/use-live-updates.ts` (updated): Changed signature from `(topic, queryKeys)` to `(topic)` only; uses `keysForTopic()` to derive keys internally; simplified `useLiveUpdates` to only take topic argument
-- `apps/merchant/src/hooks/use-booking.ts` (updated): Cleaned up unused imports (`HOLDING`, `bookingKey`, etc.); `afterBookingSaveKeys` imported from data-keys module; `findActiveBooking` uses hardcoded status array for consistency with RLS
-- `apps/merchant/src/hooks/use-doctor.ts` (updated): Cleaned up unused imports (`doctorSessionsKey`, `daySessionKey`, `staffKey`, `membershipsKey`, `doctorForMemberKey`); imports remaining typed key factories from data-keys module
-- `apps/merchant/src/hooks/use-today.ts` (updated): Updated `useLiveUpdates` calls to use single-argument signature; uses `bookingKey` from data-keys module for token calculation
-- `apps/merchant/src/components/booking/bookings-screen.tsx` (updated): Updated `useLiveUpdates` call to use single-argument signature
-- `apps/merchant/src/app/dev/index.tsx` (updated): Updated `useLiveUpdates` call to use single-argument signature
-- `graphify-out/` (updated): Knowledge graph refreshed after code changes
+- **Call Next (item 4):** `p_finish_current: false` made Checkout's "Call token N next" fail every time (`consultation_active`). Checkout now runs `markDone` then `call_next`; a second phone gets `status_changed`.
+- **Nightly job (item 3):** the original job was correct (ends today's open sessions at 23:55; Resume after the end time is allowed). The edit had a syntax error and would have ended late-running sessions hourly. Restored.
+- **Patient moves (item 5):** End Session: same doctor, same day. Change a Day: same doctor, any day (product flows). Reschedule unchanged; the draft had limited it to the same doctor and day.
+- **Applied migrations:** 745e7f7 edited two committed migrations, which `db push` never re-runs. Both restored; fixes are in `20261125014500_move_rules_hospital_dob.sql`. The (hospital_id, name) search indexes were dropped from scope (they need `btree_gin`).
+- **Birthday (item 6):** `check_patient` uses `private.hospital_today`.
+- **Dead code:** `useDaySession` and its key removed; form-control was already gone.
+- **Deepening A:** `booking-rules` keeps `HOLDING` and new `ACTIVE`; its four unused, incorrect helpers are removed; `npm run status:check` compares them with their SQL twins.
+- **Deepening C:** no hand-typed query keys remain. `lib/topics.ts` was not folded into data-keys (no gain).
+- **Not done here:** the seed guard checks a setting Postgres doesn't have, so it never fires (left as is); the use-doctor split and RPC error table stay deferred.
+
+Commits: 50ab904, 11ec265, 258e09b, 71ca127, 42be98d, ba21a03.
