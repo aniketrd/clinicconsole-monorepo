@@ -27,6 +27,10 @@ select is(tests.add('{"pin": "41"}'), 'invalid_pin', 'a bad PIN is refused');
 select ok(tests.add('{"full_name": "Pin Ok", "pin": "४११००१"}') like '%"pin": "411001"%', 'a Devanagari PIN is converted');
 select is(tests.add('{"email": "nope"}'), 'invalid_email', 'a bad email is refused');
 select is(tests.add('{"dob": "2999-01-01"}'), 'invalid_dob', 'a future DOB is refused');
+-- Plan 34: "today" is the hospital's day, not UTC's
+select ok(tests.add(jsonb_build_object('full_name', 'Newborn', 'phone', '9855501234', 'dob', private.hospital_today(tests.id('a')),
+  'guardian_name', 'Asha', 'guardian_relation', 'mother')) like '%patient%', 'born on the hospital''s today is accepted');
+select is(tests.add(jsonb_build_object('dob', private.hospital_today(tests.id('a')) + 1)), 'invalid_dob', 'born on its tomorrow is refused');
 select is(tests.add('{"age_years": 200}'), 'invalid_age', 'age over 130 is refused');
 select is(tests.add(jsonb_build_object('full_name', repeat('a', 121))), 'too_long:full_name', 'over-long names are refused');
 select is(tests.add(jsonb_build_object('allergies', repeat('क', 1001))), 'too_long:allergies', 'lengths count characters');

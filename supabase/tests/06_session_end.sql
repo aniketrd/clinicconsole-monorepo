@@ -37,6 +37,11 @@ select tests.book('n2', 'm2', 'pp');
 select tests.do_as('staff', 'check_in', 'n2');
 select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('n2')));
 select tests.do_as('doctor', 'mark_done', 'b1');
+-- Plan 34: only to the same doctor's session that day
+select tests.new_session('mx', 'd2');
+select tests.new_session('mt', 'd1', 1);
+select is(tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('mx'))), 'invalid_session', 'not to another doctor''s session');
+select is(tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('mt'))), 'invalid_session', 'not to another day');
 select tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('m2')));
 select is(tests.status('b2'), 'rescheduled', 'the old appointment is rescheduled');
 select is(tests.status('b5'), 'no_show', 'never arrived stays no_show');
@@ -60,6 +65,9 @@ select tests.new_session('c', 'd2', 1);
 select tests.new_session('c2', 'd2', 2);
 select tests.patient('cp', 'Cancel Me', '9733333336');
 select tests.book('ca', 'c', 'cp');
+-- Plan 34: only to the same doctor's session (another day is fine, as below)
+select tests.new_session('cx', 'd1', 2);
+select is(tests.as_key('doctor2', format($$select public.session_cancel_day(%L, 'Leave', %L)$$, tests.id('c'), tests.id('cx'))), 'invalid_session', 'not to another doctor''s session');
 select is(tests.as_key('doctor2', format($$select public.session_cancel_day(%L, 'Leave', %L)->'patients'->0->>'token'$$, tests.id('c'), tests.id('c2'))), '1', 'cancelling a day returns the patients');
 select is(tests.status('ca'), 'rescheduled', 'and moves the booking');
 select is((select status::text from public.appointments where session_id = tests.id('c2')), 'booked', 'to the chosen session');
