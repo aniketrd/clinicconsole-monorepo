@@ -1358,20 +1358,21 @@ export type Database = {
       }
       get_doctor_openings: {
         Args: {
-          p_hospital: string
+          p_exclude_session?: string
           p_from: string
-          p_to: string
+          p_hospital: string
           p_now: string
+          p_to: string
         }
         Returns: {
+          block_name: string | null
           doctor_id: string
-          session_id: string
-          session_date: string
-          start_time: string
           end_time: string
           name: string | null
-          token_left: number
-          block_name: string
+          session_date: string
+          session_id: string
+          start_time: string
+          token_left: number | null
         }[]
       }
       hospital_request_close: {

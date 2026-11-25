@@ -90,5 +90,20 @@ select is(tests.status('s2'), 'not_seen', 'waiting not_seen');
 select is(tests.status('s5'), 'no_show', 'booked no_show');
 select is((select reason from public.appointment_events where appointment_id = tests.id('s5') order by id desc limit 1), 'session not ended', 'with the reason');
 select is((select actor_member_id from public.appointment_events where appointment_id = tests.id('s5') order by id desc limit 1), null, 'and no actor');
+-- Plan 34: get_doctor_openings, each doctor's first open session with places left
+create function tests.opening(p_as text, p_exclude text default null) returns text language sql as $$
+  select tests.as_key(p_as, format(
+    $q$select session_id::text from public.get_doctor_openings(%L, %L, %L, '00:00', %L) where doctor_id = %L$q$,
+    tests.id('a'), private.hospital_today(tests.id('a')) + 8, private.hospital_today(tests.id('a')) + 9,
+    case when p_exclude is null then null else tests.id(p_exclude) end, tests.id('d2')))
+$$;
+select tests.new_session('o1', 'd2', 8, 1::smallint);
+select tests.new_session('o2', 'd2', 9);
+select is(tests.opening('staff'), tests.id('o1')::text, 'openings: the first session');
+select is(tests.opening('staff', 'o1'), tests.id('o2')::text, 'an excluded session is skipped, not the doctor');
+select tests.patient('op', 'Opening Patient', '9733333337');
+select tests.book('ob', 'o1', 'op');
+select is(tests.opening('staff'), tests.id('o2')::text, 'a full session is not an opening');
+select is(tests.opening('owner_b'), '(null)', 'another hospital sees no openings');
 select * from finish();
 rollback;

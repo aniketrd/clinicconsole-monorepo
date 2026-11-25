@@ -250,22 +250,22 @@ export function useDoctorOpenings(
     queryFn: async () => {
       if (!hospitalId || !from || !to) return {};
 
+      // One row per doctor: their first opening, the excluded session already skipped.
       const data = await callRpc("get_doctor_openings", {
         p_hospital: hospitalId,
         p_from: from,
         p_to: to,
         p_now: now,
+        p_exclude_session: excludeSessionId,
       });
 
-      // Convert array to record keyed by doctor_id
       const openings: Record<string, Opening> = {};
-      for (const row of (data ?? [])) {
-        if (row.session_id === excludeSessionId) continue;
+      for (const row of data ?? []) {
         openings[row.doctor_id] = {
           session_date: row.session_date,
           start_time: row.start_time,
           name: row.name,
-          block: { name: row.block_name },
+          block: row.block_name === null ? null : { name: row.block_name },
           left: row.token_left,
         };
       }

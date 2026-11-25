@@ -29,9 +29,13 @@ begin
        and full_name = v_invite.full_name
        and is_active = false
        and member_id is null
-     limit 1;
+     limit 1
+     for update skip locked;
 
-    if v_doctor is null then
+    if v_doctor is not null then
+      -- Active again, like the row a new doctor invite creates (bookable before joining).
+      update public.doctors set is_active = true where id = v_doctor;
+    else
       insert into public.doctors (hospital_id, full_name)
       values (v_invite.hospital_id, v_invite.full_name)
       returning id into v_doctor;
