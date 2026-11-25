@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { bookingsKey, todayBoardKey } from "@/lib/data-keys";
 import { sessionPart } from "@/components/booking/booking-format";
 import { hhmm, timeRange } from "@/components/doctor/doctor-format";
 import { ArrowLeft, CircleAlert, CircleStop, TriangleAlert } from "@/components/icons";
@@ -82,8 +83,8 @@ export function EndSession({ sessionId, doneHref }: EndSessionProps) {
     setError(null);
     try {
       await endSession(sessionId, moveTo);
-      await queryClient.invalidateQueries({ queryKey: ["today-board"] });
-      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      await queryClient.invalidateQueries({ queryKey: todayBoardKey(member?.hospital_id) });
+      await queryClient.invalidateQueries({ queryKey: bookingsKey(member?.hospital_id) });
       router.dismissTo(doneHref as Href);
     } catch (caught) {
       setError(errorMessage(caught, t));

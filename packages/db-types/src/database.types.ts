@@ -1356,6 +1356,25 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_doctor_openings: {
+        Args: {
+          p_exclude_session?: string
+          p_from: string
+          p_hospital: string
+          p_now: string
+          p_to: string
+        }
+        Returns: {
+          block_name: string
+          doctor_id: string
+          end_time: string
+          name: string
+          session_date: string
+          session_id: string
+          start_time: string
+          token_left: number
+        }[]
+      }
       hospital_request_close: {
         Args: { p_confirm_name: string; p_hospital: string }
         Returns: {

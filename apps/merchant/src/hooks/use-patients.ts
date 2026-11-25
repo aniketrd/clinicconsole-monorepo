@@ -7,6 +7,15 @@ import { useDebounced } from "@/hooks/use-debounced";
 import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
+import {
+  patientCountKey,
+  patientsAzKey,
+  patientsByPhoneKey,
+  patientsKey,
+  patientsSearchKey,
+  patientKey,
+  patientVisitsKey,
+} from "@/lib/data-keys";
 import { supabase } from "@/lib/supabase";
 
 // Patients (plan 15). Read under the row rules; written only through patient_create and
@@ -25,7 +34,7 @@ function throwIf(error: { message: string } | null) {
 // "1,428 registered": patients who aren't archived.
 export function usePatientCount(hospitalId: string | undefined) {
   return useQuery({
-    queryKey: ["patients", hospitalId, "count"],
+    queryKey: patientCountKey(hospitalId),
     queryFn: async () => {
       const { count, error } = await supabase
         .from("patients")
@@ -42,7 +51,7 @@ export function usePatientCount(hospitalId: string | undefined) {
 // 11: every patient A to Z, a page at a time as the list scrolls (plan 17).
 export function usePatientsAZ(hospitalId: string | undefined) {
   return useInfiniteQuery({
-    queryKey: ["patients", hospitalId, "a-z"],
+    queryKey: patientsAzKey(hospitalId),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const { data, error } = await supabase
@@ -92,7 +101,7 @@ export function usePatientSearch(hospitalId: string | undefined, query: PatientQ
   const phone = query.kind === "phone" ? query.value : null;
   const value = phone ?? (typed === null ? null : settled);
   const result = useQuery({
-    queryKey: ["patients", hospitalId, "search", phone ? "phone" : "text", value],
+    queryKey: patientsSearchKey(hospitalId, phone ? "phone" : typed ? "text" : undefined, value ?? undefined),
     queryFn: async (): Promise<FoundPatient[]> => {
       const found = phone
         ? await callRpc("find_patients", { p_hospital: hospitalId as string, p_query: phone })
@@ -124,7 +133,7 @@ export function useSoundAlikeIds(hospitalId: string | undefined, query: PatientQ
 
 export function usePatient(patientId: string | undefined) {
   return useQuery({
-    queryKey: ["patient", patientId],
+    queryKey: patientKey(patientId),
     queryFn: async () => {
       const { data, error } = await supabase.from("patients").select("*").eq("id", patientId as string).maybeSingle();
       throwIf(error);
@@ -138,7 +147,7 @@ export function usePatient(patientId: string | undefined) {
 // 19 Visits: newest session first, up to 20.
 export function usePatientVisits(patientId: string | undefined) {
   return useQuery({
-    queryKey: ["patient", patientId, "visits"],
+    queryKey: patientVisitsKey(patientId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("appointments")
@@ -166,7 +175,7 @@ export type PatientVisit = NonNullable<ReturnType<typeof usePatientVisits>["data
 // 19 Others on this number.
 export function usePatientsOnPhone(hospitalId: string | undefined, phone: string | undefined, excludeId: string) {
   return useQuery({
-    queryKey: ["patients", hospitalId, "phone", phone],
+    queryKey: patientsByPhoneKey(hospitalId, phone),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("patients")
@@ -223,8 +232,8 @@ export function useRefreshPatients(hospitalId: string | undefined) {
   return useCallback(
     (patientId?: string) =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["patients", hospitalId] }),
-        patientId ? queryClient.invalidateQueries({ queryKey: ["patient", patientId] }) : null,
+        queryClient.invalidateQueries({ queryKey: patientsKey(hospitalId) }),
+        patientId ? queryClient.invalidateQueries({ queryKey: patientKey(patientId) }) : null,
       ]),
     [queryClient, hospitalId],
   );

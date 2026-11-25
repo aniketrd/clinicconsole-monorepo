@@ -11,6 +11,7 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { AppState, Platform } from "react-native";
 
 import { AppError } from "@/lib/app-error";
+import { membershipsKey } from "@/lib/data-keys";
 import { savedStorage } from "@/lib/saved-storage";
 
 declare module "@tanstack/react-query" {
@@ -38,7 +39,7 @@ if (Platform.OS !== "web") {
 // A refusal may mean access was removed, so check before the next screen loads.
 function recheckAccess(error: Error) {
   if (error instanceof AppError && error.code === "not_allowed") {
-    queryClient.invalidateQueries({ queryKey: ["memberships"] });
+    queryClient.invalidateQueries({ queryKey: membershipsKey() });
   }
 }
 

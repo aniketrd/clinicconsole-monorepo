@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentMember, type Membership } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { callRpc } from "@/lib/rpc";
+import { membershipsKey } from "@/lib/data-keys";
 import { LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
 
 // Plan 28: the app follows the person's language on any phone. It is saved on their
@@ -39,7 +40,7 @@ export function useMemberLanguage() {
     }
     // First sign-in: keep the phone's choice. A failure is harmless; the next change saves.
     saveLanguage(member.hospital_id, language)
-      .then(() => queryClient.invalidateQueries({ queryKey: ["memberships"] }))
+      .then(() => queryClient.invalidateQueries({ queryKey: membershipsKey() }))
       .catch(() => undefined);
   }, [member, queryClient]);
 }
@@ -58,11 +59,11 @@ export function useSetAppLanguage() {
       if (!member) return;
       // Update the cached memberships at once, so a refetch that lands before the save
       // can't switch the app back to the old saved language.
-      queryClient.setQueriesData<Membership[]>({ queryKey: ["memberships"] }, (list) =>
+      queryClient.setQueriesData<Membership[]>({ queryKey: membershipsKey() }, (list) =>
         list?.map((item) => (item.member_id === member.member_id ? { ...item, app_language: language } : item)),
       );
       saveLanguage(member.hospital_id, language)
-        .then(() => queryClient.invalidateQueries({ queryKey: ["memberships"] }))
+        .then(() => queryClient.invalidateQueries({ queryKey: membershipsKey() }))
         .catch(() => toast(t("account.languageNotSaved"), "error"));
     },
     [member, queryClient, setLanguage, t, toast],

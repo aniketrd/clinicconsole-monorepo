@@ -35,7 +35,7 @@ import { useCurrentMember } from "@/hooks/use-current-member";
 import { hospitalDay, hospitalTime, useDoctorForMember, useDoctorSessions, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { callNext, markDone, saveNote, summarise, useBoardSession, useMinuteTick } from "@/hooks/use-today";
-import { AppError } from "@/lib/app-error";
+import { todayBoardKey } from "@/lib/data-keys";
 import { errorMessage } from "@/lib/error-message";
 import { formatToken } from "@/lib/format-token";
 import { useNoteDraft } from "@/stores/note-draft";
@@ -174,16 +174,13 @@ function Checkout({ booking }: { booking: Booking }) {
           payRequest.current ??= randomUUID();
           await recordPayment(booking.id, fee, payRequest.current);
         }
-        if (callMode && callOn) {
-          // call_next finishes whoever is with the doctor: only when that is still this visit.
-          const current = live.data ? summarise(live.data).nowServing : null;
-          if (current?.id !== booking.id) throw new AppError("status_changed");
-          await callNext(booking.session_id);
-        } else {
-          await markDone(booking.id);
-        }
+        // mark_done finishes only this visit, and only while it is still with the doctor, so a
+        // second phone checking out the same visit gets status_changed instead of finishing
+        // whoever was called next.
+        await markDone(booking.id);
         setVisitDone(true);
         clearDraft(booking.id);
+        if (callMode && callOn) await callNext(booking.session_id);
       }
       if (followUp && chosen) {
         const key = chosen.id;
@@ -191,7 +188,7 @@ function Checkout({ booking }: { booking: Booking }) {
         await bookAppointment(chosen.id, booking.patient_id, request.current.id, false, booking.id);
       }
       await refresh(booking.patient_id);
-      void queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      void queryClient.invalidateQueries({ queryKey: todayBoardKey(member?.hospital_id) });
       toast(
         followUp && chosen
           ? t("checkout.doneWithFollowUp")
@@ -203,7 +200,7 @@ function Checkout({ booking }: { booking: Booking }) {
     } catch (caught) {
       setError(errorMessage(caught, t));
       void refresh(booking.patient_id);
-      void queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      void queryClient.invalidateQueries({ queryKey: todayBoardKey(member?.hospital_id) });
     } finally {
       setBusy(false);
     }

@@ -13,6 +13,7 @@ import { useOnline } from "@/hooks/use-online";
 import { signOutAndClear } from "@/lib/clear-local-data";
 import { errorMessage } from "@/lib/error-message";
 import { callRpc } from "@/lib/rpc";
+import { devTodayKey } from "@/lib/data-keys";
 import { supabase } from "@/lib/supabase";
 import { todayTopic } from "@/lib/topics";
 import { LANGUAGES, useLanguageStore, type Language } from "@/stores/language-store";
@@ -54,11 +55,11 @@ export default function DevTools() {
 
   const hospitalId = member?.hospital_id ?? null;
   const today = useQuery({
-    queryKey: ["dev-today", hospitalId],
+    queryKey: devTodayKey(hospitalId),
     queryFn: () => callRpc("today_summary", { p_hospital: hospitalId as string }),
     enabled: Boolean(hospitalId) && member?.role !== "display",
   });
-  useLiveUpdates(hospitalId && todayTopic(hospitalId), [["dev-today", hospitalId]]);
+  useLiveUpdates(hospitalId && todayTopic(hospitalId));
 
   if (!__DEV__) return <Redirect href="/" />;
 

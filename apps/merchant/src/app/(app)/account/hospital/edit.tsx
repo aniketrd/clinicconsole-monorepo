@@ -34,6 +34,7 @@ import { updateHospital, useHospitalProfile, type HospitalProfile } from "@/hook
 import { useCurrentMember } from "@/hooks/use-current-member";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { errorMessage } from "@/lib/error-message";
+import { hospitalProfileKey, membershipsKey } from "@/lib/data-keys";
 import { toLatinDigits } from "@/lib/format-date";
 
 const digits = (value: string) => toLatinDigits(value).replace(/\D/g, "");
@@ -120,8 +121,8 @@ function HospitalForm({ hospital }: { hospital: HospitalProfile }) {
         cea_reg_no: form.cea || null,
       });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["hospital-profile", hospital.id] }),
-        queryClient.invalidateQueries({ queryKey: ["memberships"] }),
+        queryClient.invalidateQueries({ queryKey: hospitalProfileKey(hospital.id) }),
+        queryClient.invalidateQueries({ queryKey: membershipsKey() }),
       ]);
       toast(t("editHospital.saved"));
       router.back();

@@ -34,6 +34,7 @@ import { useToast } from "@/components/ui/toast";
 import { useRegisteredHospital, useRegisteredInvites } from "@/hooks/use-registration";
 import { errorMessage } from "@/lib/error-message";
 import { formatAddress, formatPhone } from "@/lib/format-hospital";
+import { membershipsKey } from "@/lib/data-keys";
 import { finishRegisterRequest } from "@/lib/register-request";
 import { useAuthStore } from "@/stores/auth-store";
 import { useHospitalStore } from "@/stores/hospital-store";
@@ -90,7 +91,7 @@ export default function RegisterDone() {
 
   const goToDashboard = async () => {
     await finishRegisterRequest();
-    await queryClient.invalidateQueries({ queryKey: ["memberships"] });
+    await queryClient.invalidateQueries({ queryKey: membershipsKey() });
     router.replace("/" as Href);
   };
 

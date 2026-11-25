@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { HOLDING, hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
+import { hospitalDay, useHospitalSchedule } from "@/hooks/use-doctor";
 import { useLiveUpdates } from "@/hooks/use-live-updates";
 import { AppError } from "@/lib/app-error";
+import { HOLDING } from "@/lib/booking-rules";
+import { todayBoardKey, todayBoardSessionKey, pastVisitsKey } from "@/lib/data-keys";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
 import { sessionTopic, todayTopic } from "@/lib/topics";
@@ -116,11 +118,11 @@ export function useTodayBoard(hospitalId: string | undefined) {
   const timeZone = schedule.data?.time_zone;
   const day = timeZone ? hospitalDay(timeZone) : undefined;
   const query = useQuery({
-    queryKey: ["today-board", hospitalId, day],
+    queryKey: todayBoardKey(hospitalId, day),
     queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
-  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null, [["today-board", hospitalId]]);
+  useLiveUpdates(hospitalId ? todayTopic(hospitalId) : null);
   return { ...query, isLoading: query.isLoading || schedule.isLoading, timeZone, day };
 }
 
@@ -128,7 +130,7 @@ export function useTodayBoard(hospitalId: string | undefined) {
 // useTodayBoard, so it shares its cache and live updates.
 export function useDaySessions(hospitalId: string | undefined, day: string | undefined) {
   return useQuery({
-    queryKey: ["today-board", hospitalId, day],
+    queryKey: todayBoardKey(hospitalId, day),
     queryFn: () => fetchTodayBoard(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
@@ -145,14 +147,12 @@ async function fetchBoardSession(sessionId: string) {
 
 export function useBoardSession(hospitalId: string | undefined, sessionId: string | undefined) {
   const query = useQuery({
-    queryKey: ["today-board", "session", sessionId],
+    queryKey: todayBoardSessionKey(sessionId),
     queryFn: () => fetchBoardSession(sessionId as string),
     enabled: Boolean(sessionId),
   });
   // Every change to this session's bookings, whatever its date (sessionTopic).
-  useLiveUpdates(hospitalId && sessionId ? sessionTopic(hospitalId, sessionId) : null, [
-    ["today-board", "session", sessionId],
-  ]);
+  useLiveUpdates(hospitalId && sessionId ? sessionTopic(hospitalId, sessionId) : null);
   return query;
 }
 
@@ -173,7 +173,9 @@ export const startSession = (sessionId: string) => callRpc("session_start", { p_
 export const pauseSession = (sessionId: string) => callRpc("session_pause", { p_session: sessionId });
 export const resumeSession = (sessionId: string) => callRpc("session_resume", { p_session: sessionId });
 // Finishes whoever is with the doctor and calls the next patient, in one transaction.
-export const callNext = (sessionId: string) => callRpc("call_next", { p_session: sessionId, p_finish_current: true });
+// Calls the next patient; refuses (consultation_active) while someone is still with the
+// doctor. Checkout finishes that visit first with markDone, so two phones can't both finish.
+export const callNext = (sessionId: string) => callRpc("call_next", { p_session: sessionId, p_finish_current: false });
 export const markDone = (appointmentId: string) => callRpc("mark_done", { p_appointment: appointmentId });
 export const markNotHere = (appointmentId: string) => callRpc("mark_not_here", { p_appointment: appointmentId });
 export const returnToQueue = (appointmentId: string) => callRpc("return_to_queue", { p_appointment: appointmentId });
@@ -207,7 +209,7 @@ export function nextSessionToday(sessions: BoardSession[], session: BoardSession
 // "3 past visits": completed visits before today (plan 19, Now seeing).
 export function usePastVisits(patientId: string | undefined, today: string | undefined) {
   return useQuery({
-    queryKey: ["past-visits", patientId, today],
+    queryKey: pastVisitsKey(patientId, today),
     queryFn: async () => {
       const { count, error } = await supabase
         .from("appointments")

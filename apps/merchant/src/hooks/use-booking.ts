@@ -1,10 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import { HOLDING } from "@/hooks/use-doctor";
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
 import { supabase } from "@/lib/supabase";
+import { ACTIVE, HOLDING } from "@/lib/booking-rules";
+import {
+  afterBookingSaveKeys,
+  bookableDoctorsKey,
+  bookingKey,
+  bookingsKey,
+  bookingNoteKey,
+  doctorOpeningsKey,
+} from "../lib/data-keys";
 
 // Booking (plan 16). Reads under the row rules; writes through book_appointment,
 // reschedule_appointment, cancel_appointment and check_in. Nothing is saved on the phone.
@@ -19,7 +27,7 @@ const DOCTOR_FIELDS = "id, full_name, specialty_code, specialty_other, chamber, 
 // 12: active doctors, A–Z.
 export function useBookableDoctors(hospitalId: string | undefined) {
   return useQuery({
-    queryKey: ["bookable-doctors", hospitalId],
+    queryKey: bookableDoctorsKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("doctors")
@@ -72,7 +80,7 @@ async function fetchBooking(id: string) {
 // 13, 15, 12b: one booking with its patient, doctor and session.
 export function useBooking(id: string | undefined) {
   return useQuery({
-    queryKey: ["booking", id],
+    queryKey: bookingKey(id),
     queryFn: () => fetchBooking(id as string),
     enabled: Boolean(id),
   });
@@ -108,7 +116,7 @@ async function fetchDayBookings(hospitalId: string, day: string) {
 // 28: every session on a hospital day that has bookings, grouped, in token order.
 export function useDayBookings(hospitalId: string | undefined, day: string | undefined) {
   return useQuery({
-    queryKey: ["bookings", hospitalId, day],
+    queryKey: bookingsKey(hospitalId, day),
     queryFn: () => fetchDayBookings(hospitalId as string, day as string),
     enabled: Boolean(hospitalId && day),
   });
@@ -123,16 +131,7 @@ export function useRefreshBookings() {
   const queryClient = useQueryClient();
   return useCallback(
     (patientId?: string) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["booking"] }),
-        queryClient.invalidateQueries({ queryKey: ["bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["today-board"] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-sessions"] }),
-        queryClient.invalidateQueries({ queryKey: ["doctor-openings"] }),
-        queryClient.invalidateQueries({ queryKey: ["day-session"] }),
-        patientId ? queryClient.invalidateQueries({ queryKey: ["patient", patientId] }) : null,
-        queryClient.invalidateQueries({ queryKey: ["patients"] }),
-      ]),
+      Promise.all(afterBookingSaveKeys(patientId).map((key) => queryClient.invalidateQueries({ queryKey: key }))),
     [queryClient],
   );
 }
@@ -164,7 +163,7 @@ export const markPriority = (
 // 10c and 17: the doctor's note. Empty for owners and admins (their row rule hides notes).
 export function useBookingNote(appointmentId: string | undefined) {
   return useQuery({
-    queryKey: ["booking-note", appointmentId],
+    queryKey: bookingNoteKey(appointmentId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("consultation_notes")
@@ -220,7 +219,7 @@ export async function findActiveBooking(sessionId: string, patientId: string) {
     .select("id")
     .eq("session_id", sessionId)
     .eq("patient_id", patientId)
-    .in("status", ["booked", "checked_in", "in_consultation", "skipped"])
+    .in("status", ACTIVE)
     .maybeSingle();
   throwIf(error);
   return data?.id ?? null;
@@ -237,7 +236,7 @@ export type Opening = {
 
 // 12: each doctor's next bookable session between two hospital days: open (scheduled,
 // live, paused), not over yet, and not full (HOLDING counts toward the limit, as the
-// server does).
+// server does). Uses RPC to avoid 200-row PostgREST truncation on large hospital datasets.
 export function useDoctorOpenings(
   hospitalId: string | undefined,
   from: string | undefined,
@@ -247,37 +246,31 @@ export function useDoctorOpenings(
   excludeSessionId?: string,
 ) {
   return useQuery({
-    queryKey: ["doctor-openings", hospitalId, from, to, excludeSessionId],
+    queryKey: doctorOpeningsKey(hospitalId, from, to, excludeSessionId),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sessions")
-        .select("id, doctor_id, session_date, start_time, end_time, name, token_limit, block:schedule_blocks(name), appointments(status)")
-        .eq("hospital_id", hospitalId as string)
-        .in("status", ["scheduled", "live", "paused"])
-        .gte("session_date", from as string)
-        .lte("session_date", to as string)
-        .order("session_date")
-        .order("start_time");
-      throwIf(error);
-      return data ?? [];
-    },
-    enabled: Boolean(hospitalId && from && to),
-    select: (rows) => {
+      if (!hospitalId || !from || !to) return {};
+
+      // One row per doctor: their first opening, the excluded session already skipped.
+      const data = await callRpc("get_doctor_openings", {
+        p_hospital: hospitalId,
+        p_from: from,
+        p_to: to,
+        p_now: now,
+        p_exclude_session: excludeSessionId,
+      });
+
       const openings: Record<string, Opening> = {};
-      for (const row of rows) {
-        if (openings[row.doctor_id] || row.id === excludeSessionId) continue;
-        if (row.session_date === from && row.end_time.slice(0, 5) <= now) continue;
-        const booked = (row.appointments ?? []).filter((a) => HOLDING.includes(a.status)).length;
-        if (row.token_limit != null && booked >= row.token_limit) continue;
+      for (const row of data ?? []) {
         openings[row.doctor_id] = {
           session_date: row.session_date,
           start_time: row.start_time,
           name: row.name,
-          block: row.block,
-          left: row.token_limit == null ? null : row.token_limit - booked,
+          block: row.block_name === null ? null : { name: row.block_name },
+          left: row.token_left,
         };
       }
       return openings;
     },
+    enabled: Boolean(hospitalId && from && to),
   });
 }

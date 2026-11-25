@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { AppError } from "@/lib/app-error";
 import { callRpc } from "@/lib/rpc";
+import { myProfileKey, hospitalProfileKey } from "@/lib/data-keys";
 import { supabase } from "@/lib/supabase";
 
 // Account (26) and Hospital Settings (27), plan 26. Reads are plain selects under the row
@@ -15,7 +16,7 @@ function throwIf(error: { message: string } | null) {
 // The caller's own staff record in this hospital.
 export function useMyProfile(memberId: string | undefined) {
   return useQuery({
-    queryKey: ["my-profile", memberId],
+    queryKey: myProfileKey(memberId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("hospital_members")
@@ -36,7 +37,7 @@ const HOSPITAL_FIELDS =
 // it has (the closure sheet's "14 staff").
 export function useHospitalProfile(hospitalId: string | undefined) {
   return useQuery({
-    queryKey: ["hospital-profile", hospitalId],
+    queryKey: hospitalProfileKey(hospitalId),
     queryFn: async () => {
       const { data, error } = await supabase.from("hospitals").select(HOSPITAL_FIELDS).eq("id", hospitalId as string).maybeSingle();
       throwIf(error);

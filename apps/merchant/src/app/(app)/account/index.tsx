@@ -22,6 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { setIAmDoctor, useMyProfile } from "@/hooks/use-account";
 import { useCurrentMember } from "@/hooks/use-current-member";
+import { doctorForMemberKey, todayBoardKey } from "@/lib/data-keys";
 import { useDoctorForMember } from "@/hooks/use-doctor";
 import { useDoneToast } from "@/hooks/use-done-toast";
 import { useSetAppLanguage } from "@/hooks/use-member-language";
@@ -57,8 +58,8 @@ export default function Account() {
     setSwitching(true);
     try {
       await setIAmDoctor(member.hospital_id, on);
-      await queryClient.invalidateQueries({ queryKey: ["doctor-for-member", member.member_id] });
-      queryClient.invalidateQueries({ queryKey: ["today-board"] });
+      await queryClient.invalidateQueries({ queryKey: doctorForMemberKey(member.member_id) });
+      await queryClient.invalidateQueries({ queryKey: todayBoardKey(member.hospital_id) });
     } catch (error) {
       toast(errorMessage(error, t), "error");
     } finally {

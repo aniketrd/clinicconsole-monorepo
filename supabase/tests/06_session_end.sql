@@ -37,6 +37,11 @@ select tests.book('n2', 'm2', 'pp');
 select tests.do_as('staff', 'check_in', 'n2');
 select tests.as_key('staff', format($$select public.mark_priority(%L, 'emergency')$$, tests.id('n2')));
 select tests.do_as('doctor', 'mark_done', 'b1');
+-- Plan 34: only to the same doctor's session that day
+select tests.new_session('mx', 'd2');
+select tests.new_session('mt', 'd1', 1);
+select is(tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('mx'))), 'invalid_session', 'not to another doctor''s session');
+select is(tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('mt'))), 'invalid_session', 'not to another day');
 select tests.as_key('doctor', format($$select public.session_end(%L, 'move', %L)$$, tests.id('m1'), tests.id('m2')));
 select is(tests.status('b2'), 'rescheduled', 'the old appointment is rescheduled');
 select is(tests.status('b5'), 'no_show', 'never arrived stays no_show');
@@ -60,6 +65,9 @@ select tests.new_session('c', 'd2', 1);
 select tests.new_session('c2', 'd2', 2);
 select tests.patient('cp', 'Cancel Me', '9733333336');
 select tests.book('ca', 'c', 'cp');
+-- Plan 34: only to the same doctor's session (another day is fine, as below)
+select tests.new_session('cx', 'd1', 2);
+select is(tests.as_key('doctor2', format($$select public.session_cancel_day(%L, 'Leave', %L)$$, tests.id('c'), tests.id('cx'))), 'invalid_session', 'not to another doctor''s session');
 select is(tests.as_key('doctor2', format($$select public.session_cancel_day(%L, 'Leave', %L)->'patients'->0->>'token'$$, tests.id('c'), tests.id('c2'))), '1', 'cancelling a day returns the patients');
 select is(tests.status('ca'), 'rescheduled', 'and moves the booking');
 select is((select status::text from public.appointments where session_id = tests.id('c2')), 'booked', 'to the chosen session');
@@ -82,5 +90,20 @@ select is(tests.status('s2'), 'not_seen', 'waiting not_seen');
 select is(tests.status('s5'), 'no_show', 'booked no_show');
 select is((select reason from public.appointment_events where appointment_id = tests.id('s5') order by id desc limit 1), 'session not ended', 'with the reason');
 select is((select actor_member_id from public.appointment_events where appointment_id = tests.id('s5') order by id desc limit 1), null, 'and no actor');
+-- Plan 34: get_doctor_openings, each doctor's first open session with places left
+create function tests.opening(p_as text, p_exclude text default null) returns text language sql as $$
+  select tests.as_key(p_as, format(
+    $q$select session_id::text from public.get_doctor_openings(%L, %L, %L, '00:00', %L) where doctor_id = %L$q$,
+    tests.id('a'), private.hospital_today(tests.id('a')) + 8, private.hospital_today(tests.id('a')) + 9,
+    case when p_exclude is null then null else tests.id(p_exclude) end, tests.id('d2')))
+$$;
+select tests.new_session('o1', 'd2', 8, 1::smallint);
+select tests.new_session('o2', 'd2', 9);
+select is(tests.opening('staff'), tests.id('o1')::text, 'openings: the first session');
+select is(tests.opening('staff', 'o1'), tests.id('o2')::text, 'an excluded session is skipped, not the doctor');
+select tests.patient('op', 'Opening Patient', '9733333337');
+select tests.book('ob', 'o1', 'op');
+select is(tests.opening('staff'), tests.id('o2')::text, 'a full session is not an opening');
+select is(tests.opening('owner_b'), 'not_allowed', 'another hospital is refused');
 select * from finish();
 rollback;
