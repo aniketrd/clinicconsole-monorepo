@@ -16,6 +16,10 @@ export function todayBoardKey(hospitalId: string | undefined, day?: string): Que
   return ["today-board", hospitalId, day];
 }
 
+export function todayBoardSessionKey(sessionId: string | undefined): QueryKey {
+  return ["today-board", "session", sessionId];
+}
+
 export function doctorSessionsKey(
   doctorId: string | undefined,
   from: string | undefined,
@@ -68,6 +72,10 @@ export function membershipsKey(): QueryKey {
   return ["memberships"];
 }
 
+export function devTodayKey(hospitalId: string | null): QueryKey {
+  return ["dev-today", hospitalId];
+}
+
 export function myProfileKey(memberId: string | undefined): QueryKey {
   return ["my-profile", memberId];
 }
@@ -116,8 +124,40 @@ export function patientCountKey(hospitalId: string | undefined): QueryKey {
   return ["patients", hospitalId, "count"];
 }
 
+// Patients list with different views
+export function patientsAzKey(hospitalId: string | undefined): QueryKey {
+  return ["patients", hospitalId, "a-z"];
+}
+
+export function patientsSearchKey(
+  hospitalId: string | undefined,
+  mode: "phone" | "text" | "empty" | undefined,
+  value: string | undefined,
+): QueryKey {
+  return ["patients", hospitalId, "search", mode ?? "text", value];
+}
+
+export function patientsByPhoneKey(hospitalId: string | undefined, phone: string | undefined): QueryKey {
+  return ["patients", hospitalId, "phone", phone];
+}
+
 export function bookingNoteKey(appointmentId: string | undefined): QueryKey {
   return ["booking-note", appointmentId];
+}
+
+// Bookable doctors for booking screen
+export function bookableDoctorsKey(hospitalId: string | undefined): QueryKey {
+  return ["bookable-doctors", hospitalId];
+}
+
+// Patient visits (for patient detail screen)
+export function patientVisitsKey(patientId: string | undefined, visitsId?: string): QueryKey {
+  return ["patient", patientId, visitsId ?? "visits"];
+}
+
+// Rejoin invites for member
+export function rejoinInvitesKey(userId: string | undefined): QueryKey {
+  return ["rejoin-invites", userId];
 }
 
 // Given a topic, returns the query keys that should be invalidated when a live
@@ -135,8 +175,13 @@ export function keysForTopic(topic: string): QueryKey[] {
   // Parse session topic: h:${hospitalId}:session:${sessionId}
   const sessionMatch = topic.match(/^h:([^:]+):session:(.+)$/);
   if (sessionMatch) {
+    const hospitalId = sessionMatch[1];
     const sessionId = sessionMatch[2];
-    return [["today-board", "session", sessionId]];
+    // Invalidate session board and hospital's today view
+    return [
+      ["today-board", hospitalId],
+      ["today-board", "session", sessionId],
+    ];
   }
 
   return [];
