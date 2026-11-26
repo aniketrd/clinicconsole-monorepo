@@ -141,7 +141,7 @@ Follow each `05 Design System/components/<Name>/README.md`:
 
 Presentational (props in, no data fetching), each in `src/components/ui/<name>/`:
 
-- **Logo:** `arogyasetu-mark.webp` in `assets/images/`, shown with `expo-image` on a `tint` tile; wordmark "ArogyaSetu" (Plus Jakarta Sans 700) + STAFF pill.
+- **Logo:** `arogyasetu-mark.webp` in `assets/images/`, shown with `expo-image` on a `tint` tile; wordmark "Clinic Console" (Plus Jakarta Sans 700) + STAFF pill.
 - **TokenStub:** `tint` ticket, `r-sm`, 5 px notches on each side, `token-label` over the `token` number (52×56 from screen code; grows in height for Devanagari); `now` variant in `primary` labelled NOW / अभी / आता; `hero` size (`token-hero`) for the slip.
 - **PersonIcon:** patient circle 48 px (man sky, woman rose, child butter, senior lilac) with the Tabler figures; doctor specialty tile (General Medicine sky stethoscope, Pediatrics rose baby, Orthopedics butter bone, unknown tint stethoscope); session tile (Morning butter sun, Afternoon peach sunset, Evening lilac moon).
 - **OptionCard:** radio card, `r-xl`, `shadow-rest`; selected = 2 px `strong` border, `selected-fill`, filled radio; leading PersonIcon or tile, `row-title` + one caption.
@@ -168,7 +168,7 @@ Presentational (props in, no data fetching), each in `src/components/ui/<name>/`
 
 1. `npm run typecheck`, `npm run lint` and `npm run i18n:check` pass; `npx expo-doctor` reports nothing new.
 2. Greps: no `option-i`, `screen_designs`, `bg-secondary`, `bg-accent`, `bg-muted`, `peach-foreground`, `type-heading`, `type-display`, or root `from "lucide-react-native"` imports outside the registry.
-3. iOS simulator: open `/dev/gallery` (`xcrun simctl openurl booted arogyasetumerchantapp:///dev/gallery`), screenshot each section in English, Hindi and Marathi, compare with `05 Design System/previews/*.png` using the `emil-design-eng` and `apple-design` checklists, list every difference, fix, repeat. Report which values were estimated from images.
+3. iOS simulator: open `/dev/gallery` (`xcrun simctl openurl booted clinicconsole:///dev/gallery`), screenshot each section in English, Hindi and Marathi, compare with `05 Design System/previews/*.png` using the `emil-design-eng` and `apple-design` checklists, list every difference, fix, repeat. Report which values were estimated from images.
 4. Hindi and Marathi on Android (emulator or device): no clipped matras or conjuncts in titles, buttons, badges or token stubs; token digits are Devanagari, dates and times Latin.
 5. Gallery at 130% text size: titles truncate, buttons and chips grow wider not taller, token stubs and badges stop at 1.3×.
 6. Reduce Motion on: buttons and cards don't scale.

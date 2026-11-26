@@ -200,7 +200,7 @@ The owner/admin "I'm also a doctor here" switch creates or deactivates their `do
 | accepted_at | timestamptz | |
 | | | partial unique `(hospital_id, email) where status = 'pending'` |
 
-The join link is `arogyasetumerchantapp://invite/<link_token>` (and a web URL later). The 8-character code also works, but only after signing in with the invited email.
+The join link is `clinicconsole://invite/<link_token>` (and a web URL later). The 8-character code also works, but only after signing in with the invited email.
 
 **schedule_blocks** (weekly pattern)
 
@@ -482,7 +482,7 @@ Policies check `(storage.foldername(name))[1]::uuid` against `private.my_hospita
 
 ## Auth settings (`supabase/config.toml`, mirrored in the dashboard)
 
-Email + password on; confirm email off (v1); anonymous sign-ins off; minimum password length 8; JWT expiry 3600 s; site URL and redirect URLs include `arogyasetumerchantapp://`. Password reset by 6-digit email code (Supabase's built-in reset email with `{{ .Token }}` in the template). Emails (password reset codes) go out through Supabase's built-in sender, which is rate-limited and meant for development; production needs a custom SMTP provider (a later plan).
+Email + password on; confirm email off (v1); anonymous sign-ins off; minimum password length 8; JWT expiry 3600 s; site URL and redirect URLs include `clinicconsole://`. Password reset by 6-digit email code (Supabase's built-in reset email with `{{ .Token }}` in the template). Emails (password reset codes) go out through Supabase's built-in sender, which is rate-limited and meant for development; production needs a custom SMTP provider (a later plan).
 
 ## Steps
 
@@ -529,7 +529,7 @@ Migration `storage`: buckets and policies.
 - `supabase/seed.sql` (applied to dev only, with `supabase db push --include-seed`): one demo hospital (owner, admin, 2 doctors, 1 staff), weekly blocks, 20 patients with Hindi and Marathi names, today's bookings. Demo passwords documented in the seed file only.
 - pgTAP tests in `supabase/tests/`, one per rule under Verification. `supabase test db` needs containers, so a small script `scripts/db-test.sh` runs each test file with `psql "$SUPABASE_DB_URL"` inside a transaction that is rolled back, so tests never leave data behind.
 - Security and performance advisors (dashboard → Advisors, or `supabase db advisors --linked` where the installed CLI supports it) with no errors.
-- Create `packages/db-types` (`@arogyasetu/db-types`) and generate into it: `supabase gen types typescript --linked > packages/db-types/src/database.types.ts`. Apps import types from `@arogyasetu/db-types`.
+- Create `packages/db-types` (`@clinicconsole/db-types`) and generate into it: `supabase gen types typescript --linked > packages/db-types/src/database.types.ts`. Apps import types from `@clinicconsole/db-types`.
 
 ## Verification
 

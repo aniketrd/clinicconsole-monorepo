@@ -1,5 +1,5 @@
 {
-  "name": "arogyasetu-monorepo",
+  "name": "clinicconsole-monorepo",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
@@ -7,12 +7,12 @@
     "packages/*"
   ],
   "scripts": {
-    "start": "npm run start -w @arogyasetu/merchant",
-    "ios": "npm run ios -w @arogyasetu/merchant",
-    "android": "npm run android -w @arogyasetu/merchant",
-    "web": "npm run web -w @arogyasetu/merchant",
-    "lint": "npm run lint -w @arogyasetu/merchant",
-    "typecheck": "npm run typecheck -w @arogyasetu/merchant",
+    "start": "npm run start -w @clinicconsole/merchant",
+    "ios": "npm run ios -w @clinicconsole/merchant",
+    "android": "npm run android -w @clinicconsole/merchant",
+    "web": "npm run web -w @clinicconsole/merchant",
+    "lint": "npm run lint -w @clinicconsole/merchant",
+    "typecheck": "npm run typecheck -w @clinicconsole/merchant",
     "i18n:check": "node scripts/i18n-check.mjs",
     "status:check": "node scripts/status-check.mjs",
     "keys:check": "node --experimental-strip-types --no-warnings scripts/keys-check.mjs"

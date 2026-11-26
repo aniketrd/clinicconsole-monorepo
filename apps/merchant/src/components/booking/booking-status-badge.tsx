@@ -1,4 +1,4 @@
-import type { Database } from "@arogyasetu/db-types";
+import type { Database } from "@clinicconsole/db-types";
 import { useTranslation } from "react-i18next";
 
 import { CalendarSync, Check, CircleCheck, CircleX, TimerOff, UserX } from "@/components/icons";

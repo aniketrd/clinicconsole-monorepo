@@ -39,7 +39,7 @@ The five tab screens show their title row the same way, the four with a list (To
 - The language switch on Join and Register (asked separately).
 - Filter chips, segmented controls and list content under the toolbar.
 - Inner (back-button) headers, made consistent on 25 Nov.
-- The rebrand of `design/merchant-web/01 Screens` mock-ups (they still say ArogyaSetu); only the shared rule and component docs are copied there.
+- The rebrand of `design/merchant-web/01 Screens` mock-ups (they still say Clinic Console); only the shared rule and component docs are copied there.
 
 ## Steps
 

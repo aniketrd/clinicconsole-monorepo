@@ -28,11 +28,11 @@ A signed-out person opens the app and lands on the Sign In screen (design 02). T
 Top to bottom, 16px side gutter, `bg-background`, scrollable, safe-area aware:
 
 1. **Header row:** right-aligned language switch (English, हिंदी, मराठी), with a 1.5px `border` line under it at 80% opacity, 14px vertical padding. The switch is a `Segmented` in a pill shape: `tonal` track, 48px tall, 4px padding, `rounded-full`; each segment is 40px tall, 14px side padding, `rounded-full`. Selected: white with a 1.5px `strong` ring and `strong` text. Unselected: `muted` text, weight 500.
-2. **Brand block** (centred, 24px below the header, 8px gaps): `LogoMark` at 104px with 26px radius (needs a new `xl` size; the logo rule already gives 26px at 104px). 10px below it, `Wordmark` with "ArogyaSetu" in `strong` at 22/700 and the STAFF pill. Then the quote in `tagline` style, `muted`, centred, max width 290px.
+2. **Brand block** (centred, 24px below the header, 8px gaps): `LogoMark` at 104px with 26px radius (needs a new `xl` size; the logo rule already gives 26px at 104px). 10px below it, `Wordmark` with "Clinic Console" in `strong` at 22/700 and the STAFF pill. Then the quote in `tagline` style, `muted`, centred, max width 290px.
 3. **Fields** (24px below): "Email" label (`label`, 15/19 600), 8px gap, plain `Input` (min height 52, `shadow-rest`) with a Mail icon in `muted`. Email keyboard, no autocapitalise, autocomplete `email`. 16px gap. "Password" label, plain `Input` with a Lock icon, secure entry, and an Eye / EyeOff toggle on the right (44px touch target, label "Show password" / "Hide password").
 4. **Options row** (14px below, space-between): checkbox 22px, 6px radius, filled `strong` with a white Check when ticked, and an empty white box with a `switch-off` border when not; then the label "Remember this device" (15px, `foreground`). On the right, "Forgot password?" as a link (`strong`, 600, 15px).
 5. **Primary** (24px below): `Button variant="primary" size="auth"` (min height 56) with a LogIn icon and "Sign In".
-6. **Divider row** (22px above, 14px below): a `border` line, "New to ArogyaSetu?" (`caption`, 14px, `muted`), another line.
+6. **Divider row** (22px above, 14px below): a `border` line, "New to Clinic Console?" (`caption`, 14px, `muted`), another line.
 7. **Secondary** (10px gap): two `Button variant="tonal"` (min height 52): Hospital icon + "Register Hospital", KeyRound icon + "Join with Invite Code".
 8. **Footer** (24px below): divider, then `ContactFooter`.
 
@@ -47,7 +47,7 @@ Proposed values with no token (approve or map):
 | Pill segmented (48/40px, full radius) | Language switch | New `shape="pill"` prop on `Segmented` |
 | Border at 80% | Header line | `border-border/80` |
 
-Copy (English, from the design): Email · Password · Remember this device · Forgot password? · Sign In · New to ArogyaSetu? · Register Hospital · Join with Invite Code · “Every patient is an atithi. Manage their care from arrival to recovery.” · Contact us.
+Copy (English, from the design): Email · Password · Remember this device · Forgot password? · Sign In · New to Clinic Console? · Register Hospital · Join with Invite Code · “Every patient is an atithi. Manage their care from arrival to recovery.” · Contact us.
 
 ## Out of scope
 
@@ -123,7 +123,7 @@ Steps 1–6 are built. Lint, typecheck and `i18n:check` pass. AGENTS.md, DESIGN.
 Checked by Claude (7 Nov 2026, iOS simulator, Expo Go):
 - Cold start with no session: splash → Sign In; English matches design 02.
 - Hindi and Marathi (language set in the app's saved storage, then cold start): every string switches, Devanagari fonts load, nothing clips.
-- Start-up clearing: with `arogyasetu-forget-device` planted, a cold start removed the marker, reset the chosen hospital and emptied the saved query cache.
+- Start-up clearing: with `clinicconsole-forget-device` planted, a cold start removed the marker, reset the chosen hospital and emptied the saved query cache.
 
 - Compact layout (user, 7 Nov 2026): the page overflowed a 852pt phone, more in Hindi and Marathi. When the full layout is taller than the screen, `sign-in.tsx` tightens gaps, and if that isn't enough hides the quote; the logo stays 104px (option C, user, 7 Nov 2026; recorded in DESIGN.md). The language switch was also made smaller (32px track, 24px pills, user, 7 Nov 2026).
 

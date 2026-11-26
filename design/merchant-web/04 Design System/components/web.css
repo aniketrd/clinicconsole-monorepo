@@ -1,4 +1,4 @@
-/* ArogyaSetu web (desktop + tablet). Builds on setu.css tokens and components. */
+/* Clinic Console web (desktop + tablet). Builds on setu.css tokens and components. */
 :root{--side:248px;--rail:76px;--pad:28px;--colL:380px;--row-hover:#FFFBF7;--outline-soft:#E3C6AF;--panel-muted:#8A6550}
 body{background:var(--bg)}
 .app.web{max-width:none;min-height:100vh;display:grid;grid-template-columns:var(--side) 1fr;padding:0;box-shadow:none;background:var(--bg)}

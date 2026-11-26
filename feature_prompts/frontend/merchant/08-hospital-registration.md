@@ -32,7 +32,7 @@ A new owner taps **Register Hospital** on Sign In, creates their account (or sig
 
 ### Design (from `01 Screens/04*/code.html`)
 
-Shared frame: auth `AppHeader` (back circle, mini logo, ArogyaSetu + STAFF, EN▾), `page-title` "Register Hospital", 16px gaps, `ContactFooter` at the bottom, scrollable with keyboard insets.
+Shared frame: auth `AppHeader` (back circle, mini logo, Clinic Console + STAFF, EN▾), `page-title` "Register Hospital", 16px gaps, `ContactFooter` at the bottom, scrollable with keyboard insets.
 
 1. **Steps card** (new `Steps` component): white card, three circles 36px with labels under them (13/18) and 3px lines between. Current: `primary` fill with a 5px `tint` ring, `foreground` label 600. Done: `mint` fill, `mint-ink` check and label 600, line `mint`. Upcoming: `tonal` circle with a 1.5px border, `muted` number and label.
 2. **04a:** a card with the "I already have an account" `SwitchRow`; Name (IdCard icon), Email (Mail), Password (Lock + eye) on white inputs; 14px between fields; primary `auth` button UserPlus "Register Owner".
@@ -151,7 +151,7 @@ Checked by Claude (7 Nov 2026, iOS simulator, Expo Go, demo owner):
 Changes from the plan:
 - "Add Team Member" uses the existing `Button variant="add"` (white with a `strong` outline) instead of a new `outline` variant.
 - New shared pieces beyond the plan: `AuthScreen` (auth frame), `FieldError`, `src/lib/auth-error.ts`, `LogoMark size="mini"` (round 36px, auth header), `useRegisteredHospital` / `useRegisteredInvites`, `formatAddress` / `formatPhone`.
-- Dev only: Expo Go ignores deep links, so `src/lib/dev-route.ts` lets a simulator check plant a start route in saved storage (`arogyasetu-dev-route`), and dev sign-in links accept `open=/some/route`. A first synchronous version blocked the stores' loading and was replaced by an async read.
+- Dev only: Expo Go ignores deep links, so `src/lib/dev-route.ts` lets a simulator check plant a start route in saved storage (`clinicconsole-dev-route`), and dev sign-in links accept `open=/some/route`. A first synchronous version blocked the stores' loading and was replaced by an async read.
 
 Step 7 (8 Nov 2026): built; seen in the simulator as the demo owner (hospital listed with Open, form disabled). Changed 9 Nov 2026 (user): instead of the disabled form, a Registered Hospitals section shows 02b-style hospital cards (new `HospitalOption` in option-card, `HospitalTile` in person-icon), a grey ⓘ hint says adding a new hospital isn't available in this version, and a peach Continue opens the selected one; the form is hidden and a skeleton shows while memberships load. HospitalOption seen in the gallery in en and mr; the screen itself not seen signed in.
 

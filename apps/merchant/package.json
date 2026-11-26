@@ -1,9 +1,9 @@
 {
-  "name": "@arogyasetu/merchant",
+  "name": "@clinicconsole/merchant",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@arogyasetu/db-types": "*",
+    "@clinicconsole/db-types": "*",
     "@expo/html-elements": "^0.12.5",
     "@expo/ui": "~58.0.26",
     "@gluestack-ui/core": "^5.0.15",

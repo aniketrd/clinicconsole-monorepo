@@ -7,21 +7,21 @@ From the user, 15 Nov. Design 02f approved after an Emil Kowalski and Apple desi
 
 ## Goal
 
-"Contact us" opens a real screen instead of "coming soon". It shows ArogyaSetu support's email, phone and WhatsApp, which open the mail app, the phone or WhatsApp, plus support hours, a tip to mention the Hospital ID, and the app version. People reach it before sign-in (the footer link on every auth and onboarding screen) and after (the Contact us link at the bottom of Account).
+"Contact us" opens a real screen instead of "coming soon". It shows Clinic Console support's email, phone and WhatsApp, which open the mail app, the phone or WhatsApp, plus support hours, a tip to mention the Hospital ID, and the app version. People reach it before sign-in (the footer link on every auth and onboarding screen) and after (the Contact us link at the bottom of Account).
 
 ## Decisions
 
 All from the user, 15 Nov.
 
 - **Content (02f):**
-  - Title "Contact Us", then "Questions about signing in, your hospital or the app? Reach the ArogyaSetu team."
+  - Title "Contact Us", then "Questions about signing in, your hospital or the app? Reach the Clinic Console team."
   - Support section (headset icon) with three rows, each with a tint tile and a strong icon, the label, the value, and an "opens outside" ↗ icon (never a chevron):
     - **Email** opens `mailto:`.
     - **Call** opens `tel:`.
     - **WhatsApp** opens `https://wa.me/<digits>`.
   - Hours section (clock icon): one row, "Mon–Sat, 9:00–19:00" with "We reply within a working day", and no tile.
   - A muted ⓘ line: "Tell us your Hospital ID if you have one. It helps us find you faster."
-  - "ArogyaSetu Staff · version X" from `expo-constants`.
+  - "Clinic Console Staff · version X" from `expo-constants`.
 - **Placeholder details (user's choice):** the email, phone, WhatsApp number and hours live in one file, `src/lib/support.ts`, marked as placeholders. Replacing them before launch goes in `TODO.md`. The hours text is translated; the email and numbers stay Latin.
 - **If an app can't open** (no mail app, or a simulator without a phone): copy the value and show a toast, "Copied: …".
 - **Where it opens:**

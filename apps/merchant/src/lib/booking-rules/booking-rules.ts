@@ -1,6 +1,6 @@
 // Booking status lists the app shares with the database. Change a list here and its SQL
 // twins together: `npm run status:check` (scripts/status-check.mjs) fails when they differ.
-import type { Database } from "@arogyasetu/db-types";
+import type { Database } from "@clinicconsole/db-types";
 
 type Status = Database["public"]["Enums"]["appointment_status"];
 

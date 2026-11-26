@@ -31,7 +31,7 @@ text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Robot
 <text x="124" y="296" class="name mid">Waiting-room screen</text>
 <text x="124" y="314" class="line mid">Shows tokens, no names</text>
 <rect x="300" y="56" width="180" height="272" rx="8" style="fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:2"/>
-<text x="390" y="164" class="big mid">ArogyaSetu</text>
+<text x="390" y="164" class="big mid">Clinic Console</text>
 <text x="390" y="188" class="ink mid">Hospital workspaces</text>
 <text x="390" y="204" class="ink mid">Doctor sessions and tokens</text>
 <text x="390" y="220" class="ink mid">Live queues</text>

@@ -1,4 +1,4 @@
-# ArogyaSetu Staff: web and tablet rules
+# Clinic Console Staff: web and tablet rules
 
 These rules add to `DESIGN.md`. Colours, type, tokens, components, wording and accessibility all come from `DESIGN.md` and the design system unchanged. This file only covers what is different on a large screen.
 

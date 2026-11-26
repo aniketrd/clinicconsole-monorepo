@@ -51,7 +51,7 @@ Installed with `npx expo install` from `apps/merchant`, at SDK-matched, pinned v
 | `expo-localization` | Device language |
 | `@react-native-community/netinfo` | Offline detection |
 
-`@arogyasetu/db-types` is added to the app as `"*"`. FlashList and forms have no use until plans 08 and 11, but they are installed here to settle the stack once.
+`@clinicconsole/db-types` is added to the app as `"*"`. FlashList and forms have no use until plans 08 and 11, but they are installed here to settle the stack once.
 
 ## Out of scope
 
@@ -78,7 +78,7 @@ Done when all tests pass and `database.types.ts` includes `my_memberships`.
 
 ### 2. Install and configure
 
-Install the table above. Add `@arogyasetu/db-types`. Add config plugins only where `npx expo install` or the docs require them. Run `npx expo-doctor`. Check each package's SDK 58 docs before use. **You confirm** `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Claude can't read it.
+Install the table above. Add `@clinicconsole/db-types`. Add config plugins only where `npx expo install` or the docs require them. Run `npx expo-doctor`. Check each package's SDK 58 docs before use. **You confirm** `apps/merchant/.env` holds `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Claude can't read it.
 
 Done when typecheck passes and the app still boots.
 
@@ -174,4 +174,4 @@ Done 9 Nov 2026. The app connects to Supabase with sessions in chunked SecureSto
 - Access removed: with `staff@`'s membership deactivated, sign-in shows the No access screen.
 - Suspended: with Sahyadri suspended, Home shows "This hospital is read-only for now. Contact support for help." Both changes were restored afterwards.
 - Not checked: Android, and backgrounding past a token refresh.
-- In Expo Go, open routes with `exp://127.0.0.1:8081/--/<route>`; the `arogyasetumerchantapp://` scheme only works in a development build.
+- In Expo Go, open routes with `exp://127.0.0.1:8081/--/<route>`; the `clinicconsole://` scheme only works in a development build.

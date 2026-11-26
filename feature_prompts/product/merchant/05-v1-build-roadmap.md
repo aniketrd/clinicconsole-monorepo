@@ -65,7 +65,7 @@ Plan files moved past this table's numbers (11–17 went to schedules, patients,
 
 ### 06 · App foundations
 
-- Migration: `my_memberships()` and the `member_touch` rate limit, plus tests. Regenerate `@arogyasetu/db-types` and add it to the app.
+- Migration: `my_memberships()` and the `member_touch` rate limit, plus tests. Regenerate `@clinicconsole/db-types` and add it to the app.
 - Install, with your approval in the plan: Supabase client, TanStack Query, Zustand, react-i18next, react-hook-form, zod, FlashList, secure session storage and network status.
 - `src/lib/supabase.ts`, the query client, and an RPC wrapper that turns error codes into translated messages.
 - A live-updates hook: private channels, refetch on message, on reconnect and on return to the foreground.
@@ -153,7 +153,7 @@ Reuse, don't rebuild:
 - UI in `apps/merchant/src/components/ui` (21 components including chip, icon-tile, segmented, stepper)
 - `src/lib/script.ts`, `src/lib/format-token.ts`, `src/hooks/use-token-colors.ts`
 - Tokens in `apps/merchant/global.css`
-- The 44 RPCs and `@arogyasetu/db-types`
+- The 44 RPCs and `@clinicconsole/db-types`
 
 Composites from the design sheet (action hero, token timeline, queue row, listing card) are built when their first screen needs them.
 

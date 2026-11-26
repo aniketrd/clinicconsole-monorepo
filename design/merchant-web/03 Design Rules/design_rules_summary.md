@@ -1,4 +1,4 @@
-# ArogyaSetu Staff: Setu Light design rules (summary)
+# Clinic Console Staff: Setu Light design rules (summary)
 
 The short version. The full spec is DESIGN.md in this folder.
 
@@ -50,7 +50,7 @@ The short version. The full spec is DESIGN.md in this folder.
 - **Selectable lists:** radio cards, with a dark-orange border and light peach fill when selected.
 
 ## Layout
-- **Sign-in and onboarding screens:** compact header (back, logo, ArogyaSetu STAFF, EN). "Contact us" at the very bottom.
+- **Sign-in and onboarding screens:** compact header (back, logo, Clinic Console STAFF, EN). "Contact us" at the very bottom.
 - **Tab screens:** app header, a large title with the date or count on the right, and a round + button for creating things.
 - **Inner screens:** back button, hospital name above the title, avatar. No language pill.
 - **Tabs:**

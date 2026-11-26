@@ -1,4 +1,4 @@
-# ArogyaSetu Staff: combined design review (emil-design-eng + apple-design)
+# Clinic Console Staff: combined design review (emil-design-eng + apple-design)
 
 Both reviews covered all 35 approved screens. Neither changed any files. Each item below says which review raised it: E = emil-design-eng, A = apple-design, E+A = both.
 

@@ -1,4 +1,4 @@
-# ArogyaSetu
+# Clinic Console
 
 Hospital management for many hospitals. Each hospital is its own workspace; patients book a doctor's session and get a token, and every phone updates live. English, Hindi and Marathi.
 

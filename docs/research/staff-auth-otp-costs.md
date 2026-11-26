@@ -2,7 +2,7 @@
 
 Last checked: 2026-11-23
 
-Question: should ArogyaSetu staff (owners, admins, doctors, reception) sign in with email or with a mobile OTP, how should 2FA work, and what does each channel cost in India? Today staff use email and password through Supabase Auth, with no custom SMTP, no SMS provider and no 2FA.
+Question: should Clinic Console staff (owners, admins, doctors, reception) sign in with email or with a mobile OTP, how should 2FA work, and what does each channel cost in India? Today staff use email and password through Supabase Auth, with no custom SMTP, no SMS provider and no 2FA.
 
 Every price below comes from the provider's own page on the date above. Prices are **before 18% GST** unless the row says otherwise. Where a provider doesn't publish a price, the table says so. USD figures are converted at an **assumed ₹88 = US$1** (an assumption, not a quoted rate).
 
@@ -11,7 +11,7 @@ Every price below comes from the provider's own page on the date above. Prices a
 - **Cheapest and simplest: email OTP (or keep email + password) through a custom SMTP provider.** Costs are close to zero at our scale (under ₹600 a month even at 1,000 hospitals on Amazon SES). It needs a domain with SPF, DKIM and DMARC, and nothing from the telecom regulator. Custom SMTP is required anyway: the built-in sender only delivers to project team members, at 2 emails an hour.
 - **Mobile OTP by SMS** is what Indian staff expect, but it needs DLT registration with a telecom operator (about ₹5,000 + GST for the entity, plus a sender ID and an approved template) before a single SMS goes out. After that an Indian provider such as MSG91 costs about ₹0.19 to ₹0.25 per OTP. Twilio is roughly 20 to 40 times more expensive for India.
 - **WhatsApp authentication OTP** has the lowest per-message rate (Meta's India authentication rate is ₹0.115 from 1 October 2026), but it needs a verified Meta business, works only for users who have WhatsApp, and Supabase supports it natively only through Twilio. Anything else needs the Send SMS hook.
-- **2FA:** TOTP (authenticator app) MFA is free in Supabase. Phone MFA is a paid Supabase add-on (US$75 a month for the first project, about ₹6,600) on top of the SMS cost, and Supabase warns it is open to SIM-swap attacks. On shared reception phones neither works well per person, so this choice is a product decision. See [Considerations](#considerations-for-arogyasetu).
+- **2FA:** TOTP (authenticator app) MFA is free in Supabase. Phone MFA is a paid Supabase add-on (US$75 a month for the first project, about ₹6,600) on top of the SMS cost, and Supabase warns it is open to SIM-swap attacks. On shared reception phones neither works well per person, so this choice is a product decision. See [Considerations](#considerations-for-clinic-console).
 
 ## 1. What Supabase Auth supports
 
@@ -198,7 +198,7 @@ If WhatsApp is primary, add an SMS fallback for staff without WhatsApp. At 10% f
 | Meta business verification | No fee found on Meta's docs (not confirmed). Needs company documents. | WhatsApp beyond 250 users/day | [Messaging limits](https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits) |
 | Supabase Pro | US$25/month (≈ ₹2,200); likely already needed | All | [supabase.com/pricing](https://supabase.com/pricing) |
 
-## Considerations for ArogyaSetu
+## Considerations for Clinic Console
 
 - **Cost isn't the deciding factor** for email, MSG91 SMS or Meta-direct WhatsApp. All are under about ₹15,000 a month even at 1,000 hospitals. Twilio, Twilio Verify and Firebase are 30 to 60 times more for India and are the only expensive choices.
 - **Setup effort:** email needs a domain plus an SMTP provider (hours). SMS needs DLT entity, header and template, plus a Send SMS hook edge function for MSG91 (days, and company documents). WhatsApp needs a Meta business portfolio, business verification, an approved template and a hook (days to weeks).
