@@ -1,6 +1,6 @@
-# ArogyaSetu React Web App: Design
+# Clinic Console React Web App: Design
 
-The web and tablet UI design for **ArogyaSetu Staff**, the hospital OPD queue app. It covers everything the mobile app does in 9 screens, using small drawers and dialogs in place of extra pages.
+The web and tablet UI design for **Clinic Console Staff**, the hospital OPD queue app. It covers everything the mobile app does in 9 screens, using small drawers and dialogs in place of extra pages.
 
 | | |
 | --- | --- |
@@ -8,14 +8,14 @@ The web and tablet UI design for **ArogyaSetu Staff**, the hospital OPD queue ap
 | **Sizes** | Desktop 1440, tablet 1024 and 768, waiting-room TV 1280×720 and 1920×1080 |
 | **Status** | all 9 screens approved and reviewed, 7 Nov 2026 |
 | **Languages** | English, हिंदी, मराठी |
-| **Mobile version** | `ArogyaSetu React Mobile App - Design` (next to this folder) |
+| **Mobile version** | `Clinic Console React Mobile App - Design` (next to this folder) |
 
 ---
 
 ## What's in this folder
 
 ```
-ArogyaSetu React Web App - Design/
+Clinic Console React Web App - Design/
 ├── README.md                     ← you are here
 ├── 01 Screens/                   9 screens, 68 images
 │   ├── index.html                ← open this to see every screen and state in one overview
@@ -38,7 +38,7 @@ ArogyaSetu React Web App - Design/
     └── assets/                   logo and app icon
 ```
 
-**Online design system:** [ArogyaSetu Setu Light](https://claude.ai/artifact/KySCvfFRUesmRVXkPT1gRK)
+**Online design system:** [Clinic Console Setu Light](https://claude.ai/artifact/KySCvfFRUesmRVXkPT1gRK)
 
 **How to view:** open `01 Screens/index.html` in a browser. Click an image to open its live HTML. The HTML is a mockup for reference; build real React components from it. Fonts load from Google Fonts, so open it while online.
 

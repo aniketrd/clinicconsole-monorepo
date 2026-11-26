@@ -26,7 +26,7 @@ Developers can build screens with gluestack components and UniWind `className` s
 
 ## Out of scope
 
-- Designing the Arogya Setu design system or brand tokens.
+- Designing the Clinic Console design system or brand tokens.
 - A manual light/dark toggle.
 - Any other stack piece, such as Zustand, Supabase or i18n.
 - UniWind Pro.

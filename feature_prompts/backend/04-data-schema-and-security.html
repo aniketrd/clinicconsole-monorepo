@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ArogyaSetu Data Schema</title>
+<title>Clinic Console Data Schema</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Noto+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -34,7 +34,7 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
 <body>
 
 <main>
-<span class="eyebrow">ArogyaSetu Merchant · Plan 04 · Approved</span>
+<span class="eyebrow">Clinic Console Merchant · Plan 04 · Approved</span>
 <h1>04 · Data schema and security (Supabase)</h1>
 <p>Status: approved
 Scope: backend (shared by all apps)</p>
@@ -479,7 +479,7 @@ erDiagram
 </tr>
 </tbody>
 </table></div>
-<p>The join link is <code>arogyasetumerchantapp://invite/&lt;link_token&gt;</code> (and a web URL later). The 8-character code also works, but only after signing in with the invited email.</p>
+<p>The join link is <code>clinicconsole://invite/&lt;link_token&gt;</code> (and a web URL later). The 8-character code also works, but only after signing in with the invited email.</p>
 <p><strong>schedule_blocks</strong> (weekly pattern)</p>
 <div class="tbl"><table>
 <thead>
@@ -1190,7 +1190,7 @@ erDiagram
 </table></div>
 <p>Policies check <code>(storage.foldername(name))[1]::uuid</code> against <code>private.my_hospital_ids()</code> and role; upload/replace gets <code>insert</code>, <code>select</code> and <code>update</code>. Max 5 MB; images and PDF only.</p>
 <h2>Auth settings (<code>supabase/config.toml</code>, mirrored in the dashboard)</h2>
-<p>Email + password on; confirm email off (v1); anonymous sign-ins off; minimum password length 8; JWT expiry 3600 s; site URL and redirect URLs include <code>arogyasetumerchantapp://</code>. Password reset by 6-digit email code (Supabase's built-in reset email with <code>{{ .Token }}</code> in the template). Emails (password reset codes) go out through Supabase's built-in sender, which is rate-limited and meant for development; production needs a custom SMTP provider (a later plan).</p>
+<p>Email + password on; confirm email off (v1); anonymous sign-ins off; minimum password length 8; JWT expiry 3600 s; site URL and redirect URLs include <code>clinicconsole://</code>. Password reset by 6-digit email code (Supabase's built-in reset email with <code>{{ .Token }}</code> in the template). Emails (password reset codes) go out through Supabase's built-in sender, which is rate-limited and meant for development; production needs a custom SMTP provider (a later plan).</p>
 <h2>Steps</h2>
 <h3>1. Set up the cloud dev project</h3>
 <p>Requires plan 04a (monorepo) done. Ask before installing anything.</p>
@@ -1220,7 +1220,7 @@ erDiagram
 <li><code>supabase/seed.sql</code> (applied to dev only, with <code>supabase db push --include-seed</code>): one demo hospital (owner, admin, 2 doctors, 1 staff), weekly blocks, 20 patients with Hindi and Marathi names, today's bookings. Demo passwords documented in the seed file only.</li>
 <li>pgTAP tests in <code>supabase/tests/</code>, one per rule under Verification. <code>supabase test db</code> needs containers, so a small script <code>scripts/db-test.sh</code> runs each test file with <code>psql "$SUPABASE_DB_URL"</code> inside a transaction that is rolled back, so tests never leave data behind.</li>
 <li>Security and performance advisors (dashboard → Advisors, or <code>supabase db advisors --linked</code> where the installed CLI supports it) with no errors.</li>
-<li>Create <code>packages/db-types</code> (<code>@arogyasetu/db-types</code>) and generate into it: <code>supabase gen types typescript --linked &gt; packages/db-types/src/database.types.ts</code>. Apps import types from <code>@arogyasetu/db-types</code>.</li>
+<li>Create <code>packages/db-types</code> (<code>@clinicconsole/db-types</code>) and generate into it: <code>supabase gen types typescript --linked &gt; packages/db-types/src/database.types.ts</code>. Apps import types from <code>@clinicconsole/db-types</code>.</li>
 </ul>
 <h2>Verification</h2>
 <ol>

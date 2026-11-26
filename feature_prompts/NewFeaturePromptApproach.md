@@ -1,5 +1,5 @@
 ```
-I want to add <feature> to ArogyaSetuMerchant App.
+I want to add <feature> to Clinic Console app.
 
 Before writing any code, read AGENTS.md and inspect the parts of the app this feature touches.
 

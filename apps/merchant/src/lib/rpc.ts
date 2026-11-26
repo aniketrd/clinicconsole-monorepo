@@ -1,4 +1,4 @@
-import type { Database } from "@arogyasetu/db-types";
+import type { Database } from "@clinicconsole/db-types";
 
 import { AppError } from "@/lib/app-error";
 import { supabase } from "@/lib/supabase";

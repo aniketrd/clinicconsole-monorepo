@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@arogyasetu/db-types";
+import type { Database } from "@clinicconsole/db-types";
 import { AppState, Platform } from "react-native";
 
 import { sessionStorage } from "@/lib/session-storage";

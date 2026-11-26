@@ -1,6 +1,6 @@
-# ArogyaSetu Setu Light
+# Clinic Console Setu Light
 
-The design system of **ArogyaSetu Staff**. It's an Expo React Native app (phone and web) that hospital reception, nurses, doctors and owners use to run the OPD queue: booking, check-in, calling the next token, checkout, schedules and staff. A waiting-room TV shows live tokens. Every value here comes from the 39 screens approved on 6 Nov 2026 ("Generated Take 1"), checked by two reviews (emil-design-eng and apple-design).
+The design system of **Clinic Console Staff**. It's an Expo React Native app (phone and web) that hospital reception, nurses, doctors and owners use to run the OPD queue: booking, check-in, calling the next token, checkout, schedules and staff. A waiting-room TV shows live tokens. Every value here comes from the 39 screens approved on 6 Nov 2026 ("Generated Take 1"), checked by two reviews (emil-design-eng and apple-design).
 
 > *"Every patient is an atithi."* Warm, calm and clinical. Staff work fast at a busy desk, so the most important action is always the most obvious one.
 
@@ -131,7 +131,7 @@ The app runs in English, हिंदी and मराठी. Setting `lang="hi"
 - **No emoji.** No "#" glyph; the PIN code field uses a mailbox icon.
 
 ## Logo
-The banyan-tree mark has a heartbeat line between the roots (assets/Logos). Use `arogyasetu-mark` in headers, sitting on a light peach tile. The full app icon is only for the launcher. Write the name as **ArogyaSetu** followed by the **STAFF** pill. On the splash the name is set in `--strong`.
+The banyan-tree mark has a heartbeat line between the roots (assets/Logos). Use `arogyasetu-mark` in headers, sitting on a light peach tile. The full app icon is only for the launcher. Write the name as **Clinic Console** followed by the **STAFF** pill. On the splash the name is set in `--strong`.
 
 ## Using this system
 - **Colours and styles:** colour, spacing, radius and shadow tokens are CSS variables with the same names (`--primary`, `--r-lg`, `--shadow-card`). `components/bundle.css` holds the component classes the previews use.

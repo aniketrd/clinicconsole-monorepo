@@ -1,4 +1,4 @@
-import type { Database } from "@arogyasetu/db-types";
+import type { Database } from "@clinicconsole/db-types";
 import { useQuery } from "@tanstack/react-query";
 
 import { callRpc } from "@/lib/rpc";

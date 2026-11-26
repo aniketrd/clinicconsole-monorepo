@@ -1,4 +1,4 @@
-# ArogyaSetu architecture
+# Clinic Console architecture
 
 Status: living document
 Last checked against: branch `main` (uncommitted), plan 36 (2026-11-25)
@@ -7,9 +7,9 @@ Unlike the plans in `feature_prompts/`, this document is kept current. Every fea
 
 ## Overview
 
-ArogyaSetu's backend is built and tested, and the merchant app is connected to it: sign-in, Choose Hospital and hospital registration run against Supabase with live updates. The next plans wire the remaining approved screens.
+Clinic Console's backend is built and tested, and the merchant app is connected to it: sign-in, Choose Hospital and hospital registration run against Supabase with live updates. The next plans wire the remaining approved screens.
 
-ArogyaSetu is hospital management for many hospitals. Each hospital is its own workspace. Patients book a doctor's session and receive a token number. Reception checks them in, the doctor calls the next patient, and every phone updates live in English, Hindi or Marathi.
+Clinic Console is hospital management for many hospitals. Each hospital is its own workspace. Patients book a doctor's session and receive a token number. Reception checks them in, the doctor calls the next patient, and every phone updates live in English, Hindi or Marathi.
 
 This document is for engineers joining the project and anyone reviewing its design. Migrations and app source were read directly; plans 03 and 04 supplied intent. Where they disagree, the code wins and the difference is listed under Risks.
 
@@ -84,7 +84,7 @@ The repository is an npm-workspaces monorepo with one lockfile, and the same mig
 | Path | Holds |
 | --- | --- |
 | `apps/merchant` | Expo app: routes, components, design tokens, assets |
-| `packages/db-types` | `@arogyasetu/db-types`, TypeScript types generated from the schema |
+| `packages/db-types` | `@clinicconsole/db-types`, TypeScript types generated from the schema |
 | `supabase/` | Config, 9 migrations, seed, pgTAP tests |
 | `scripts/` | `db-test.sh` (pgTAP and races), `realtime-check.mjs` (real-client checks) |
 | `feature_prompts/` | Plans by type, which are history |
@@ -124,7 +124,7 @@ The shell and the data layer are built (plan 06): the Supabase client keeps the 
 
 **Start-up.** The native splash (logo tile on cream) hands over to `AppSplash`, the animated 01b splash, which draws the identical first frame. Routes mount underneath as soon as the session is read. The splash leaves after the two-beat intro (~2.7s) once `useAppReady()` is true: the session is read and, when signed in, the member lookup has settled. Then it fades out in 200ms. With no session the first route is `/sign-in`; signed in with no hospital, it is `/register/hospital`; with several usable hospitals and none chosen, it is `/choose-hospital`, where the first is selected and Continue saves the choice until sign-out. On iOS the native image is padded so the logo sits 128pt above centre in both frames; Android 12+ centres it, so the logo glides up. On web the splash waits for hydration, and its loader trace doesn't animate (that crashed Safari).
 
-**Remember this device.** Sign In's checkbox is ticked by default. Unticked, `session-storage.ts` keeps the Supabase session in memory only, so it ends when the app closes, and a saved marker (`arogyasetu-forget-device`) makes the next start clear the query cache and chosen hospital before routing.
+**Remember this device.** Sign In's checkbox is ticked by default. Unticked, `session-storage.ts` keeps the Supabase session in memory only, so it ends when the app closes, and a saved marker (`clinicconsole-forget-device`) makes the next start clear the query cache and chosen hospital before routing.
 
 **Pickers.** Dates and times use gluestack's DateTimePicker over `@react-native-community/datetimepicker`, styled as our fields; on iOS the native spinner sits in our bottom sheet with a Done button. Times are 24-hour with 5-minute steps.
 

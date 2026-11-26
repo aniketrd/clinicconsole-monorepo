@@ -34,8 +34,8 @@ th{font:600 12px/1.3 "JetBrains Mono",ui-monospace,monospace;text-transform:uppe
 <body>
 
 <main>
-<span class="eyebrow">ArogyaSetu Merchant · Plan 04a · Approved</span>
-<h1>04a · Monorepo: one repo for the apps and the backend (arogyasetu-monorepo)</h1>
+<span class="eyebrow">Clinic Console Merchant · Plan 04a · Approved</span>
+<h1>04a · Monorepo: one repo for the apps and the backend (clinicconsole-monorepo)</h1>
 <p>Status: approved
 Scope: architecture (repo; affects merchant app and backend)</p>
 <h2>Goal</h2>
@@ -43,12 +43,12 @@ Scope: architecture (repo; affects merchant app and backend)</p>
 <h2>Decisions</h2>
 <ul>
 <li><strong>Monorepo, not a separate backend repo</strong> (user, 2026-10-31): most work is done with Claude Code, which works best when schema and screens are in one place with one AGENTS.md and one set of plans.</li>
-<li><strong>Same GitHub repo, renamed to <code>arogyasetu-monorepo</code> and private</strong> (user, 2026-10-31). It is restructured in place with <code>git mv</code>, so file history is kept. GitHub redirects the old URL, but the local remote is updated to the new one. This session has no GitHub access, so the rename and visibility change are done by the user in GitHub → Settings; everything else is done here.</li>
+<li><strong>Same GitHub repo, renamed to <code>clinicconsole-monorepo</code> and private</strong> (user, 2026-10-31). It is restructured in place with <code>git mv</code>, so file history is kept. GitHub redirects the old URL, but the local remote is updated to the new one. This session has no GitHub access, so the rename and visibility change are done by the user in GitHub → Settings; everything else is done here.</li>
 <li><strong>npm workspaces</strong> (the project already uses npm; <code>package-lock.json</code>). No Bun/pnpm/Turborepo. Expo detects the workspace and configures Metro itself (SDK 52+), and from SDK 55 deduplicates native modules in monorepos automatically (Expo monorepo guide, checked 2026-10-31).</li>
 <li><strong>Layout:</strong></li>
 </ul>
 <pre><code>&lt;repo root&gt;/
-  package.json            &quot;name&quot;: &quot;arogyasetu-monorepo&quot;, private; &quot;workspaces&quot;: [&quot;apps/*&quot;, &quot;packages/*&quot;]; scripts that forward to the app
+  package.json            &quot;name&quot;: &quot;clinicconsole-monorepo&quot;, private; &quot;workspaces&quot;: [&quot;apps/*&quot;, &quot;packages/*&quot;]; scripts that forward to the app
   package-lock.json       one lockfile for the whole repo
   .npmrc                  legacy-peer-deps=true (moved from the app)
   AGENTS.md  CLAUDE.md  README.md  LICENSE  .gitignore
@@ -64,10 +64,10 @@ Scope: architecture (repo; affects merchant app and backend)</p>
     merchant/                           (patient/, shared/ later)
   apps/
     merchant/             the current Expo app, unchanged inside
-      app.json  package.json (&quot;name&quot;: &quot;@arogyasetu/merchant&quot;)
+      app.json  package.json (&quot;name&quot;: &quot;@clinicconsole/merchant&quot;)
       metro.config.js  tsconfig.json  eslint.config.js  global.css  expo-env.d.ts
       src/  assets/  example/ (still git-ignored)
-  packages/               shared code; empty now (plan 04 adds @arogyasetu/db-types)
+  packages/               shared code; empty now (plan 04 adds @clinicconsole/db-types)
   supabase/               added by plan 04 (migrations, tests, seed, functions)
 </code></pre>
 <ul>
@@ -84,7 +84,7 @@ Scope: architecture (repo; affects merchant app and backend)</p>
 - <strong>One React Native, one React, one Expo version in the whole repo.</strong> They live only in <code>apps/merchant/package.json</code> (and later the patient app, at the same versions). Check with <code>npm why react-native</code>. If a duplicate appears, fix the package versions; use root <code>overrides</code> only as a last resort.
 - <strong>Install app dependencies from the app folder</strong> with <code>npx expo install &lt;pkg&gt;</code> (SDK-matched versions); it updates the app's <code>package.json</code> and the single root lockfile.
 - <strong>The root <code>package.json</code> holds no app dependencies</strong>, only workspace config and scripts (later, shared dev tools at most).
-- <strong>Workspace packages are referenced as <code>"@arogyasetu/db-types": "*"</code></strong> (npm doesn't support <code>workspace:*</code>).
+- <strong>Workspace packages are referenced as <code>"@clinicconsole/db-types": "*"</code></strong> (npm doesn't support <code>workspace:*</code>).
 - <strong>Shared packages ship TypeScript source</strong> (<code>"main": "src/index.ts"</code>); Metro and TypeScript read them directly, with no build step.
 - <strong>Uniwind:</strong> when a shared package contains UI with classes, add <code>@source '../../packages/&lt;name&gt;'</code> to <code>apps/merchant/global.css</code> and restart Metro. <code>cssEntryFile</code> stays <code>./global.css</code> (it marks the app root).
 - <strong>Environment variables</strong> use Expo's built-in <code>.env</code> support in the app folder (<code>apps/merchant/.env</code>, <code>EXPO_PUBLIC_*</code> only for public values). No Babel plugins that inline env vars; Metro caches would go stale.
@@ -96,7 +96,7 @@ Scope: architecture (repo; affects merchant app and backend)</p>
 - Add Turborepo, Nx, pnpm or Bun now. Two apps and a database don't need a build orchestrator; revisit if build times hurt.
 - Move agent files into the app. <code>.claude/</code>, <code>.agents/</code>, AGENTS.md and CLAUDE.md stay at the root, so Claude Code sees one set of rules for the whole repo.</p>
 <h2>Out of scope</h2>
-<p>The Supabase setup itself (plan 04). The patient app. Shared UI packages. Renaming the local folder (<code>arogya-setu-merchant-app</code> on disk can stay; rename it any time).</p>
+<p>The Supabase setup itself (plan 04). The patient app. Shared UI packages. Renaming the local folder (<code>clinicconsole-monorepo</code> on disk can stay; rename it any time).</p>
 <h2>Steps</h2>
 <h3>1. Check the starting point</h3>
 <p>Working tree clean except the plan files; <code>git status</code> shows nothing else. Record <code>npx expo-doctor</code>, lint and typecheck results from the current app so the move can be compared against them.</p>
@@ -104,11 +104,11 @@ Scope: architecture (repo; affects merchant app and backend)</p>
 <p><code>git mv</code> into <code>apps/merchant/</code>: <code>app.json</code>, <code>package.json</code>, <code>metro.config.js</code>, <code>tsconfig.json</code>, <code>eslint.config.js</code>, <code>global.css</code>, <code>expo-env.d.ts</code>, <code>src/</code>, <code>assets/</code>. Move <code>example/</code> (ignored) with plain <code>mv</code>. Delete the app's <code>node_modules/</code> (ask first; it is reinstalled in step 4). <code>.expo/</code> is regenerated.</p>
 <p>Then reorganise plans and designs with <code>git mv</code>: 01, 02 → <code>feature_prompts/frontend/merchant/</code>; 03 + its HTML copy + flow map → <code>feature_prompts/product/merchant/</code>; 04 + HTML → <code>feature_prompts/backend/</code>; this plan + HTML → <code>feature_prompts/architecture/</code>; all <code>design/*.png</code> → <code>design/merchant/</code>. Add a <code>Scope:</code> line to each moved plan and update file paths written in AGENTS.md and inside the plans.</p>
 <h3>3. Create the root workspace</h3>
-<p>Root <code>package.json</code>: <code>"private": true</code>, <code>"workspaces": ["apps/*", "packages/*"]</code>, scripts <code>start</code>, <code>ios</code>, <code>android</code>, <code>web</code>, <code>lint</code>, <code>typecheck</code> forwarding with <code>npm run &lt;x&gt; -w @arogyasetu/merchant</code>. Rename the app package to <code>@arogyasetu/merchant</code>. Move <code>.npmrc</code> to the root. Update <code>.gitignore</code> paths. Add an empty <code>packages/.gitkeep</code>.</p>
+<p>Root <code>package.json</code>: <code>"private": true</code>, <code>"workspaces": ["apps/*", "packages/*"]</code>, scripts <code>start</code>, <code>ios</code>, <code>android</code>, <code>web</code>, <code>lint</code>, <code>typecheck</code> forwarding with <code>npm run &lt;x&gt; -w @clinicconsole/merchant</code>. Rename the app package to <code>@clinicconsole/merchant</code>. Move <code>.npmrc</code> to the root. Update <code>.gitignore</code> paths. Add an empty <code>packages/.gitkeep</code>.</p>
 <h3>4. Install and run</h3>
 <p>From the root: <code>npm install</code> (one lockfile at the root; the old app lockfile is replaced). Then from <code>apps/merchant</code>: <code>npx expo start --clear</code> once, <code>npx expo-doctor</code>, <code>npx expo install --check</code>. Fix only what the move caused; stop and explain anything else.</p>
 <h3>5. Point at the renamed repo</h3>
-<p>After the user has renamed the repo to <code>arogyasetu-monorepo</code> and set it to private on GitHub: <code>git remote set-url origin https://github.com/aniketrd/arogyasetu-monorepo.git</code>, then <code>git remote -v</code> to confirm. Pushing stays with the user until this session has GitHub access.</p>
+<p>After the user has renamed the repo to <code>clinicconsole-monorepo</code> and set it to private on GitHub: <code>git remote set-url origin https://github.com/aniketrd/clinicconsole-monorepo.git</code>, then <code>git remote -v</code> to confirm. Pushing stays with the user until this session has GitHub access.</p>
 <h3>6. Update the docs</h3>
 <p>AGENTS.md: new "Repo layout" section (the tree above), commands rewritten for the new paths, gluestack CLI path, <code>supabase/</code> noted as the backend's home. README: how to install and start from the root. Plans 01–03 are history and stay as they are.</p>
 <h2>Verification</h2>
@@ -119,7 +119,7 @@ Scope: architecture (repo; affects merchant app and backend)</p>
 <li><code>npx expo start --clear</code> in <code>apps/merchant</code> boots; the app opens in the iOS simulator and shows the same first screen as before (screenshot compared).</li>
 <li><code>npm why react-native</code> shows a single version.</li>
 <li><code>git log --follow apps/merchant/src/app/_layout.tsx</code> shows the file's earlier history.</li>
-<li><code>git remote -v</code> shows <code>aniketrd/arogyasetu-monorepo</code>; <code>git ls-remote origin</code> works from your Mac.</li>
+<li><code>git remote -v</code> shows <code>aniketrd/clinicconsole-monorepo</code>; <code>git ls-remote origin</code> works from your Mac.</li>
 </ol>
 <h2>AGENTS.md updates</h2>
 <ul>

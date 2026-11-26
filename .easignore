@@ -1,0 +1,66 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# env files, examples included
+.env
+.env.*
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+apps/*/ios
+apps/*/android
+
+# supabase cli
+supabase/.temp/
+supabase/.branches/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# graphify knowledge graph (built locally with /graphify)
+graphify-out/
+
+# ---- .easignore additions: not needed to build the mobile app ----
+# (.easignore replaces .gitignore for EAS uploads, so the lines above are a copy of it;
+#  keep them in sync when .gitignore changes.)
+/design
+/docs
+/feature_prompts
+/supabase
+/graphify-out
+/Claude outputs
+/.claude
+/.agents

@@ -1,4 +1,4 @@
-# ArogyaSetu monorepo
+# Clinic Console monorepo
 
 Hospital management for many hospitals: the Expo merchant (hospital-side) app in `apps/merchant`, the Supabase backend in `supabase/`, and later a patient app.
 Each hospital is its own workspace. A hospital signs up, then invites its doctors, nurses and reception staff, each with a role. Staff only ever see their own hospital’s patients, and the database enforces that.
@@ -20,7 +20,7 @@ These files are the project's memory: together they hold every decision that is 
 
 ```
 apps/merchant/        Expo app (app.json, package.json, metro/tsconfig/eslint config, global.css, src/, assets/)
-packages/             shared code, TypeScript source, referenced as "@arogyasetu/<name>": "*"
+packages/             shared code, TypeScript source, referenced as "@clinicconsole/<name>": "*"
 supabase/             backend: config, migrations, tests, seed, functions (plan 04)
 feature_prompts/      plans: product/<app>/, frontend/<app>/, backend/, architecture/; numbers unique repo-wide
 design/<app>-<platform>/  approved design sets, e.g. design/merchant-mobile/; change the design there first, then code

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Clinic Console",
-    "slug": "clinic-console",
+    "slug": "clinic-console-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -48,7 +48,9 @@
       "expo-secure-store",
       "expo-sqlite",
       "expo-localization",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -61,7 +63,7 @@
         }
       },
       "eas": {
-        "projectId": "6224b7f3-cbcc-4e91-a83e-e18b4cef7881"
+        "projectId": "3131a5ae-5f04-4955-9ba2-af8051ba6f45"
       }
     },
     "owner": "clinicconsole"

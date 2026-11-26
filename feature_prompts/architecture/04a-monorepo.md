@@ -1,4 +1,4 @@
-# 04a · Monorepo: one repo for the apps and the backend (arogyasetu-monorepo)
+# 04a · Monorepo: one repo for the apps and the backend (clinicconsole-monorepo)
 
 Status: done
 Scope: architecture (repo; affects merchant app and backend)
@@ -10,13 +10,13 @@ The repo holds the merchant app, the Supabase backend (plan 04), and later the p
 ## Decisions
 
 - **Monorepo, not a separate backend repo** (user, 2026-10-31): most work is done with Claude Code, which works best when schema and screens are in one place with one AGENTS.md and one set of plans.
-- **Same GitHub repo, renamed to `arogyasetu-monorepo` and private** (user, 2026-10-31). It is restructured in place with `git mv`, so file history is kept. GitHub redirects the old URL, but the local remote is updated to the new one. This session has no GitHub access, so the rename and visibility change are done by the user in GitHub → Settings; everything else is done here.
+- **Same GitHub repo, renamed to `clinicconsole-monorepo` and private** (user, 2026-10-31). It is restructured in place with `git mv`, so file history is kept. GitHub redirects the old URL, but the local remote is updated to the new one. This session has no GitHub access, so the rename and visibility change are done by the user in GitHub → Settings; everything else is done here.
 - **npm workspaces** (the project already uses npm; `package-lock.json`). No Bun/pnpm/Turborepo. Expo detects the workspace and configures Metro itself (SDK 52+), and from SDK 55 deduplicates native modules in monorepos automatically (Expo monorepo guide, checked 2026-10-31).
 - **Layout:**
 
 ```
 <repo root>/
-  package.json            "name": "arogyasetu-monorepo", private; "workspaces": ["apps/*", "packages/*"]; scripts that forward to the app
+  package.json            "name": "clinicconsole-monorepo", private; "workspaces": ["apps/*", "packages/*"]; scripts that forward to the app
   package-lock.json       one lockfile for the whole repo
   .npmrc                  legacy-peer-deps=true (moved from the app)
   AGENTS.md  CLAUDE.md  README.md  LICENSE  .gitignore
@@ -32,10 +32,10 @@ The repo holds the merchant app, the Supabase backend (plan 04), and later the p
     merchant/                           (patient/, shared/ later)
   apps/
     merchant/             the current Expo app, unchanged inside
-      app.json  package.json ("name": "@arogyasetu/merchant")
+      app.json  package.json ("name": "@clinicconsole/merchant")
       metro.config.js  tsconfig.json  eslint.config.js  global.css  expo-env.d.ts
       src/  assets/  example/ (still git-ignored)
-  packages/               shared code; empty now (plan 04 adds @arogyasetu/db-types)
+  packages/               shared code; empty now (plan 04 adds @clinicconsole/db-types)
   supabase/               added by plan 04 (migrations, tests, seed, functions)
 ```
 
@@ -54,7 +54,7 @@ Do:
 - **One React Native, one React, one Expo version in the whole repo.** They live only in `apps/merchant/package.json` (and later the patient app, at the same versions). Check with `npm why react-native`. If a duplicate appears, fix the package versions; use root `overrides` only as a last resort.
 - **Install app dependencies from the app folder** with `npx expo install <pkg>` (SDK-matched versions); it updates the app's `package.json` and the single root lockfile.
 - **The root `package.json` holds no app dependencies**, only workspace config and scripts (later, shared dev tools at most).
-- **Workspace packages are referenced as `"@arogyasetu/db-types": "*"`** (npm doesn't support `workspace:*`).
+- **Workspace packages are referenced as `"@clinicconsole/db-types": "*"`** (npm doesn't support `workspace:*`).
 - **Shared packages ship TypeScript source** (`"main": "src/index.ts"`); Metro and TypeScript read them directly, with no build step.
 - **Uniwind:** when a shared package contains UI with classes, add `@source '../../packages/<name>'` to `apps/merchant/global.css` and restart Metro. `cssEntryFile` stays `./global.css` (it marks the app root).
 - **Environment variables** use Expo's built-in `.env` support in the app folder (`apps/merchant/.env`, `EXPO_PUBLIC_*` only for public values). No Babel plugins that inline env vars; Metro caches would go stale.
@@ -69,7 +69,7 @@ Don't:
 
 ## Out of scope
 
-The Supabase setup itself (plan 04). The patient app. Shared UI packages. Renaming the local folder (`arogya-setu-merchant-app` on disk can stay; rename it any time).
+The Supabase setup itself (plan 04). The patient app. Shared UI packages. Renaming the local folder (`clinicconsole-monorepo` on disk can stay; rename it any time).
 
 ## Steps
 
@@ -85,7 +85,7 @@ Then reorganise plans and designs with `git mv`: 01, 02 → `feature_prompts/fro
 
 ### 3. Create the root workspace
 
-Root `package.json`: `"private": true`, `"workspaces": ["apps/*", "packages/*"]`, scripts `start`, `ios`, `android`, `web`, `lint`, `typecheck` forwarding with `npm run <x> -w @arogyasetu/merchant`. Rename the app package to `@arogyasetu/merchant`. Move `.npmrc` to the root. Update `.gitignore` paths. Add an empty `packages/.gitkeep`.
+Root `package.json`: `"private": true`, `"workspaces": ["apps/*", "packages/*"]`, scripts `start`, `ios`, `android`, `web`, `lint`, `typecheck` forwarding with `npm run <x> -w @clinicconsole/merchant`. Rename the app package to `@clinicconsole/merchant`. Move `.npmrc` to the root. Update `.gitignore` paths. Add an empty `packages/.gitkeep`.
 
 ### 4. Install and run
 
@@ -93,7 +93,7 @@ From the root: `npm install` (one lockfile at the root; the old app lockfile is 
 
 ### 5. Point at the renamed repo
 
-After the user has renamed the repo to `arogyasetu-monorepo` and set it to private on GitHub: `git remote set-url origin https://github.com/aniketrd/arogyasetu-monorepo.git`, then `git remote -v` to confirm. Pushing stays with the user until this session has GitHub access.
+After the user has renamed the repo to `clinicconsole-monorepo` and set it to private on GitHub: `git remote set-url origin https://github.com/aniketrd/clinicconsole-monorepo.git`, then `git remote -v` to confirm. Pushing stays with the user until this session has GitHub access.
 
 ### 6. Update the docs
 
@@ -107,7 +107,7 @@ AGENTS.md: new "Repo layout" section (the tree above), commands rewritten for th
 4. `npx expo start --clear` in `apps/merchant` boots; the app opens in the iOS simulator and shows the same first screen as before (screenshot compared).
 5. `npm why react-native` shows a single version.
 6. `git log --follow apps/merchant/src/app/_layout.tsx` shows the file's earlier history.
-7. `git remote -v` shows `aniketrd/arogyasetu-monorepo`; `git ls-remote origin` works from your Mac.
+7. `git remote -v` shows `aniketrd/clinicconsole-monorepo`; `git ls-remote origin` works from your Mac.
 
 ## AGENTS.md updates
 
@@ -119,9 +119,9 @@ AGENTS.md: new "Repo layout" section (the tree above), commands rewritten for th
 
 ## Result
 
-Done 2026-10-31. The repo is a monorepo: the merchant app lives in `apps/merchant` (moved with `git mv`, history kept), the root is an npm workspace (`arogyasetu-monorepo`), `packages/` is ready, and plans and designs are split by type and app at the root. The GitHub repo was renamed to `arogyasetu-monorepo` (private) and the local remote points to it.
+Done 2026-10-31. The repo is a monorepo: the merchant app lives in `apps/merchant` (moved with `git mv`, history kept), the root is an npm workspace (`clinicconsole-monorepo`), `packages/` is ready, and plans and designs are split by type and app at the root. The GitHub repo was renamed to `clinicconsole-monorepo` (private) and the local remote points to it.
 
-- Verified on the Mac: `npm install` (one lockfile, `@arogyasetu/merchant` linked), one `react-native` 0.88.1, lint 0 errors (22 existing gluestack duplicate-import warnings), typecheck passes, and the app opens in the iOS Simulator (iPhone 15 Pro, iOS 17.5) showing the design-system gallery.
+- Verified on the Mac: `npm install` (one lockfile, `@clinicconsole/merchant` linked), one `react-native` 0.88.1, lint 0 errors (22 existing gluestack duplicate-import warnings), typecheck passes, and the app opens in the iOS Simulator (iPhone 15 Pro, iOS 17.5) showing the design-system gallery.
 - `node_modules` didn't need deleting: the root folder is where npm workspaces keep shared packages.
 - Expo patch updates applied in the same change (`expo` 58.0.22, `expo-router` 58.0.29, `@expo/ui` 58.0.26) after expo-doctor flagged them.
 - Expo CLI adds `apps/merchant/.gitignore` (ignores `expo-env.d.ts`); kept.
