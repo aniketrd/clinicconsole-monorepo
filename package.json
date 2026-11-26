@@ -15,9 +15,13 @@
     "typecheck": "npm run typecheck -w @clinicconsole/merchant",
     "i18n:check": "node scripts/i18n-check.mjs",
     "status:check": "node scripts/status-check.mjs",
-    "keys:check": "node --experimental-strip-types --no-warnings scripts/keys-check.mjs"
+    "keys:check": "node --experimental-strip-types --no-warnings scripts/keys-check.mjs",
+    "postinstall": "patch-package"
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
   }
 }
