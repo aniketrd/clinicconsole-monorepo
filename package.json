@@ -16,5 +16,8 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "status:check": "node scripts/status-check.mjs",
     "keys:check": "node --experimental-strip-types --no-warnings scripts/keys-check.mjs"
+  },
+  "allowScripts": {
+    "unrs-resolver@1.12.2": true
   }
 }
